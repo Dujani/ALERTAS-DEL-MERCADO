@@ -44,7 +44,7 @@ class Fase9Test {
         assertEquals(ResultadoCaso.ACIERTO, casos[2].resultado)
         val r = resumirCasos(casos)
         assertEquals(2, r.aciertos); assertEquals(1, r.fallos)
-        assertEquals(66.666, r.precisionPct!!, 0.01)
+        assertEquals(66.667, r.precisionPct!!, 0.01)
     }
 
     @Test
@@ -175,7 +175,7 @@ class Fase9Test {
         assertEquals("Precio", porTipo[0].tipo)
         assertEquals(50.0, porTipo[0].resumen.precisionPct!!, 0.001)
         assertEquals(
-            listOf(100.0, 50.0, 66.666),
+            listOf(100.0, 50.0, 66.667),
             precisionEnElTiempo(casos).map { Math.round(it * 1000) / 1000.0 }
         )
         assertEquals(2, casosEnPeriodo(casos, 2, ahora).size)

@@ -204,8 +204,8 @@ private fun VistaAnalisisIA(
                         alcance.launch {
                             try {
                                 resultados =
-                                    vm.buscarCripto(busqueda).first +
-                                        vm.buscarTradicional(busqueda).first
+                                    vm.buscarCripto(busqueda) +
+                                        vm.buscarTradicional(busqueda)
                             } catch (_: Exception) {
                                 resultados = emptyList()
                             } finally {

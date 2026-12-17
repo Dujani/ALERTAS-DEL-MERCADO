@@ -91,21 +91,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell wm size 1080x2400; adb shell wm density 420
-            adb shell settings put system font_scale 1.0
-            mkdir -p capturas
-            for s in INICIO ALERTAS NOTICIAS INTERMERCADO RIESGOS IA VIGILANCIA OPORTUNIDADES EVALUACION CONSOLIDACION; do
-              adb shell am force-stop com.dujani.cryptoalert
-              adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion $s --ez ejemplo true
-              sleep 6
-              adb exec-out screencap -p > capturas/$s.png
-            done
-            adb shell am force-stop com.dujani.cryptoalert
-            adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion CONSOLIDACION --es pestana Diseno --ez ejemplo true
-            sleep 6
-            adb exec-out screencap -p > capturas/ESTADOS.png
+          script: bash tools/capturar_ci.sh
       - name: Comparar contra referencias fase01-fase10
         run: |
           python3 -m pip install --upgrade pip

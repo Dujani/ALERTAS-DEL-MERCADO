@@ -90,6 +90,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
           script: bash tools/capturar_ci.sh
       - name: Comparar contra referencias fase01-fase10

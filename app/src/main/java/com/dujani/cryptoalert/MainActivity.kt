@@ -177,7 +177,15 @@ data class UiState(
     val cargandoCalendario: Boolean = false,
     val flujos: Red.ResultadoFlujos? = null,
     val flujosDesdeCache: Boolean = false,
-    val cargandoFlujos: Boolean = false
+    val cargandoFlujos: Boolean = false,
+    // Fase 6: IA híbrida
+    val iaAnalisis: AnalisisIA? = null,
+    val iaHistorial: List<AnalisisIA> = emptyList(),
+    val iaCargando: Boolean = false,
+    val iaError: String? = null,
+    val iaDecision: String? = null,
+    val iaHayClave: Boolean = false,
+    val iaClaveEnmascarada: String = ""
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -312,6 +320,16 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             if (historial.isNotEmpty()) {
                 _state.update { it.copy(anomaliasHistorial = historial) }
             }
+            val historialIA = dao.analisisIA().map { it.aAnalisis() }
+            if (historialIA.isNotEmpty()) {
+                _state.update {
+                    it.copy(
+                        iaHistorial = historialIA,
+                        iaAnalisis = historialIA.first()
+                    )
+                }
+            }
+            refrescarEstadoClaveIA()
             dao.cacheFase5("flujos")?.let { cache ->
                 decodificarFlujos(cache.texto, cache.obtenidoEn)?.let { flujos ->
                     _state.update {
@@ -776,6 +794,310 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ----- Fase 6: IA híbrida Local/Online/Nube/Automático -----
+
+    fun refrescarEstadoClaveIA() {
+        val clave = try {
+            BovedaClaveIA.leer(appRef)
+        } catch (_: Exception) {
+            null
+        }
+        _state.update {
+            it.copy(
+                iaHayClave = clave != null,
+                iaClaveEnmascarada = clave?.let { c -> enmascararClave(c) } ?: ""
+            )
+        }
+    }
+
+    fun guardarClaveIA(clave: String) {
+        BovedaClaveIA.guardar(appRef, clave.trim())
+        refrescarEstadoClaveIA()
+    }
+
+    fun borrarClaveIA() {
+        BovedaClaveIA.borrar(appRef)
+        refrescarEstadoClaveIA()
+    }
+
+    private fun hayConexion(): Boolean = try {
+        val cm = appRef.getSystemService(
+            android.content.Context.CONNECTIVITY_SERVICE
+        ) as android.net.ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)
+            ?.hasCapability(
+                android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
+            ) == true
+    } catch (_: Exception) {
+        false
+    }
+
+    /** Reúne el contexto real del activo; nada se inventa. */
+    suspend fun contextoIA(def: AssetDef): ContextoIA {
+        val ahora = System.currentTimeMillis()
+        val st = _state.value
+        var quote = st.quotes[def.id]
+        if (quote == null || ahora - quote.datoEn > 5 * 60_000L) {
+            quote = try {
+                precioRapido(def) ?: quote
+            } catch (_: Exception) {
+                quote
+            }
+        }
+        val serieGuardada = st.series.firstOrNull { it.assetId == def.id }
+        var cierres = serieGuardada?.puntos?.map { it.cierre }.orEmpty()
+        var fuenteSerie = serieGuardada?.fuente ?: def.fuente
+        var serieEn = serieGuardada?.descargadaEn ?: 0L
+        if (cierres.size < 60) {
+            val velas = try {
+                velasDetalle(def, "1A")
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (velas.size > cierres.size) {
+                cierres = velas.map { it.cierre }
+                fuenteSerie = def.fuente + " (velas)"
+                serieEn = velas.lastOrNull()?.tiempoEn ?: ahora
+            }
+        }
+        if (cierres.isEmpty() && quote != null && quote.serie.isNotEmpty()) {
+            cierres = quote.serie
+            fuenteSerie = quote.fuente
+            serieEn = quote.datoEn
+        }
+        val correlaciones = if (st.series.size >= 2) {
+            try {
+                withContext(Dispatchers.Default) {
+                    calcularCorrelaciones(st.series, 30, ahora)
+                        .filter { it.a == def.id || it.b == def.id }
+                }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+        val ballenasResumen = if (def.categoria == Categoria.CRIPTO) {
+            try {
+                val precios = _state.value.quotes.mapValues { it.value.precio }
+                val resultado = cargarBallenas(
+                    precios, _state.value.ajustes.umbralBallenasUsd
+                )
+                val delActivo = resultado.movimientos
+                    .filter { it.assetId == def.id }.take(3)
+                if (delActivo.isEmpty()) {
+                    "Sin movimientos sobre el umbral en la última " +
+                        "consulta a las fuentes públicas."
+                } else {
+                    delActivo.joinToString(" ") { m ->
+                        "${m.tipo.etiqueta}: ${m.cantidad} ${def.simbolo} " +
+                            "(${formatoUsdGrande(m.valorUsd)}), " +
+                            antigüedad(m.horaEn, ahora) + "."
+                    }
+                }
+            } catch (_: Exception) {
+                null
+            }
+        } else {
+            null
+        }
+        val simbolos = (ACTIVOS + st.ajustes.seguidosExtraDefs())
+            .associate { it.id to it.simbolo }
+        return ContextoIA(
+            def = def, quote = quote, cierres = cierres,
+            fuenteSerie = fuenteSerie, serieEn = serieEn,
+            anomalia = st.anomalias.firstOrNull { it.assetId == def.id },
+            correlaciones = correlaciones, simbolos = simbolos,
+            expedientes = st.expedientes,
+            eventosProximos = st.eventosMacro,
+            miedoCodicia = st.miedoCodicia,
+            ballenasResumen = ballenasResumen, ahoraMs = ahora
+        )
+    }
+
+    data class PreparacionIA(
+        val contexto: ContextoIA,
+        val local: AnalisisIA,
+        val modoResuelto: ModoIA,
+        val decision: String?,
+        val prompt: String,
+        val destino: String,
+        val costeEstimado: Double?,
+        val tokensEstimados: Int
+    )
+
+    /**
+     * Prepara el análisis sin enviar nada: contexto, motor local, modo
+     * resuelto, prompt exacto, destino y coste estimado para la vista
+     * previa y el consentimiento.
+     */
+    suspend fun prepararIA(def: AssetDef): PreparacionIA {
+        val ctx = contextoIA(def)
+        val local = withContext(Dispatchers.Default) { analizarLocal(ctx) }
+        val ajustes = _state.value.ajustes
+        val modoElegido = ModoIA.entries.firstOrNull {
+            it.name == ajustes.modoIA
+        } ?: ModoIA.AUTOMATICO
+        val proveedor = ProveedorIA.entries.firstOrNull {
+            it.name == ajustes.proveedorIA
+        } ?: ProveedorIA.OPENAI
+        val modelo = ajustes.modeloIA.ifBlank { proveedor.modeloDefecto }
+        val prompt = construirPrompt(ctx, local)
+        val tokens = estimarTokens(prompt)
+        val estimado = costeEstimadoUsd(proveedor, tokens)
+        val gasto = gastoVigente(
+            ajustes.gastoIAUsd, ajustes.gastoIAMes, ctx.ahoraMs
+        )
+        var decision: String? = null
+        val modoResuelto = if (modoElegido == ModoIA.AUTOMATICO) {
+            val d = enrutarAutomatico(
+                hayConexion = hayConexion(),
+                tieneClaveOnline = _state.value.iaHayClave,
+                tieneServidorNube = ajustes.endpointNube.isNotBlank(),
+                gastoMes = gasto, limiteGasto = ajustes.limiteGastoIAUsd,
+                costeEstimado = estimado,
+                complejidadAlta = ctx.expedientes.count {
+                    def.id in it.activos
+                } >= 4 || ctx.anomalia != null
+            )
+            decision = d.motivo
+            d.modo
+        } else {
+            modoElegido
+        }
+        val destino = destinoEnvio(
+            modoResuelto, proveedor,
+            if (modoResuelto == ModoIA.NUBE) {
+                ajustes.modeloNube.ifBlank { "modelo del servidor" }
+            } else {
+                modelo
+            },
+            if (modoResuelto == ModoIA.NUBE) ajustes.endpointNube
+            else ajustes.endpointCompatible
+        )
+        return PreparacionIA(
+            ctx, local, modoResuelto, decision, prompt, destino,
+            if (modoResuelto == ModoIA.NUBE) null else estimado, tokens
+        )
+    }
+
+    /**
+     * Ejecuta la preparación ya consentida. Local no envía nada. Online
+     * y Nube exigen clave/servidor y respetan el límite de gasto.
+     */
+    suspend fun ejecutarIA(prep: PreparacionIA): AnalisisIA {
+        val ajustes = _state.value.ajustes
+        val ahora = System.currentTimeMillis()
+        val resultado = when (prep.modoResuelto) {
+            ModoIA.LOCAL, ModoIA.AUTOMATICO -> prep.local
+            ModoIA.ONLINE -> {
+                val proveedor = ProveedorIA.entries.firstOrNull {
+                    it.name == ajustes.proveedorIA
+                } ?: ProveedorIA.OPENAI
+                val modelo = ajustes.modeloIA.ifBlank {
+                    proveedor.modeloDefecto
+                }
+                if (modelo.isBlank()) {
+                    throw IllegalStateException(
+                        "Falta el modelo del proveedor compatible."
+                    )
+                }
+                if (proveedor == ProveedorIA.COMPATIBLE &&
+                    ajustes.endpointCompatible.isBlank()
+                ) {
+                    throw IllegalStateException(
+                        "Falta el endpoint del proveedor compatible."
+                    )
+                }
+                val clave = BovedaClaveIA.leer(appRef)
+                    ?: throw IllegalStateException(
+                        "No hay clave guardada. El modo Local sigue " +
+                            "funcionando sin clave."
+                    )
+                val gasto = gastoVigente(
+                    ajustes.gastoIAUsd, ajustes.gastoIAMes, ahora
+                )
+                if (!puedeGastar(
+                        gasto, ajustes.limiteGastoIAUsd, prep.costeEstimado
+                    )
+                ) {
+                    throw IllegalStateException(
+                        "El coste estimado supera tu límite mensual de " +
+                            "gasto IA. Sube el límite o usa el modo Local."
+                    )
+                }
+                val respuesta = RedIA.analizarOnline(
+                    proveedor, modelo, ajustes.endpointCompatible,
+                    clave, prep.prompt
+                )
+                val coste = costeRealUsd(
+                    proveedor, respuesta.tokensEntrada,
+                    respuesta.tokensSalida
+                )
+                registrarGastoIA(
+                    coste ?: 0.0, respuesta.tokensEntrada,
+                    respuesta.tokensSalida, ahora
+                )
+                fusionarRemoto(
+                    prep.local, respuesta, ModoIA.ONLINE,
+                    proveedor.nombre, modelo, coste, ahora
+                )
+            }
+            ModoIA.NUBE -> {
+                if (ajustes.endpointNube.isBlank()) {
+                    throw IllegalStateException(
+                        "Falta el endpoint de tu servidor Casa/Rentado."
+                    )
+                }
+                val modelo = ajustes.modeloNube.ifBlank { "default" }
+                val clave = BovedaClaveIA.leer(appRef) ?: ""
+                val respuesta = RedIA.analizarNube(
+                    ajustes.endpointNube, modelo, clave, prep.prompt
+                )
+                registrarGastoIA(
+                    0.0, respuesta.tokensEntrada, respuesta.tokensSalida,
+                    ahora
+                )
+                fusionarRemoto(
+                    prep.local, respuesta, ModoIA.NUBE,
+                    "Servidor propio (Casa/Rentado)", modelo, null, ahora
+                )
+            }
+        }
+        try {
+            dao.insertarAnalisisIA(AnalisisIAEntity.de(resultado))
+            dao.podarAnalisisIA()
+        } catch (_: Exception) { }
+        _state.update { st ->
+            st.copy(
+                iaAnalisis = resultado,
+                iaHistorial = (listOf(resultado) + st.iaHistorial).take(50),
+                iaDecision = prep.decision, iaError = null
+            )
+        }
+        return resultado
+    }
+
+    private fun registrarGastoIA(
+        coste: Double, tokensEntrada: Int, tokensSalida: Int, ahora: Long
+    ) {
+        val ajustes = _state.value.ajustes
+        val mismoMes = ajustes.gastoIAMes == claveMes(ahora)
+        guardarAjustes(
+            ajustes.copy(
+                gastoIAUsd = (if (mismoMes) ajustes.gastoIAUsd else 0.0) +
+                    coste,
+                gastoIAMes = claveMes(ahora),
+                tokensIAEntradaMes =
+                    (if (mismoMes) ajustes.tokensIAEntradaMes else 0) +
+                        tokensEntrada,
+                tokensIASalidaMes =
+                    (if (mismoMes) ajustes.tokensIASalidaMes else 0) +
+                        tokensSalida
+            )
+        )
+    }
+
     fun guardarAjustes(a: Ajustes) {
         _state.update { it.copy(ajustes = a) }
         viewModelScope.launch { ajustesRepo.guardar(a) }
@@ -1060,6 +1382,9 @@ fun App(
                 seccion == Seccion.MERCADOS -> PantallaMercados(
                     state, abrirMercadoCompleto = { verMercadoCompleto = true }
                 ) { activoSel = it }
+                seccion == Seccion.IA -> PantallaIA(
+                    state, vm, abrirActivo = { activoSel = it }
+                )
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
@@ -1946,7 +2271,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
     ) {
         item {
             Text(
-                "Las 16 secciones de la especificación. Las de las fases 1 a 4 ya funcionan con datos reales; " +
+                "Las 16 secciones de la especificación. Las de las fases 1 a 6 ya funcionan con datos reales; " +
                     "las demás dicen en qué fase llegan, sin datos simulados.",
                 color = TextoSuave, fontSize = 12.sp
             )

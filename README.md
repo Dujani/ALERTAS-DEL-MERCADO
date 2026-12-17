@@ -102,3 +102,19 @@ ninguna función sin pruebas.
   y tono por diccionario local declarado (sin IA en esta fase).
 - Alertas de noticias opcionales por activo o palabra clave con nivel
   mínimo de verificación, desactivadas por defecto.
+
+## Fase 6 (0.6.0-fase6): IA híbrida Local/Online/Nube/Automático
+
+- Análisis IA de cualquier activo del mercado con contexto real reunido
+  (indicadores locales RSI/EMA/medias/MACD/volatilidad con fórmula
+  visible, anomalías, correlaciones, expedientes y declaraciones,
+  ballenas, calendario y miedo/codicia), evidencias a favor/en contra
+  con fuente y hora, confianza como estimación, riesgos, invalidación
+  y escenarios sin certeza.
+- Local determinista sin red; Online con clave del usuario cifrada en
+  Android Keystore (OpenAI, Anthropic, Gemini o compatible, precios
+  verificados el 2026-12-17); Nube Casa/Rentado compatible con OpenAI;
+  Automático con reglas visibles y registro de qué modo respondió.
+- Vista previa exacta y consentimiento por destino antes de enviar,
+  límite de gasto mensual con contador y bloqueo si se supera.
+  Detalle en `docs/FASE-6.md`.

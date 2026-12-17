@@ -242,6 +242,73 @@ data class CacheFase5Entity(
     @PrimaryKey val clave: String, val texto: String, val obtenidoEn: Long
 )
 
+/** Historial de análisis IA (fase 6), con modo y coste medidos. */
+@Entity(tableName = "analisis_ia")
+data class AnalisisIAEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val assetId: String, val simbolo: String, val nombre: String,
+    val precio: Double, val variacion24h: Double, val sesgo: String,
+    val puntuacion: Int, val confianza: Int, val resumen: String,
+    /** Evidencias serializadas: titulo|detalle|aFavor|fuente|hora|enlace. */
+    val evidencias: String, val riesgos: String, val invalidacion: String,
+    val escenarios: String, val modoUsado: String, val proveedor: String,
+    val modelo: String, val generadoEn: Long, val costeUsd: Double?,
+    val tokensEntrada: Int, val tokensSalida: Int, val textoRemoto: String?
+) {
+    fun aAnalisis() = AnalisisIA(
+        assetId, simbolo, nombre, precio, variacion24h, sesgo, puntuacion,
+        confianza, resumen,
+        evidencias.lines().filter { it.isNotBlank() }.map { linea ->
+            val t = linea.split("\u0001")
+            EvidenciaIA(
+                t.getOrElse(0) { "" }, t.getOrElse(1) { "" },
+                when (t.getOrElse(2) { "" }) {
+                    "1" -> true; "0" -> false; else -> null
+                },
+                t.getOrElse(3) { "" }, t.getOrElse(4) { "0" }.toLongOrNull() ?: 0L,
+                t.getOrElse(5) { "" }.ifBlank { null }
+            )
+        },
+        riesgos.lines().filter { it.isNotBlank() },
+        invalidacion,
+        escenarios.lines().filter { it.isNotBlank() }.map { linea ->
+            val t = linea.split("\u0001")
+            EscenarioIA(
+                t.getOrElse(0) { "" },
+                t.getOrElse(1) { "0" }.toIntOrNull() ?: 0,
+                t.getOrElse(2) { "" }
+            )
+        },
+        modoUsado, proveedor, modelo, generadoEn, costeUsd,
+        tokensEntrada, tokensSalida, textoRemoto
+    )
+    companion object {
+        fun de(a: AnalisisIA) = AnalisisIAEntity(
+            assetId = a.assetId, simbolo = a.simbolo, nombre = a.nombre,
+            precio = a.precio, variacion24h = a.variacion24h,
+            sesgo = a.sesgo, puntuacion = a.puntuacion,
+            confianza = a.confianza, resumen = a.resumen,
+            evidencias = a.evidencias.joinToString("\n") { e ->
+                listOf(
+                    e.titulo, e.detalle,
+                    when (e.aFavor) { true -> "1"; false -> "0"; null -> "" },
+                    e.fuente, e.horaEn.toString(), e.enlace ?: ""
+                ).joinToString("\u0001") { it.replace("\n", " ") }
+            },
+            riesgos = a.riesgos.joinToString("\n") { it.replace("\n", " ") },
+            invalidacion = a.invalidacion,
+            escenarios = a.escenarios.joinToString("\n") { e ->
+                listOf(e.nombre, e.probabilidadPct.toString(), e.descripcion)
+                    .joinToString("\u0001") { it.replace("\n", " ") }
+            },
+            modoUsado = a.modoUsado, proveedor = a.proveedor,
+            modelo = a.modelo, generadoEn = a.generadoEn,
+            costeUsd = a.costeUsd, tokensEntrada = a.tokensEntrada,
+            tokensSalida = a.tokensSalida, textoRemoto = a.textoRemoto
+        )
+    }
+}
+
 @Dao
 interface CryptoDao {
     @Query("SELECT * FROM quotes")
@@ -354,6 +421,17 @@ interface CryptoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarCacheFase5(c: CacheFase5Entity)
+
+    // ----- Fase 6: historial de análisis IA -----
+    @Query("SELECT * FROM analisis_ia ORDER BY generadoEn DESC LIMIT 50")
+    suspend fun analisisIA(): List<AnalisisIAEntity>
+
+    @Insert
+    suspend fun insertarAnalisisIA(a: AnalisisIAEntity): Long
+
+    @Query("DELETE FROM analisis_ia WHERE id NOT IN " +
+        "(SELECT id FROM analisis_ia ORDER BY generadoEn DESC LIMIT 100)")
+    suspend fun podarAnalisisIA()
 }
 
 @Database(
@@ -361,9 +439,10 @@ interface CryptoDao {
         QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
         AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
         ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class,
-        AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class
+        AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class,
+        AnalisisIAEntity::class
     ],
-    version = 6, exportSchema = false
+    version = 7, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -470,11 +549,33 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `analisis_ia` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`assetId` TEXT NOT NULL, `simbolo` TEXT NOT NULL, " +
+                        "`nombre` TEXT NOT NULL, `precio` REAL NOT NULL, " +
+                        "`variacion24h` REAL NOT NULL, `sesgo` TEXT NOT NULL, " +
+                        "`puntuacion` INTEGER NOT NULL, " +
+                        "`confianza` INTEGER NOT NULL, `resumen` TEXT NOT NULL, " +
+                        "`evidencias` TEXT NOT NULL, `riesgos` TEXT NOT NULL, " +
+                        "`invalidacion` TEXT NOT NULL, " +
+                        "`escenarios` TEXT NOT NULL, `modoUsado` TEXT NOT NULL, " +
+                        "`proveedor` TEXT NOT NULL, `modelo` TEXT NOT NULL, " +
+                        "`generadoEn` INTEGER NOT NULL, `costeUsd` REAL, " +
+                        "`tokensEntrada` INTEGER NOT NULL, " +
+                        "`tokensSalida` INTEGER NOT NULL, `textoRemoto` TEXT)"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
-                MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6
+                MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6,
+                MIGRACION_6_7
             ).build().also { instancia = it }
         }
     }
@@ -516,7 +617,24 @@ data class Ajustes(
     /** Recordatorio opcional de eventos macro (fase 5). */
     val recordatorioMacro: Boolean = false,
     val recordatorioMacroHoras: Int = 24,
-    val macroAvisados: Set<String> = emptySet()
+    val macroAvisados: Set<String> = emptySet(),
+    /** Fase 6: modo IA elegido (LOCAL/ONLINE/NUBE/AUTOMATICO). */
+    val modoIA: String = "AUTOMATICO",
+    val proveedorIA: String = "OPENAI",
+    val modeloIA: String = "",
+    val endpointCompatible: String = "",
+    /** Servidor propio Casa/Rentado compatible con OpenAI (fase 6). */
+    val endpointNube: String = "",
+    val modeloNube: String = "",
+    /** Límite de gasto mensual IA en USD (0 = sin límite fijado). */
+    val limiteGastoIAUsd: Double = 5.0,
+    val gastoIAUsd: Double = 0.0,
+    val gastoIAMes: String = "",
+    val tokensIAEntradaMes: Int = 0,
+    val tokensIASalidaMes: Int = 0,
+    val avisoGastoIA: Boolean = true,
+    /** Destino exacto consentido para enviar el contexto (fase 6). */
+    val consentimientoIA: String = ""
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -553,6 +671,19 @@ class AjustesRepo(private val context: Context) {
     private val claveRecordatorioMacro = booleanPreferencesKey("recordatorio_macro")
     private val claveRecordatorioHoras = intPreferencesKey("recordatorio_macro_horas")
     private val claveMacroAvisados = stringSetPreferencesKey("macro_avisados")
+    private val claveModoIA = stringPreferencesKey("modo_ia")
+    private val claveProveedorIA = stringPreferencesKey("proveedor_ia")
+    private val claveModeloIA = stringPreferencesKey("modelo_ia")
+    private val claveEndpointCompatible = stringPreferencesKey("endpoint_compatible_ia")
+    private val claveEndpointNube = stringPreferencesKey("endpoint_nube_ia")
+    private val claveModeloNube = stringPreferencesKey("modelo_nube_ia")
+    private val claveLimiteGastoIA = doublePreferencesKey("limite_gasto_ia_usd")
+    private val claveGastoIA = doublePreferencesKey("gasto_ia_usd")
+    private val claveGastoIAMes = stringPreferencesKey("gasto_ia_mes")
+    private val claveTokensIAEntrada = intPreferencesKey("tokens_ia_entrada_mes")
+    private val claveTokensIASalida = intPreferencesKey("tokens_ia_salida_mes")
+    private val claveAvisoGastoIA = booleanPreferencesKey("aviso_gasto_ia")
+    private val claveConsentimientoIA = stringPreferencesKey("consentimiento_ia")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -578,7 +709,20 @@ class AjustesRepo(private val context: Context) {
             alertaAnomaliasUltimaEn = p[claveAlertaAnomaliasUltima] ?: 0L,
             recordatorioMacro = p[claveRecordatorioMacro] ?: false,
             recordatorioMacroHoras = p[claveRecordatorioHoras] ?: 24,
-            macroAvisados = p[claveMacroAvisados] ?: emptySet()
+            macroAvisados = p[claveMacroAvisados] ?: emptySet(),
+            modoIA = p[claveModoIA] ?: "AUTOMATICO",
+            proveedorIA = p[claveProveedorIA] ?: "OPENAI",
+            modeloIA = p[claveModeloIA] ?: "",
+            endpointCompatible = p[claveEndpointCompatible] ?: "",
+            endpointNube = p[claveEndpointNube] ?: "",
+            modeloNube = p[claveModeloNube] ?: "",
+            limiteGastoIAUsd = p[claveLimiteGastoIA] ?: 5.0,
+            gastoIAUsd = p[claveGastoIA] ?: 0.0,
+            gastoIAMes = p[claveGastoIAMes] ?: "",
+            tokensIAEntradaMes = p[claveTokensIAEntrada] ?: 0,
+            tokensIASalidaMes = p[claveTokensIASalida] ?: 0,
+            avisoGastoIA = p[claveAvisoGastoIA] ?: true,
+            consentimientoIA = p[claveConsentimientoIA] ?: ""
         )
     }
 
@@ -607,6 +751,19 @@ class AjustesRepo(private val context: Context) {
             p[claveRecordatorioMacro] = a.recordatorioMacro
             p[claveRecordatorioHoras] = a.recordatorioMacroHoras
             p[claveMacroAvisados] = a.macroAvisados
+            p[claveModoIA] = a.modoIA
+            p[claveProveedorIA] = a.proveedorIA
+            p[claveModeloIA] = a.modeloIA
+            p[claveEndpointCompatible] = a.endpointCompatible
+            p[claveEndpointNube] = a.endpointNube
+            p[claveModeloNube] = a.modeloNube
+            p[claveLimiteGastoIA] = a.limiteGastoIAUsd
+            p[claveGastoIA] = a.gastoIAUsd
+            p[claveGastoIAMes] = a.gastoIAMes
+            p[claveTokensIAEntrada] = a.tokensIAEntradaMes
+            p[claveTokensIASalida] = a.tokensIASalidaMes
+            p[claveAvisoGastoIA] = a.avisoGastoIA
+            p[claveConsentimientoIA] = a.consentimientoIA
         }
     }
 

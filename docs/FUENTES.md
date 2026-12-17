@@ -147,3 +147,17 @@ Descartadas en la fase 5, declaradas no disponibles en la app:
 | BLS (CPI/empleo) | HTTP 403 al acceso automático |
 | INEGI | HTTP 403 al acceso automático |
 | Flujo por billeteras (exchange inflow/outflow) y flujos ETF | Sin fuente gratuita verificada; no se estiman |
+
+## Añadidas en la fase 6 (IA híbrida, clave del usuario)
+
+Verificadas en la documentación oficial de cada proveedor el
+**2026-12-17**. Solo se llaman con la clave del propio usuario, cifrada
+en el dispositivo, tras vista previa exacta y consentimiento por
+destino. Precios USD por millón de tokens en esa fecha:
+
+| Proveedor | Endpoint | Modelo de partida | Entrada | Salida | Cuota |
+|---|---|---|---|---|---|
+| OpenAI | `api.openai.com/v1/chat/completions` | `gpt-6-luna` | 0,10 | 0,50 | Sin nivel gratuito de API; créditos prepagados |
+| Anthropic | `api.anthropic.com/v1/messages` | `claude-haiku-5-5` | 0,10 | 0,50 | Sin nivel gratuito; precio en prompts ≤100 000 tokens |
+| Google Gemini | `generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent` | `gemini-3.8-flash` | 0,75 | 3,75 | Nivel gratuito con límites; sube a 1,50/7,50 el 2027-01-01 |
+| Compatible / Nube Casa-Rentado | el del usuario | el del usuario | desconocido | desconocido | Coste declarado desconocido, no se inventa |

@@ -254,7 +254,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(
                     Icons.Filled.Shield,
-                    if (servidor != null) Verde else Ambar, 54.dp
+                    if (servidor != null) Verde else Ambar, 54
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -279,7 +279,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
                 }
                 AnilloPuntuacion(
                     if (servidor != null) 100 else 0,
-                    if (servidor != null) Verde else Ambar, 58.dp
+                    if (servidor != null) Verde else Ambar, 58
                 )
             }
             Spacer(Modifier.height(10.dp))
@@ -505,7 +505,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(
                     Icons.Filled.Dns,
-                    if (t.ok) Verde else Rojo, 44.dp
+                    if (t.ok) Verde else Rojo, 44
                 )
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
@@ -699,7 +699,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(
                     Icons.Filled.NotificationsActive,
-                    if (state.fcmTokenRegistrado) Verde else Ambar, 54.dp
+                    if (state.fcmTokenRegistrado) Verde else Ambar, 54
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {

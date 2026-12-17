@@ -67,7 +67,7 @@ import java.util.Locale
 
 fun colorNivel(nivel: NivelAlerta): Color = when (nivel) {
     NivelAlerta.CRITICO -> Rojo
-    NivelAlerta.ALTO -> Color(0xFFFB923C)
+    NivelAlerta.ALTO -> MotorDiseno.naranjaAlto
     NivelAlerta.MODERADO -> Ambar
     NivelAlerta.BAJO -> Cian
     NivelAlerta.INFORMATIVO -> TextoSuave
@@ -206,7 +206,7 @@ fun PantallaAlertas(
                     Triple(NivelAlerta.INFORMATIVO, Cian, "Solo información"),
                     Triple(NivelAlerta.BAJO, Verde, "Movimiento leve"),
                     Triple(NivelAlerta.MODERADO, Ambar, "Vigilar el activo"),
-                    Triple(NivelAlerta.ALTO, Color(0xFFF18715), "Señal relevante"),
+                    Triple(NivelAlerta.ALTO, MotorDiseno.ambar, "Señal relevante"),
                     Triple(NivelAlerta.CRITICO, Rojo, "Acción inmediata")
                 ).forEach { (nivel, color, detalle) ->
                     Row(
@@ -716,7 +716,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 BarraComponente("Amplitud en relacionados", desglose.amplitud, 20.0, Ambar)
                 Spacer(Modifier.height(10.dp))
-                BarraComponente("Frescura del dato", desglose.frescura, 15.0, Color(0xFFA78BFA))
+                BarraComponente("Frescura del dato", desglose.frescura, 15.0, MotorDiseno.violeta)
                 Spacer(Modifier.height(12.dp))
                 Text("EVIDENCIAS", color = TextoSuave, fontSize = 12.sp,
                     fontWeight = FontWeight.Bold)

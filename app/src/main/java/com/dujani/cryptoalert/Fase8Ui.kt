@@ -501,7 +501,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                             Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                                 .background(
                                     if (activo) Cian.copy(alpha = 0.22f)
-                                    else Color.Transparent
+                                    else MotorDiseno.transparente
                                 )
                                 .border(1.dp, if (activo) Cian else Borde,
                                     RoundedCornerShape(12.dp))

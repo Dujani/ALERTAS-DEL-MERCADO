@@ -267,7 +267,7 @@ fun VelocimetroMiedoCodicia(
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
-                    Color(0xFFF18715), 252f, 36f, false, esquina, arco,
+                    MotorDiseno.ambar, 252f, 36f, false, esquina, arco,
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
@@ -275,7 +275,7 @@ fun VelocimetroMiedoCodicia(
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
-                    Color(0xFF29E77E), 306f, 27f, false, esquina, arco,
+                    MotorDiseno.verde, 306f, 27f, false, esquina, arco,
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
@@ -321,9 +321,9 @@ fun VelocimetroMiedoCodicia(
                     "${indice.valor}",
                     color = when {
                         indice.valor < 25 -> Rojo
-                        indice.valor < 45 -> Color(0xFFF18715)
+                        indice.valor < 45 -> MotorDiseno.ambar
                         indice.valor <= 55 -> Ambar
-                        indice.valor < 75 -> Color(0xFF29E77E)
+                        indice.valor < 75 -> MotorDiseno.verde
                         else -> Verde
                     },
                     fontSize = 52.sp, fontWeight = FontWeight.Bold

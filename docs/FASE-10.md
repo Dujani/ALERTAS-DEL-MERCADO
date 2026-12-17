@@ -59,3 +59,23 @@ de versión en esta fase: los datos se conservan al actualizar encima.
 - SSIM/PSNR comparan contra imágenes con datos de ejemplo: miden
   parecido de diseño, no perfección, y bajarán por datos reales,
   textos de estado y diferencias de densidad del emulador.
+
+## Motor de diseño único (añadido)
+- `MotorDiseno.kt`: fondo, tarjetas, botones, iconos, navegación, diálogos
+  y flotante leen los mismos tokens (paleta HEX medida, geometría,
+  material cristal, glow y sombras). Ningún `Color(0x…)` suelto fuera
+  del motor; las constantes antiguas son alias del motor.
+- Estados completos normal/presionado/seleccionado/desactivado con el
+  material de la imagen (`materialEstado`, `BotonMotor`, `ChipMotor`).
+- Vista previa fiel en Consolidación → Diseño, construida con los
+  componentes reales del motor (no una imagen), más `@Preview`.
+- Adaptación sin deformar por ancho y escala de letra
+  (`factorAdaptacion`, alto mínimo que crece con la letra, texto con
+  máximo de líneas y elipsis: sin encimar ni recortar).
+- Manifiesto por diseño en `docs/MANIFIESTO-DISENO.md`, generado por
+  `tools/manifiesto_diseno.py` midiendo las 40 imágenes: HEX
+  dominantes, geometría, glow, sombras, neón y material.
+- Validación en bucle: trabajo `visual` en CI captura en emulador,
+  compara SSIM/PSNR/diferencia por regiones contra las referencias y
+  publica informe; las diferencias restantes se reportan, sin afirmar
+  clon perfecto. La captura de Dujani en su RedMagic es la prueba final.

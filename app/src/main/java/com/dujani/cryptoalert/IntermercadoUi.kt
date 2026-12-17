@@ -60,11 +60,11 @@ import kotlin.math.sin
 
 private fun colorCoef(v: Double): Color = when {
     v >= 0.7 -> Verde
-    v >= 0.4 -> Color(0xFF2DD4BF)
+    v >= 0.4 -> MotorDiseno.turquesa
     v >= 0.2 -> Cian
     v > -0.2 -> TextoSuave
     v > -0.4 -> Ambar
-    v > -0.7 -> Color(0xFFFB923C)
+    v > -0.7 -> MotorDiseno.naranjaAlto
     else -> Rojo
 }
 
@@ -249,7 +249,7 @@ fun PantallaIntermercado(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (aristaSel == arista) Tarjeta2 else Color.Transparent
+                                if (aristaSel == arista) Tarjeta2 else MotorDiseno.transparente
                             )
                             .clickable { aristaSel = arista; nodoSel = null }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
@@ -551,7 +551,7 @@ fun PantallaIntermercado(
                     Row(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (elegido) Tarjeta2 else Color.Transparent)
+                            .background(if (elegido) Tarjeta2 else MotorDiseno.transparente)
                             .clickable { expedienteSel = exp.id }
                             .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -775,7 +775,7 @@ private fun GrafoCanvas(
                 drawContext.canvas.nativeCanvas.drawText(
                     etiquetas[id] ?: id, pos.x, pos.y - radioNodoPx - 6f,
                     android.graphics.Paint().apply {
-                        color = android.graphics.Color.rgb(230, 242, 255)
+                        color = android.graphics.Color.rgb(230, 242, 255) /* MotorDiseno.textoMapa */
                         textSize = textoPx
                         textAlign = android.graphics.Paint.Align.CENTER
                         isFakeBoldText = elegido
@@ -825,7 +825,7 @@ private fun MatrizCorrelaciones(
                                     par?.let {
                                         colorCoef(it.coeficiente)
                                             .copy(alpha = 0.16f + 0.5f * abs(it.coeficiente).toFloat())
-                                    } ?: Color.Transparent
+                                    } ?: MotorDiseno.transparente
                                 )
                                 .border(1.dp, Borde, RoundedCornerShape(6.dp))
                                 .clickable(enabled = par != null) {

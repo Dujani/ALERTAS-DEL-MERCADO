@@ -122,16 +122,16 @@ import kotlin.math.sin
 // bajada/miedo y ámbar para avisos. Nada de colores inventados.
 // Diccionario cromático central medido de píxeles de las 53 imágenes
 // aprobadas (inventario y método en docs/CLONACION-DISENO.md).
-val Fondo = Color(0xFF000511)
-val Tarjeta = Color(0xFF081828)
-val Tarjeta2 = Color(0xFF082838)
-val Borde = Color(0xFF083848)
-val Cian = Color(0xFF01BED7)
-val Verde = Color(0xFF29E77E)
-val Rojo = Color(0xFFD33B37)
-val Ambar = Color(0xFFF18715)
-val Texto = Color(0xFFF8F8F8)
-val TextoSuave = Color(0xFF788898)
+val Fondo = MotorDiseno.fondo
+val Tarjeta = MotorDiseno.tarjeta
+val Tarjeta2 = MotorDiseno.tarjeta2
+val Borde = MotorDiseno.borde
+val Cian = MotorDiseno.cian
+val Verde = MotorDiseno.verde
+val Rojo = MotorDiseno.rojo
+val Ambar = MotorDiseno.ambar
+val Texto = MotorDiseno.texto
+val TextoSuave = MotorDiseno.textoSuave
 
 enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String, val subtitulo: String = "Inteligencia de mercado") {
     INICIO("Inicio", Icons.Filled.Home, 1, "Centro de control con termómetro de mercado y activos clave."),
@@ -1648,7 +1648,7 @@ fun App(
                 Modifier.fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF04101E), Fondo.copy(alpha = 0.92f))
+                            listOf(MotorDiseno.cristalProfundo, Fondo.copy(alpha = 0.92f))
                         )
                     )
                     .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -1705,7 +1705,7 @@ fun App(
                 Modifier.fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF081828), Color(0xFF030B16))
+                            listOf(MotorDiseno.tarjeta, MotorDiseno.navegacion)
                         )
                     )
                     .border(1.dp, gradienteBordeNeon(), RoundedCornerShape(0.dp))
@@ -1744,7 +1744,7 @@ fun App(
                                         ) {
                                             Text(
                                                 "${state.alertas.size.coerceAtMost(9)}",
-                                                color = Color.White, fontSize = 9.sp,
+                                                color = MotorDiseno.blanco, fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -1886,8 +1886,8 @@ fun Tarjeta(
                 .background(
                     Brush.horizontalGradient(
                         listOf(
-                            Color.Transparent, Cian.copy(alpha = 0.85f),
-                            Verde.copy(alpha = 0.65f), Color.Transparent
+                            MotorDiseno.transparente, Cian.copy(alpha = 0.85f),
+                            Verde.copy(alpha = 0.65f), MotorDiseno.transparente
                         )
                     )
                 )

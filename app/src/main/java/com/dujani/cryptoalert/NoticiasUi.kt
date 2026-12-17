@@ -301,9 +301,9 @@ private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
 fun colorActor(actor: TipoActor): Color = when (actor) {
     TipoActor.PRESIDENTE_GOBIERNO -> Cian
     TipoActor.BANCO_CENTRAL -> Ambar
-    TipoActor.CEO_EMPRESARIO -> Color(0xFFB388FF)
+    TipoActor.CEO_EMPRESARIO -> MotorDiseno.moradoActor
     TipoActor.EMPRESA -> Verde
-    TipoActor.REGULADOR -> Color(0xFFFF8A65)
+    TipoActor.REGULADOR -> MotorDiseno.coralActor
     TipoActor.ANALISTA -> TextoSuave
     TipoActor.RUMOR -> Rojo
     TipoActor.MEDIO -> TextoSuave

@@ -147,7 +147,7 @@ private fun Chip10(texto: String, elegido: Boolean, alTocar: () -> Unit) {
 fun PantallaConsolidacion(state: UiState) {
     val ctx = LocalContext.current
     var pestana by remember { mutableStateOf("Consolidación") }
-    val pestanas = listOf("Consolidación", "Seguridad y rendimiento", "Manual", "Actualización")
+    val pestanas = listOf("Consolidación", "Seguridad y rendimiento", "Manual", "Actualización", "Diseño")
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Spacer(Modifier.height(8.dp))
         Row(
@@ -159,6 +159,7 @@ fun PantallaConsolidacion(state: UiState) {
             "Seguridad y rendimiento" -> PestanaSeguridad(state)
             "Manual" -> PestanaManual()
             "Actualización" -> PestanaActualizacion()
+            "Diseño" -> VistaPreviaDiseno()
             else -> PestanaConsolidacion(state)
         }
     }
@@ -259,7 +260,7 @@ private fun PestanaConsolidacion(state: UiState) {
                     .padding(vertical = 15.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("SISTEMA LISTO PARA PRODUCCIÓN", color = Color(0xFF001018),
+                Text("SISTEMA LISTO PARA PRODUCCIÓN", color = MotorDiseno.textoSobreNeon,
                     fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
             }
             Text(
@@ -598,8 +599,8 @@ private fun PestanaActualizacion() {
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Download, null, tint = Color(0xFF001018))
-                        Text("  ACTUALIZAR AHORA", color = Color(0xFF001018),
+                        Icon(Icons.Filled.Download, null, tint = MotorDiseno.textoSobreNeon)
+                        Text("  ACTUALIZAR AHORA", color = MotorDiseno.textoSobreNeon,
                             fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                     }
                 }

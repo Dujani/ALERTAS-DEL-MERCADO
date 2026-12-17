@@ -32,8 +32,8 @@ import kotlin.math.sin
 // Solo anima con la app en primer plano (RESUMED): en segundo plano
 // no gasta batería.
 
-private val VerdeRadar = Color(0xFF29E77E)
-private val RojoRadar = Color(0xFFFF2D41)
+private val VerdeRadar = MotorDiseno.verde
+private val RojoRadar = MotorDiseno.rojoRadar
 
 @Composable
 fun IconoAnimadoRadar(tamano: Int = 54) {

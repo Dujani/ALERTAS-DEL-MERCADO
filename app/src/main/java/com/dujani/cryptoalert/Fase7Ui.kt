@@ -91,10 +91,10 @@ private fun InterruptorClon(activo: Boolean, alCambiar: (Boolean) -> Unit) {
     Switch(
         checked = activo, onCheckedChange = alCambiar,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = Color.White,
+            checkedThumbColor = MotorDiseno.blanco,
             checkedTrackColor = Verde,
             uncheckedThumbColor = TextoSuave,
-            uncheckedTrackColor = Color(0xFF10283C),
+            uncheckedTrackColor = MotorDiseno.pistaApagada,
             uncheckedBorderColor = Borde
         )
     )
@@ -142,8 +142,8 @@ private fun CampoClon(
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Texto, unfocusedTextColor = Texto,
             focusedBorderColor = Cian, unfocusedBorderColor = Borde,
-            focusedContainerColor = Color(0x66081828),
-            unfocusedContainerColor = Color(0x66081828),
+            focusedContainerColor = MotorDiseno.campoTranslucido,
+            unfocusedContainerColor = MotorDiseno.campoTranslucido,
             cursorColor = Verde
         ),
         modifier = Modifier.fillMaxWidth()
@@ -190,7 +190,7 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
                         Modifier.clip(RoundedCornerShape(50))
                             .background(
                                 if (sel) Verde.copy(alpha = 0.20f)
-                                else Color(0xAA081828)
+                                else MotorDiseno.tarjetaTranslucida
                             )
                             .border(
                                 1.2.dp,
@@ -546,7 +546,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .background(
                             if (sel) Verde.copy(alpha = 0.18f)
-                            else Color(0xAA081828)
+                            else MotorDiseno.tarjetaTranslucida
                         )
                         .border(
                             1.2.dp, if (sel) Verde else Borde,
@@ -643,7 +643,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
         val urlDestino = url.trim()
         AlertDialog(
             onDismissRequest = { mostrarPrevia = false },
-            containerColor = Color(0xFF081828),
+            containerColor = MotorDiseno.tarjeta,
             title = {
                 Text("Vista previa de sincronización", color = Texto,
                     fontWeight = FontWeight.Bold)
@@ -773,7 +773,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                         Modifier.clip(RoundedCornerShape(50))
                             .background(
                                 if (sel) Cian.copy(alpha = 0.22f)
-                                else Color(0xAA081828)
+                                else MotorDiseno.tarjetaTranslucida
                             )
                             .border(
                                 1.dp, if (sel) Cian else Borde,
@@ -839,7 +839,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xCC0A2036))
+                    .background(MotorDiseno.flotante)
                     .border(1.dp, Borde, RoundedCornerShape(16.dp))
                     .padding(13.dp),
                 verticalAlignment = Alignment.CenterVertically

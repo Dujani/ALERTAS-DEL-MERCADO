@@ -52,15 +52,15 @@ import kotlin.math.sin
 /** Gradiente cristal de tarjeta, medido de la paleta de CLONACION-DISENO. */
 fun gradienteCristal(): Brush = Brush.linearGradient(
     listOf(
-        Color(0xFF0A2438), Color(0xFF081828),
-        Color(0xFF061423), Color(0xFF082838)
+        MotorDiseno.cristalClaro, MotorDiseno.tarjeta,
+        MotorDiseno.cristalOscuro, MotorDiseno.tarjeta2
     )
 )
 
 fun gradienteBordeNeon(): Brush = Brush.linearGradient(
     listOf(
-        Cian.copy(alpha = 0.95f), Color(0xFF0E5A74),
-        Verde.copy(alpha = 0.75f), Color(0xFF083848),
+        Cian.copy(alpha = 0.95f), MotorDiseno.bordeNeonMedio,
+        Verde.copy(alpha = 0.75f), MotorDiseno.borde,
         Cian.copy(alpha = 0.55f)
     )
 )
@@ -74,7 +74,7 @@ fun Modifier.glowCristal(radio: Int = 18): Modifier = this
     )
     .shadow(
         elevation = 4.dp, shape = RoundedCornerShape(radio.dp),
-        ambientColor = Color.Black, spotColor = Cian.copy(alpha = 0.35f)
+        ambientColor = MotorDiseno.negro, spotColor = Cian.copy(alpha = 0.35f)
     )
 
 /** Fondo profundo: degradado, resplandores, hexágonos grandes y rejilla. */
@@ -83,13 +83,13 @@ fun FondoProfundoClon(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.verticalGradient(
-                listOf(Color(0xFF000916), Color(0xFF000511), Color(0xFF00030E))
+                listOf(MotorDiseno.fondoAlto, MotorDiseno.fondo, MotorDiseno.fondoBajo)
             )
         )
         // Resplandor ambiental cian arriba-derecha y verde abajo-izquierda.
         drawCircle(
             Brush.radialGradient(
-                listOf(Cian.copy(alpha = 0.22f), Color.Transparent),
+                listOf(Cian.copy(alpha = 0.22f), MotorDiseno.transparente),
                 center = Offset(size.width * 0.88f, size.height * 0.04f),
                 radius = size.width * 0.85f
             ),
@@ -98,7 +98,7 @@ fun FondoProfundoClon(modifier: Modifier = Modifier) {
         )
         drawCircle(
             Brush.radialGradient(
-                listOf(Verde.copy(alpha = 0.16f), Color.Transparent),
+                listOf(Verde.copy(alpha = 0.16f), MotorDiseno.transparente),
                 center = Offset(size.width * 0.05f, size.height * 0.96f),
                 radius = size.width * 0.9f
             ),
@@ -107,7 +107,7 @@ fun FondoProfundoClon(modifier: Modifier = Modifier) {
         )
         drawCircle(
             Brush.radialGradient(
-                listOf(Color(0xFF123A8A).copy(alpha = 0.18f), Color.Transparent),
+                listOf(MotorDiseno.azulResplandor.copy(alpha = 0.18f), MotorDiseno.transparente),
                 center = Offset(size.width * 0.15f, size.height * 0.35f),
                 radius = size.width * 0.65f
             ),
@@ -186,7 +186,7 @@ fun IconoHexagonoDetalle(
             // Glow exterior.
             drawCircle(
                 Brush.radialGradient(
-                    listOf(color.copy(alpha = 0.35f), Color.Transparent),
+                    listOf(color.copy(alpha = 0.35f), MotorDiseno.transparente),
                     center = centro, radius = size.minDimension / 2
                 ),
                 radius = size.minDimension / 2, center = centro
@@ -206,7 +206,7 @@ fun IconoHexagonoDetalle(
             drawPath(
                 hex(r),
                 Brush.linearGradient(
-                    listOf(Color(0xFF0C2E44), Color(0xFF061423))
+                    listOf(MotorDiseno.cristalMedio, MotorDiseno.cristalOscuro)
                 )
             )
             drawPath(hex(r), color.copy(alpha = 0.35f), style = Stroke(7f))
@@ -251,8 +251,8 @@ fun EncabezadoReferencia(
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0xFF0A2A42), Color(0xFF06182A),
-                        Color(0xFF04101E)
+                        MotorDiseno.cristalIcono, MotorDiseno.cristalIcono2,
+                        MotorDiseno.cristalProfundo
                     )
                 )
             )
@@ -366,7 +366,7 @@ fun BotonNeon(
             .clip(RoundedCornerShape(16.dp))
             .background(Brush.linearGradient(listOf(colorA, colorB)))
             .border(
-                1.dp, Color.White.copy(alpha = 0.35f),
+                1.dp, MotorDiseno.blanco.copy(alpha = 0.35f),
                 RoundedCornerShape(16.dp)
             )
             .clickable { alTocar() }
@@ -400,17 +400,17 @@ fun BotonCristal(
 
 /** Color de marca aproximado por activo para el icono circular. */
 fun colorActivo(simbolo: String): Color = when (simbolo.uppercase()) {
-    "BTC" -> Color(0xFFF7931A)
-    "ETH" -> Color(0xFF627EEA)
-    "XRP" -> Color(0xFF25A4E8)
-    "XLM" -> Color(0xFF7D7DFF)
-    "HBAR" -> Color(0xFF00B9A3)
-    "SOL" -> Color(0xFF9945FF)
-    "ORO", "XAU" -> Color(0xFFF5C542)
-    "PLATA", "XAG" -> Color(0xFFC0C8D8)
-    "WTI", "PETROLEO" -> Color(0xFF8A6D3B)
-    "NASDAQ", "S&P 500", "NVDA" -> Color(0xFF76B900)
-    "USD", "USD/MXN" -> Color(0xFF29E77E)
+    "BTC" -> MotorDiseno.activoBtc
+    "ETH" -> MotorDiseno.activoEth
+    "XRP" -> MotorDiseno.activoXrp
+    "XLM" -> MotorDiseno.activoXlm
+    "HBAR" -> MotorDiseno.activoHbar
+    "SOL" -> MotorDiseno.activoSol
+    "ORO", "XAU" -> MotorDiseno.activoOro
+    "PLATA", "XAG" -> MotorDiseno.activoPlata
+    "WTI", "PETROLEO" -> MotorDiseno.activoPetroleo
+    "NASDAQ", "S&P 500", "NVDA" -> MotorDiseno.activoIndice
+    "USD", "USD/MXN" -> MotorDiseno.verde
     else -> Cian
 }
 
@@ -430,7 +430,7 @@ fun IconoActivoCircular(simbolo: String, tamano: Int = 46) {
                     listOf(
                         color.copy(alpha = 0.95f),
                         color.copy(alpha = 0.55f),
-                        Color(0xFF061423)
+                        MotorDiseno.cristalOscuro
                     )
                 )
             )
@@ -446,7 +446,7 @@ fun IconoActivoCircular(simbolo: String, tamano: Int = 46) {
                 "PLATA", "XAG" -> "Ag"
                 else -> simbolo.take(2).uppercase()
             },
-            color = Color.White, fontWeight = FontWeight.ExtraBold,
+            color = MotorDiseno.blanco, fontWeight = FontWeight.ExtraBold,
             fontSize = if (tamano >= 46) 17.sp else 13.sp
         )
     }
@@ -495,7 +495,7 @@ fun AnilloPuntuacion(puntuacion: Int, color: Color, tamano: Int = 68) {
 fun BarraNeon(fraccion: Float, color: Color = Verde, alto: Int = 9) {
     Box(
         Modifier.fillMaxWidth().height(alto.dp)
-            .clip(RoundedCornerShape(50)).background(Color(0xFF0A1E30))
+            .clip(RoundedCornerShape(50)).background(MotorDiseno.pistaBarra)
             .border(0.7.dp, Borde, RoundedCornerShape(50))
     ) {
         Box(
@@ -517,7 +517,7 @@ fun EstadisticaReferencia(
 ) {
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF06182A).copy(alpha = 0.72f))
+            .background(MotorDiseno.cristalIcono2.copy(alpha = 0.72f))
             .border(0.8.dp, Borde, RoundedCornerShape(14.dp))
             .padding(vertical = 9.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -535,7 +535,7 @@ fun FondoSeleccionHexagonal(color: Color = Cian) {
         val centro = Offset(size.width / 2, size.height / 2)
         drawCircle(
             Brush.radialGradient(
-                listOf(color.copy(alpha = 0.38f), Color.Transparent),
+                listOf(color.copy(alpha = 0.38f), MotorDiseno.transparente),
                 center = centro, radius = size.minDimension * 0.72f
             ),
             radius = size.minDimension * 0.72f, center = centro

@@ -366,7 +366,7 @@ fun VelocimetroMiedoCodicia(
 /** Barrido de radar animado suave; quieto si el sistema reduce movimiento. */
 @Composable
 fun anguloBarridoRadar(): Float {
-    if (!animacionesPermitidas()) return -70f
+    if (!animacionesPermitidas() || ModoCaptura.activo) return -70f
     val transicion = rememberInfiniteTransition(label = "radar")
     val angulo by transicion.animateFloat(
         initialValue = 0f, targetValue = 360f,

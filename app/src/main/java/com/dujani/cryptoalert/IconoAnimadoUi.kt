@@ -42,7 +42,7 @@ fun IconoAnimadoRadar(tamano: Int = 54) {
     var angulo by remember { mutableFloatStateOf(-90f) } // empieza arriba
 
     LaunchedEffect(estado) {
-        if (estado != Lifecycle.State.RESUMED) return@LaunchedEffect
+        if (estado != Lifecycle.State.RESUMED || ModoCaptura.activo) return@LaunchedEffect
         var anterior = withFrameMillis { it }
         while (true) {
             val ahora = withFrameMillis { it }

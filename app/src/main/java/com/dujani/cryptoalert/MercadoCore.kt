@@ -135,7 +135,7 @@ fun parseCoinGeckoPrecios(
 /** Velas desde la serie de precios de CoinGecko (agrupando puntos reales). */
 fun velasDesdePrecios(puntos: List<PuntoGrafico>, maxVelas: Int = 90): List<Vela> {
     if (puntos.size < 2) return emptyList()
-    val porVela = maxOf(1, puntos.size / maxVelas)
+    val porVela = maxOf(1, (puntos.size + maxVelas - 1) / maxVelas)
     return puntos.chunked(porVela).map { tramo ->
         Vela(
             tiempoEn = tramo.first().tiempoEn,

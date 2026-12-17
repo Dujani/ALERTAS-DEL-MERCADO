@@ -665,3 +665,89 @@ object MotorBallenas {
         } catch (_: SecurityException) { }
     }
 }
+
+// ---------- Fase 5: alerta de anomalías y recordatorio macro ----------
+// Ambas opcionales y apagadas por defecto; enfriamiento en Ajustes.
+
+object MotorFase5 {
+    private fun canal(context: Context, id: String, nombre: String, desc: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager?.getNotificationChannel(id) == null) {
+                manager?.createNotificationChannel(
+                    NotificationChannel(
+                        id, nombre, NotificationManager.IMPORTANCE_DEFAULT
+                    ).apply { description = desc }
+                )
+            }
+        }
+    }
+
+    private fun pendiente(context: Context, seccion: Seccion, codigo: Int) =
+        PendingIntent.getActivity(
+            context, codigo,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_SECCION, seccion.name)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    fun notificarAnomalia(context: Context, a: Anomalia) {
+        if (!Notificaciones.permisoConcedido(context)) return
+        canal(
+            context, "anomalias", "Anomalías",
+            "Movimientos inusuales detectados por Crypto Alert AI"
+        )
+        val z = a.zRendimiento?.let {
+            String.format(Locale.US, "%+.2f", it)
+        } ?: "—"
+        val notificacion = NotificationCompat.Builder(context, "anomalias")
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle("${a.simbolo} · Anomalía Z $z")
+            .setContentText(
+                "${formatoVariacion(a.variacion24h)} en 24 h" +
+                    if (a.sinNoticia) " · sin noticia localizada" else ""
+            )
+            .setStyle(NotificationCompat.BigTextStyle().bigText(a.explicacion))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendiente(context, Seccion.RIESGOS, 77_501))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(77_501, notificacion)
+        } catch (_: SecurityException) { }
+    }
+
+    fun notificarEventoMacro(context: Context, e: EventoMacro) {
+        if (!Notificaciones.permisoConcedido(context)) return
+        canal(
+            context, "calendario_macro", "Calendario macro",
+            "Recordatorios de eventos macroeconómicos oficiales"
+        )
+        val cuando = SimpleDateFormat(
+            "EEE d MMM · HH:mm", Locale("es", "MX")
+        ).apply {
+            timeZone = java.util.TimeZone.getTimeZone("America/Mexico_City")
+        }.format(Date(e.instanteEn))
+        val notificacion = NotificationCompat.Builder(context, "calendario_macro")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("${e.organismo} · ${e.titulo}")
+            .setContentText("$cuando hora de México · impacto ${e.impacto.etiqueta}")
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    "${e.detalle}\n$cuando hora de México " +
+                        "(${cuentaAtras(e.instanteEn, System.currentTimeMillis())}).\n" +
+                        "Fuente: ${e.fuente}"
+                )
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendiente(context, Seccion.CALENDARIO, 77_502))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(77_502, notificacion)
+        } catch (_: SecurityException) { }
+    }
+}

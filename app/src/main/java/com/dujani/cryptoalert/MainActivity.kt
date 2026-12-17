@@ -134,12 +134,12 @@ enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, va
     NOTICIAS("Noticias", Icons.Filled.Newspaper, 3, "Expedientes por acontecimiento con contraste entre fuentes y estado de verificación."),
     ALERTAS("Alertas", Icons.Filled.Notifications, 2, "Reglas por precio, porcentaje y volumen, con puntuación explicable y notificaciones."),
     OPORTUNIDADES("Oportunidades", Icons.Filled.TrendingUp, 8, "Hipótesis con evidencias a favor y en contra, confianza e invalidación."),
-    RIESGOS("Riesgos", Icons.Filled.Shield, 5, "Mapa de calor, riesgos acumulados y contagio entre mercados."),
+    RIESGOS("Anomalías", Icons.Filled.Shield, 5, "Puntuación Z, volatilidad y movimiento sin noticia localizada en todo el mercado."),
     INTERMERCADO("Intermercado", Icons.Filled.Hub, 4, "Grafo de relaciones con evidencia y correlaciones calculadas con datos reales."),
     IA("Análisis IA", Icons.Filled.Psychology, 6, "Escenarios alcista, bajista y neutral con IA Local, Online, Nube o Automática."),
     MERCADOS("Mercados", Icons.Filled.BarChart, 1, "Tabla real de precios con buscador, filtros y mini gráficos."),
-    FLUJOS("Flujos de capital", Icons.Filled.SwapHoriz, 5, "Liquidez y flujo entre ETF, exchanges, stablecoins, oro y bonos donde haya dato público real."),
-    CALENDARIO("Calendario económico", Icons.Filled.CalendarMonth, 5, "Eventos macro con expectativa, dato publicado y reacción del mercado."),
+    FLUJOS("Flujos y liquidez", Icons.Filled.SwapHoriz, 5, "Liquidez del libro, stablecoins, interés abierto y ballenas con dato público real."),
+    CALENDARIO("Calendario macro", Icons.Filled.CalendarMonth, 5, "Eventos macro oficiales Fed, BCE y BEA con hora de México y cuenta atrás."),
     SIMULADOR("Simulador", Icons.Filled.Science, 8, "Impacto histórico simulado sin sesgos, comparando activos y escenarios."),
     HISTORIAL("Historial", Icons.Filled.History, 2, "Alertas pasadas con aciertos, falsos positivos y precisión medida."),
     INFORMES("Informes", Icons.Filled.Article, 8, "Informe diario, semanal y mensual exportable."),
@@ -168,7 +168,16 @@ data class UiState(
     val wsConectado: Boolean = false,
     val cargandoPrecios: Boolean = false,
     val cargandoNoticias: Boolean = false,
-    val cargandoSeries: Boolean = false
+    val cargandoSeries: Boolean = false,
+    // Fase 5
+    val anomalias: List<Anomalia> = emptyList(),
+    val anomaliasHistorial: List<AnomaliaEntity> = emptyList(),
+    val eventosMacro: List<EventoMacro> = emptyList(),
+    val calendarioEn: Long = 0L,
+    val cargandoCalendario: Boolean = false,
+    val flujos: Red.ResultadoFlujos? = null,
+    val flujosDesdeCache: Boolean = false,
+    val cargandoFlujos: Boolean = false
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -286,6 +295,28 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             dao.miedoCodicia()?.let { guardado ->
                 _state.update {
                     it.copy(miedoCodicia = guardado.aMiedoCodicia(), cargando = false)
+                }
+            }
+            val eventosEnt = dao.eventosMacro()
+            if (eventosEnt.isNotEmpty()) {
+                _state.update {
+                    it.copy(
+                        eventosMacro = eventosEnt.map { e -> e.aEvento() },
+                        calendarioEn = eventosEnt.maxOfOrNull { e ->
+                            e.guardadoEn
+                        } ?: 0L
+                    )
+                }
+            }
+            val historial = dao.anomaliasHistorial()
+            if (historial.isNotEmpty()) {
+                _state.update { it.copy(anomaliasHistorial = historial) }
+            }
+            dao.cacheFase5("flujos")?.let { cache ->
+                decodificarFlujos(cache.texto, cache.obtenidoEn)?.let { flujos ->
+                    _state.update {
+                        it.copy(flujos = flujos, flujosDesdeCache = true)
+                    }
                 }
             }
             val n = dao.news().map { it.aNews() }
@@ -417,6 +448,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
                         }
                         recargarAlertas()
+                        evaluarFase5()
                     } catch (_: Exception) { }
                 }
             } catch (e: Exception) {
@@ -454,6 +486,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             } + estadosSeries
                         )
                     }
+                    evaluarFase5()
                     launch(Dispatchers.Default) {
                         try {
                             val correlaciones = calcularCorrelaciones(
@@ -509,6 +542,176 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun preciosRapidos(defs: List<AssetDef>): Map<String, Quote> =
         Red.quotesSeguidos(defs, System.currentTimeMillis()).first
             .associateBy { it.assetId }
+
+    // ----- Fase 5: anomalías, flujos y calendario -----
+    private var evaluandoFase5 = false
+
+    /** Recalcula anomalías con lo ya descargado y revisa recordatorios. */
+    fun evaluarFase5() {
+        if (evaluandoFase5) return
+        evaluandoFase5 = true
+        viewModelScope.launch {
+            try {
+                val st = _state.value
+                if (st.series.isEmpty()) {
+                    // Series de caché o descarga en segundo plano sin
+                    // bloquear: la pantalla pinta lo guardado al instante.
+                    val cache = try {
+                        dao.series().map { it.aSerie() }
+                    } catch (_: Exception) { emptyList() }
+                    if (cache.isNotEmpty()) {
+                        _state.update { it.copy(series = cache) }
+                    } else {
+                        asegurarSeries()
+                    }
+                }
+                val ahora = System.currentTimeMillis()
+                val anomalias = withContext(Dispatchers.Default) {
+                    calcularAnomalias(
+                        _state.value.series, _state.value.quotes,
+                        _state.value.expedientes,
+                        _state.value.ajustes.umbralZAnomalia, ahora,
+                        ACTIVOS + _state.value.ajustes.seguidosExtraDefs()
+                    )
+                }
+                _state.update { it.copy(anomalias = anomalias) }
+                if (anomalias.isNotEmpty()) {
+                    val ultima = dao.anomaliasHistorial()
+                        .maxOfOrNull { it.detectadaEn } ?: 0L
+                    if (ahora - ultima > 3_600_000L) {
+                        dao.insertarAnomalias(anomalias.map { a ->
+                            AnomaliaEntity(
+                                assetId = a.assetId, simbolo = a.simbolo,
+                                zRendimiento = a.zRendimiento,
+                                variacion24h = a.variacion24h,
+                                precio = a.precio, sinNoticia = a.sinNoticia,
+                                explicacion = a.explicacion, detectadaEn = ahora
+                            )
+                        })
+                        dao.podarAnomalias()
+                        _state.update {
+                            it.copy(anomaliasHistorial = dao.anomaliasHistorial())
+                        }
+                    }
+                    val ajustes = _state.value.ajustes
+                    if (ajustes.alertaAnomalias &&
+                        ahora - ajustes.alertaAnomaliasUltimaEn > 6 * 3_600_000L
+                    ) {
+                        MotorFase5.notificarAnomalia(appRef, anomalias.first())
+                        guardarAjustes(
+                            ajustes.copy(alertaAnomaliasUltimaEn = ahora)
+                        )
+                    }
+                }
+                revisarRecordatoriosMacro()
+            } catch (_: Exception) { } finally {
+                evaluandoFase5 = false
+            }
+        }
+    }
+
+    private suspend fun revisarRecordatoriosMacro() {
+        val ajustes = _state.value.ajustes
+        if (!ajustes.recordatorioMacro) return
+        var eventos = _state.value.eventosMacro
+        if (eventos.isEmpty()) {
+            cargarCalendario()
+            eventos = _state.value.eventosMacro
+        }
+        val pendientes = eventosParaRecordar(
+            eventos, System.currentTimeMillis(),
+            ajustes.recordatorioMacroHoras, ajustes.macroAvisados
+        )
+        if (pendientes.isNotEmpty()) {
+            MotorFase5.notificarEventoMacro(appRef, pendientes.first())
+            guardarAjustes(
+                ajustes.copy(
+                    macroAvisados = (ajustes.macroAvisados +
+                        pendientes.map { it.id }).takeLast(50).toSet()
+                )
+            )
+        }
+    }
+
+    fun cargarFlujos(parKraken: String, etiquetaPar: String) {
+        if (_state.value.cargandoFlujos) return
+        _state.update { it.copy(cargandoFlujos = true) }
+        viewModelScope.launch {
+            try {
+                val resultado = Red.flujos(parKraken, etiquetaPar)
+                if (resultado.profundidad != null ||
+                    resultado.stablecoins != null
+                ) {
+                    _state.update { st ->
+                        st.copy(
+                            flujos = resultado, flujosDesdeCache = false,
+                            estados = st.estados.filter { e ->
+                                resultado.estados.none { it.nombre == e.nombre }
+                            } + resultado.estados
+                        )
+                    }
+                    try {
+                        dao.guardarCacheFase5(
+                            CacheFase5Entity(
+                                "flujos", codificarFlujos(resultado),
+                                resultado.obtenidoEn
+                            )
+                        )
+                    } catch (_: Exception) { }
+                } else {
+                    _state.update { st ->
+                        st.copy(
+                            estados = st.estados.filter { e ->
+                                resultado.estados.none { it.nombre == e.nombre }
+                            } + resultado.estados
+                        )
+                    }
+                }
+            } catch (_: Exception) { } finally {
+                _state.update { it.copy(cargandoFlujos = false) }
+            }
+        }
+    }
+
+    fun cargarCalendario() {
+        if (_state.value.cargandoCalendario) return
+        val guardado = _state.value.calendarioEn
+        if (_state.value.eventosMacro.isNotEmpty() &&
+            System.currentTimeMillis() - guardado < 12 * 3_600_000L
+        ) return
+        _state.update { it.copy(cargandoCalendario = true) }
+        viewModelScope.launch {
+            try {
+                val resultado = Red.calendarioMacro()
+                if (resultado.eventos.isNotEmpty()) {
+                    val ahora = System.currentTimeMillis()
+                    dao.guardarEventosMacro(
+                        resultado.eventos.map { EventoMacroEntity.de(it, ahora) }
+                    )
+                    _state.update { st ->
+                        st.copy(
+                            eventosMacro = dao.eventosMacro().map { it.aEvento() },
+                            calendarioEn = ahora,
+                            estados = st.estados.filter { e ->
+                                resultado.estados.none { it.nombre == e.nombre }
+                            } + resultado.estados
+                        )
+                    }
+                    revisarRecordatoriosMacro()
+                } else {
+                    _state.update { st ->
+                        st.copy(
+                            estados = st.estados.filter { e ->
+                                resultado.estados.none { it.nombre == e.nombre }
+                            } + resultado.estados
+                        )
+                    }
+                }
+            } catch (_: Exception) { } finally {
+                _state.update { it.copy(cargandoCalendario = false) }
+            }
+        }
+    }
 
     suspend fun cargarBallenas(
         precios: Map<String, Double>, umbralUsd: Double
@@ -710,7 +913,10 @@ fun App(
     var verMercadoCompleto by remember { mutableStateOf(false) }
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(seccion) {
-        if (seccion == Seccion.INTERMERCADO) vm.asegurarSeries()
+        if (seccion == Seccion.INTERMERCADO ||
+            seccion == Seccion.RIESGOS
+        ) vm.asegurarSeries()
+        if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
 
     Scaffold(
@@ -825,9 +1031,15 @@ fun App(
                 seccion == Seccion.RADAR -> PantallaRadar(
                     state, abrirBallenas = { verBallenas = true }
                 ) { activoSel = it }
-                seccion == Seccion.FLUJOS -> PantallaBallenas(
-                    state, vm, volver = { seccion = Seccion.INICIO }
+                seccion == Seccion.RIESGOS -> PantallaAnomalias(
+                    state, vm
                 ) { activoSel = it }
+                seccion == Seccion.FLUJOS -> PantallaFlujos(
+                    state, vm, abrirBallenas = { verBallenas = true }
+                )
+                seccion == Seccion.CALENDARIO -> PantallaCalendarioMacro(
+                    state, vm, abrirExpedientes = { seccion = Seccion.NOTICIAS }
+                )
                 seccion == Seccion.NOTICIAS ->
                     PantallaNoticias(
                         state, vm, expedientePedido ?: expedienteInicialId
@@ -1137,8 +1349,8 @@ fun PantallaInicio(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 4 (0.4.2): velas verdes/rojas en tiempo real y todo el mercado " +
-                    "sin preferencia. Toca cualquier activo para ver su gráfico. " +
+                "Fase 5 (0.5.0): anomalías, flujos/liquidez y calendario macro, " +
+                    "todo el mercado sin preferencia. Toca cualquier activo para ver su gráfico. " +
                     "Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
@@ -1714,9 +1926,9 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.4.2-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.5.0-fase5", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Fase 4 de 10 (0.4.2): miedo/codicia, velas en tiempo real, " +
+                    "Fase 5 de 10 (0.5.0): anomalías, flujos/liquidez, calendario macro, " +
                         "ballenas, declaraciones y todo el mercado sin preferencia. " +
                         "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
                     color = TextoSuave, fontSize = 12.sp

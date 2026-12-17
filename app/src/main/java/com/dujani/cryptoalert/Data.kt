@@ -207,6 +207,41 @@ data class SerieEntity(
     }
 }
 
+@Entity(tableName = "anomalias_historial")
+data class AnomaliaEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val assetId: String, val simbolo: String, val zRendimiento: Double?,
+    val variacion24h: Double, val precio: Double, val sinNoticia: Boolean,
+    val explicacion: String, val detectadaEn: Long
+)
+
+@Entity(tableName = "eventos_macro")
+data class EventoMacroEntity(
+    @PrimaryKey val id: String, val organismo: String, val titulo: String,
+    val detalle: String, val instanteEn: Long, val zonaOrigen: String,
+    val impacto: String, val enlace: String, val fuente: String,
+    val guardadoEn: Long
+) {
+    fun aEvento() = EventoMacro(
+        id, organismo, titulo, detalle, instanteEn, zonaOrigen,
+        ImpactoMacro.entries.firstOrNull { it.name == impacto }
+            ?: ImpactoMacro.MEDIO,
+        enlace, fuente
+    )
+    companion object {
+        fun de(e: EventoMacro, ahoraMs: Long) = EventoMacroEntity(
+            e.id, e.organismo, e.titulo, e.detalle, e.instanteEn,
+            e.zonaOrigen, e.impacto.name, e.enlace, e.fuente, ahoraMs
+        )
+    }
+}
+
+/** Caché genérica de la fase 5 (flujos) para pintar al instante. */
+@Entity(tableName = "cache_fase5")
+data class CacheFase5Entity(
+    @PrimaryKey val clave: String, val texto: String, val obtenidoEn: Long
+)
+
 @Dao
 interface CryptoDao {
     @Query("SELECT * FROM quotes")
@@ -296,15 +331,39 @@ interface CryptoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarMiedoCodicia(m: MiedoCodiciaEntity)
+
+    // ----- Fase 5: anomalías, calendario macro y caché de flujos -----
+    @Query("SELECT * FROM anomalias_historial ORDER BY detectadaEn DESC LIMIT 100")
+    suspend fun anomaliasHistorial(): List<AnomaliaEntity>
+
+    @Insert
+    suspend fun insertarAnomalias(a: List<AnomaliaEntity>)
+
+    @Query("DELETE FROM anomalias_historial WHERE id NOT IN " +
+        "(SELECT id FROM anomalias_historial ORDER BY detectadaEn DESC LIMIT 300)")
+    suspend fun podarAnomalias()
+
+    @Query("SELECT * FROM eventos_macro ORDER BY instanteEn ASC")
+    suspend fun eventosMacro(): List<EventoMacroEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarEventosMacro(e: List<EventoMacroEntity>)
+
+    @Query("SELECT * FROM cache_fase5 WHERE clave = :clave")
+    suspend fun cacheFase5(clave: String): CacheFase5Entity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarCacheFase5(c: CacheFase5Entity)
 }
 
 @Database(
     entities = [
         QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
         AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
-        ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class
+        ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class,
+        AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class
     ],
-    version = 5, exportSchema = false
+    version = 6, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -384,11 +443,38 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `anomalias_historial` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`assetId` TEXT NOT NULL, `simbolo` TEXT NOT NULL, " +
+                        "`zRendimiento` REAL, `variacion24h` REAL NOT NULL, " +
+                        "`precio` REAL NOT NULL, `sinNoticia` INTEGER NOT NULL, " +
+                        "`explicacion` TEXT NOT NULL, `detectadaEn` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `eventos_macro` (" +
+                        "`id` TEXT NOT NULL, `organismo` TEXT NOT NULL, " +
+                        "`titulo` TEXT NOT NULL, `detalle` TEXT NOT NULL, " +
+                        "`instanteEn` INTEGER NOT NULL, `zonaOrigen` TEXT NOT NULL, " +
+                        "`impacto` TEXT NOT NULL, `enlace` TEXT NOT NULL, " +
+                        "`fuente` TEXT NOT NULL, `guardadoEn` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cache_fase5` (" +
+                        "`clave` TEXT NOT NULL, `texto` TEXT NOT NULL, " +
+                        "`obtenidoEn` INTEGER NOT NULL, PRIMARY KEY(`clave`))"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
-                MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5
+                MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6
             ).build().also { instancia = it }
         }
     }
@@ -421,7 +507,16 @@ data class Ajustes(
     val alertaBallenas: Boolean = false,
     val alertaBallenasUltimaEn: Long = 0L,
     /** Activos seguidos del mercado completo, codificados (0.4.2). */
-    val seguidosExtra: Set<String> = emptySet()
+    val seguidosExtra: Set<String> = emptySet(),
+    /** Umbral Z editable del detector de anomalías (fase 5). */
+    val umbralZAnomalia: Double = 2.5,
+    /** Alerta opcional de anomalías, desactivada por defecto (fase 5). */
+    val alertaAnomalias: Boolean = false,
+    val alertaAnomaliasUltimaEn: Long = 0L,
+    /** Recordatorio opcional de eventos macro (fase 5). */
+    val recordatorioMacro: Boolean = false,
+    val recordatorioMacroHoras: Int = 24,
+    val macroAvisados: Set<String> = emptySet()
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -452,6 +547,12 @@ class AjustesRepo(private val context: Context) {
     private val claveAlertaBallenas = booleanPreferencesKey("alerta_ballenas")
     private val claveAlertaBallenasUltima = longPreferencesKey("alerta_ballenas_ultima")
     private val claveSeguidos = stringSetPreferencesKey("seguidos_extra")
+    private val claveUmbralZ = doublePreferencesKey("umbral_z_anomalia")
+    private val claveAlertaAnomalias = booleanPreferencesKey("alerta_anomalias")
+    private val claveAlertaAnomaliasUltima = longPreferencesKey("alerta_anomalias_ultima")
+    private val claveRecordatorioMacro = booleanPreferencesKey("recordatorio_macro")
+    private val claveRecordatorioHoras = intPreferencesKey("recordatorio_macro_horas")
+    private val claveMacroAvisados = stringSetPreferencesKey("macro_avisados")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -471,7 +572,13 @@ class AjustesRepo(private val context: Context) {
             umbralMonedas = p[claveUmbralMonedas] ?: "",
             alertaBallenas = p[claveAlertaBallenas] ?: false,
             alertaBallenasUltimaEn = p[claveAlertaBallenasUltima] ?: 0L,
-            seguidosExtra = p[claveSeguidos] ?: emptySet()
+            seguidosExtra = p[claveSeguidos] ?: emptySet(),
+            umbralZAnomalia = p[claveUmbralZ] ?: 2.5,
+            alertaAnomalias = p[claveAlertaAnomalias] ?: false,
+            alertaAnomaliasUltimaEn = p[claveAlertaAnomaliasUltima] ?: 0L,
+            recordatorioMacro = p[claveRecordatorioMacro] ?: false,
+            recordatorioMacroHoras = p[claveRecordatorioHoras] ?: 24,
+            macroAvisados = p[claveMacroAvisados] ?: emptySet()
         )
     }
 
@@ -494,6 +601,12 @@ class AjustesRepo(private val context: Context) {
             p[claveAlertaBallenas] = a.alertaBallenas
             p[claveAlertaBallenasUltima] = a.alertaBallenasUltimaEn
             p[claveSeguidos] = a.seguidosExtra
+            p[claveUmbralZ] = a.umbralZAnomalia
+            p[claveAlertaAnomalias] = a.alertaAnomalias
+            p[claveAlertaAnomaliasUltima] = a.alertaAnomaliasUltimaEn
+            p[claveRecordatorioMacro] = a.recordatorioMacro
+            p[claveRecordatorioHoras] = a.recordatorioMacroHoras
+            p[claveMacroAvisados] = a.macroAvisados
         }
     }
 
@@ -1252,4 +1365,170 @@ object Red {
             )
         }
     }
+
+    // ----- Fase 5: flujos/liquidez y calendario macro -----
+    // Fuentes gratuitas verificadas en vivo el 2026-12-17: libro de
+    // Kraken, stablecoins de DefiLlama, futuros de Kraken, calendarios
+    // oficiales de la Fed, el BCE y la BEA. Banxico, BLS e INEGI no
+    // ofrecen calendario legible por máquina (verificado: páginas con
+    // JavaScript o 403); se declaran no disponibles, sin inventar fechas.
+
+    data class ResultadoFlujos(
+        val profundidad: ProfundidadLibro?,
+        val stablecoins: Stablecoins?,
+        val interesAbierto: List<InteresAbierto>,
+        val estados: List<ProviderStatus>,
+        val obtenidoEn: Long
+    )
+
+    suspend fun flujos(parKraken: String, etiquetaPar: String): ResultadoFlujos =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            coroutineScope {
+                val estados = java.util.Collections.synchronizedList(
+                    ArrayList<ProviderStatus>()
+                )
+                suspend fun <T> fuente(
+                    nombre: String, cobertura: String, bloque: () -> T
+                ): T? {
+                    val inicio = System.currentTimeMillis()
+                    return try {
+                        val r = bloque()
+                        estados += ProviderStatus(
+                            nombre, true, System.currentTimeMillis() - inicio,
+                            cobertura, ahora, "ok"
+                        )
+                        r
+                    } catch (e: Exception) {
+                        estados += ProviderStatus(
+                            nombre, false, 0, "Error: ${e.message}", ahora,
+                            "sin datos"
+                        )
+                        null
+                    }
+                }
+                val profundidad = async {
+                    fuente("Kraken libro", "Profundidad y spread $etiquetaPar") {
+                        val (json, _) = get(
+                            "https://api.kraken.com/0/public/Depth" +
+                                "?pair=$parKraken&count=500"
+                        )
+                        parseKrakenProfundidad(json, etiquetaPar)
+                    }
+                }
+                val stable = async {
+                    fuente("DefiLlama", "Stablecoins en circulación") {
+                        val (json, _) = get(
+                            "https://stablecoins.llama.fi/stablecoins" +
+                                "?includePrices=false"
+                        )
+                        parseDefiLlamaStablecoins(json)
+                    }
+                }
+                val oi = async {
+                    fuente("Kraken futuros", "Interés abierto y funding") {
+                        val (json, _) = get(
+                            "https://futures.kraken.com/derivatives/api/v3/tickers"
+                        )
+                        parseKrakenFuturos(json)
+                    }
+                }
+                ResultadoFlujos(
+                    profundidad = profundidad.await(),
+                    stablecoins = stable.await(),
+                    interesAbierto = oi.await() ?: emptyList(),
+                    estados = estados.toList(),
+                    obtenidoEn = ahora
+                )
+            }
+        }
+
+    data class ResultadoCalendario(
+        val eventos: List<EventoMacro>,
+        val estados: List<ProviderStatus>
+    )
+
+    suspend fun calendarioMacro(): ResultadoCalendario =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            coroutineScope {
+                val estados = java.util.Collections.synchronizedList(
+                    ArrayList<ProviderStatus>()
+                )
+                suspend fun fuente(
+                    nombre: String, cobertura: String,
+                    bloque: () -> List<EventoMacro>
+                ): List<EventoMacro> {
+                    val inicio = System.currentTimeMillis()
+                    return try {
+                        val r = bloque()
+                        estados += ProviderStatus(
+                            nombre, r.isNotEmpty(),
+                            System.currentTimeMillis() - inicio,
+                            if (r.isEmpty()) "Sin eventos legibles" else cobertura,
+                            ahora, if (r.isEmpty()) "sin datos" else "ok"
+                        )
+                        r
+                    } catch (e: Exception) {
+                        estados += ProviderStatus(
+                            nombre, false, 0, "Error: ${e.message}", ahora,
+                            "sin datos"
+                        )
+                        emptyList()
+                    }
+                }
+                val fed = async {
+                    fuente("Reserva Federal", "Calendario oficial del FOMC") {
+                        parseCalendarioFomc(
+                            get(
+                                "https://www.federalreserve.gov/monetarypolicy/" +
+                                    "fomccalendars.htm"
+                            ).first
+                        )
+                    }
+                }
+                val bce = async {
+                    fuente("Banco Central Europeo", "Calendario oficial del BCE") {
+                        parseCalendarioBce(
+                            get(
+                                "https://www.ecb.europa.eu/press/calendars/" +
+                                    "mgcgc/html/index.en.html"
+                            ).first
+                        )
+                    }
+                }
+                val bea = async {
+                    fuente("BEA", "Calendario oficial PIB/PCE") {
+                        parseCalendarioBea(
+                            get("https://www.bea.gov/news/schedule").first
+                        )
+                    }
+                }
+                val eventos = (fed.await() + bce.await() + bea.await())
+                    .distinctBy { it.id }
+                    .sortedBy { it.instanteEn }
+                // Organismos sin calendario legible por máquina,
+                // verificado en vivo el 2026-12-17: se declara, no se
+                // inventan fechas.
+                estados += ProviderStatus(
+                    "Banxico", false, 0,
+                    "Sin calendario legible por máquina (sitio con " +
+                        "JavaScript); verificado 2026-12-17",
+                    ahora, "no disponible"
+                )
+                estados += ProviderStatus(
+                    "BLS", false, 0,
+                    "Calendario CPI/empleo bloqueado (403) al acceso " +
+                        "automático; verificado 2026-12-17",
+                    ahora, "no disponible"
+                )
+                estados += ProviderStatus(
+                    "INEGI", false, 0,
+                    "Calendario bloqueado (403) al acceso automático; " +
+                        "verificado 2026-12-17",
+                    ahora, "no disponible"
+                )
+                ResultadoCalendario(eventos, estados.toList())
+            }
+        }
 }

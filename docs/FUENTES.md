@@ -124,3 +124,26 @@ Límites honestos:
 - **Yahoo** puede devolver 429 en query1; la app reintenta en query2.
 - **alternative.me** se actualiza a diario; si falla se muestra el último
   guardado con antigüedad, nunca un valor inventado.
+
+## Añadidas en la fase 5 (anomalías, flujos/liquidez y calendario macro)
+
+Verificadas en vivo el **2026-12-17 ~20:06 UTC** probando los endpoints
+reales. Solo se usan las que respondieron con datos legibles.
+
+| Fuente | Uso | Endpoint | Respuesta |
+|---|---|---|---|
+| Kraken libro | Profundidad ±1/2/5 %, spread | `api.kraken.com/0/public/Depth?pair=XBTUSD&count=500` | HTTP 200, niveles reales |
+| DefiLlama stablecoins | Circulación USD y cambio día/semana/mes | `stablecoins.llama.fi/stablecoins?includePrices=false` | HTTP 200 (USDT 171,5 mil M USD ese día) |
+| Kraken Futuros | Interés abierto y funding de perpetuos | `futures.kraken.com/derivatives/api/v3/tickers` | HTTP 200 (PF_XBTUSD con OI real) |
+| Reserva Federal | Calendario oficial del FOMC 2026/2027 | `federalreserve.gov/monetarypolicy/fomccalendars.htm` | HTTP 200, mes y días de reunión |
+| Banco Central Europeo | Calendario oficial de reuniones | `ecb.europa.eu/press/calendars/mgcgc/html/index.en.html` | HTTP 200, fechas dd/MM/aaaa |
+| BEA | Calendario oficial PIB/PCE | `bea.gov/news/schedule` | HTTP 200, fecha, hora ET y título |
+
+Descartadas en la fase 5, declaradas no disponibles en la app:
+
+| Fuente | Resultado |
+|---|---|
+| Banxico | Sitio con JavaScript; sin calendario legible por máquina (las rutas antiguas dan 404) |
+| BLS (CPI/empleo) | HTTP 403 al acceso automático |
+| INEGI | HTTP 403 al acceso automático |
+| Flujo por billeteras (exchange inflow/outflow) y flujos ETF | Sin fuente gratuita verificada; no se estiman |

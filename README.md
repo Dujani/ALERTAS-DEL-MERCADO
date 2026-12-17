@@ -30,6 +30,18 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 - Seguimiento de reacción a +5, +15, +30 y +60 min, +4 h y +24 h con el
   precio real de cada comprobación o «sin dato». Detalle en `docs/FASE-2.md`.
 
+## Fase 5 (0.5.0-fase5): anomalías, flujos/liquidez y calendario macro
+
+- Anomalías de todo el mercado: puntuación Z, volatilidad realizada,
+  rango inusual, huecos y movimiento sin noticia localizada, con umbral
+  editable, historial y alerta opcional.
+- Flujos y liquidez reales: profundidad del libro de Kraken, stablecoins
+  de DefiLlama, interés abierto de Kraken Futuros y ballenas; lo sin
+  fuente gratuita (inflow/outflow, ETF) se declara no disponible.
+- Calendario macro oficial Fed/BCE/BEA con hora de México, cuenta atrás
+  y recordatorios opcionales; Banxico/BLS/INEGI declarados no legibles
+  por máquina. Detalle en `docs/FASE-5.md`.
+
 ## Fase 4 (0.4.2-fase4): miedo/codicia, velas, ballenas, declaraciones y todo el mercado
 
 - Velocímetro de miedo y codicia 0–100 (alternative.me) bajo el radar,

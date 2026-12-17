@@ -35,7 +35,7 @@ jobs:
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: CryptoAlertAI-fase9-apk
+          name: CryptoAlertAI-fase10-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -52,3 +52,50 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
           python -m pytest tests -q
+
+  visual:
+    # Comparación visual en emulador de CI. Nunca el teléfono de Dujani
+    # ni emulator-5554: emulador efímero de GitHub Actions.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilar APK
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Capturar pantallas en emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            mkdir -p capturas
+            for s in INICIO ALERTAS NOTICIAS INTERMERCADO RIESGOS IA VIGILANCIA OPORTUNIDADES EVALUACION CONSOLIDACION; do
+              adb shell am force-stop com.dujani.cryptoalert
+              adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion $s
+              sleep 6
+              adb exec-out screencap -p > capturas/$s.png
+            done
+      - name: Comparar contra referencias fase01-fase10
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pillow numpy
+          python3 tools/comparar_visual.py capturas docs/referencias informe-visual
+          cat informe-visual/informe-visual.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Subir capturas e informe visual
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparacion-visual
+          path: |
+            capturas
+            informe-visual
+          if-no-files-found: error

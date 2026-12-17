@@ -1,0 +1,61 @@
+# Fase 10 · Consolidación
+
+Versión **1.0.0-fase10** (versionCode 13), rama `fase10-consolidacion`
+desde `fase9-evaluacion` (`8da4411`). No se declara validada en el
+RedMagic de Dujani sin su comprobación en el dispositivo.
+
+## Qué incluye
+
+1. **Consolidación** — Clon de `fase10-consolidacion.webp`: FASE 10 ·
+   CONSOLIDACIÓN, SISTEMA ACTIVO, Versión final lista para usar,
+   VERSIÓN FINAL, ESTADO GENERAL, LISTO PARA USAR, Lista de
+   verificación y PUNTUACIÓN DE SALUD DEL SISTEMA. La puntuación se
+   calcula de chequeos medidos en el teléfono (permiso de
+   notificaciones, conexión, activos con precio real, memoria libre),
+   no de la cifra de ejemplo de la imagen.
+2. **Seguridad y rendimiento** — Clon de
+   `fase10-seguridad-rendimiento.webp`: CONEXIÓN CIFRADA, PERMISOS
+   MÍNIMOS y BATERÍA con nivel medido. Secretos cifrados
+   AES-256-GCM con Android Keystore; fuentes públicas por HTTPS; el
+   único HTTP posible es el servidor Casa en red local que Dujani
+   configure, declarado en pantalla. Sin contactos, cámara ni
+   ubicación.
+3. **Manual** — Clon de `fase10-manual.webp`: Manual Guía de uso,
+   Buscar en la ayuda, filtros Todos/Básicos/Avanzado/FAQ y temas por
+   apartado con pasos, buscables y expandibles dentro de la app.
+4. **Actualización desde repositorio** — Clon de
+   `fase10-actualizacion-repositorio.webp`: VERSIÓN ACTUAL, VERSIÓN
+   NUEVA, NOVEDADES EN ESTA VERSIÓN, PROGRESO DE DESCARGA 0–100 y
+   ACTUALIZAR AHORA. Al abrir, la app consulta
+   `Dujani/CryptoAlertAI` releases/latest y solo muestra diálogo si
+   hay release nueva con APK. Nada se descarga ni instala sin la
+   aceptación de Dujani; la descarga muestra progreso real, verifica
+   SHA-256 si la release lo publica y Android pide confirmación de
+   instalación. Sin release publicada se declara y no se inventa
+   ninguna. Solo se acepta APK HTTPS del repositorio oficial.
+5. **Comparación visual en CI** — Trabajo `visual` en GitHub Actions:
+   emulador efímero (nunca el teléfono de Dujani ni `emulator-5554`)
+   captura Inicio, Alertas, Noticias, Intermercado, Anomalías,
+   Análisis IA, Vigilancia, Oportunidades, Evaluación y
+   Consolidación abriendo cada sección por intent, y
+   `tools/comparar_visual.py` las compara contra
+   `docs/referencias/fase01-…fase10-*.webp` recortando el interior
+   del teléfono: SSIM, PSNR, diferencia de color media y por
+   regiones 4×6, con imagen de superposición/diferencia e informe
+   JSON/Markdown como artefacto `comparacion-visual`. Las mediciones
+   reales quedan en el artefacto de cada run; sin ellas no se afirma
+   clon perfecto y la captura en el RedMagic es la prueba final.
+
+Se conservan el icono animado arriba a la izquierda, la pantalla
+completa y el icono launcher sin fondo de la fase 9. Room no cambia
+de versión en esta fase: los datos se conservan al actualizar encima.
+
+## Límites honestos
+
+- La actualización exige que exista una release publicada con APK en
+  el repositorio; hoy puede no haberla y la app lo dice.
+- Instalar la actualización requiere el permiso de instalar apps
+  desconocidas que Android pide al usuario.
+- SSIM/PSNR comparan contra imágenes con datos de ejemplo: miden
+  parecido de diseño, no perfección, y bajarán por datos reales,
+  textos de estado y diferencias de densidad del emulador.

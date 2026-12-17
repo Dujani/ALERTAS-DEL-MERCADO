@@ -199,3 +199,35 @@ central de la fase 6 se mantiene como diccionario único.
 | Calibración de confianza | CALIBRACIÓN DE CONFIANZA, Gráfico de calibración, Diagonal ideal, Error de calibración, Fiable, Tabla por tramos Predicho → Real | Curva y tabla desde casos cerrados reales con n por tramo; sin casos no se dibuja curva inventada |
 | Aprendizaje medido | APRENDIZAJE MEDIDO, Aprendizaje sin fingir resultados, Mejora medida, Ajustes aplicados/descartados, Evolución de precisión, Registro completo, Mejora continua | Propuestas solo con n ≥ 10 y error ≥ 10 puntos, aplicar/descartar/revertir con registro; mejora solo con muestra antes/después |
 | Icono (diseño 13 editado) | Globo radar, semicírculo verde arriba y rojo abajo, sin aureola frontal | Arriba a la izquierda animado en Compose (radar horario, cambio instantáneo rojo/verde, partículas por semicírculo, solo en primer plano) y como icono launcher sin fondo, símbolo completo sin recorte |
+
+## Fase 10 y comparación visual con capturas en CI
+
+- Pantallas clonadas de `fase10-consolidacion.webp`,
+  `fase10-seguridad-rendimiento.webp`, `fase10-manual.webp` y
+  `fase10-actualizacion-repositorio.webp` con etiquetas tal cual,
+  paleta HEX medida (`#000511`, `#081828`, `#083848`, `#01BED7`,
+  `#29E77E`, `#D33B37`, `#F18715`), tarjetas cristal con gradiente,
+  borde neón, glow y sombra en capas, componentes modulares y nunca
+  captura como fondo. Cifras de ejemplo sustituidas por mediciones
+  reales (versión instalada, batería, memoria, conexión, permisos,
+  progreso de descarga).
+- Comparación visual automatizada (añadido autorizado): el trabajo
+  `visual` de CI captura 10 pantallas en emulador efímero de GitHub
+  Actions —nunca el teléfono de Dujani ni `emulator-5554`— y
+  `tools/comparar_visual.py` recorta el interior del teléfono de cada
+  referencia `fase01`–`fase10` en `docs/referencias/`, redimensiona la
+  captura y mide SSIM, PSNR y diferencia de color media y por
+  regiones 4×6, generando superposición/diferencia e informe
+  JSON/Markdown como artefacto `comparacion-visual`.
+- Antes: sin capturas ni SSIM/PSNR medidos (fases 1–9, declarado).
+  Después: medición repetible en cada push a ramas `fase*`; los
+  valores reales de cada run quedan en el artefacto y en el resumen
+  del trabajo. La herramienta se verificó localmente contra la propia
+  referencia (SSIM 1.0, PSNR infinito, diferencia 0), lo que valida el
+  medidor, no el diseño.
+- Diferencias restantes conocidas: datos reales frente a cifras de
+  ejemplo, textos de estado que ocupan más líneas, densidad y
+  tipografía del emulador frente al RedMagic, y el sector fijo del
+  diseño base del icono bajo el barrido animado. No se afirma clon
+  perfecto sin medición; la captura de Dujani en su RedMagic es la
+  prueba final y manda sobre cualquier cifra de CI.

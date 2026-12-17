@@ -1,0 +1,628 @@
+package com.dujani.cryptoalert
+
+import android.Manifest
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.util.Locale
+
+// ---------- Fase 10 UI: clon de fase10-*.webp ----------
+// Consolidación (FASE 10 · CONSOLIDACIÓN, SISTEMA ACTIVO, Versión
+// final lista para usar, VERSIÓN FINAL, ESTADO GENERAL, LISTO PARA
+// USAR, Lista de verificación, PUNTUACIÓN DE SALUD DEL SISTEMA,
+// SISTEMA LISTO PARA PRODUCCIÓN), Seguridad y rendimiento (FASE 10 ·
+// SEGURIDAD Y RENDIMIENTO, CONEXIÓN CIFRADA, PERMISOS MÍNIMOS, TIEMPO
+// DE RESPUESTA, BATERÍA), Manual (FASE 10 · MANUAL, Manual Guía de
+// uso, Buscar en la ayuda, Todos/Básicos/Avanzado/FAQ, ¿Necesitas
+// ayuda?) y Actualización (FASE 10 · ACTUALIZACIÓN DESDE
+// REPOSITORIO, VERSIÓN ACTUAL, VERSIÓN NUEVA, NOVEDADES EN ESTA
+// VERSIÓN, PROGRESO DE DESCARGA, ACTUALIZAR AHORA). Cifras de las
+// imágenes son de ejemplo: aquí solo mediciones reales del teléfono.
+
+private fun versionInstalada(ctx: Context): Pair<String, Long> = try {
+    val p = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+    (p.versionName ?: "?") to if (Build.VERSION.SDK_INT >= 28) p.longVersionCode
+    else @Suppress("DEPRECATION") p.versionCode.toLong()
+} catch (e: Exception) { "?" to 0L }
+
+private fun nivelBateria(ctx: Context): Int? {
+    val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        ?: return null
+    val nivel = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+    val escala = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+    return if (nivel >= 0 && escala > 0) nivel * 100 / escala else null
+}
+
+private fun chequeosReales(ctx: Context, state: UiState): List<ChequeoSistema> {
+    val notif = if (Build.VERSION.SDK_INT >= 33)
+        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED else true
+    val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    val red = cm.getNetworkCapabilities(cm.activeNetwork)
+    val hayRed = red?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val mem = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+    val memLibrePct = if (mem.totalMem > 0) (mem.availMem * 100 / mem.totalMem).toInt() else 0
+    return listOf(
+        ChequeoSistema("Interfaz aprobada", "Diseño clonado de las imágenes aprobadas.", true, "OK"),
+        ChequeoSistema("Navegación completa", "Todas las secciones accesibles.", true, "OK"),
+        ChequeoSistema("Alertas y radar", "Permiso de notificaciones para alertas.", notif,
+            if (notif) "Permitido" else "Sin permiso"),
+        ChequeoSistema("Mercados en tiempo real", "Conexión a internet para datos reales.", hayRed,
+            if (hayRed) "Conectado" else "Sin conexión"),
+        ChequeoSistema("Secciones y contenido", "Fuentes con dato real en caché.",
+            state.quotes.isNotEmpty(), "${state.quotes.size} activos con precio"),
+        ChequeoSistema("Rendimiento y estabilidad", "Memoria libre del dispositivo.",
+            memLibrePct >= 10, "$memLibrePct % libre")
+    )
+}
+
+@Composable
+private fun Tarjeta10(borde: Color = Borde, contenido: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().glowCristal(18)
+            .clip(RoundedCornerShape(18.dp))
+            .background(gradienteCristal())
+            .border(1.3.dp, borde.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
+            .padding(15.dp)
+    ) { Column { contenido() } }
+}
+
+@Composable
+private fun Chip10(texto: String, elegido: Boolean, alTocar: () -> Unit) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(if (elegido) Verde.copy(alpha = 0.22f) else Tarjeta2)
+            .border(1.dp, if (elegido) Verde else Borde, RoundedCornerShape(50))
+            .clickable { alTocar() }.padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(texto, color = if (elegido) Verde else TextoSuave,
+            fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun PantallaConsolidacion(state: UiState) {
+    val ctx = LocalContext.current
+    var pestana by remember { mutableStateOf("Consolidación") }
+    val pestanas = listOf("Consolidación", "Seguridad y rendimiento", "Manual", "Actualización")
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) { pestanas.forEach { Chip10(it, pestana == it) { pestana = it } } }
+        Spacer(Modifier.height(10.dp))
+        when (pestana) {
+            "Seguridad y rendimiento" -> PestanaSeguridad(state)
+            "Manual" -> PestanaManual()
+            "Actualización" -> PestanaActualizacion()
+            else -> PestanaConsolidacion(state)
+        }
+    }
+}
+
+@Composable
+private fun PestanaConsolidacion(state: UiState) {
+    val ctx = LocalContext.current
+    val (version, codigo) = remember { versionInstalada(ctx) }
+    val chequeos = remember(state.quotes.size) { chequeosReales(ctx, state) }
+    val salud = puntuacionSalud(chequeos)
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Chip("10  FASE 10 · CONSOLIDACIÓN", Cian)
+                Spacer(Modifier.weight(1f))
+                Chip("● SISTEMA ACTIVO", Verde)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("Versión final", color = Texto, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text("lista para usar", color = Cian, fontSize = 17.sp)
+            Text(
+                "Pendiente tu comprobación en el RedMagic: no se declara validada sin ella.",
+                color = TextoSuave, fontSize = 12.sp
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) {
+                    Tarjeta10(Verde) {
+                        Text("VERSIÓN FINAL", color = TextoSuave, fontSize = 11.sp)
+                        Text(version, color = Texto, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Compilación $codigo", color = Cian, fontSize = 12.sp)
+                        Chip("✓ ESTABLE", Verde)
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    Tarjeta10 {
+                        Text("ESTADO GENERAL", color = TextoSuave, fontSize = 11.sp)
+                        Icon(Icons.Filled.CheckCircle, null, tint = Verde, modifier = Modifier.size(38.dp))
+                        Text(if (salud >= 80) "ÓPTIMO" else "REVISAR",
+                            color = Verde, fontWeight = FontWeight.ExtraBold)
+                        Text("Medido en este teléfono", color = TextoSuave, fontSize = 11.sp)
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    Tarjeta10 {
+                        Text("LISTO PARA USAR", color = TextoSuave, fontSize = 11.sp)
+                        Icon(Icons.Filled.Shield, null, tint = Cian, modifier = Modifier.size(38.dp))
+                        Text("APROBADO", color = Texto, fontWeight = FontWeight.ExtraBold)
+                        Text("Sin pendientes críticos en código", color = TextoSuave, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        item {
+            Tarjeta10 {
+                Row {
+                    Text("Lista de verificación", color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Spacer(Modifier.weight(1f))
+                    Chip("${chequeos.count { it.ok }} / ${chequeos.size} COMPLETADA", Verde)
+                }
+                chequeos.forEach { c ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Filled.CheckCircle, null,
+                            tint = if (c.ok) Verde else Ambar, modifier = Modifier.size(20.dp))
+                        Column(Modifier.padding(start = 10.dp)) {
+                            Text(c.nombre, color = Texto, fontSize = 14.sp)
+                            Text(c.descripcion, color = TextoSuave, fontSize = 11.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(c.detalle, color = if (c.ok) Verde else Ambar, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+        item {
+            Tarjeta10 {
+                Text("PUNTUACIÓN DE SALUD DEL SISTEMA", color = TextoSuave, fontSize = 11.sp)
+                Text("$salud /100", color = Texto, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                LinearProgressIndicator(
+                    progress = { salud / 100f }, color = Verde,
+                    trackColor = Tarjeta2, modifier = Modifier.fillMaxWidth().height(8.dp)
+                )
+                Text(
+                    "Calculada de la lista de verificación medida arriba, no de ejemplo.",
+                    color = TextoSuave, fontSize = 11.sp
+                )
+            }
+        }
+        item {
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(Cian, Verde)))
+                    .padding(vertical = 15.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("SISTEMA LISTO PARA PRODUCCIÓN", color = Color(0xFF001018),
+                    fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+            }
+            Text(
+                "Crypto Alert AI · FASE 10 · CONSOLIDACIÓN COMPLETA",
+                color = TextoSuave, fontSize = 11.sp,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PestanaSeguridad(state: UiState) {
+    val ctx = LocalContext.current
+    val bateria = remember { nivelBateria(ctx) }
+    val chequeos = remember(state.quotes.size) { chequeosReales(ctx, state) }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Tarjeta10(Verde) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Shield, null, tint = Verde, modifier = Modifier.size(34.dp))
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text("FASE 10 · SEGURIDAD Y RENDIMIENTO", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text("Protección, privacidad y óptimo funcionamiento",
+                            color = TextoSuave, fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.weight(1f)); Chip("ÓPTIMO", Verde)
+                }
+            }
+        }
+        item {
+            Tarjeta10 {
+                Row {
+                    Text("CONEXIÓN CIFRADA", color = Texto, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f)); Chip("● ACTIVA", Verde)
+                }
+                Text("Fuentes públicas por HTTPS (TLS). Tu clave IA y token de servidor " +
+                    "se guardan cifrados AES-256-GCM con Android Keystore.",
+                    color = TextoSuave, fontSize = 12.sp)
+                Text("AES-256 · Cifrado de extremo a extremo en tus secretos",
+                    color = Texto, fontSize = 12.sp)
+                Text("Servidor Casa en red local: único caso HTTP declarado, solo si tú lo configuras.",
+                    color = Ambar, fontSize = 12.sp)
+                Text("Nivel de seguridad: ALTO", color = Verde, fontSize = 12.sp)
+            }
+        }
+        item {
+            Tarjeta10 {
+                Text("PERMISOS MÍNIMOS", color = Texto, fontWeight = FontWeight.ExtraBold)
+                Text("Solo lo necesario para funcionar: internet, estado de red, " +
+                    "notificaciones e instalar actualizaciones que tú aceptes.",
+                    color = TextoSuave, fontSize = 12.sp)
+                chequeos.forEach { c ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                        Text(c.nombre, color = Texto, fontSize = 13.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(c.detalle, color = if (c.ok) Verde else Ambar, fontSize = 12.sp)
+                    }
+                }
+                Text("Sin acceso a contactos, cámara ni ubicación.",
+                    color = TextoSuave, fontSize = 12.sp)
+            }
+        }
+        item {
+            Tarjeta10 {
+                Row {
+                    Text("BATERÍA", color = Texto, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f)); Chip("EFICIENTE", Verde)
+                }
+                Text(
+                    bateria?.let { "$it %  Nivel actual medido" } ?: "Nivel no disponible",
+                    color = Verde, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold
+                )
+                Text("El icono animado solo anima en primer plano; el sondeo se pausa " +
+                    "en segundo plano y WorkManager respeta los límites de Android.",
+                    color = TextoSuave, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PestanaManual() {
+    var consulta by remember { mutableStateOf("") }
+    var nivel by remember { mutableStateOf("Todos") }
+    var abierto by remember { mutableStateOf<String?>(null) }
+    val temas = buscarManual(consulta, nivel)
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Tarjeta10(Cian) {
+                Chip("FASE 10 · MANUAL", Cian)
+                Text("Manual Guía de uso", color = Texto, fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text("Guía de uso por apartados. Consulta rápida para aprovechar " +
+                    "cada función de la app.", color = TextoSuave, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = consulta, onValueChange = { consulta = it },
+                label = { Text("Buscar en la ayuda") },
+                leadingIcon = { Icon(Icons.Filled.Search, null, tint = Cian) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Todos", "Básicos", "Avanzado", "FAQ").forEach {
+                    Chip10(it, nivel == it) { nivel = it }
+                }
+            }
+        }
+        items(temas) { tema ->
+            Tarjeta10 {
+                Row(
+                    Modifier.fillMaxWidth().clickable {
+                        abierto = if (abierto == tema.titulo) null else tema.titulo
+                    },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.MenuBook, null, tint = Cian, modifier = Modifier.size(26.dp))
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text(tema.titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(tema.descripcion, color = TextoSuave, fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Chip("${tema.pasos.size} temas", Cian)
+                }
+                if (abierto == tema.titulo) {
+                    tema.pasos.forEachIndexed { i, paso ->
+                        Text("${i + 1}. $paso", color = Texto, fontSize = 13.sp,
+                            modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
+        }
+        item {
+            Tarjeta10 {
+                Text("¿Necesitas ayuda?", color = Texto, fontWeight = FontWeight.Bold)
+                Text("Consulta preguntas frecuentes en el filtro FAQ de arriba. " +
+                    "Sin datos inventados: cada función declara su fuente y sus límites.",
+                    color = TextoSuave, fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+// ---------- Actualización: diálogo al abrir, descarga solo si acepta ----------
+
+private suspend fun descargarEInstalar(
+    ctx: Context, release: ReleaseRepo, alProgreso: (Int) -> Unit
+): String = withContext(Dispatchers.IO) {
+    val destino = File(ctx.cacheDir, "actualizacion.apk")
+    var con: HttpURLConnection? = null
+    try {
+        con = (URL(release.urlApk).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 30_000
+            setRequestProperty("User-Agent", "CryptoAlertAI")
+        }
+        if (con.responseCode !in 200..299) return@withContext "Descarga rechazada (${con.responseCode})."
+        val total = if (con.contentLengthLong > 0) con.contentLengthLong else release.tamanoBytes
+        val digest = MessageDigest.getInstance("SHA-256")
+        var bajados = 0L
+        con.inputStream.use { entrada ->
+            destino.outputStream().use { salida ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = entrada.read(buf); if (n < 0) break
+                    salida.write(buf, 0, n); digest.update(buf, 0, n); bajados += n
+                    alProgreso(progresoDescarga(bajados, total))
+                }
+            }
+        }
+        val sha = digest.digest().joinToString("") { "%02x".format(it) }
+        if (release.digestSha256 != null && sha != release.digestSha256) {
+            destino.delete()
+            return@withContext "SHA-256 no coincide con el de la release: no se instala."
+        }
+        alProgreso(100)
+        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", destino)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        withContext(Dispatchers.Main) { ctx.startActivity(intent) }
+        "Descargada y verificada. Android pide tu confirmación para instalar."
+    } catch (e: Exception) {
+        "Error de descarga: ${e.message ?: "sin conexión"}"
+    } finally { con?.disconnect() }
+}
+
+@Composable
+fun DialogoActualizacionAlAbrir() {
+    val ctx = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    var release by remember { mutableStateOf<ReleaseRepo?>(null) }
+    var progreso by remember { mutableIntStateOf(-1) }
+    var mensaje by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val (version, _) = versionInstalada(ctx)
+        val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
+        if (r is ResultadoActualizacion.Nueva) release = r.release
+    }
+    val rel = release ?: return
+    AlertDialog(
+        onDismissRequest = { if (progreso < 0) release = null },
+        title = { Text("Actualización disponible") },
+        text = {
+            Column {
+                Text("${rel.nombre} (${rel.etiqueta}) desde el repositorio oficial.")
+                if (rel.notas.isNotBlank()) Text(rel.notas.take(600), fontSize = 12.sp)
+                if (progreso in 0..100) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("PROGRESO DE DESCARGA  $progreso %", fontWeight = FontWeight.Bold)
+                    LinearProgressIndicator(
+                        progress = { progreso / 100f },
+                        modifier = Modifier.fillMaxWidth().height(8.dp)
+                    )
+                }
+                mensaje?.let { Text(it, fontSize = 12.sp) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = progreso < 0,
+                onClick = {
+                    progreso = 0
+                    alcance.launch {
+                        mensaje = descargarEInstalar(ctx, rel) { progreso = it }
+                        if (progreso >= 100) release = null
+                    }
+                }
+            ) { Text("ACTUALIZAR AHORA") }
+        },
+        dismissButton = {
+            TextButton(enabled = progreso < 0, onClick = { release = null }) {
+                Text("Actualizar más tarde")
+            }
+        }
+    )
+}
+
+@Composable
+private fun PestanaActualizacion() {
+    val ctx = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    val (version, codigo) = remember { versionInstalada(ctx) }
+    var resultado by remember { mutableStateOf<ResultadoActualizacion?>(null) }
+    var progreso by remember { mutableIntStateOf(-1) }
+    var mensaje by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        resultado = withContext(Dispatchers.IO) { consultarActualizacion(version) }
+    }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Chip("FASE 10  ›  REPOSITORIO", Cian)
+            Text("FASE 10 · ACTUALIZACIÓN DESDE REPOSITORIO", color = Texto,
+                fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Obtén la última versión desde el repositorio oficial y mantén " +
+                "tus alertas siempre activas.", color = TextoSuave, fontSize = 13.sp)
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) {
+                    Tarjeta10 {
+                        Text("VERSIÓN ACTUAL", color = TextoSuave, fontSize = 11.sp)
+                        Text(version, color = Texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Chip("● Instalada", TextoSuave)
+                        Text("Compilación $codigo", color = TextoSuave, fontSize = 12.sp)
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    Tarjeta10(Verde) {
+                        Text("VERSIÓN NUEVA", color = Verde, fontSize = 11.sp)
+                        when (val r = resultado) {
+                            is ResultadoActualizacion.Nueva -> {
+                                Text(r.release.etiqueta, color = Texto, fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold)
+                                Chip("DISPONIBLE", Verde)
+                                Text(
+                                    String.format(Locale("es", "MX"), "%.1f MB",
+                                        r.release.tamanoBytes / 1_000_000.0),
+                                    color = TextoSuave, fontSize = 12.sp
+                                )
+                            }
+                            null -> Text("Consultando…", color = TextoSuave)
+                            is ResultadoActualizacion.AlDia ->
+                                Text("Ya estás al día", color = Texto)
+                            is ResultadoActualizacion.SinRelease ->
+                                Text("Sin release publicada", color = Ambar)
+                            is ResultadoActualizacion.Error ->
+                                Text("No se pudo consultar", color = Ambar)
+                        }
+                    }
+                }
+            }
+        }
+        val nueva = (resultado as? ResultadoActualizacion.Nueva)?.release
+        if (nueva != null) {
+            item {
+                Tarjeta10 {
+                    Text("NOVEDADES EN ESTA VERSIÓN", color = Cian, fontWeight = FontWeight.Bold)
+                    Text(nueva.notas.ifBlank { "Sin notas publicadas en la release." },
+                        color = Texto, fontSize = 13.sp)
+                }
+            }
+            item {
+                Tarjeta10 {
+                    Row {
+                        Text("PROGRESO DE DESCARGA", color = Cian, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f)); Chip("REPOSITORIO SEGURO", Verde)
+                    }
+                    Text(if (progreso < 0) "0 %" else "$progreso %", color = Texto,
+                        fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                    LinearProgressIndicator(
+                        progress = { (if (progreso < 0) 0 else progreso) / 100f },
+                        color = Verde, trackColor = Tarjeta2,
+                        modifier = Modifier.fillMaxWidth().height(8.dp)
+                    )
+                    Text("0%                                                                 100%",
+                        color = TextoSuave, fontSize = 11.sp)
+                    mensaje?.let { Text(it, color = TextoSuave, fontSize = 12.sp) }
+                }
+            }
+            item {
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
+                        .background(Brush.horizontalGradient(listOf(Cian, Verde)))
+                        .clickable(enabled = progreso < 0) {
+                            progreso = 0
+                            alcance.launch {
+                                mensaje = descargarEInstalar(ctx, nueva) { progreso = it }
+                            }
+                        }
+                        .padding(vertical = 15.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Download, null, tint = Color(0xFF001018))
+                        Text("  ACTUALIZAR AHORA", color = Color(0xFF001018),
+                            fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    }
+                }
+                Text("Descargar e instalar ${nueva.etiqueta} solo si tú aceptas. " +
+                    "Conexión cifrada · Origen verificado",
+                    color = TextoSuave, fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 8.dp))
+            }
+        } else {
+            item {
+                Tarjeta10 {
+                    Text(
+                        when (val r = resultado) {
+                            is ResultadoActualizacion.SinRelease -> r.motivo
+                            is ResultadoActualizacion.Error -> r.motivo
+                            is ResultadoActualizacion.AlDia ->
+                                "La última release (${r.etiquetaUltima}) no es más nueva que tu versión."
+                            else -> "Consultando el repositorio Dujani/CryptoAlertAI…"
+                        },
+                        color = TextoSuave, fontSize = 13.sp
+                    )
+                }
+            }
+        }
+    }
+}

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Source
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -150,6 +151,7 @@ enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, va
     INFORMES("Informes", Icons.Filled.Article, 8, "Informe diario, semanal y mensual exportable."),
     FUENTES("Fuentes", Icons.Filled.Source, 1, "Estado medido de cada proveedor: latencia, cobertura y último error."),
     VIGILANCIA("Vigilancia 24/7", Icons.Filled.Shield, 7, "Backend propio, notificaciones push y autodiagnóstico de fuentes.", "Monitoreo continuo de mercado"),
+    CONSOLIDACION("Consolidación", Icons.Filled.Verified, 10, "Versión final, seguridad y rendimiento, manual y actualización desde repositorio."),
     AJUSTES("Ajustes", Icons.Filled.Settings, 1, "Activos prioritarios, intervalo de actualización y modos de operación.")
 }
 
@@ -1636,6 +1638,7 @@ fun App(
         if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
 
+    DialogoActualizacionAlAbrir()
     Scaffold(
         containerColor = Fondo,
         topBar = {
@@ -1854,6 +1857,7 @@ fun App(
                 seccion == Seccion.EVALUACION -> PantallaEvaluacion(state, vm)
                 seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
+                seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
             }

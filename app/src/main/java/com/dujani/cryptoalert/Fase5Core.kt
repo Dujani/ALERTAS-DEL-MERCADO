@@ -114,8 +114,11 @@ fun calcularAnomalias(
             serie.assetId in exp.activos &&
                 ahoraMs - exp.ultimaPublicacionEn < 48 * 3_600_000L
         }
+        // El umbral editable manda sobre todos los criterios: con un
+        // umbral imposible no aparece nada.
         val esAnomalia = (z != null && abs(z) >= umbralZ) ||
-            (volDelta != null && volDelta >= 80.0) || hueco != null
+            (volDelta != null && volDelta >= 80.0 * (umbralZ / 2.5) &&
+                z != null && abs(z) >= umbralZ * 0.6)
         if (!esAnomalia) continue
         val partes = ArrayList<String>()
         if (z != null) partes += "rendimiento diario ${formatoVariacion(actual)} " +
@@ -465,7 +468,13 @@ fun parseCalendarioBea(html: String): List<EventoMacro> {
         val fechaM = patronFecha.find(linea)
         if (fechaM != null && MESES_EN.containsKey(fechaM.groupValues[1])) {
             val horaM = texto.getOrNull(i + 1)?.let { patronHora.find(it) }
-            val titulo = texto.getOrNull(i + 3)
+            // La BEA parte el tipo en líneas («N» / «ews»): el título es
+            // la primera línea cercana que nombra la publicación.
+            val titulo = (i + 2..i + 5).firstNotNullOfOrNull { j ->
+                texto.getOrNull(j)?.takeIf {
+                    it.contains("GDP") || it.contains("Personal Income")
+                }
+            }
             if (horaM != null && titulo != null &&
                 (titulo.contains("GDP") || titulo.contains("Personal Income"))
             ) {

@@ -112,3 +112,16 @@ de versión en esta fase: los datos se conservan al actualizar encima.
   en el informe visual. No se declara 100% si las métricas no lo
   demuestran. Validación en RedMagic: la hace Dujani instalando;
   Muse no instala nada.
+
+## Capturas CI 1:1 (añadido)
+- Emulador Android efímero de GitHub Actions con KVM habilitado
+  (regla udev kvm), nunca el teléfono de Dujani ni `emulator-5554`
+  de su red: es el emulador del runner.
+- Misma resolución/densidad en cada captura: 1080×2400, densidad
+  420, escala de letra 1.0; superposición 1:1 a esa resolución.
+- Mismos datos de ejemplo solo en captura de comparación
+  (`--ez ejemplo true`, deterministas); en uso real, datos reales.
+- Captura automática de cada pantalla (10 secciones + ESTADOS)
+  como artefacto `comparacion-visual`, con comparación
+  superposición/SSIM/PSNR/MAE/RMSE/ΔE LAB por regiones y
+  clasificación A–E; corrección en bucle con el informe de cada run.

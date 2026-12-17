@@ -1542,6 +1542,7 @@ class MainActivity : ComponentActivity() {
     private var expedienteInicialId by mutableStateOf<String?>(null)
     private var seccionInicial by mutableStateOf<String?>(null)
     private var pestanaInicial by mutableStateOf<String?>(null)
+    private var ejemploInicial by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1550,6 +1551,7 @@ class MainActivity : ComponentActivity() {
         expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)
         seccionInicial = intent?.getStringExtra(EXTRA_SECCION)
         pestanaInicial = intent?.getStringExtra("pestana")
+        ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
@@ -1569,7 +1571,8 @@ class MainActivity : ComponentActivity() {
                     alertaInicialId = alertaInicialId,
                     expedienteInicialId = expedienteInicialId,
                     seccionInicial = seccionInicial,
-                    pestanaInicial = pestanaInicial
+                    pestanaInicial = pestanaInicial,
+                    ejemploInicial = ejemploInicial
                 )
             }
         }
@@ -1604,6 +1607,40 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Datos de ejemplo deterministas SOLO para la captura de comparación
+ * en CI (extra "ejemplo"=true). En uso real nunca se activa: la app
+ * muestra datos reales o aviso honesto.
+ */
+fun estadoEjemploCaptura(base: UiState): UiState {
+    val ahora = 1_700_000_000_000L
+    val quotes = ACTIVOS.mapIndexed { idx, activo ->
+        val precioBase = 100.0 * (idx + 1)
+        val serie = (0 until 24).map { i ->
+            precioBase * (1 + 0.02 * kotlin.math.sin(i / 3.0 + idx))
+        }
+        val velas = (0 until 12).map { i ->
+            val apertura = serie[i * 2]
+            val cierre = serie[i * 2 + 1]
+            Vela(ahora - (12 - i) * 3_600_000L, apertura,
+                maxOf(apertura, cierre) * 1.005,
+                minOf(apertura, cierre) * 0.995, cierre)
+        }
+        activo.id to Quote(
+            activo.id, serie.last(), if (idx % 3 == 0) -1.8 else 2.4,
+            serie, "Ejemplo captura CI", ahora,
+            variacion1h = 0.6, volumenRatio = 1.4, velas = velas
+        )
+    }.toMap()
+    return base.copy(
+        quotes = quotes, cargando = false, cargandoPrecios = false,
+        ultimaActualizacion = ahora,
+        miedoCodicia = MiedoCodicia(
+            72, clasificacionMiedoCodicia(72), 65, ahora, ahora
+        )
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(
@@ -1611,9 +1648,11 @@ fun App(
     alertaInicialId: Long? = null,
     expedienteInicialId: String? = null,
     seccionInicial: String? = null,
-    pestanaInicial: String? = null
+    pestanaInicial: String? = null,
+    ejemploInicial: Boolean = false
 ) {
-    val state by vm.state.collectAsStateWithLifecycle()
+    val estadoReal by vm.state.collectAsStateWithLifecycle()
+    val state = if (ejemploInicial) estadoEjemploCaptura(estadoReal) else estadoReal
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
     LaunchedEffect(alertaInicialId) {
         if (alertaInicialId != null) seccion = Seccion.ALERTAS

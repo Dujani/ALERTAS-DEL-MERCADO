@@ -117,16 +117,18 @@ import kotlin.math.sin
 // Paleta tal cual las láminas aprobadas (diseno-aprobado/01-05):
 // negro azulado profundo, cian, verde fosforescente, rojo solo
 // bajada/miedo y ámbar para avisos. Nada de colores inventados.
-val Fondo = Color(0xFF020A14)
-val Tarjeta = Color(0xFF07182B)
-val Tarjeta2 = Color(0xFF0A2238)
-val Borde = Color(0xFF14405E)
-val Cian = Color(0xFF00D5FF)
-val Verde = Color(0xFF2EE66B)
-val Rojo = Color(0xFFFF4040)
-val Ambar = Color(0xFFFFB020)
-val Texto = Color(0xFFF2F8FF)
-val TextoSuave = Color(0xFF8FA8BF)
+// Diccionario cromático central medido de píxeles de las 53 imágenes
+// aprobadas (inventario y método en docs/CLONACION-DISENO.md).
+val Fondo = Color(0xFF000511)
+val Tarjeta = Color(0xFF081828)
+val Tarjeta2 = Color(0xFF082838)
+val Borde = Color(0xFF083848)
+val Cian = Color(0xFF01BED7)
+val Verde = Color(0xFF29E77E)
+val Rojo = Color(0xFFD33B37)
+val Ambar = Color(0xFFF18715)
+val Texto = Color(0xFFF8F8F8)
+val TextoSuave = Color(0xFF788898)
 
 enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String) {
     INICIO("Inicio", Icons.Filled.Home, 1, "Centro de control con termómetro de mercado y activos clave."),

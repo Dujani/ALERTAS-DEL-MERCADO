@@ -87,7 +87,7 @@ fun FondoFuturista(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.verticalGradient(
-                listOf(Color(0xFF02070F), Color(0xFF06182B), Color(0xFF030B16))
+                listOf(Color(0xFF00030E), Color(0xFF000B17), Color(0xFF000511))
             )
         )
         drawCircle(
@@ -312,7 +312,7 @@ fun VelocimetroMiedoCodicia(
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
-                    Color(0xFFF97316), 252f, 36f, false, esquina, arco,
+                    Color(0xFFF18715), 252f, 36f, false, esquina, arco,
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
@@ -320,7 +320,7 @@ fun VelocimetroMiedoCodicia(
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
-                    Color(0xFFA3E635), 306f, 27f, false, esquina, arco,
+                    Color(0xFF29E77E), 306f, 27f, false, esquina, arco,
                     style = Stroke(grosor, cap = StrokeCap.Butt)
                 )
                 drawArc(
@@ -365,9 +365,9 @@ fun VelocimetroMiedoCodicia(
                     "${indice.valor}",
                     color = when {
                         indice.valor < 25 -> Rojo
-                        indice.valor < 45 -> Color(0xFFF97316)
+                        indice.valor < 45 -> Color(0xFFF18715)
                         indice.valor <= 55 -> Ambar
-                        indice.valor < 75 -> Color(0xFFA3E635)
+                        indice.valor < 75 -> Color(0xFF29E77E)
                         else -> Verde
                     },
                     fontSize = 52.sp, fontWeight = FontWeight.Bold

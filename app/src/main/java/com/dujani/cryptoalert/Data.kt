@@ -2,6 +2,9 @@ package com.dujani.cryptoalert
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -140,6 +143,32 @@ data class EvaluacionEntity(
     val reglasEvaluadas: Int, val disparadas: Int
 )
 
+@Entity(tableName = "series")
+data class SerieEntity(
+    @PrimaryKey val assetId: String, val puntos: String,
+    val fuente: String, val descargadaEn: Long
+) {
+    fun aSerie() = SerieActivo(
+        assetId,
+        puntos.split(",").mapNotNull { trozo ->
+            val partes = trozo.split(":")
+            if (partes.size != 2) null
+            else {
+                val dia = partes[0].toLongOrNull(); val cierre = partes[1].toDoubleOrNull()
+                if (dia == null || cierre == null) null else PuntoSerie(dia, cierre)
+            }
+        },
+        fuente, descargadaEn
+    )
+    companion object {
+        fun de(s: SerieActivo) = SerieEntity(
+            s.assetId,
+            s.puntos.joinToString(",") { "${it.diaEn}:${it.cierre}" },
+            s.fuente, s.descargadaEn
+        )
+    }
+}
+
 @Dao
 interface CryptoDao {
     @Query("SELECT * FROM quotes")
@@ -215,15 +244,22 @@ interface CryptoDao {
 
     @Query("DELETE FROM reglas_noticias WHERE id = :id")
     suspend fun borrarReglaNoticia(id: Long)
+
+    // ----- Fase 4: series históricas para correlaciones -----
+    @Query("SELECT * FROM series")
+    suspend fun series(): List<SerieEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarSeries(s: List<SerieEntity>)
 }
 
 @Database(
     entities = [
         QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
         AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
-        ReglaNoticiaEntity::class
+        ReglaNoticiaEntity::class, SerieEntity::class
     ],
-    version = 3, exportSchema = false
+    version = 4, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -279,10 +315,20 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `series` (`assetId` TEXT NOT NULL, " +
+                        "`puntos` TEXT NOT NULL, `fuente` TEXT NOT NULL, " +
+                        "`descargadaEn` INTEGER NOT NULL, PRIMARY KEY(`assetId`))"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
-            ).addMigrations(MIGRACION_1_2, MIGRACION_2_3).build().also { instancia = it }
+            ).addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build().also { instancia = it }
         }
     }
 }
@@ -296,7 +342,14 @@ data class Ajustes(
     val nivelMinimoNotificacion: Int = 45,
     val sonidoAlertas: Boolean = true,
     val vibracionAlertas: Boolean = true,
-    val enfriamientoDefectoMin: Int = 60
+    val enfriamientoDefectoMin: Int = 60,
+    /** Umbral % editable del detector de divergencias (fase 4). */
+    val umbralDivergenciaPct: Double = 1.0,
+    /** Alerta opcional de ruptura de correlación (fase 4, apagada). */
+    val rupturaActiva: Boolean = false,
+    val rupturaUmbral: Double = 0.35,
+    val rupturaUltimaEn: Long = 0L,
+    val rupturaUltimoPar: String = ""
 )
 
 class AjustesRepo(private val context: Context) {
@@ -306,6 +359,11 @@ class AjustesRepo(private val context: Context) {
     private val claveSonido = booleanPreferencesKey("sonido_alertas")
     private val claveVibracion = booleanPreferencesKey("vibracion_alertas")
     private val claveEnfriamiento = intPreferencesKey("enfriamiento_defecto_min")
+    private val claveUmbralDivergencia = doublePreferencesKey("umbral_divergencia_pct")
+    private val claveRupturaActiva = booleanPreferencesKey("ruptura_activa")
+    private val claveRupturaUmbral = doublePreferencesKey("ruptura_umbral")
+    private val claveRupturaUltima = longPreferencesKey("ruptura_ultima_en")
+    private val claveRupturaPar = stringPreferencesKey("ruptura_ultimo_par")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -314,7 +372,12 @@ class AjustesRepo(private val context: Context) {
             nivelMinimoNotificacion = p[claveNivelMinimo] ?: 45,
             sonidoAlertas = p[claveSonido] ?: true,
             vibracionAlertas = p[claveVibracion] ?: true,
-            enfriamientoDefectoMin = p[claveEnfriamiento] ?: 60
+            enfriamientoDefectoMin = p[claveEnfriamiento] ?: 60,
+            umbralDivergenciaPct = p[claveUmbralDivergencia] ?: 1.0,
+            rupturaActiva = p[claveRupturaActiva] ?: false,
+            rupturaUmbral = p[claveRupturaUmbral] ?: 0.35,
+            rupturaUltimaEn = p[claveRupturaUltima] ?: 0L,
+            rupturaUltimoPar = p[claveRupturaPar] ?: ""
         )
     }
 
@@ -326,6 +389,11 @@ class AjustesRepo(private val context: Context) {
             p[claveSonido] = a.sonidoAlertas
             p[claveVibracion] = a.vibracionAlertas
             p[claveEnfriamiento] = a.enfriamientoDefectoMin
+            p[claveUmbralDivergencia] = a.umbralDivergenciaPct
+            p[claveRupturaActiva] = a.rupturaActiva
+            p[claveRupturaUmbral] = a.rupturaUmbral
+            p[claveRupturaUltima] = a.rupturaUltimaEn
+            p[claveRupturaPar] = a.rupturaUltimoPar
         }
     }
 
@@ -340,7 +408,7 @@ object Red {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 12000
         con.readTimeout = 15000
-        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.3 (Android)")
+        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.4 (Android)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         try {
             val codigo = con.responseCode
@@ -486,4 +554,69 @@ object Red {
             estados
         )
     }
+
+    /**
+     * Series históricas diarias reales (fase 4): Kraken OHLC diario para
+     * las 5 cripto y Yahoo chart 6 meses/1 día para el resto. Verificado
+     * en vivo el 2026-12-17. Lo que falle se dice en el estado; no se
+     * rellena con datos inventados.
+     */
+    suspend fun descargarSeries(): Pair<List<SerieActivo>, List<ProviderStatus>> =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            val series = ArrayList<SerieActivo>()
+            val estados = ArrayList<ProviderStatus>()
+            val paresKraken = mapOf(
+                "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
+                "xlm" to "XLMUSD", "hbar" to "HBARUSD"
+            )
+            var krakenOk = 0
+            var krakenError = ""
+            for ((assetId, par) in paresKraken) {
+                try {
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/OHLC?pair=$par&interval=1440"
+                    )
+                    val puntos = parseKrakenOhlcDiario(json)
+                    if (puntos.isNotEmpty()) {
+                        series += SerieActivo(assetId, puntos, "Kraken OHLC diario", ahora)
+                        krakenOk++
+                    }
+                } catch (e: Exception) {
+                    krakenError = e.message ?: "error"
+                }
+            }
+            estados += ProviderStatus(
+                "Kraken histórico", krakenOk > 0, 0,
+                if (krakenOk == paresKraken.size) "Serie diaria de 5 criptomonedas"
+                else "Parcial: $krakenOk de ${paresKraken.size}. Último error: $krakenError",
+                ahora, "$krakenOk/${paresKraken.size} series"
+            )
+            val yahooDefs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
+            var yahooOk = 0
+            var yahooError = ""
+            for (def in yahooDefs) {
+                try {
+                    val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                    val (json, _) = get(
+                        "https://query1.finance.yahoo.com/v8/finance/chart/" +
+                            "$simbolo?range=6mo&interval=1d"
+                    )
+                    val puntos = parseYahooHistorico(json)
+                    if (puntos.isNotEmpty()) {
+                        series += SerieActivo(def.id, puntos, "Yahoo Finance diario", ahora)
+                        yahooOk++
+                    }
+                } catch (e: Exception) {
+                    yahooError = e.message ?: "error"
+                }
+            }
+            estados += ProviderStatus(
+                "Yahoo histórico", yahooOk > 0, 0,
+                if (yahooOk == yahooDefs.size) "Serie diaria 6 meses: metales, petróleo, índices y divisas"
+                else "Parcial: $yahooOk de ${yahooDefs.size}. Último error: $yahooError",
+                ahora, "$yahooOk/${yahooDefs.size} series"
+            )
+            series to estados
+        }
 }

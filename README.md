@@ -30,6 +30,20 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 - Seguimiento de reacción a +5, +15, +30 y +60 min, +4 h y +24 h con el
   precio real de cada comprobación o «sin dato». Detalle en `docs/FASE-2.md`.
 
+## Fase 4 (0.4.0-fase4): intermercado y grafo
+
+- Series históricas diarias reales (Kraken OHLC diario y Yahoo Finance
+  6 meses) guardadas en Room con fuente y hora; sin serie suficiente se
+  dice y no se inventa el coeficiente.
+- Correlaciones de Pearson de rendimientos diarios por ventanas de 7,
+  30 y 90 días, con muestras, fuerza, cambio frente a la ventana
+  anterior y explicación de que correlación no es causalidad.
+- Grafo tocable con aristas tipificadas (correlación calculada,
+  co-mención en expedientes verificados y relación estructural), matriz
+  de calor, divergencias con umbral editable, cadena de contagio como
+  hipótesis con invalidación y alerta opcional de ruptura de
+  correlación apagada por defecto. Detalle en `docs/FASE-4.md`.
+
 ## Plan por fases
 
 1. Fundación y datos reales

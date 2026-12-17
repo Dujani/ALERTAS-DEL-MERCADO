@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 
 const val EXTRA_ALERTA_ID = "alerta_id"
 const val EXTRA_EXPEDIENTE_ID = "expediente_id"
+const val EXTRA_SECCION = "seccion"
 
 fun formatoHora(ms: Long): String =
     SimpleDateFormat("dd/MM HH:mm", Locale("es", "MX")).format(Date(ms))
@@ -331,6 +332,19 @@ class AlertasWorker(
             if (modo == MODO_EVALUAR && resultado.quotes.isNotEmpty()) {
                 MotorAlertas.evaluar(applicationContext, resultado.quotes, "segundo plano")
             }
+            if (modo == MODO_EVALUAR &&
+                AjustesRepo(applicationContext).leer().rupturaActiva
+            ) {
+                val (series, _) = MotorIntermercado.seriesVigentes(applicationContext)
+                if (series.isNotEmpty()) {
+                    MotorIntermercado.evaluarRupturas(
+                        applicationContext,
+                        calcularCorrelaciones(
+                            series, 30, System.currentTimeMillis()
+                        )
+                    )
+                }
+            }
             Result.success()
         } catch (_: Exception) {
             Result.retry()
@@ -457,6 +471,147 @@ object MotorNoticias {
                 .notify(expediente.id.hashCode(), notificacion)
         } catch (_: SecurityException) {
             // Sin permiso: el expediente queda visible en la app.
+        }
+    }
+}
+
+// ---------- Ruptura de correlación (fase 4, opcional) ----------
+
+object MotorIntermercado {
+
+    /**
+     * Descarga las series históricas si no hay o tienen más de 6 horas,
+     * las guarda en Room y devuelve las vigentes con sus estados. Sin
+     * conexión devuelve la caché guardada, con su antigüedad visible.
+     */
+    suspend fun seriesVigentes(
+        context: Context
+    ): Pair<List<SerieActivo>, List<ProviderStatus>> {
+        val dao = CryptoDb.get(context).dao()
+        val guardadas = try {
+            dao.series().map { it.aSerie() }
+        } catch (_: Exception) { emptyList() }
+        val ahora = System.currentTimeMillis()
+        val masReciente = guardadas.maxOfOrNull { it.descargadaEn } ?: 0L
+        if (guardadas.size >= 10 && ahora - masReciente < 6 * 3_600_000L) {
+            return guardadas to emptyList()
+        }
+        val (descargadas, estados) = Red.descargarSeries()
+        if (descargadas.isEmpty()) return guardadas to estados
+        dao.guardarSeries(descargadas.map { SerieEntity.de(it) })
+        val fusion = guardadas.associateBy { it.assetId }.toMutableMap()
+        descargadas.forEach { fusion[it.assetId] = it }
+        return fusion.values.toList() to estados
+    }
+
+    /**
+     * Avisa si algún par rompió su correlación de 30 días frente a la
+     * ventana anterior más que el umbral elegido. Apagada por defecto,
+     * con enfriamiento de 24 h por par. Devuelve cuántos avisos envió.
+     */
+    suspend fun evaluarRupturas(
+        context: Context, correlaciones30: List<CorrelacionPar>
+    ): Int {
+        val repo = AjustesRepo(context)
+        val ajustes = repo.leer()
+        if (!ajustes.rupturaActiva) return 0
+        val ahora = System.currentTimeMillis()
+        val rupturas = rupturasCorrelacion(correlaciones30, ajustes.rupturaUmbral)
+            .sortedByDescending { kotlin.math.abs(it.cambio ?: 0.0) }
+        var avisos = 0
+        var ultimoEn = ajustes.rupturaUltimaEn
+        var ultimoPar = ajustes.rupturaUltimoPar
+        for (ruptura in rupturas) {
+            val par = "${ruptura.a}-${ruptura.b}"
+            if (par == ultimoPar && ahora - ultimoEn < 24 * 3_600_000L) continue
+            publicarRuptura(context, ruptura, ajustes)
+            ultimoEn = ahora
+            ultimoPar = par
+            avisos++
+            break // un aviso por evaluación: sin avalancha
+        }
+        if (avisos > 0) {
+            repo.guardar(
+                ajustes.copy(
+                    rupturaUltimaEn = ultimoEn, rupturaUltimoPar = ultimoPar
+                )
+            )
+        }
+        return avisos
+    }
+
+    private fun publicarRuptura(
+        context: Context, ruptura: CorrelacionPar, ajustes: Ajustes
+    ) {
+        if (!Notificaciones.permisoConcedido(context)) return
+        val simbolos = ACTIVOS.associate { it.id to it.simbolo }
+        val nombreA = simbolos[ruptura.a] ?: ruptura.a
+        val nombreB = simbolos[ruptura.b] ?: ruptura.b
+        val idCanal = "intermercado_s${if (ajustes.sonidoAlertas) 1 else 0}" +
+            "v${if (ajustes.vibracionAlertas) 1 else 0}"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager != null && manager.getNotificationChannel(idCanal) == null) {
+                val canal = NotificationChannel(
+                    idCanal, "Ruptura de correlación",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Pares de activos cuya correlación cambió " +
+                        "más que el umbral que elegiste"
+                    enableVibration(ajustes.vibracionAlertas)
+                    if (ajustes.vibracionAlertas) {
+                        vibrationPattern = longArrayOf(0, 200, 100, 200)
+                    }
+                    if (ajustes.sonidoAlertas) {
+                        setSound(
+                            RingtoneManager.getDefaultUri(
+                                RingtoneManager.TYPE_NOTIFICATION
+                            ),
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                    } else {
+                        setSound(null, null)
+                    }
+                }
+                manager.createNotificationChannel(canal)
+            }
+        }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_SECCION, "INTERMERCADO")
+        }
+        val pendiente = PendingIntent.getActivity(
+            context, ("ruptura-" + ruptura.a + ruptura.b).hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val anterior = ruptura.coeficienteAnterior ?: 0.0
+        val notificacion = NotificationCompat.Builder(context, idCanal)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("Correlación $nombreA ↔ $nombreB cambió")
+            .setContentText(
+                "De ${formatoCoef(anterior)} a ${formatoCoef(ruptura.coeficiente)} " +
+                    "en 30 días (${ruptura.muestras} muestras)"
+            )
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    "La correlación de 30 días entre $nombreA y $nombreB pasó de " +
+                        "${formatoCoef(anterior)} a ${formatoCoef(ruptura.coeficiente)} " +
+                        "(${ruptura.muestras} rendimientos diarios). Correlación no " +
+                        "es causalidad: toca para ver el grafo y las evidencias."
+                )
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendiente)
+            .build()
+        try {
+            NotificationManagerCompat.from(context)
+                .notify(("ruptura-" + ruptura.a + ruptura.b).hashCode(), notificacion)
+        } catch (_: SecurityException) {
+            // Sin permiso: la ruptura queda visible en Intermercado.
         }
     }
 }

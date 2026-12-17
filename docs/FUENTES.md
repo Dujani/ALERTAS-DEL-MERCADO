@@ -80,3 +80,14 @@ Notas honestas de la fase 3:
 | Forbes Crypto RSS | HTTP 404 |
 | Blockworks | HTTP 200 pero Atom (`<entry>`), no RSS `<item>`; no se usa |
 | Bitcoin Magazine, CryptoSlate, CNBC, MarketWatch, Expansión | HTTP 200; no se añaden para no saturar la actualización ni duplicar cobertura |
+
+## Series históricas (fase 4)
+
+Reverificado en vivo el 2026-12-17: Kraken OHLC diario
+(`api.kraken.com/0/public/OHLC?pair=…&interval=1440`, 200, cientos de
+velas diarias por par) y Yahoo Finance chart
+(`query1.finance.yahoo.com/v8/finance/chart/…?range=6mo&interval=1d`,
+200, ~128 cierres diarios por símbolo; el índice dólar trae huecos que
+se descartan, no se rellenan). Sin clave, uso personal con atribución;
+Yahoo puede limitar peticiones y dar el último cierre de mercado
+cerrado, y la app lo muestra con su hora.

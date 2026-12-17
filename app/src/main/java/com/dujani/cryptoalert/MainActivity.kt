@@ -151,7 +151,8 @@ data class UiState(
     val reglas: List<Regla> = emptyList(),
     val alertas: List<AlertaEntity> = emptyList(),
     val seguimientos: List<SeguimientoEntity> = emptyList(),
-    val evaluaciones: List<EvaluacionEntity> = emptyList()
+    val evaluaciones: List<EvaluacionEntity> = emptyList(),
+    val series: List<SerieActivo> = emptyList()
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -181,6 +182,12 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         try {
             val q = dao.quotes().map { it.aQuote() }
             val n = dao.news().map { it.aNews() }
+            val seriesCache = try {
+                dao.series().map { it.aSerie() }
+            } catch (_: Exception) { emptyList() }
+            if (seriesCache.isNotEmpty()) {
+                _state.value = _state.value.copy(series = seriesCache)
+            }
             if (q.isNotEmpty() || n.isNotEmpty()) {
                 _state.value = _state.value.copy(
                     quotes = q.associateBy { it.assetId }, news = n,
@@ -225,10 +232,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
                     recargarAlertas()
                 }
-                val fallos = r.estados.filter { !it.ok }
+                val (series, estadosSeries) =
+                    MotorIntermercado.seriesVigentes(appRef)
+                if (series.isNotEmpty()) {
+                    MotorIntermercado.evaluarRupturas(
+                        appRef, calcularCorrelaciones(series, 30, ahora)
+                    )
+                }
+                val estadosTodos = r.estados + estadosSeries
+                val fallos = estadosTodos.filter { !it.ok }
                 _state.value = _state.value.copy(
                     quotes = quotes, news = news, expedientes = expedientes,
-                    estados = r.estados,
+                    series = if (series.isNotEmpty()) series else _state.value.series,
+                    estados = estadosTodos,
                     cargando = false, desdeCache = r.quotes.isEmpty(),
                     ultimaActualizacion = if (r.quotes.isNotEmpty()) ahora
                         else _state.value.ultimaActualizacion,
@@ -320,11 +336,13 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
 class MainActivity : ComponentActivity() {
     private var alertaInicialId by mutableStateOf<Long?>(null)
     private var expedienteInicialId by mutableStateOf<String?>(null)
+    private var seccionInicial by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
         expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)
+        seccionInicial = intent?.getStringExtra(EXTRA_SECCION)
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
@@ -332,7 +350,13 @@ class MainActivity : ComponentActivity() {
                     primary = Cian, secondary = Verde, background = Fondo,
                     surface = Tarjeta, onBackground = Texto, onSurface = Texto
                 )
-            ) { App(alertaInicialId = alertaInicialId, expedienteInicialId = expedienteInicialId) }
+            ) {
+                App(
+                    alertaInicialId = alertaInicialId,
+                    expedienteInicialId = expedienteInicialId,
+                    seccionInicial = seccionInicial
+                )
+            }
         }
     }
 
@@ -341,6 +365,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         alertaInicialId = intent.getLongExtra(EXTRA_ALERTA_ID, -1L).takeIf { it > 0 }
         expedienteInicialId = intent.getStringExtra(EXTRA_EXPEDIENTE_ID)
+        seccionInicial = intent.getStringExtra(EXTRA_SECCION)
     }
 }
 
@@ -349,7 +374,8 @@ class MainActivity : ComponentActivity() {
 fun App(
     vm: CryptoViewModel = viewModel(),
     alertaInicialId: Long? = null,
-    expedienteInicialId: String? = null
+    expedienteInicialId: String? = null,
+    seccionInicial: String? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
@@ -359,6 +385,11 @@ fun App(
     LaunchedEffect(expedienteInicialId) {
         if (expedienteInicialId != null) seccion = Seccion.NOTICIAS
     }
+    LaunchedEffect(seccionInicial) {
+        Seccion.entries.firstOrNull { it.name == seccionInicial }
+            ?.let { seccion = it }
+    }
+    var expedientePedido by remember { mutableStateOf<String?>(null) }
     var verTodas by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -373,7 +404,7 @@ fun App(
                             fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Texto
                         )
                         Text(
-                            "Crypto Alert AI · Fase 3" +
+                            "Crypto Alert AI · Fase 4" +
                                 if (state.ultimaActualizacion > 0)
                                     " · datos de ${antigüedad(state.ultimaActualizacion, System.currentTimeMillis())}" +
                                         if (state.desdeCache) " (caché)" else ""
@@ -433,7 +464,14 @@ fun App(
                 seccion == Seccion.INICIO -> PantallaInicio(state) { seccion = it }
                 seccion == Seccion.RADAR -> PantallaRadar(state)
                 seccion == Seccion.NOTICIAS ->
-                    PantallaNoticias(state, vm, expedienteInicialId)
+                    PantallaNoticias(
+                        state, vm, expedientePedido ?: expedienteInicialId
+                    )
+                seccion == Seccion.INTERMERCADO ->
+                    PantallaIntermercado(state, vm) { id ->
+                        expedientePedido = id
+                        seccion = Seccion.NOTICIAS
+                    }
                 seccion == Seccion.ALERTAS ->
                     PantallaAlertas(state, vm, alertaInicialId = alertaInicialId)
                 seccion == Seccion.HISTORIAL ->
@@ -613,7 +651,8 @@ fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 3: verificación de noticias. Con la app cerrada revisa cada 15 minutos " +
+                "Fase 4: intermercado y grafo con correlaciones calculadas. " +
+                    "Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
             )
@@ -1047,9 +1086,10 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.3.0-fase3", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.4.0-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Fase 3 de 10: verificación de noticias con contraste entre fuentes. " +
+                    "Fase 4 de 10: intermercado y grafo con correlaciones " +
+                        "calculadas y relaciones con evidencia. " +
                         "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
                     color = TextoSuave, fontSize = 12.sp
                 )
@@ -1066,7 +1106,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
     ) {
         item {
             Text(
-                "Las 16 secciones de la especificación. Las de las fases 1 a 3 ya funcionan con datos reales; " +
+                "Las 16 secciones de la especificación. Las de las fases 1 a 4 ya funcionan con datos reales; " +
                     "las demás dicen en qué fase llegan, sin datos simulados.",
                 color = TextoSuave, fontSize = 12.sp
             )

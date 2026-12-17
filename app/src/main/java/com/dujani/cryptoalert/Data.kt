@@ -258,6 +258,18 @@ data class MemoriaFase8Entity(
     val creadoEn: Long
 )
 
+/** Ajuste de aprendizaje medido (fase 9): declarado y reversible. */
+@Entity(tableName = "ajustes_aprendizaje")
+data class AjusteAprendizajeEntity(
+    @PrimaryKey val clave: String,
+    val titulo: String,
+    val detalle: String,
+    val deltaConfianza: Int,
+    val n: Int,
+    val estado: String,          // APLICADO / DESCARTADO / REVERTIDO
+    val decididoEn: Long
+)
+
 /** Historial de análisis IA (fase 6), con modo y coste medidos. */
 @Entity(tableName = "analisis_ia")
 data class AnalisisIAEntity(
@@ -504,6 +516,13 @@ interface CryptoDao {
     @Query("DELETE FROM memoria_fase8 WHERE id NOT IN " +
         "(SELECT id FROM memoria_fase8 ORDER BY creadoEn DESC LIMIT 300)")
     suspend fun podarMemoriaFase8()
+
+    // ----- Fase 9: aprendizaje medido -----
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarAjusteAprendizaje(a: AjusteAprendizajeEntity)
+
+    @Query("SELECT * FROM ajustes_aprendizaje ORDER BY decididoEn DESC")
+    suspend fun ajustesAprendizaje(): List<AjusteAprendizajeEntity>
 }
 
 @Database(
@@ -513,9 +532,10 @@ interface CryptoDao {
         ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class,
         AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class,
         AnalisisIAEntity::class, DiagnosticoEntity::class,
-        AlertaServidorEntity::class, MemoriaFase8Entity::class
+        AlertaServidorEntity::class, MemoriaFase8Entity::class,
+        AjusteAprendizajeEntity::class
     ],
-    version = 9, exportSchema = false
+    version = 10, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -678,12 +698,24 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ajustes_aprendizaje` (" +
+                        "`clave` TEXT NOT NULL, `titulo` TEXT NOT NULL, " +
+                        "`detalle` TEXT NOT NULL, `deltaConfianza` INTEGER NOT NULL, " +
+                        "`n` INTEGER NOT NULL, `estado` TEXT NOT NULL, " +
+                        "`decididoEn` INTEGER NOT NULL, PRIMARY KEY(`clave`))"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
                 MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6,
-                MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9
+                MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9, MIGRACION_9_10
             ).build().also { instancia = it }
         }
     }

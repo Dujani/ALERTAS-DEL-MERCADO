@@ -189,3 +189,12 @@ central de la fase 6 se mantiene como diccionario único.
 | Oportunidades y Riesgos | TODO EL MERCADO, OPORTUNIDADES n DETECTADAS, filas SCORE con volumen/RSI/mini-velas, RIESGOS n ACTIVOS, cobertura y sesgo general | Mismas etiquetas con puntuación y desglose reales; sin rellenar listas con ejemplos si nadie supera el umbral |
 | Simulador | Parámetros, Capital con slider, Riesgo Conservador/Moderado/Agresivo, Horizonte, velas, Resultado por escenario, Valor estimado, Ejecutar simulación | Mismos controles; capital en USD reales y resultado desde ventanas históricas, no proyección inventada |
 | Informes y memoria | DIARIO/SEMANAL/IA, Ver informe, Historial de escenarios con ACIERTO/NO SE CUMPLIÓ/EN CURSO, Investigación profunda, Iniciar investigación | Mismas etiquetas; informes de texto exportables guardados en Room, sin fingir PDF ni tamaños; estado del escenario medido contra precio actual |
+
+### Fase 9 (fase09-*.webp)
+
+| Pantalla | Referencia | Implementación |
+|---|---|---|
+| Evaluación | FASE 9 · EVALUACIÓN, Precisión medida, EN VIVO, anillo de precisión, Alertas evaluadas, Periodo últimos 90 días, Precisión 7/30/90 días, Precisión en el tiempo, Por tipo de alerta, Medido con resultados reales, sin maquillar | Mismas etiquetas y estructura; precisión real con denominador visible y «—» sin casos cerrados, nunca la cifra de ejemplo |
+| Aciertos y fallos | ACIERTOS Y FALLOS, tarjetas Aciertos/Fallos/Sin resultado, Rendimiento, Total evaluadas, Últimos casos, Ver todos, Sin maquillar | Mismos conteos y barra desde casos reales; cada caso con precio inicial → posterior, variación y fuente |
+| Calibración de confianza | CALIBRACIÓN DE CONFIANZA, Gráfico de calibración, Diagonal ideal, Error de calibración, Fiable, Tabla por tramos Predicho → Real | Curva y tabla desde casos cerrados reales con n por tramo; sin casos no se dibuja curva inventada |
+| Aprendizaje medido | APRENDIZAJE MEDIDO, Aprendizaje sin fingir resultados, Mejora medida, Ajustes aplicados/descartados, Evolución de precisión, Registro completo, Mejora continua | Propuestas solo con n ≥ 10 y error ≥ 10 puntos, aplicar/descartar/revertir con registro; mejora solo con muestra antes/después |

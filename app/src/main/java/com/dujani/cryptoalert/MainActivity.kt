@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -145,6 +146,7 @@ enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, va
     CALENDARIO("Calendario macro", Icons.Filled.CalendarMonth, 5, "Eventos macro oficiales Fed, BCE y BEA con hora de México y cuenta atrás."),
     SIMULADOR("Simulador", Icons.Filled.Science, 8, "Impacto histórico simulado sin sesgos, comparando activos y escenarios."),
     HISTORIAL("Historial", Icons.Filled.History, 2, "Alertas pasadas con aciertos, falsos positivos y precisión medida."),
+    EVALUACION("Evaluación", Icons.Filled.FactCheck, 9, "Aciertos y fallos medidos, calibración de confianza y aprendizaje medido."),
     INFORMES("Informes", Icons.Filled.Article, 8, "Informe diario, semanal y mensual exportable."),
     FUENTES("Fuentes", Icons.Filled.Source, 1, "Estado medido de cada proveedor: latencia, cobertura y último error."),
     VIGILANCIA("Vigilancia 24/7", Icons.Filled.Shield, 7, "Backend propio, notificaciones push y autodiagnóstico de fuentes.", "Monitoreo continuo de mercado"),
@@ -203,7 +205,9 @@ data class UiState(
     val fcmTokenRegistrado: Boolean = false,
     val fcmError: String? = null,
     // Fase 8: memoria histórica (escenarios/informes/simulaciones/investigación)
-    val memoriaFase8: List<MemoriaFase8Entity> = emptyList()
+    val memoriaFase8: List<MemoriaFase8Entity> = emptyList(),
+    // Fase 9: ajustes de aprendizaje medido
+    val ajustesAprendizaje: List<AjusteAprendizajeEntity> = emptyList()
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -354,6 +358,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             val memoria8 = dao.memoriaFase8()
             if (memoria8.isNotEmpty()) {
                 _state.update { it.copy(memoriaFase8 = memoria8) }
+            }
+            val ajustes9 = dao.ajustesAprendizaje()
+            if (ajustes9.isNotEmpty()) {
+                _state.update { it.copy(ajustesAprendizaje = ajustes9) }
             }
             val historialIA = dao.analisisIA().map { it.aAnalisis() }
             if (historialIA.isNotEmpty()) {
@@ -527,6 +535,16 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 dao.insertarMemoriaFase8(m)
                 dao.podarMemoriaFase8()
                 _state.update { it.copy(memoriaFase8 = dao.memoriaFase8()) }
+            } catch (_: Exception) { }
+        }
+    }
+
+    /** Fase 9: aplicar/descartar/revertir un ajuste declarado. */
+    fun decidirAjusteAprendizaje(a: AjusteAprendizajeEntity) {
+        viewModelScope.launch {
+            try {
+                dao.guardarAjusteAprendizaje(a)
+                _state.update { it.copy(ajustesAprendizaje = dao.ajustesAprendizaje()) }
             } catch (_: Exception) { }
         }
     }
@@ -1591,7 +1609,8 @@ fun App(
             seccion == Seccion.RIESGOS ||
             seccion == Seccion.OPORTUNIDADES ||
             seccion == Seccion.SIMULADOR ||
-            seccion == Seccion.INFORMES
+            seccion == Seccion.INFORMES ||
+            seccion == Seccion.EVALUACION
         ) vm.asegurarSeries()
         if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
@@ -1811,6 +1830,7 @@ fun App(
                     PantallaOportunidades(state, vm) { activoSel = it }
                 seccion == Seccion.SIMULADOR -> PantallaSimulador(state, vm)
                 seccion == Seccion.INFORMES -> PantallaInformes(state, vm)
+                seccion == Seccion.EVALUACION -> PantallaEvaluacion(state, vm)
                 seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)

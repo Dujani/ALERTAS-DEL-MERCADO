@@ -2,7 +2,6 @@ package com.dujani.cryptoalert
 
 import android.app.Application
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -91,7 +90,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -123,7 +121,7 @@ val TextoSuave = Color(0xFF93A9C4)
 enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String) {
     INICIO("Inicio", Icons.Filled.Home, 1, "Centro de control con termómetro de mercado y activos clave."),
     RADAR("Radar mundial", Icons.Filled.Radar, 1, "Radar y mapa de calor desde variaciones reales de tus activos."),
-    NOTICIAS("Noticias", Icons.Filled.Newspaper, 1, "Titulares reales con fuente, hora y enlace al original."),
+    NOTICIAS("Noticias", Icons.Filled.Newspaper, 3, "Expedientes por acontecimiento con contraste entre fuentes y estado de verificación."),
     ALERTAS("Alertas", Icons.Filled.Notifications, 2, "Reglas por precio, porcentaje y volumen, con puntuación explicable y notificaciones."),
     OPORTUNIDADES("Oportunidades", Icons.Filled.TrendingUp, 8, "Hipótesis con evidencias a favor y en contra, confianza e invalidación."),
     RIESGOS("Riesgos", Icons.Filled.Shield, 5, "Mapa de calor, riesgos acumulados y contagio entre mercados."),
@@ -148,6 +146,8 @@ data class UiState(
     val ultimaActualizacion: Long = 0L,
     val desdeCache: Boolean = false,
     val ajustes: Ajustes = Ajustes(ACTIVOS.map { it.id }.toSet(), 15),
+    val expedientes: List<Expediente> = emptyList(),
+    val reglasNoticias: List<ReglaNoticia> = emptyList(),
     val reglas: List<Regla> = emptyList(),
     val alertas: List<AlertaEntity> = emptyList(),
     val seguimientos: List<SeguimientoEntity> = emptyList(),
@@ -184,6 +184,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             if (q.isNotEmpty() || n.isNotEmpty()) {
                 _state.value = _state.value.copy(
                     quotes = q.associateBy { it.assetId }, news = n,
+                    expedientes = agruparExpedientes(n, System.currentTimeMillis()),
                     ultimaActualizacion = q.maxOfOrNull { it.actualizadoEn } ?: 0L,
                     desdeCache = true, cargando = false
                 )
@@ -200,12 +201,25 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 val ahora = System.currentTimeMillis()
                 val quotes = _state.value.quotes.toMutableMap()
                 r.quotes.forEach { quotes[it.assetId] = it }
-                val news = if (r.news.isNotEmpty()) r.news else _state.value.news
                 dao.guardarQuotes(r.quotes.map { QuoteEntity.de(it) })
+                var news = _state.value.news
                 if (r.news.isNotEmpty()) {
-                    dao.guardarNews(r.news.map { NewsEntity.de(it) })
+                    val conocidas = dao.news().associateBy { it.enlace }
+                    val fusionadas = r.news.map { n ->
+                        n.copy(
+                            primeraVistaEn = conocidas[n.enlace]?.primeraVistaEn
+                                ?.takeIf { it > 0 } ?: ahora
+                        )
+                    }
+                    dao.guardarNews(fusionadas.map { NewsEntity.de(it) })
                     dao.podarNews()
+                    news = dao.news().map { it.aNews() }
+                    MotorNoticias.evaluar(
+                        appRef, agruparExpedientes(news, ahora)
+                    )
+                    recargarAlertas()
                 }
+                val expedientes = agruparExpedientes(news, ahora)
                 if (r.quotes.isNotEmpty()) {
                     MotorAlertas.registrarSeguimientosVencidos(appRef, r.quotes)
                     MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
@@ -213,7 +227,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 val fallos = r.estados.filter { !it.ok }
                 _state.value = _state.value.copy(
-                    quotes = quotes, news = news, estados = r.estados,
+                    quotes = quotes, news = news, expedientes = expedientes,
+                    estados = r.estados,
                     cargando = false, desdeCache = r.quotes.isEmpty(),
                     ultimaActualizacion = if (r.quotes.isNotEmpty()) ahora
                         else _state.value.ultimaActualizacion,
@@ -243,6 +258,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun recargarAlertas() {
         try {
             _state.value = _state.value.copy(
+                reglasNoticias = dao.reglasNoticias().map { it.aRegla() },
                 reglas = dao.reglas().map { it.aRegla() },
                 alertas = dao.alertas(),
                 seguimientos = dao.seguimientos(),
@@ -276,14 +292,39 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             recargarAlertas()
         }
     }
+
+    fun guardarReglaNoticia(regla: ReglaNoticia) {
+        viewModelScope.launch {
+            if (regla.id == 0L) {
+                dao.insertarReglaNoticia(ReglaNoticiaEntity.de(regla))
+            } else {
+                dao.guardarReglaNoticia(ReglaNoticiaEntity.de(regla))
+            }
+            recargarAlertas()
+            // Evaluar al momento contra los expedientes actuales.
+            if (_state.value.expedientes.isNotEmpty()) {
+                MotorNoticias.evaluar(appRef, _state.value.expedientes)
+                recargarAlertas()
+            }
+        }
+    }
+
+    fun borrarReglaNoticia(id: Long) {
+        viewModelScope.launch {
+            dao.borrarReglaNoticia(id)
+            recargarAlertas()
+        }
+    }
 }
 
 class MainActivity : ComponentActivity() {
     private var alertaInicialId by mutableStateOf<Long?>(null)
+    private var expedienteInicialId by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
+        expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
@@ -291,7 +332,7 @@ class MainActivity : ComponentActivity() {
                     primary = Cian, secondary = Verde, background = Fondo,
                     surface = Tarjeta, onBackground = Texto, onSurface = Texto
                 )
-            ) { App(alertaInicialId = alertaInicialId) }
+            ) { App(alertaInicialId = alertaInicialId, expedienteInicialId = expedienteInicialId) }
         }
     }
 
@@ -299,16 +340,24 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         alertaInicialId = intent.getLongExtra(EXTRA_ALERTA_ID, -1L).takeIf { it > 0 }
+        expedienteInicialId = intent.getStringExtra(EXTRA_EXPEDIENTE_ID)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(vm: CryptoViewModel = viewModel(), alertaInicialId: Long? = null) {
+fun App(
+    vm: CryptoViewModel = viewModel(),
+    alertaInicialId: Long? = null,
+    expedienteInicialId: String? = null
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
     LaunchedEffect(alertaInicialId) {
         if (alertaInicialId != null) seccion = Seccion.ALERTAS
+    }
+    LaunchedEffect(expedienteInicialId) {
+        if (expedienteInicialId != null) seccion = Seccion.NOTICIAS
     }
     var verTodas by remember { mutableStateOf(false) }
 
@@ -324,7 +373,7 @@ fun App(vm: CryptoViewModel = viewModel(), alertaInicialId: Long? = null) {
                             fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Texto
                         )
                         Text(
-                            "Crypto Alert AI · Fase 2" +
+                            "Crypto Alert AI · Fase 3" +
                                 if (state.ultimaActualizacion > 0)
                                     " · datos de ${antigüedad(state.ultimaActualizacion, System.currentTimeMillis())}" +
                                         if (state.desdeCache) " (caché)" else ""
@@ -383,7 +432,8 @@ fun App(vm: CryptoViewModel = viewModel(), alertaInicialId: Long? = null) {
                 verTodas -> PantallaSecciones { s -> seccion = s; verTodas = false }
                 seccion == Seccion.INICIO -> PantallaInicio(state) { seccion = it }
                 seccion == Seccion.RADAR -> PantallaRadar(state)
-                seccion == Seccion.NOTICIAS -> PantallaNoticias(state)
+                seccion == Seccion.NOTICIAS ->
+                    PantallaNoticias(state, vm, expedienteInicialId)
                 seccion == Seccion.ALERTAS ->
                     PantallaAlertas(state, vm, alertaInicialId = alertaInicialId)
                 seccion == Seccion.HISTORIAL ->
@@ -563,7 +613,7 @@ fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 2: alertas y seguimiento. Con la app cerrada revisa cada 15 minutos " +
+                "Fase 3: verificación de noticias. Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
             )
@@ -658,85 +708,6 @@ fun PantallaRadar(state: UiState) {
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(formatoVariacion(q.variacion24h), color = color, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun PantallaNoticias(state: UiState) {
-    val context = LocalContext.current
-    var filtro by remember { mutableStateOf("Todas") }
-    val filtros = listOf("Todas", "Cripto", "Mercados", "Español")
-    val visibles = state.news.filter {
-        when (filtro) {
-            "Todas" -> true
-            "Español" -> it.idioma == "ES"
-            else -> it.categoria == filtro
-        }
-    }
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { AvisoError(state) }
-        item {
-            Text(
-                "Titulares reales de RSS públicos. Estado honesto en fase 1: una fuente, sin verificar. " +
-                    "La verificación con contraste llega en la fase 3.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                filtros.forEach { f ->
-                    FilterChip(
-                        selected = filtro == f, onClick = { filtro = f },
-                        label = { Text(f) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
-                            labelColor = TextoSuave
-                        )
-                    )
-                }
-            }
-        }
-        if (visibles.isEmpty()) {
-            item {
-                Tarjeta {
-                    Text(
-                        if (state.cargando) "Cargando titulares reales…"
-                        else "Sin titulares para este filtro. Actualiza con ↻ o cambia de filtro.",
-                        color = Ambar
-                    )
-                }
-            }
-        }
-        items(visibles) { n ->
-            Tarjeta(Modifier.clickable {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.enlace)))
-                } catch (_: Exception) { /* sin navegador */ }
-            }) {
-                Text(
-                    "${n.fuente} · ${n.idioma}" +
-                        if (n.publicadoEn > 0) " · ${antigüedad(n.publicadoEn, System.currentTimeMillis())}" else "",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(n.titulo, color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                if (n.resumen.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(n.resumen, color = TextoSuave, fontSize = 13.sp, maxLines = 3)
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(n.categoria, Cian)
-                    Chip("UNA FUENTE · SIN VERIFICAR", Ambar)
-                    Chip("Abrir original ›", Verde)
                 }
             }
         }
@@ -860,9 +831,14 @@ fun PantallaFuentes(state: UiState) {
                     "• Kraken: API pública sin clave, precios y velas horarias de BTC, ETH, XRP, XLM y HBAR.\n" +
                         "• Yahoo Finance: endpoint público de gráficos sin clave; puede limitar peticiones (HTTP 429). " +
                         "Oro, plata y petróleo son futuros COMEX/NYMEX.\n" +
-                        "• RSS Cointelegraph, BBC Mundo, El Economista e Investing.com: titulares con enlace al original; " +
+                        "• RSS de medios (Cointelegraph, Decrypt, The Block, CoinDesk, BBC, " +
+                        "El Economista, El País, Investing.com, The Guardian, TechCrunch, " +
+                        "Ars Technica): titulares y resumen breve con enlace al original; " +
                         "el contenido pertenece a cada medio.\n" +
-                        "• Binance se descartó (HTTP 451 en la verificación) y Stooq también (HTTP 404).",
+                        "• Fuentes primarias oficiales: Reserva Federal, BCE, SEC y CFTC " +
+                        "(comunicados públicos).\n" +
+                        "• Descartados en la verificación del 2026-12-17: Binance (451), " +
+                        "Stooq (404), Banxico (404), FMI (403), Yahoo RSS (404) y Forbes (404).",
                     color = TextoSuave, fontSize = 12.sp
                 )
             }
@@ -881,7 +857,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Text("MODO DE OPERACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             val modos = listOf(
-                "LOCAL" to "En este dispositivo · activo en fase 2",
+                "LOCAL" to "En este dispositivo · activo en fase 3",
                 "ONLINE" to "Proveedores API con tu clave · fase 6",
                 "NUBE" to "Casa / Rentado · fases 6–7",
                 "AUTOMÁTICO" to "Elige y muestra el motivo · fase 6"
@@ -1071,9 +1047,9 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.2.0-fase2", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.3.0-fase3", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Fase 2 de 10: alertas y seguimiento sobre la fundación de datos reales. " +
+                    "Fase 3 de 10: verificación de noticias con contraste entre fuentes. " +
                         "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
                     color = TextoSuave, fontSize = 12.sp
                 )
@@ -1090,7 +1066,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
     ) {
         item {
             Text(
-                "Las 16 secciones de la especificación. Las de las fases 1 y 2 ya funcionan con datos reales; " +
+                "Las 16 secciones de la especificación. Las de las fases 1 a 3 ya funcionan con datos reales; " +
                     "las demás dicen en qué fase llegan, sin datos simulados.",
                 color = TextoSuave, fontSize = 12.sp
             )

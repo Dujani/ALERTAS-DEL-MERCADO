@@ -48,12 +48,37 @@ data class QuoteEntity(
 @Entity(tableName = "news")
 data class NewsEntity(
     @PrimaryKey val enlace: String, val titulo: String, val fuente: String,
-    val idioma: String, val categoria: String, val publicadoEn: Long, val resumen: String
+    val idioma: String, val categoria: String, val publicadoEn: Long, val resumen: String,
+    val primaria: Boolean = false, val primeraVistaEn: Long = 0L
 ) {
-    fun aNews() = NewsItem(titulo, enlace, fuente, idioma, categoria, publicadoEn, resumen)
+    fun aNews() = NewsItem(
+        titulo, enlace, fuente, idioma, categoria, publicadoEn, resumen,
+        primaria, primeraVistaEn
+    )
     companion object {
-        fun de(n: NewsItem) =
-            NewsEntity(n.enlace, n.titulo, n.fuente, n.idioma, n.categoria, n.publicadoEn, n.resumen)
+        fun de(n: NewsItem) = NewsEntity(
+            n.enlace, n.titulo, n.fuente, n.idioma, n.categoria, n.publicadoEn,
+            n.resumen, n.primaria, n.primeraVistaEn
+        )
+    }
+}
+
+@Entity(tableName = "reglas_noticias")
+data class ReglaNoticiaEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val texto: String, val esActivo: Boolean, val estadoMinimo: Int,
+    val activa: Boolean, val enfriamientoMin: Int, val creadaEn: Long,
+    val ultimaDisparadaEn: Long?, val ultimoExpedienteId: String?
+) {
+    fun aRegla() = ReglaNoticia(
+        id, texto, esActivo, estadoMinimo, activa, enfriamientoMin,
+        creadaEn, ultimaDisparadaEn, ultimoExpedienteId
+    )
+    companion object {
+        fun de(r: ReglaNoticia) = ReglaNoticiaEntity(
+            r.id, r.texto, r.esActivo, r.estadoMinimo, r.activa,
+            r.enfriamientoMin, r.creadaEn, r.ultimaDisparadaEn, r.ultimoExpedienteId
+        )
     }
 }
 
@@ -123,13 +148,13 @@ interface CryptoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarQuotes(q: List<QuoteEntity>)
 
-    @Query("SELECT * FROM news ORDER BY publicadoEn DESC LIMIT 120")
+    @Query("SELECT * FROM news ORDER BY publicadoEn DESC LIMIT 300")
     suspend fun news(): List<NewsEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarNews(n: List<NewsEntity>)
 
-    @Query("DELETE FROM news WHERE enlace NOT IN (SELECT enlace FROM news ORDER BY publicadoEn DESC LIMIT 120)")
+    @Query("DELETE FROM news WHERE enlace NOT IN (SELECT enlace FROM news ORDER BY publicadoEn DESC LIMIT 300)")
     suspend fun podarNews()
 
     // ----- Fase 2: reglas, alertas, seguimiento y evaluaciones -----
@@ -177,14 +202,28 @@ interface CryptoDao {
 
     @Query("DELETE FROM evaluaciones WHERE id NOT IN (SELECT id FROM evaluaciones ORDER BY evaluadaEn DESC LIMIT 100)")
     suspend fun podarEvaluaciones()
+
+    // ----- Fase 3: reglas de alertas de noticias -----
+    @Query("SELECT * FROM reglas_noticias ORDER BY creadaEn DESC")
+    suspend fun reglasNoticias(): List<ReglaNoticiaEntity>
+
+    @Insert
+    suspend fun insertarReglaNoticia(r: ReglaNoticiaEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarReglaNoticia(r: ReglaNoticiaEntity)
+
+    @Query("DELETE FROM reglas_noticias WHERE id = :id")
+    suspend fun borrarReglaNoticia(id: Long)
 }
 
 @Database(
     entities = [
         QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
-        AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class
+        AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
+        ReglaNoticiaEntity::class
     ],
-    version = 2, exportSchema = false
+    version = 3, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -221,10 +260,29 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `news` ADD COLUMN `primaria` INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "ALTER TABLE `news` ADD COLUMN `primeraVistaEn` INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reglas_noticias` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`texto` TEXT NOT NULL, `esActivo` INTEGER NOT NULL, " +
+                        "`estadoMinimo` INTEGER NOT NULL, `activa` INTEGER NOT NULL, " +
+                        "`enfriamientoMin` INTEGER NOT NULL, `creadaEn` INTEGER NOT NULL, " +
+                        "`ultimaDisparadaEn` INTEGER, `ultimoExpedienteId` TEXT)"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
-            ).addMigrations(MIGRACION_1_2).build().also { instancia = it }
+            ).addMigrations(MIGRACION_1_2, MIGRACION_2_3).build().also { instancia = it }
         }
     }
 }
@@ -282,7 +340,7 @@ object Red {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 12000
         con.readTimeout = 15000
-        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.2 (Android)")
+        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.3 (Android)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         try {
             val codigo = con.responseCode
@@ -295,13 +353,52 @@ object Red {
         }
     }
 
-    private data class Feed(val nombre: String, val url: String, val idioma: String, val categoria: String)
+    private data class Feed(
+        val nombre: String, val url: String, val idioma: String,
+        val categoria: String, val primaria: Boolean = false
+    )
 
+    // Verificados en vivo el 2026-12-17 (docs/FUENTES.md). Solo RSS
+    // públicos gratuitos sin clave; el contenido es de cada medio.
     private val feeds = listOf(
+        // Cripto (EN)
         Feed("Cointelegraph", "https://cointelegraph.com/rss", "EN", "Cripto"),
+        Feed("Decrypt", "https://decrypt.co/feed", "EN", "Cripto"),
+        Feed("The Block", "https://www.theblock.co/rss.xml", "EN", "Cripto"),
+        Feed("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "EN", "Cripto"),
+        // Mercados (ES y EN)
         Feed("BBC Mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", "ES", "Mercados"),
         Feed("El Economista", "https://www.eleconomista.com.mx/rss/ultimas-noticias", "ES", "Mercados"),
-        Feed("Investing.com", "https://www.investing.com/rss/news.rss", "EN", "Mercados")
+        Feed(
+            "El País Economía",
+            "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
+            "ES", "Mercados"
+        ),
+        Feed("Investing.com", "https://www.investing.com/rss/news.rss", "EN", "Mercados"),
+        Feed("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "EN", "Mercados"),
+        // Macro y regulación: fuentes primarias oficiales
+        Feed(
+            "Reserva Federal", "https://www.federalreserve.gov/feeds/press_monetary.xml",
+            "EN", "Macro", primaria = true
+        ),
+        Feed(
+            "BCE", "https://www.ecb.europa.eu/rss/press.html",
+            "EN", "Macro", primaria = true
+        ),
+        Feed(
+            "SEC", "https://www.sec.gov/news/pressreleases.rss",
+            "EN", "Regulación", primaria = true
+        ),
+        Feed(
+            "CFTC", "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
+            "EN", "Regulación", primaria = true
+        ),
+        // Geopolítica
+        Feed("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "EN", "Geopolítica"),
+        Feed("The Guardian", "https://www.theguardian.com/world/rss", "EN", "Geopolítica"),
+        // Tecnología
+        Feed("TechCrunch", "https://techcrunch.com/feed/", "EN", "Tecnología"),
+        Feed("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "EN", "Tecnología")
     )
 
     suspend fun actualizar(incluirNoticias: Boolean = true): ResultadoRed = withContext(Dispatchers.IO) {
@@ -368,7 +465,9 @@ object Red {
         for (feed in if (incluirNoticias) feeds else emptyList()) {
             try {
                 val (xml, ms) = get(feed.url)
-                val items = parseRss(xml, feed.nombre, feed.idioma, feed.categoria)
+                val items = parseRss(
+                    xml, feed.nombre, feed.idioma, feed.categoria, feed.primaria
+                ).take(20)
                 news += items
                 estados += ProviderStatus(
                     "RSS ${feed.nombre}", items.isNotEmpty(), ms,
@@ -383,7 +482,7 @@ object Red {
 
         ResultadoRed(
             quotes,
-            deduplicar(news.sortedByDescending { it.publicadoEn }).take(120),
+            deduplicar(news.sortedByDescending { it.publicadoEn }).take(300),
             estados
         )
     }

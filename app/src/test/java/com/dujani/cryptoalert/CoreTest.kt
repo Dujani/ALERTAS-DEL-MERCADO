@@ -44,12 +44,19 @@ class CoreTest {
 
     @Test
     fun deduplicacionPorTitulo() {
+        // Fase 3: el mismo hecho de fuentes distintas se conserva para
+        // contrastarlo; solo se quitan enlace repetido y duplicado de la
+        // misma fuente.
         val a = NewsItem("Bitcoin sube fuerte hoy", "https://a.example/1", "A", "ES", "Cripto", 2, "")
         val b = NewsItem("¡Bitcoin sube fuerte hoy!", "https://b.example/2", "B", "ES", "Cripto", 1, "")
-        val c = NewsItem("El oro marca máximo", "https://c.example/3", "C", "ES", "Mercados", 3, "")
-        val r = deduplicar(listOf(a, b, c))
+        val duplicadoMismaFuente =
+            NewsItem("Bitcoin sube fuerte hoy", "https://a.example/9", "A", "ES", "Cripto", 3, "")
+        val mismoEnlace =
+            NewsItem("Otro titular", "https://a.example/1", "C", "ES", "Cripto", 4, "")
+        val r = deduplicar(listOf(a, b, duplicadoMismaFuente, mismoEnlace))
         assertEquals(2, r.size)
         assertEquals("https://a.example/1", r[0].enlace)
+        assertEquals("https://b.example/2", r[1].enlace)
     }
 
     @Test

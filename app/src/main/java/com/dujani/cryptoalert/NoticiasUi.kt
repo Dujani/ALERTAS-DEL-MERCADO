@@ -1,0 +1,667 @@
+package com.dujani.cryptoalert
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+fun colorEstado(estado: EstadoVerificacion): Color = when (estado) {
+    EstadoVerificacion.CONFIRMADA -> Verde
+    EstadoVerificacion.PARCIAL -> Cian
+    EstadoVerificacion.EN_DESARROLLO -> Ambar
+    EstadoVerificacion.NO_VERIFICADA -> TextoSuave
+    EstadoVerificacion.DESMENTIDA -> Rojo
+}
+
+private val CATEGORIAS_NOTICIAS = listOf(
+    "Todas", "Cripto", "Mercados", "Macro", "Geopolítica", "Tecnología",
+    "Regulación", "Español"
+)
+
+@Composable
+fun PantallaNoticias(
+    state: UiState,
+    vm: CryptoViewModel,
+    expedienteInicialId: String? = null
+) {
+    var detalleId by remember { mutableStateOf<String?>(null) }
+    var verReglas by remember { mutableStateOf(false) }
+    LaunchedEffect(expedienteInicialId) {
+        if (expedienteInicialId != null) detalleId = expedienteInicialId
+    }
+    val detalle = state.expedientes.firstOrNull { it.id == detalleId }
+    if (detalle != null) {
+        DetalleExpediente(detalle) { detalleId = null }
+        return
+    }
+    if (verReglas) {
+        PantallaReglasNoticias(state, vm) { verReglas = false }
+        return
+    }
+
+    var busqueda by remember { mutableStateOf("") }
+    var categoria by remember { mutableStateOf("Todas") }
+    var estadoFiltro by remember { mutableStateOf<EstadoVerificacion?>(null) }
+    var activoFiltro by remember { mutableStateOf<String?>(null) }
+
+    val visibles = state.expedientes.filter { e ->
+        (categoria == "Todas" ||
+            (categoria == "Español" && e.items.any { it.idioma == "ES" }) ||
+            categoria in e.categorias) &&
+            (estadoFiltro == null || e.estado == estadoFiltro) &&
+            (activoFiltro == null || activoFiltro in e.activos) &&
+            (busqueda.isBlank() || e.items.any {
+                sinAcentos(busqueda.trim()) in sinAcentos(it.titulo + " " + it.resumen)
+            })
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item { AvisoError(state) }
+        item {
+            Text(
+                "Expedientes por acontecimiento: la misma noticia contada por varias " +
+                    "fuentes se agrupa y se contrasta. El estado dice cuánto contraste " +
+                    "hay, no certifica la verdad. Análisis local por diccionario, sin IA todavía.",
+                color = TextoSuave, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = busqueda, onValueChange = { busqueda = it },
+                    label = { Text("Buscar en titulares…") }, singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { verReglas = true }) {
+                    Icon(Icons.Filled.Notifications, null, tint = Cian)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "Alertas (${state.reglasNoticias.count { it.activa }})",
+                        color = Cian, fontSize = 13.sp
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            FilaChips(CATEGORIAS_NOTICIAS, categoria) { categoria = it }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChipFiltro("Todo estado", estadoFiltro == null) { estadoFiltro = null }
+                EstadoVerificacion.entries.forEach { estado ->
+                    val n = state.expedientes.count { it.estado == estado }
+                    ChipFiltro("${estado.etiqueta} ($n)", estadoFiltro == estado) {
+                        estadoFiltro = estado
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChipFiltro("Todo activo", activoFiltro == null) { activoFiltro = null }
+                ACTIVOS.forEach { def ->
+                    ChipFiltro(def.simbolo, activoFiltro == def.id) {
+                        activoFiltro = def.id
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "${visibles.size} expedientes · ${state.news.size} titulares de " +
+                    "${state.news.map { it.fuente }.distinct().size} fuentes",
+                color = TextoSuave, fontSize = 12.sp
+            )
+        }
+        if (visibles.isEmpty()) {
+            item {
+                Tarjeta {
+                    Text(
+                        if (state.cargando) "Consultando fuentes reales…"
+                        else "Sin expedientes para estos filtros. Actualiza con ↻ o cambia los filtros.",
+                        color = Ambar
+                    )
+                }
+            }
+        }
+        items(visibles, key = { it.id }) { expediente ->
+            TarjetaExpediente(expediente) { detalleId = expediente.id }
+        }
+    }
+}
+
+@Composable
+private fun FilaChips(opciones: List<String>, elegida: String, alElegir: (String) -> Unit) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        opciones.forEach { opcion ->
+            ChipFiltro(opcion, elegida == opcion) { alElegir(opcion) }
+        }
+    }
+}
+
+@Composable
+private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
+    FilterChip(
+        selected = elegido, onClick = alPulsar,
+        label = { Text(texto, fontSize = 12.sp) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+            labelColor = TextoSuave
+        )
+    )
+}
+
+@Composable
+private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
+    val color = colorEstado(expediente.estado)
+    Tarjeta(Modifier.clickable { alPulsar() }) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Chip(expediente.estado.etiqueta.uppercase(), color)
+            if (expediente.hayPrimaria) Chip("FUENTE OFICIAL", Verde)
+            Chip(
+                "${expediente.fuentes.size} " +
+                    if (expediente.fuentes.size == 1) "fuente" else "fuentes",
+                Cian
+            )
+            if (expediente.republicada) Chip("REPUBLICADA", Ambar)
+            if (expediente.contradicciones.isNotEmpty()) {
+                Chip("CIFRAS QUE DIFIEREN", Rojo)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            expediente.titulo, color = Texto,
+            fontWeight = FontWeight.SemiBold, fontSize = 15.sp
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            expediente.fuentes.joinToString(" · ") +
+                if (expediente.ultimaPublicacionEn > 0) {
+                    " · ${antigüedad(expediente.ultimaPublicacionEn, System.currentTimeMillis())}"
+                } else "",
+            color = TextoSuave, fontSize = 12.sp
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            expediente.activos.forEach { id ->
+                val def = ACTIVOS.firstOrNull { it.id == id }
+                Chip(def?.simbolo ?: id.uppercase(), Cian)
+            }
+            Chip("Tono ${expediente.tono.lowercase()} (orientativo)", TextoSuave)
+            expediente.categorias.forEach { Chip(it, TextoSuave) }
+        }
+    }
+}
+
+@Composable
+private fun DetalleExpediente(expediente: Expediente, volver: () -> Unit) {
+    val context = LocalContext.current
+    val color = colorEstado(expediente.estado)
+    LazyColumn(
+        Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = volver) {
+                    Icon(Icons.Filled.ArrowBack, "Volver a noticias", tint = Cian)
+                }
+                Text(
+                    "EXPEDIENTE", color = TextoSuave,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold
+                )
+            }
+            Tarjeta {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Chip(expediente.estado.etiqueta.uppercase(), color)
+                    if (expediente.hayPrimaria) Chip("FUENTE OFICIAL", Verde)
+                    if (expediente.republicada) Chip("REPUBLICADA", Ambar)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    expediente.titulo, color = Texto,
+                    fontWeight = FontWeight.Bold, fontSize = 17.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                // Resumen breve propio, construido desde los datos del
+                // expediente; no reproduce el texto de ningún medio.
+                val activosTexto = expediente.activos.mapNotNull { id ->
+                    ACTIVOS.firstOrNull { it.id == id }?.simbolo
+                }
+                Text(
+                    "Resumen de la app: ${expediente.fuentes.size} " +
+                        (if (expediente.fuentes.size == 1) "fuente cuenta" else "fuentes cuentan") +
+                        " este acontecimiento (${expediente.fuentes.joinToString()}). " +
+                        "Estado: ${expediente.estado.etiqueta.lowercase()}. " +
+                        if (activosTexto.isNotEmpty()) {
+                            "Activos mencionados: ${activosTexto.joinToString()}. "
+                        } else {
+                            "Sin activos prioritarios mencionados. "
+                        } +
+                        "Tono léxico ${expediente.tono.lowercase()} (orientativo, no es un hecho).",
+                    color = TextoSuave, fontSize = 13.sp
+                )
+                if (expediente.entidades.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Entidades detectadas (diccionario local): " +
+                            expediente.entidades.joinToString(),
+                        color = TextoSuave, fontSize = 12.sp
+                    )
+                }
+            }
+        }
+        item {
+            Tarjeta {
+                Text("Por qué este estado", color = Texto, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(expediente.motivoEstado, color = TextoSuave, fontSize = 13.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(expediente.estado.descripcion, color = TextoSuave, fontSize = 12.sp)
+                if (expediente.transiciones.size > 1) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Cómo evolucionó el estado", color = Texto, fontWeight = FontWeight.SemiBold)
+                    expediente.transiciones.forEach { (cuando, estado) ->
+                        Text(
+                            "• ${estado.etiqueta}" +
+                                if (cuando > 0) " · ${formatoHora(cuando)}" else "",
+                            color = colorEstado(estado), fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+        if (expediente.contradicciones.isNotEmpty()) {
+            item {
+                Tarjeta {
+                    Text(
+                        "Posibles contradicciones de cifras",
+                        color = Rojo, fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    expediente.contradicciones.forEach { texto ->
+                        Text("• $texto", color = TextoSuave, fontSize = 13.sp)
+                    }
+                    Text(
+                        "La app muestra ambas cifras sin elegir cuál es la buena: " +
+                            "abre los originales para comprobarlo.",
+                        color = TextoSuave, fontSize = 12.sp
+                    )
+                }
+            }
+        }
+        item {
+            Text(
+                "FUENTES Y LÍNEA DE TIEMPO",
+                color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold
+            )
+        }
+        items(expediente.items, key = { it.enlace }) { item ->
+            Tarjeta(Modifier.clickable {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.enlace)))
+                } catch (_: Exception) { /* sin navegador */ }
+            }) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Chip(item.fuente, Cian)
+                    Chip(item.idioma, TextoSuave)
+                    if (item.primaria) Chip("OFICIAL", Verde)
+                    if (esRepublicada(item)) Chip("REPUBLICADA", Ambar)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    item.titulo, color = Texto,
+                    fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+                )
+                if (item.resumen.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(item.resumen, color = TextoSuave, fontSize = 13.sp, maxLines = 4)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    (if (item.publicadoEn > 0) {
+                        "Publicado ${formatoHora(item.publicadoEn)} " +
+                            "(${antigüedad(item.publicadoEn, System.currentTimeMillis())})"
+                    } else {
+                        "Sin fecha en el RSS"
+                    }) +
+                        if (item.primeraVistaEn > 0) {
+                            " · visto por la app ${formatoHora(item.primeraVistaEn)}"
+                        } else "",
+                    color = TextoSuave, fontSize = 12.sp
+                )
+                Text("Abrir original ›", color = Verde, fontSize = 13.sp)
+            }
+        }
+        item {
+            Tarjeta {
+                Text("Qué significa cada estado", color = Texto, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                EstadoVerificacion.entries.forEach { estado ->
+                    Text(
+                        "${estado.etiqueta}: ${estado.descripcion}",
+                        color = TextoSuave, fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+                Text(
+                    "El contraste es entre titulares y resúmenes RSS con reglas locales " +
+                        "visibles; no lee los artículos completos ni usa IA en esta fase.",
+                    color = Ambar, fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PantallaReglasNoticias(
+    state: UiState,
+    vm: CryptoViewModel,
+    volver: () -> Unit
+) {
+    val context = LocalContext.current
+    var permiso by remember { mutableStateOf(Notificaciones.permisoConcedido(context)) }
+    val lanzadorPermiso = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido -> permiso = concedido }
+
+    var creando by remember { mutableStateOf(false) }
+    var esActivo by remember { mutableStateOf(true) }
+    var activoElegido by remember { mutableStateOf("btc") }
+    var palabraClave by remember { mutableStateOf("") }
+    var estadoMinimo by remember { mutableStateOf(EstadoVerificacion.PARCIAL.rango) }
+    var enfriamiento by remember { mutableStateOf(240) }
+
+    LazyColumn(
+        Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = volver) {
+                    Icon(Icons.Filled.ArrowBack, "Volver a noticias", tint = Cian)
+                }
+                Text(
+                    "ALERTAS DE NOTICIAS", color = TextoSuave,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold
+                )
+            }
+            Text(
+                "Opcionales y desactivadas por defecto: solo avisan las reglas que crees. " +
+                    "Se evalúan al actualizar noticias en la app y, si hay reglas activas, " +
+                    "en la revisión de segundo plano cada 15 minutos con conexión.",
+                color = TextoSuave, fontSize = 12.sp
+            )
+            if (!permiso && Build.VERSION.SDK_INT >= 33) {
+                Spacer(Modifier.height(8.dp))
+                Tarjeta {
+                    Text(
+                        "Las notificaciones están sin permiso: las alertas de noticias " +
+                            "no podrán avisar fuera de la app.",
+                        color = Ambar, fontSize = 13.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedButton(onClick = {
+                        lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }) { Text("Dar permiso de notificaciones", color = Cian) }
+                }
+            }
+        }
+        if (state.reglasNoticias.isEmpty() && !creando) {
+            item {
+                Tarjeta {
+                    Text(
+                        "Sin reglas de noticias. Crea una por activo o palabra clave " +
+                            "con el nivel mínimo de verificación que quieras.",
+                        color = TextoSuave
+                    )
+                }
+            }
+        }
+        items(state.reglasNoticias, key = { it.id }) { regla ->
+            Tarjeta {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            regla.descripcion(), color = Texto,
+                            fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+                        )
+                        Text(
+                            "Enfriamiento ${regla.enfriamientoMin / 60} h" +
+                                if (regla.ultimaDisparadaEn != null) {
+                                    " · último aviso ${formatoHora(regla.ultimaDisparadaEn)}"
+                                } else {
+                                    " · aún sin avisar"
+                                },
+                            color = TextoSuave, fontSize = 12.sp
+                        )
+                    }
+                    Switch(
+                        checked = regla.activa,
+                        onCheckedChange = { vm.guardarReglaNoticia(regla.copy(activa = it)) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Fondo, checkedTrackColor = Verde
+                        )
+                    )
+                    IconButton(onClick = { vm.borrarReglaNoticia(regla.id) }) {
+                        Icon(Icons.Filled.Delete, "Borrar regla", tint = Rojo)
+                    }
+                }
+            }
+        }
+        item {
+            if (!creando) {
+                Button(
+                    onClick = { creando = true },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Cian, contentColor = Fondo
+                    ),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Filled.Add, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Nueva alerta de noticias", fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Card(
+                    modifier = Modifier.fillMaxWidth()
+                        .border(1.dp, Borde, RoundedCornerShape(16.dp)),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Tarjeta)
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Nueva alerta", color = Texto, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ChipFiltro("Por activo", esActivo) { esActivo = true }
+                            ChipFiltro("Por palabra clave", !esActivo) { esActivo = false }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        if (esActivo) {
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ACTIVOS.forEach { def ->
+                                    ChipFiltro(def.simbolo, activoElegido == def.id) {
+                                        activoElegido = def.id
+                                    }
+                                }
+                            }
+                        } else {
+                            OutlinedTextField(
+                                value = palabraClave,
+                                onValueChange = { palabraClave = it },
+                                label = { Text("Palabra clave (ej.: ETF, Banxico, hackeo)") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "Nivel mínimo de verificación",
+                            color = Texto, fontSize = 13.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                EstadoVerificacion.NO_VERIFICADA,
+                                EstadoVerificacion.EN_DESARROLLO,
+                                EstadoVerificacion.PARCIAL,
+                                EstadoVerificacion.CONFIRMADA
+                            ).forEach { estado ->
+                                ChipFiltro(
+                                    estado.etiqueta,
+                                    estadoMinimo == estado.rango
+                                ) { estadoMinimo = estado.rango }
+                            }
+                        }
+                        Text(
+                            "Con «Confirmada» solo avisa cuando hay fuente oficial o " +
+                                "dos fuentes que coinciden; con «No verificada» avisa " +
+                                "también de rumores de una sola fuente.",
+                            color = TextoSuave, fontSize = 12.sp
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text("Enfriamiento entre avisos", color = Texto, fontSize = 13.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(60 to "1 h", 240 to "4 h", 720 to "12 h", 1440 to "24 h")
+                                .forEach { (min, etiqueta) ->
+                                    ChipFiltro(etiqueta, enfriamiento == min) {
+                                        enfriamiento = min
+                                    }
+                                }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        val puedeGuardar = esActivo || palabraClave.isNotBlank()
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { creando = false },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Cancelar", color = TextoSuave) }
+                            Button(
+                                onClick = {
+                                    vm.guardarReglaNoticia(
+                                        ReglaNoticia(
+                                            texto = if (esActivo) activoElegido
+                                            else palabraClave.trim(),
+                                            esActivo = esActivo,
+                                            estadoMinimo = estadoMinimo,
+                                            enfriamientoMin = enfriamiento,
+                                            creadaEn = System.currentTimeMillis()
+                                        )
+                                    )
+                                    if (!permiso && Build.VERSION.SDK_INT >= 33) {
+                                        lanzadorPermiso.launch(
+                                            Manifest.permission.POST_NOTIFICATIONS
+                                        )
+                                    }
+                                    creando = false
+                                    palabraClave = ""
+                                },
+                                enabled = puedeGuardar,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Verde, contentColor = Fondo
+                                )
+                            ) { Text("Guardar alerta", fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(Ambar.copy(alpha = 0.10f))
+                    .border(1.dp, Ambar.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                    .padding(10.dp)
+            ) {
+                Text(
+                    "Nunca se avisa dos veces del mismo expediente por la misma regla. " +
+                        "El estado puede subir cuando lleguen más fuentes; si entonces " +
+                        "alcanza tu nivel y pasó el enfriamiento, avisará.",
+                    color = TextoSuave, fontSize = 12.sp
+                )
+            }
+        }
+    }
+}

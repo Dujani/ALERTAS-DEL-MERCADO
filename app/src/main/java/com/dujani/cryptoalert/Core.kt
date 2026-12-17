@@ -46,7 +46,11 @@ data class Quote(
 data class NewsItem(
     val titulo: String, val enlace: String, val fuente: String,
     val idioma: String, val categoria: String, val publicadoEn: Long,
-    val resumen: String
+    val resumen: String,
+    /** Fuente primaria oficial (banco central, regulador…), fase 3. */
+    val primaria: Boolean = false,
+    /** Primera vez que la app vio este ítem; detecta republicadas. */
+    val primeraVistaEn: Long = 0L
 )
 
 data class ProviderStatus(
@@ -93,11 +97,17 @@ fun normalizarTitulo(t: String): String =
     t.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9áéíóúñ ]"), " ")
         .replace(Regex("\\s+"), " ").trim()
 
+/**
+ * Deduplica por enlace exacto y por título idéntico de la misma fuente.
+ * El mismo hecho contado por fuentes distintas se conserva: es la base
+ * del contraste de la fase 3.
+ */
 fun deduplicar(noticias: List<NewsItem>): List<NewsItem> {
-    val vistos = HashSet<String>()
+    val enlaces = HashSet<String>()
+    val titulosFuente = HashSet<String>()
     return noticias.filter { n ->
-        val clave = normalizarTitulo(n.titulo).take(90)
-        clave.isNotEmpty() && vistos.add(clave)
+        enlaces.add(n.enlace) &&
+            titulosFuente.add(n.fuente + "|" + normalizarTitulo(n.titulo))
     }
 }
 
@@ -241,7 +251,10 @@ fun parseFechaRss(texto: String): Long {
     return 0L
 }
 
-fun parseRss(xml: String, fuente: String, idioma: String, categoria: String): List<NewsItem> {
+fun parseRss(
+    xml: String, fuente: String, idioma: String, categoria: String,
+    primaria: Boolean = false
+): List<NewsItem> {
     val items = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
     return items.mapNotNull { m ->
         val cuerpo = m.groupValues[1]
@@ -252,7 +265,8 @@ fun parseRss(xml: String, fuente: String, idioma: String, categoria: String): Li
             titulo = titulo, enlace = enlace, fuente = fuente, idioma = idioma,
             categoria = categoria,
             publicadoEn = parseFechaRss(campo(cuerpo, "pubDate")),
-            resumen = campo(cuerpo, "description").take(280)
+            resumen = campo(cuerpo, "description").take(280),
+            primaria = primaria
         )
     }.toList()
 }

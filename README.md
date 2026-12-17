@@ -48,3 +48,16 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 No inventar datos ni fuentes, no confundir correlación con causalidad,
 mostrar evidencias, confianza y riesgos, y no declarar implementada
 ninguna función sin pruebas.
+
+## Fase 3 (0.3.0-fase3): verificación de noticias
+
+- 17 feeds RSS verificados en vivo (cripto, mercados ES/EN, macro,
+  regulación, geopolítica y tecnología), con Reserva Federal, BCE, SEC
+  y CFTC como fuentes primarias oficiales.
+- Expedientes por acontecimiento con contraste entre fuentes y estados
+  honestos: confirmada, parcialmente confirmada, en desarrollo, no
+  verificada y desmentida solo con negación explícita.
+- Contradicciones de cifras visibles, republicadas marcadas, entidades
+  y tono por diccionario local declarado (sin IA en esta fase).
+- Alertas de noticias opcionales por activo o palabra clave con nivel
+  mínimo de verificación, desactivadas por defecto.

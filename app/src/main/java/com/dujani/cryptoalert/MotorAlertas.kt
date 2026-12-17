@@ -29,6 +29,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 const val EXTRA_ALERTA_ID = "alerta_id"
+const val EXTRA_EXPEDIENTE_ID = "expediente_id"
 
 fun formatoHora(ms: Long): String =
     SimpleDateFormat("dd/MM HH:mm", Locale("es", "MX")).format(Date(ms))
@@ -291,8 +292,12 @@ class AlertasWorker(
     override suspend fun doWork(): Result {
         val modo = inputData.getString(CLAVE_MODO) ?: MODO_EVALUAR
         return try {
-            val resultado = Red.actualizar(incluirNoticias = false)
-            if (resultado.quotes.isEmpty()) {
+            val hayReglasNoticias = try {
+                CryptoDb.get(applicationContext).dao().reglasNoticias()
+                    .any { it.activa }
+            } catch (_: Exception) { false }
+            val resultado = Red.actualizar(incluirNoticias = hayReglasNoticias)
+            if (resultado.quotes.isEmpty() && resultado.news.isEmpty()) {
                 // Sin datos frescos no se dispara nada; se reintenta luego
                 // y el seguimiento quedará registrado tarde con su hora real.
                 if (modo == MODO_EVALUAR) {
@@ -302,8 +307,28 @@ class AlertasWorker(
             }
             val dao = CryptoDb.get(applicationContext).dao()
             dao.guardarQuotes(resultado.quotes.map { QuoteEntity.de(it) })
-            MotorAlertas.registrarSeguimientosVencidos(applicationContext, resultado.quotes)
-            if (modo == MODO_EVALUAR) {
+            if (resultado.news.isNotEmpty()) {
+                val ahora = System.currentTimeMillis()
+                val conocidas = dao.news().associateBy { it.enlace }
+                val fusionadas = resultado.news.map { n ->
+                    n.copy(
+                        primeraVistaEn = conocidas[n.enlace]?.primeraVistaEn
+                            ?.takeIf { it > 0 } ?: ahora
+                    )
+                }
+                dao.guardarNews(fusionadas.map { NewsEntity.de(it) })
+                dao.podarNews()
+                MotorNoticias.evaluar(
+                    applicationContext,
+                    agruparExpedientes(dao.news().map { it.aNews() }, ahora)
+                )
+            }
+            if (resultado.quotes.isNotEmpty()) {
+                MotorAlertas.registrarSeguimientosVencidos(
+                    applicationContext, resultado.quotes
+                )
+            }
+            if (modo == MODO_EVALUAR && resultado.quotes.isNotEmpty()) {
                 MotorAlertas.evaluar(applicationContext, resultado.quotes, "segundo plano")
             }
             Result.success()
@@ -316,5 +341,122 @@ class AlertasWorker(
         const val CLAVE_MODO = "modo"
         const val MODO_EVALUAR = "evaluar"
         const val MODO_SEGUIMIENTO = "seguimiento"
+    }
+}
+
+
+// ---------- Alertas de noticias (fase 3, opcionales) ----------
+
+object MotorNoticias {
+
+    /**
+     * Evalúa las reglas de noticias activas contra los expedientes
+     * actuales. Avisa una vez por expediente y regla, con enfriamiento.
+     * Sin reglas creadas por el usuario no avisa de nada.
+     */
+    suspend fun evaluar(context: Context, expedientes: List<Expediente>): Int {
+        val dao = CryptoDb.get(context).dao()
+        val ajustes = AjustesRepo(context).leer()
+        val ahora = System.currentTimeMillis()
+        val reglas = dao.reglasNoticias().map { it.aRegla() }.filter { it.activa }
+        var avisos = 0
+        for (regla in reglas) {
+            val disparan = expedientesQueDisparan(regla, expedientes, ahora)
+            val primero = disparan.firstOrNull() ?: continue
+            dao.guardarReglaNoticia(
+                ReglaNoticiaEntity.de(
+                    regla.copy(
+                        ultimaDisparadaEn = ahora,
+                        ultimoExpedienteId = primero.id
+                    )
+                )
+            )
+            publicarNoticia(context, regla, primero, ajustes)
+            avisos++
+        }
+        return avisos
+    }
+
+    private fun publicarNoticia(
+        context: Context,
+        regla: ReglaNoticia,
+        expediente: Expediente,
+        ajustes: Ajustes
+    ) {
+        if (!Notificaciones.permisoConcedido(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            val idCanal = "noticias_s${if (ajustes.sonidoAlertas) 1 else 0}" +
+                "v${if (ajustes.vibracionAlertas) 1 else 0}"
+            if (manager != null && manager.getNotificationChannel(idCanal) == null) {
+                val canal = NotificationChannel(
+                    idCanal, "Alertas de noticias verificadas",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Expedientes de noticias que alcanzan el estado " +
+                        "de verificación que elegiste"
+                    enableVibration(ajustes.vibracionAlertas)
+                    if (ajustes.vibracionAlertas) {
+                        vibrationPattern = longArrayOf(0, 200, 100, 200)
+                    }
+                    if (ajustes.sonidoAlertas) {
+                        setSound(
+                            RingtoneManager.getDefaultUri(
+                                RingtoneManager.TYPE_NOTIFICATION
+                            ),
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                    } else {
+                        setSound(null, null)
+                    }
+                }
+                manager.createNotificationChannel(canal)
+            }
+            publicarConCanal(context, regla, expediente, idCanal)
+        } else {
+            publicarConCanal(context, regla, expediente, "noticias")
+        }
+    }
+
+    private fun publicarConCanal(
+        context: Context,
+        regla: ReglaNoticia,
+        expediente: Expediente,
+        idCanal: String
+    ) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_EXPEDIENTE_ID, expediente.id)
+        }
+        val pendiente = PendingIntent.getActivity(
+            context, expediente.id.hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notificacion = NotificationCompat.Builder(context, idCanal)
+            .setSmallIcon(android.R.drawable.ic_dialog_email)
+            .setContentTitle(
+                "Noticia ${expediente.estado.etiqueta.lowercase(Locale.ROOT)} · " +
+                    expediente.fuentes.joinToString()
+            )
+            .setContentText(expediente.titulo)
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    expediente.titulo + "\n" + expediente.motivoEstado +
+                        "\nToca para ver el expediente con evidencias."
+                )
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendiente)
+            .build()
+        try {
+            NotificationManagerCompat.from(context)
+                .notify(expediente.id.hashCode(), notificacion)
+        } catch (_: SecurityException) {
+            // Sin permiso: el expediente queda visible en la app.
+        }
     }
 }

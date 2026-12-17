@@ -1152,10 +1152,10 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Text("Se guardan en el teléfono y mandan en Inicio y Radar.", color = TextoSuave, fontSize = 12.sp)
         }
         items(ACTIVOS) { def ->
-            Tarjeta(alTocar = { abrirActivo(def) }) {
+            Tarjeta {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${def.simbolo} · ${def.nombre} ›", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold)
                         Text(def.categoria.etiqueta + " · " + def.fuente, color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(

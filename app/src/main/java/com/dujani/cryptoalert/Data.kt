@@ -309,6 +309,34 @@ data class AnalisisIAEntity(
     }
 }
 
+/** Autodiagnóstico de fuentes (fase 7): medición real guardada. */
+@Entity(tableName = "diagnosticos")
+data class DiagnosticoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val fuente: String, val estado: String, val latenciaMs: Long?,
+    val detalle: String, val comprobadoEn: Long
+)
+
+/** Alertas traídas del servidor propio (fase 7). */
+@Entity(tableName = "alertas_servidor")
+data class AlertaServidorEntity(
+    @PrimaryKey val id: String, val assetId: String, val simbolo: String,
+    val titulo: String, val detalle: String, val nivel: String,
+    val puntuacion: Int, val precio: Double?, val creadaEn: Long,
+    val confirmada: Boolean
+) {
+    fun aAlerta() = AlertaServidor(
+        id, assetId, simbolo, puntuacion, titulo, detalle, nivel,
+        precio, creadaEn, confirmada
+    )
+    companion object {
+        fun de(a: AlertaServidor) = AlertaServidorEntity(
+            a.id, a.assetId, a.simbolo, a.titulo, a.detalle, a.nivel,
+            a.puntuacion, a.precio, a.creadaEn, a.confirmada
+        )
+    }
+}
+
 @Dao
 interface CryptoDao {
     @Query("SELECT * FROM quotes")
@@ -432,6 +460,23 @@ interface CryptoDao {
     @Query("DELETE FROM analisis_ia WHERE id NOT IN " +
         "(SELECT id FROM analisis_ia ORDER BY generadoEn DESC LIMIT 100)")
     suspend fun podarAnalisisIA()
+
+    // ----- Fase 7: autodiagnóstico y alertas del servidor -----
+    @Insert
+    suspend fun insertarDiagnosticos(d: List<DiagnosticoEntity>)
+
+    @Query("DELETE FROM diagnosticos WHERE id NOT IN " +
+        "(SELECT id FROM diagnosticos ORDER BY comprobadoEn DESC LIMIT 300)")
+    suspend fun podarDiagnosticos()
+
+    @Query("SELECT * FROM diagnosticos ORDER BY comprobadoEn DESC LIMIT 60")
+    suspend fun diagnosticos(): List<DiagnosticoEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarAlertasServidor(a: List<AlertaServidorEntity>)
+
+    @Query("SELECT * FROM alertas_servidor ORDER BY creadaEn DESC LIMIT 100")
+    suspend fun alertasServidor(): List<AlertaServidorEntity>
 }
 
 @Database(
@@ -440,9 +485,10 @@ interface CryptoDao {
         AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
         ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class,
         AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class,
-        AnalisisIAEntity::class
+        AnalisisIAEntity::class, DiagnosticoEntity::class,
+        AlertaServidorEntity::class
     ],
-    version = 7, exportSchema = false
+    version = 8, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -570,12 +616,33 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `diagnosticos` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`fuente` TEXT NOT NULL, `estado` TEXT NOT NULL, " +
+                        "`latenciaMs` INTEGER, `detalle` TEXT NOT NULL, " +
+                        "`comprobadoEn` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `alertas_servidor` (" +
+                        "`id` TEXT NOT NULL, `assetId` TEXT NOT NULL, " +
+                        "`simbolo` TEXT NOT NULL, `titulo` TEXT NOT NULL, " +
+                        "`detalle` TEXT NOT NULL, `nivel` TEXT NOT NULL, " +
+                        "`puntuacion` INTEGER NOT NULL, `precio` REAL, " +
+                        "`creadaEn` INTEGER NOT NULL, " +
+                        "`confirmada` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
                 MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6,
-                MIGRACION_6_7
+                MIGRACION_6_7, MIGRACION_7_8
             ).build().also { instancia = it }
         }
     }
@@ -634,7 +701,20 @@ data class Ajustes(
     val tokensIASalidaMes: Int = 0,
     val avisoGastoIA: Boolean = true,
     /** Destino exacto consentido para enviar el contexto (fase 6). */
-    val consentimientoIA: String = ""
+    val consentimientoIA: String = "",
+    /** Fase 7: servidor propio Casa/Rentado (URL sin token). */
+    val urlServidor: String = "",
+    val tipoServidor: String = "CASA",
+    val vigilanciaServidorActiva: Boolean = false,
+    /** URL exacta consentida para sincronizar reglas/seguimiento. */
+    val consentimientoServidor: String = "",
+    val ultimaSincronizacionEn: Long = 0L,
+    val pushCriticasInmediatas: Boolean = true,
+    val pushResumenDiario: Boolean = false,
+    val pushResumenHora: Int = 8,
+    val pushSilencioNocturno: Boolean = false,
+    /** Prioridades push activas: "CRITICA,ALTA,MEDIA". */
+    val pushPrioridades: String = "CRITICA,ALTA,MEDIA"
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -684,6 +764,16 @@ class AjustesRepo(private val context: Context) {
     private val claveTokensIASalida = intPreferencesKey("tokens_ia_salida_mes")
     private val claveAvisoGastoIA = booleanPreferencesKey("aviso_gasto_ia")
     private val claveConsentimientoIA = stringPreferencesKey("consentimiento_ia")
+    private val claveUrlServidor = stringPreferencesKey("url_servidor")
+    private val claveTipoServidor = stringPreferencesKey("tipo_servidor")
+    private val claveVigilanciaServidor = booleanPreferencesKey("vigilancia_servidor")
+    private val claveConsentimientoServidor = stringPreferencesKey("consentimiento_servidor")
+    private val claveUltimaSincronizacion = longPreferencesKey("ultima_sincronizacion")
+    private val clavePushCriticas = booleanPreferencesKey("push_criticas")
+    private val clavePushResumen = booleanPreferencesKey("push_resumen_diario")
+    private val clavePushResumenHora = intPreferencesKey("push_resumen_hora")
+    private val clavePushSilencio = booleanPreferencesKey("push_silencio_nocturno")
+    private val clavePushPrioridades = stringPreferencesKey("push_prioridades")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -722,7 +812,17 @@ class AjustesRepo(private val context: Context) {
             tokensIAEntradaMes = p[claveTokensIAEntrada] ?: 0,
             tokensIASalidaMes = p[claveTokensIASalida] ?: 0,
             avisoGastoIA = p[claveAvisoGastoIA] ?: true,
-            consentimientoIA = p[claveConsentimientoIA] ?: ""
+            consentimientoIA = p[claveConsentimientoIA] ?: "",
+            urlServidor = p[claveUrlServidor] ?: "",
+            tipoServidor = p[claveTipoServidor] ?: "CASA",
+            vigilanciaServidorActiva = p[claveVigilanciaServidor] ?: false,
+            consentimientoServidor = p[claveConsentimientoServidor] ?: "",
+            ultimaSincronizacionEn = p[claveUltimaSincronizacion] ?: 0L,
+            pushCriticasInmediatas = p[clavePushCriticas] ?: true,
+            pushResumenDiario = p[clavePushResumen] ?: false,
+            pushResumenHora = p[clavePushResumenHora] ?: 8,
+            pushSilencioNocturno = p[clavePushSilencio] ?: false,
+            pushPrioridades = p[clavePushPrioridades] ?: "CRITICA,ALTA,MEDIA"
         )
     }
 
@@ -764,6 +864,16 @@ class AjustesRepo(private val context: Context) {
             p[claveTokensIASalida] = a.tokensIASalidaMes
             p[claveAvisoGastoIA] = a.avisoGastoIA
             p[claveConsentimientoIA] = a.consentimientoIA
+            p[claveUrlServidor] = a.urlServidor
+            p[claveTipoServidor] = a.tipoServidor
+            p[claveVigilanciaServidor] = a.vigilanciaServidorActiva
+            p[claveConsentimientoServidor] = a.consentimientoServidor
+            p[claveUltimaSincronizacion] = a.ultimaSincronizacionEn
+            p[clavePushCriticas] = a.pushCriticasInmediatas
+            p[clavePushResumen] = a.pushResumenDiario
+            p[clavePushResumenHora] = a.pushResumenHora
+            p[clavePushSilencio] = a.pushSilencioNocturno
+            p[clavePushPrioridades] = a.pushPrioridades
         }
     }
 

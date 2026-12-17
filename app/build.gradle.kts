@@ -13,8 +13,8 @@ android {
         applicationId = "com.dujani.cryptoalert"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.6.0-fase6"
+        versionCode = 9
+        versionName = "0.7.0-fase7"
     }
 
     buildTypes {
@@ -59,6 +59,10 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.2.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // FCM preparado (fase 7): BoM oficial verificado 2026-12-17.
+    // Sin google-services.json del proyecto de Dujani no hay push real.
+    implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
+    implementation("com.google.firebase:firebase-messaging")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

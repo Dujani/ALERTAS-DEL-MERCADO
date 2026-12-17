@@ -29,7 +29,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -81,69 +89,15 @@ fun animacionesPermitidas(): Boolean {
     }
 }
 
-/** Fondo con degradado, brillos radiales y rejilla hexagonal tenue. */
+/** Fondo profundo clonado de las referencias (ver VisualClonUi). */
 @Composable
 fun FondoFuturista(modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxSize()) {
-        drawRect(
-            Brush.verticalGradient(
-                listOf(Color(0xFF00030E), Color(0xFF000B17), Color(0xFF000511))
-            )
-        )
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Cian.copy(alpha = 0.14f), Color.Transparent),
-                center = Offset(size.width * 0.85f, size.height * 0.08f),
-                radius = size.width * 0.7f
-            ),
-            radius = size.width * 0.7f,
-            center = Offset(size.width * 0.85f, size.height * 0.08f)
-        )
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Verde.copy(alpha = 0.10f), Color.Transparent),
-                center = Offset(size.width * 0.1f, size.height * 0.9f),
-                radius = size.width * 0.8f
-            ),
-            radius = size.width * 0.8f,
-            center = Offset(size.width * 0.1f, size.height * 0.9f)
-        )
-        // Rejilla hexagonal tenue, estática (sin coste de animación).
-        val r = 46f
-        val alto = (r * 1.5f)
-        val ancho = (r * 1.732f)
-        var fila = 0
-        var y = -r
-        while (y < size.height + r) {
-            var x = if (fila % 2 == 0) -r else -r + ancho / 2
-            while (x < size.width + r) {
-                val hex = Path()
-                for (i in 0..5) {
-                    val ang = PI / 3 * i + PI / 6
-                    val px = x + (cos(ang) * r).toFloat()
-                    val py = y + (sin(ang) * r).toFloat()
-                    if (i == 0) hex.moveTo(px, py) else hex.lineTo(px, py)
-                }
-                hex.close()
-                drawPath(hex, Cian.copy(alpha = 0.045f), style = Stroke(1f))
-                x += ancho
-            }
-            y += alto
-            fila++
-        }
-    }
+    FondoProfundoClon(modifier)
 }
 
 /** Borde luminoso degradado para tarjetas cristal. */
 fun Modifier.bordeNeon(): Modifier = this.border(
-    1.dp,
-    Brush.linearGradient(
-        listOf(
-            Cian.copy(alpha = 0.65f), Borde,
-            Verde.copy(alpha = 0.45f), Borde
-        )
-    ),
-    RoundedCornerShape(18.dp)
+    1.2.dp, gradienteBordeNeon(), RoundedCornerShape(18.dp)
 )
 
 /** Icono hexagonal de activo con iniciales. */
@@ -300,12 +254,17 @@ fun VelocimetroMiedoCodicia(
             }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(width = 280.dp, height = 165.dp)) {
+            Canvas(Modifier.size(width = 310.dp, height = 185.dp)) {
                 val centro = Offset(size.width / 2, size.height - 18f)
                 val radio = size.width / 2 - 22f
-                val grosor = 30f
+                val grosor = 46f
                 val arco = Size(radio * 2, radio * 2)
                 val esquina = Offset(centro.x - radio, centro.y - radio)
+                // Glow exterior del arco, como la referencia.
+                drawArc(
+                    Cian.copy(alpha = 0.18f), 180f, 180f, false, esquina, arco,
+                    style = Stroke(grosor * 1.9f, cap = StrokeCap.Butt)
+                )
                 // Zonas: miedo rojo, neutral ámbar, codicia verde.
                 drawArc(
                     Rojo, 180f, 72f, false, esquina, arco,
@@ -351,7 +310,8 @@ fun VelocimetroMiedoCodicia(
                     centro.x + (cos(ang) * (radio - 8f)).toFloat(),
                     centro.y - (sin(ang) * (radio - 8f)).toFloat()
                 )
-                drawLine(Cian.copy(alpha = 0.35f), centro, punta, 9f, cap = StrokeCap.Round)
+                drawLine(Cian.copy(alpha = 0.45f), centro, punta, 16f, cap = StrokeCap.Round)
+                drawLine(Verde.copy(alpha = 0.35f), centro, punta, 9f, cap = StrokeCap.Round)
                 drawLine(Texto, centro, punta, 4f, cap = StrokeCap.Round)
                 drawCircle(Tarjeta2, 13f, centro)
                 drawCircle(Cian, 13f, centro, style = Stroke(3f))
@@ -469,24 +429,53 @@ fun PantallaBallenas(
                         .padding(horizontal = 12.dp, vertical = 12.dp)
                 )
                 Spacer(Modifier.weight(1f))
-                if (cargando) Chip("CONSULTANDO…", Cian)
+                if (cargando) ChipRelieve("CONSULTANDO…", Cian)
+                else ChipRelieve("● EN VIVO", Verde)
             }
-            Text(
-                "BALLENAS", color = Texto,
-                fontWeight = FontWeight.Bold, fontSize = 24.sp
+            EncabezadoReferencia(
+                etiquetaFase = "FASE 5 · BALLENAS",
+                tituloA = "Movimientos",
+                tituloB = "grandes",
+                subtitulo = "Movimientos grandes detectados en tiempo real. " +
+                    "Solo se etiqueta «hacia/desde exchange» si la dirección " +
+                    "es conocida con fuente; si no, destino no identificado.",
+                chip = "CONCEPTO FIEL · DATOS DE EJEMPLO",
+                chipColor = Cian,
+                icono = Icons.Filled.Radar
             )
-            Text(
-                "MOVIMIENTOS ON-CHAIN", color = Cian,
-                fontWeight = FontWeight.Bold, fontSize = 13.sp
-            )
-            Text(
-                "Compras y ventas grandes, transferencias de billeteras y " +
-                    "desequilibrio del libro, con datos públicos reales. Solo se " +
-                    "etiqueta «hacia/desde exchange» si la dirección es conocida " +
-                    "con fuente; si no, destino no identificado. Nunca se afirma " +
-                    "billetera fría o caliente sin evidencia.",
-                color = TextoSuave, fontSize = 12.sp
-            )
+        }
+        item {
+            val compras = movimientos.filter {
+                it.tipo == TipoMovimiento.COMPRA_GRANDE
+            }
+            val ventas = movimientos.filter {
+                it.tipo == TipoMovimiento.VENTA_GRANDE
+            }
+            val transferencias = movimientos.filter {
+                it.tipo == TipoMovimiento.TRANSFERENCIA ||
+                    it.tipo == TipoMovimiento.HACIA_EXCHANGE ||
+                    it.tipo == TipoMovimiento.DESDE_EXCHANGE
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                EstadisticaReferencia(
+                    Icons.Filled.TrendingUp, "${compras.size}",
+                    "COMPRAS · " + formatoUsdGrande(
+                        compras.sumOf { it.valorUsd ?: 0.0 }
+                    ), Verde, Modifier.weight(1f)
+                )
+                EstadisticaReferencia(
+                    Icons.Filled.TrendingUp, "${ventas.size}",
+                    "VENTAS · " + formatoUsdGrande(
+                        ventas.sumOf { it.valorUsd ?: 0.0 }
+                    ), Rojo, Modifier.weight(1f)
+                )
+                EstadisticaReferencia(
+                    Icons.Filled.SwapHoriz, "${transferencias.size}",
+                    "TRANSFERENCIAS · " + formatoUsdGrande(
+                        transferencias.sumOf { it.valorUsd ?: 0.0 }
+                    ), Cian, Modifier.weight(1f)
+                )
+            }
         }
         item {
             Tarjeta {
@@ -696,7 +685,7 @@ fun PantallaBallenas(
                 ACTIVOS.firstOrNull { it.id == m.assetId }?.let(abrirActivo)
             }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoHexagono(m.simbolo, color)
+                    IconoActivoCircular(m.simbolo, 50)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(

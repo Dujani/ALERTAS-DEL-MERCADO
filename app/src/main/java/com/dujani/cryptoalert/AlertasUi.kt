@@ -170,21 +170,144 @@ fun PantallaAlertas(
         return
     }
 
+    val hoy = state.alertas.count {
+        System.currentTimeMillis() - it.disparadaEn < 24 * 3600_000L
+    }
+    val criticas = state.alertas.count { it.nivel == NivelAlerta.CRITICO.name }
+    val alcistas = state.alertas.count { it.variacion24h >= 0 }
+    val bajistas = state.alertas.size - alcistas
+    val puntuacionActual = state.alertas.maxOfOrNull { it.puntuacion } ?: 0
     LazyColumn(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
+            EncabezadoReferencia(
+                etiquetaFase = "FASE 2 · ALERTAS",
+                tituloA = "Centro de",
+                tituloB = "Alertas",
+                subtitulo = "Niveles, puntuación y alertas activas en tiempo real.",
+                chip = "● IA ACTIVA",
+                icono = Icons.Filled.Notifications
+            )
+        }
+        item {
+            Tarjeta {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "⬡ NIVELES DE ALERTA", color = Texto,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ChipRelieve("5 NIVELES", Cian)
+                }
+                Spacer(Modifier.height(8.dp))
+                listOf(
+                    Triple(NivelAlerta.INFORMATIVO, Cian, "Solo información"),
+                    Triple(NivelAlerta.BAJO, Verde, "Movimiento leve"),
+                    Triple(NivelAlerta.MODERADO, Ambar, "Vigilar el activo"),
+                    Triple(NivelAlerta.ALTO, Color(0xFFF18715), "Señal relevante"),
+                    Triple(NivelAlerta.CRITICO, Rojo, "Acción inmediata")
+                ).forEach { (nivel, color, detalle) ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(color.copy(alpha = 0.07f))
+                            .border(0.7.dp, color.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("●", color = color, fontSize = 13.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            nivel.etiqueta, color = color,
+                            fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(detalle, color = TextoSuave, fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.height(5.dp))
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1.15f)) {
+                    Tarjeta {
+                        Row {
+                            Text(
+                                "PUNTUACIÓN DE ALERTA", color = TextoSuave,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text("0 — 100", color = TextoSuave, fontSize = 11.sp)
+                        }
+                        Box(
+                            Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AnilloPuntuacion(
+                                puntuacionActual,
+                                colorNivel(
+                                    NivelAlerta.entries.lastOrNull {
+                                        puntuacionActual >= it.minimo
+                                    } ?: NivelAlerta.INFORMATIVO
+                                ),
+                                118
+                            )
+                        }
+                        Text(
+                            "ACTUAL · Mide la fuerza y probabilidad de la señal según IA.",
+                            color = TextoSuave, fontSize = 11.sp
+                        )
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    Tarjeta {
+                        Text(
+                            "▥ RESUMEN", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            EstadisticaReferencia(
+                                Icons.Filled.Notifications, "$hoy",
+                                "ALERTAS HOY", Cian, Modifier.weight(1f)
+                            )
+                            EstadisticaReferencia(
+                                Icons.Filled.Notifications, "$criticas",
+                                "CRÍTICAS", Rojo, Modifier.weight(1f)
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            EstadisticaReferencia(
+                                Icons.Filled.Notifications, "$alcistas",
+                                "ALCISTAS", Verde, Modifier.weight(1f)
+                            )
+                            EstadisticaReferencia(
+                                Icons.Filled.Notifications, "$bajistas",
+                                "BAJISTAS", Rojo, Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        item {
             Tarjeta {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Notifications, "Alertas", tint = Cian)
                     Spacer(Modifier.width(8.dp))
-                    Text("Vigilancia en segundo plano", color = Texto, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Vigilancia en segundo plano", color = Texto,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "Revisa cada 15 minutos con conexión (mínimo real de Android) y al abrir " +
-                        "la app. No es tiempo real ni 24/7: eso llega con el servidor de la fase 7. " +
+                        "la app. El 24/7 real exige tu servidor y Firebase (fase 7). " +
                         "Sin conexión no se dispara nada con datos viejos.",
                     color = TextoSuave, fontSize = 12.sp
                 )
@@ -210,15 +333,9 @@ fun PantallaAlertas(
                         color = Ambar, fontSize = 13.sp
                     )
                     Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Cian, contentColor = Fondo
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) { Text("Permitir notificaciones", fontWeight = FontWeight.Bold) }
+                    BotonNeon("Permitir notificaciones") {
+                        lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 }
             }
         }
@@ -417,47 +534,84 @@ fun PantallaAlertas(
 fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
     val nivel = NivelAlerta.entries.firstOrNull { it.name == alerta.nivel }
         ?: NivelAlerta.INFORMATIVO
-    val def = ACTIVOS.firstOrNull { it.id == alerta.assetId }
+    val def = (ACTIVOS + state.ajustes.seguidosExtraDefs())
+        .firstOrNull { it.id == alerta.assetId }
+    val quote = state.quotes[alerta.assetId]
     val seguimientos = state.seguimientos.filter { it.alertaId == alerta.id }
     val registrados = seguimientos.filter { it.estado.startsWith("REGISTRADA") }
     val ultimo = registrados.maxByOrNull { it.minutosObjetivo }
+    val color = colorNivel(nivel)
     Box(
-        Modifier.fillMaxWidth()
-            .border(1.dp, colorNivel(nivel), RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .background(Tarjeta)
+        Modifier.fillMaxWidth().glowCristal(18)
+            .clip(RoundedCornerShape(18.dp))
+            .background(gradienteCristal())
+            .border(1.2.dp, color.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
             .clickable { alTocar() }
-            .padding(12.dp)
+            .padding(14.dp)
     ) {
-        Column {
+        // Franja luminosa izquierda del nivel, como la referencia.
+        Box(
+            Modifier.width(4.dp).height(92.dp).clip(RoundedCornerShape(3.dp))
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(color, color.copy(alpha = 0.25f))
+                    )
+                )
+        )
+        Column(Modifier.padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Medidor(alerta.puntuacion, nivel)
-                Spacer(Modifier.width(12.dp))
+                IconoActivoCircular(def?.simbolo ?: alerta.assetId.uppercase(), 46)
+                Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        alerta.descripcion, color = Texto,
-                        fontWeight = FontWeight.Bold, fontSize = 15.sp
+                        (def?.simbolo ?: alerta.assetId.uppercase()) + "/USDT",
+                        color = Texto, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp
                     )
-                    Text(
-                        "Nivel ${nivel.etiqueta} · ${formatoHora(alerta.disparadaEn)} " +
-                            "(${antigüedad(alerta.disparadaEn, System.currentTimeMillis())})",
-                        color = colorNivel(nivel), fontSize = 12.sp
-                    )
-                    Text(
-                        "Precio ${formatoPrecio(alerta.precio, def?.decimales ?: 2)} " +
-                            "${def?.unidad ?: ""} · 24 h ${formatoVariacion(alerta.variacion24h)}" +
-                            (alerta.variacion1h?.let { " · 1 h ${formatoVariacion(it)}" } ?: ""),
-                        color = TextoSuave, fontSize = 12.sp
-                    )
+                    Text(def?.nombre ?: alerta.assetId, color = TextoSuave, fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "$" + formatoPrecio(alerta.precio, def?.decimales ?: 2),
+                            color = Texto, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 17.sp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            formatoVariacion(alerta.variacion24h) +
+                                if (alerta.variacion24h >= 0) " ▲" else " ▼",
+                            color = if (alerta.variacion24h >= 0) Verde else Rojo,
+                            fontWeight = FontWeight.Bold, fontSize = 13.sp
+                        )
+                    }
                 }
+                Column(horizontalAlignment = Alignment.End) {
+                    ChipRelieve(nivel.etiqueta.uppercase(), color)
+                    Spacer(Modifier.height(4.dp))
+                    if (quote != null && quote.velas.size >= 2) {
+                        MiniVelas(quote.velas)
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                AnilloPuntuacion(alerta.puntuacion, color, 70)
             }
             Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "⌁ " + alerta.descripcion, color = TextoSuave,
+                    fontSize = 12.sp, modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "◷ " + antigüedad(alerta.disparadaEn, System.currentTimeMillis()),
+                    color = TextoSuave, fontSize = 12.sp
+                )
+            }
             val desglose = Desglose.decodificar(alerta.desglose)
-            Text(
-                desglose.notas.take(2).joinToString(" · "),
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(6.dp))
+            if (desglose.notas.isNotEmpty()) {
+                Text(
+                    desglose.notas.take(2).joinToString(" · "),
+                    color = TextoSuave, fontSize = 11.sp
+                )
+            }
             Text(
                 when {
                     seguimientos.isEmpty() -> "Sin seguimiento programado"
@@ -465,10 +619,9 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
                         (ultimo.variacionDesdeAlerta?.let { formatoVariacion(it) } ?: "sin dato") +
                         " · ${registrados.size}/${seguimientos.size} comprobaciones"
                     else -> "Seguimiento pendiente: ${seguimientos.size} comprobaciones programadas"
-                },
+                } + " · Ver detalle y evidencias ›",
                 color = Cian, fontSize = 12.sp
             )
-            Text("Ver detalle y evidencias ›", color = Cian, fontSize = 12.sp)
         }
     }
 }

@@ -1,0 +1,49 @@
+# Casa o Rentado: mismo compose. Copia .env.example a .env y rellena tus valores.
+# La API escucha solo en 127.0.0.1: pon delante tu proxy HTTPS (Caddy/Nginx/Cloudflare Tunnel).
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-crypto}
+      POSTGRES_USER: ${POSTGRES_USER:-crypto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    volumes:
+      - postgres_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crypto} -d ${POSTGRES_DB:-crypto}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-crypto}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-crypto}
+    ports:
+      - "127.0.0.1:${PUERTO_API:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # FCM (opcional): monta tu cuenta de servicio fuera del repo, p. ej.
+    # volumes:
+    #   - /ruta/privada/firebase-service-account.json:/run/secrets/firebase.json:ro
+    # y FCM_SERVICE_ACCOUNT_FILE=/run/secrets/firebase.json en .env
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-crypto}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-crypto}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+volumes:
+  postgres_datos:

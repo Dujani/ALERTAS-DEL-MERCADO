@@ -134,3 +134,49 @@ sombras grises de Material por defecto en tarjetas principales.
   las imágenes; moneda USD en gasto IA (las imágenes mostraban euros de
   ejemplo); textos de estado reales pueden ocupar más líneas que en la
   referencia; la comparación final la hace Dujani en su RedMagic.
+
+## Fase 7 — pasada de fidelidad visual (queja 2026-12-17 14:49 CST)
+
+Dujani aportó capturas reales de su RedMagic (Inicio y Ballenas) frente a
+la referencia de Alertas: «El diseño no se parece en nada al de la imagen
+número dos». Su evidencia manda. Instrucción obligatoria aplicada:
+`docs/PROMPT-CLONACION-IMAGEN.md` (prompt maestro fusionado con el
+sistema v4.0), guardado en el repositorio para las fases 8 a 10.
+
+### Medición de píxeles de esta pasada
+
+Interior de pantalla aproximado (x 12–88 %, y 5–96 % de 1008×2240 →
+766×2038) de `fase01-inicio`, `fase02-alertas`, `fase05-ballenas` y las
+cuatro `fase07-*`: fondo dominante `#000810`–`#001028` (negro azulado,
+coherente con `#000511` medido en fase 6); saturados dominantes según
+pantalla: cian/azul `#006098`–`#0088A8`, verde `#10B860`–`#60D810`,
+rojo `#F82820`–`#F84050`, ámbar/naranja `#F08000`–`#F88818`. La paleta
+central de la fase 6 se mantiene como diccionario único.
+
+### Antes → después por pantalla
+
+| Pantalla | Antes (captura de Dujani) | Después (fase 7) |
+|---|---|---|
+| Fondo global | Plano, sin profundidad | Degradado con resplandores cian/verde/azul, hexágonos luminosos grandes, rejilla hexagonal y puntos de circuito (`FondoProfundoClon`) |
+| Tarjetas | Planas, borde fino | Cristal con gradiente, borde neón degradado, glow y sombra en capas, brillo superior; toda la superficie responde al toque |
+| Cabecera | Título simple | Logo hexágono con velas, «Crypto Alert AI» en dos tonos, subtítulo de sección, chip «● IA ACTIVA», botón hexagonal de refresco |
+| Navegación inferior | Plana | Cristal con selección hexagonal luminosa y distintivo de alertas |
+| Inicio (`fase01-inicio`) | Lista plana | Encabezado «FASE 1 · INICIO», radar grande, estadísticas Señales/Alcistas/Bajistas, termómetro separado, botones con relieve |
+| Alertas (`fase02-alertas`) | Lista simple | «Centro de Alertas», tarjeta NIVELES DE ALERTA con 5 niveles, puntuación + resumen real, tarjetas con franja luminosa, icono circular, mini-velas y anillo de puntuación |
+| Ballenas (`fase05-ballenas`) | Lista plana | Encabezado «FASE 5 · BALLENAS», chip EN VIVO, estadísticas Compras/Ventas/Transferencias con conteos y USD reales, iconos circulares |
+| Velocímetro miedo/codicia | Arco fino | 310×185 dp, arco grueso degradado con glow, marcas y aguja con brillo en capas |
+| Filas de activo | Texto plano | Icono circular, símbolo/nombre, fuente/antigüedad, precio/variación a la derecha y mini-velas |
+| Fase 07 (4 pantallas) | No existían | Vigilancia 24/7, Backend, Notificaciones push y Autodiagnóstico clonadas de `fase07-*.webp` con los mismos componentes |
+
+### Lo que sigue sin coincidir y por qué
+
+- Sin captura en el RedMagic de Dujani ni en emulador autorizado no hay
+  SSIM/PSNR: no se afirma clon perfecto. La validación en bucle del
+  prompt maestro queda pendiente de su captura, que es la evidencia que
+  manda.
+- Los datos son reales y en vivo, no las cifras de ejemplo de las
+  imágenes; textos de estado honestos («sin servidor conectado») ocupan
+  más líneas que los de la referencia.
+- La iconografía es Material Icons dentro de hexágonos dibujados en
+  código; los iconos ilustrados de la referencia no tienen equivalente
+  exacto sin usar la captura, que está prohibido como fondo.

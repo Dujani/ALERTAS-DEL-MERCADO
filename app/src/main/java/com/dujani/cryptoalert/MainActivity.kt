@@ -83,6 +83,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -130,7 +131,7 @@ val Ambar = Color(0xFFF18715)
 val Texto = Color(0xFFF8F8F8)
 val TextoSuave = Color(0xFF788898)
 
-enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String) {
+enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String, val subtitulo: String = "Inteligencia de mercado") {
     INICIO("Inicio", Icons.Filled.Home, 1, "Centro de control con termómetro de mercado y activos clave."),
     RADAR("Radar mundial", Icons.Filled.Radar, 1, "Radar y mapa de calor desde variaciones reales de tus activos."),
     NOTICIAS("Noticias", Icons.Filled.Newspaper, 3, "Expedientes por acontecimiento con contraste entre fuentes y estado de verificación."),
@@ -146,6 +147,7 @@ enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, va
     HISTORIAL("Historial", Icons.Filled.History, 2, "Alertas pasadas con aciertos, falsos positivos y precisión medida."),
     INFORMES("Informes", Icons.Filled.Article, 8, "Informe diario, semanal y mensual exportable."),
     FUENTES("Fuentes", Icons.Filled.Source, 1, "Estado medido de cada proveedor: latencia, cobertura y último error."),
+    VIGILANCIA("Vigilancia 24/7", Icons.Filled.Shield, 7, "Backend propio, notificaciones push y autodiagnóstico de fuentes.", "Monitoreo continuo de mercado"),
     AJUSTES("Ajustes", Icons.Filled.Settings, 1, "Activos prioritarios, intervalo de actualización y modos de operación.")
 }
 
@@ -187,7 +189,19 @@ data class UiState(
     val iaError: String? = null,
     val iaDecision: String? = null,
     val iaHayClave: Boolean = false,
-    val iaClaveEnmascarada: String = ""
+    val iaClaveEnmascarada: String = "",
+    // Fase 7: backend 24/7, push y autodiagnóstico
+    val servidor: EstadoServidor? = null,
+    val servidorError: String? = null,
+    val servidorCargando: Boolean = false,
+    val servidorMensaje: String? = null,
+    val hayTokenServidor: Boolean = false,
+    val alertasServidor: List<AlertaServidor> = emptyList(),
+    val diagnosticos: List<DiagnosticoFuente> = emptyList(),
+    val diagnosticoEn: Long = 0L,
+    val diagnosticoCargando: Boolean = false,
+    val fcmTokenRegistrado: Boolean = false,
+    val fcmError: String? = null
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -204,6 +218,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         iniciarWebSocket()
+        refrescarTokenServidor()
+        refrescarTokenFcm()
+        viewModelScope.launch {
+            try {
+                _state.update {
+                    it.copy(
+                        alertasServidor = dao.alertasServidor()
+                            .map { e -> e.aAlerta() }
+                    )
+                }
+            } catch (_: Exception) {
+            }
+        }
         viewModelScope.launch { recargarAlertas() }
         viewModelScope.launch {
             cargarCache()
@@ -1100,6 +1127,312 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    // ----- Fase 7: backend 24/7, push y autodiagnóstico -----
+
+    fun refrescarTokenServidor() {
+        val hay = try {
+            BovedaTokenServidor.leer(appRef) != null
+        } catch (_: Exception) {
+            false
+        }
+        _state.update { it.copy(hayTokenServidor = hay) }
+    }
+
+    fun guardarTokenServidor(token: String) {
+        if (token.isNotBlank()) BovedaTokenServidor.guardar(appRef, token.trim())
+        refrescarTokenServidor()
+    }
+
+    fun borrarTokenServidor() {
+        BovedaTokenServidor.borrar(appRef)
+        refrescarTokenServidor()
+    }
+
+    private fun tokenServidor(): String =
+        try {
+            BovedaTokenServidor.leer(appRef) ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+
+    fun comprobarServidor() {
+        val url = _state.value.ajustes.urlServidor.trim()
+        val errorUrl = validarUrlServidor(url)
+        if (errorUrl != null) {
+            _state.update {
+                it.copy(servidorError = errorUrl, servidor = null)
+            }
+            return
+        }
+        _state.update { it.copy(servidorCargando = true, servidorError = null) }
+        viewModelScope.launch {
+            try {
+                val estado = RedServidor.estado(url, tokenServidor())
+                val alertas = try {
+                    RedServidor.alertas(url, tokenServidor())
+                } catch (_: Exception) {
+                    _state.value.alertasServidor
+                }
+                dao.guardarAlertasServidor(alertas.map {
+                    AlertaServidorEntity.de(it)
+                })
+                _state.update {
+                    it.copy(
+                        servidor = estado, servidorCargando = false,
+                        alertasServidor = alertas
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        servidorCargando = false, servidor = null,
+                        servidorError = "Sin conexión con tu servidor: " +
+                            (e.message ?: "error de red")
+                    )
+                }
+            }
+        }
+    }
+
+    /** Vista previa exacta de lo que se enviaría al sincronizar. */
+    fun vistaPreviaSincronizacion(): String {
+        val st = _state.value
+        val payload = payloadSincronizacion(
+            st.reglas, st.ajustes.seguidosExtraDefs(),
+            "redmagic-dujani", PushFcm.tokenLocal(appRef)
+        )
+        return resumenPayload(payload)
+    }
+
+    fun sincronizarServidor() {
+        val st = _state.value
+        val url = st.ajustes.urlServidor.trim()
+        val errorUrl = validarUrlServidor(url)
+        if (errorUrl != null) {
+            _state.update { it.copy(servidorError = errorUrl) }
+            return
+        }
+        if (st.ajustes.consentimientoServidor != url) {
+            _state.update {
+                it.copy(
+                    servidorError = "Primero revisa la vista previa y " +
+                        "autoriza el envío a esta URL exacta."
+                )
+            }
+            return
+        }
+        _state.update { it.copy(servidorCargando = true, servidorError = null) }
+        viewModelScope.launch {
+            try {
+                val tokenFcm = PushFcm.tokenActual() ?: PushFcm.tokenLocal(appRef)
+                val payload = payloadSincronizacion(
+                    st.reglas, st.ajustes.seguidosExtraDefs(),
+                    "redmagic-dujani", tokenFcm
+                )
+                val mensaje = RedServidor.sincronizar(
+                    url, tokenServidor(), payload
+                )
+                guardarAjustes(
+                    _state.value.ajustes.copy(
+                        ultimaSincronizacionEn = System.currentTimeMillis(),
+                        vigilanciaServidorActiva = true
+                    )
+                )
+                _state.update {
+                    it.copy(servidorCargando = false, servidorMensaje = mensaje)
+                }
+                comprobarServidor()
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        servidorCargando = false,
+                        servidorError = e.message ?: "Error al sincronizar"
+                    )
+                }
+            }
+        }
+    }
+
+    fun confirmarAlertaServidor(id: String) {
+        val url = _state.value.ajustes.urlServidor.trim()
+        viewModelScope.launch {
+            try {
+                RedServidor.confirmarAlerta(url, tokenServidor(), id)
+            } catch (_: Exception) {
+                // Queda confirmada localmente; el servidor se entera al
+                // sincronizar de nuevo.
+            }
+            val nuevas = _state.value.alertasServidor.map {
+                if (it.id == id) it.copy(confirmada = true) else it
+            }
+            dao.guardarAlertasServidor(nuevas.map {
+                AlertaServidorEntity.de(it)
+            })
+            _state.update { it.copy(alertasServidor = nuevas) }
+        }
+    }
+
+    fun ejecutarTareaServidor(nombre: String) {
+        val url = _state.value.ajustes.urlServidor.trim()
+        if (validarUrlServidor(url) != null) return
+        _state.update { it.copy(servidorCargando = true) }
+        viewModelScope.launch {
+            try {
+                val detalle = RedServidor.ejecutarTarea(
+                    url, tokenServidor(), nombre
+                )
+                _state.update {
+                    it.copy(servidorCargando = false, servidorMensaje = detalle)
+                }
+                comprobarServidor()
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        servidorCargando = false,
+                        servidorError = e.message ?: "Error en la tarea"
+                    )
+                }
+            }
+        }
+    }
+
+    fun refrescarTokenFcm() {
+        viewModelScope.launch {
+            val token = PushFcm.tokenActual()
+            if (token != null) {
+                PushFcm.guardarTokenLocal(appRef, token)
+                _state.update {
+                    it.copy(fcmTokenRegistrado = true, fcmError = null)
+                }
+            } else {
+                _state.update {
+                    it.copy(
+                        fcmTokenRegistrado =
+                            PushFcm.tokenLocal(appRef) != null,
+                        fcmError = "Sin token FCM: falta el proyecto " +
+                            "Firebase de Dujani (google-services.json). " +
+                            "El push real no está activo; se usa " +
+                            "WorkManager local."
+                    )
+                }
+            }
+        }
+    }
+
+    /** Mide cada fuente de verdad: latencia, éxito o error real. */
+    fun ejecutarDiagnostico() {
+        if (_state.value.diagnosticoCargando) return
+        _state.update { it.copy(diagnosticoCargando = true) }
+        viewModelScope.launch {
+            val ahora = System.currentTimeMillis()
+            val lista = mutableListOf<DiagnosticoFuente>()
+            // Fuentes de la última actualización real.
+            _state.value.estados.forEach { e ->
+                lista += clasificarFuente(e, ahora)
+            }
+            // Servidor propio, si está configurado.
+            val url = _state.value.ajustes.urlServidor.trim()
+            if (url.isNotBlank() && validarUrlServidor(url) == null) {
+                try {
+                    val estado = RedServidor.estado(url, tokenServidor())
+                    lista += DiagnosticoFuente(
+                        "Servidor propio (Casa/Rentado)",
+                        "Backend ${estado.version}, base de datos " +
+                            if (estado.baseDatosOk) "correcta"
+                            else "con error",
+                        if (estado.latenciaMs > 1500) "DEGRADADA"
+                        else "OPERATIVA",
+                        estado.latenciaMs,
+                        System.currentTimeMillis(), null
+                    )
+                    estado.fuentes.forEach { f ->
+                        lista += clasificarFuente(
+                            f, System.currentTimeMillis()
+                        ).copy(nombre = "Servidor · ${f.nombre}")
+                    }
+                } catch (e: Exception) {
+                    lista += DiagnosticoFuente(
+                        "Servidor propio (Casa/Rentado)",
+                        e.message ?: "sin conexión", "CON ERRORES", 0,
+                        System.currentTimeMillis(),
+                        e.message ?: "sin conexión"
+                    )
+                }
+            } else {
+                lista += DiagnosticoFuente(
+                    "Servidor propio (Casa/Rentado)",
+                    "Sin servidor conectado: no hay vigilancia 24/7 " +
+                        "real con la app cerrada.",
+                    "SIN COMPROBAR", 0, ahora, null
+                )
+            }
+            // Base de datos local: consulta real cronometrada.
+            val inicioDb = System.currentTimeMillis()
+            val filasDb = try {
+                dao.alertas().size + dao.reglas().size
+            } catch (_: Exception) {
+                -1
+            }
+            val msDb = System.currentTimeMillis() - inicioDb
+            lista += DiagnosticoFuente(
+                "Base de datos local (Room)",
+                if (filasDb >= 0) "Consulta correcta ($filasDb filas " +
+                    "de reglas y alertas)" else "Error al consultar",
+                if (filasDb >= 0) "OPERATIVA" else "CON ERRORES",
+                msDb, System.currentTimeMillis(),
+                if (filasDb >= 0) null else "Error al consultar"
+            )
+            val notifOk = androidx.core.app.NotificationManagerCompat
+                .from(appRef).areNotificationsEnabled()
+            lista += DiagnosticoFuente(
+                "Notificaciones",
+                if (notifOk) "Permiso concedido"
+                else "Permiso denegado: las alertas no se verán " +
+                    "fuera de la app",
+                if (notifOk) "OPERATIVA" else "DEGRADADA",
+                0, ahora, if (notifOk) null else "Permiso denegado"
+            )
+            val pm = appRef.getSystemService(
+                android.content.Context.POWER_SERVICE
+            ) as android.os.PowerManager
+            val sinRestriccion = pm.isIgnoringBatteryOptimizations(
+                appRef.packageName
+            )
+            lista += DiagnosticoFuente(
+                "Batería (segundo plano)",
+                if (sinRestriccion) "Sin restricción de batería"
+                else "El sistema puede retrasar WorkManager",
+                if (sinRestriccion) "OPERATIVA" else "DEGRADADA",
+                0, ahora,
+                if (sinRestriccion) null else "Optimización activa"
+            )
+            lista += DiagnosticoFuente(
+                "Conexión a Internet",
+                if (hayConexion()) "Red disponible" else "Sin red",
+                if (hayConexion()) "OPERATIVA" else "CON ERRORES",
+                0, ahora, if (hayConexion()) null else "Sin red"
+            )
+            try {
+                dao.insertarDiagnosticos(lista.map {
+                    DiagnosticoEntity(
+                        fuente = it.nombre, estado = it.estado,
+                        latenciaMs = it.latenciaMs, detalle = it.detalle,
+                        comprobadoEn = it.comprobadoEn
+                    )
+                })
+                dao.podarDiagnosticos()
+            } catch (_: Exception) {
+            }
+            _state.update {
+                it.copy(
+                    diagnosticos = lista,
+                    diagnosticoEn = System.currentTimeMillis(),
+                    diagnosticoCargando = false
+                )
+            }
+        }
+    }
+
     fun guardarAjustes(a: Ajustes) {
         _state.update { it.copy(ajustes = a) }
         viewModelScope.launch { ajustesRepo.guardar(a) }
@@ -1246,81 +1579,148 @@ fun App(
     Scaffold(
         containerColor = Fondo,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Fondo),
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconoHexagono("AI", Verde)
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Row {
-                                Text(
-                                    "Crypto Alert ", color = Texto,
-                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
-                                )
-                                Text(
-                                    "AI", color = Verde,
-                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
-                                )
-                            }
+            // Cabecera clonada: logo hexágono con velas, nombre en dos
+            // tonos, subtítulo de sección, chip IA ACTIVA y campana.
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF04101E), Fondo.copy(alpha = 0.92f))
+                        )
+                    )
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LogoHexagonoVelas(50)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row {
                             Text(
-                                when {
-                                    activoSel != null ->
-                                        "${'$'}{activoSel!!.simbolo} · ${'$'}{activoSel!!.nombre}".uppercase()
-                                    verBallenas -> "BALLENAS"
-                                    verMercadoCompleto -> "MERCADO COMPLETO"
-                                    verTodas -> "TODAS LAS SECCIONES"
-                                    else -> seccion.titulo.uppercase()
-                                } + if (state.ultimaActualizacion > 0) {
-                                    " · datos de " + antigüedad(
-                                        state.ultimaActualizacion,
-                                        System.currentTimeMillis()
-                                    ) + if (state.desdeCache) " (caché)" else ""
-                                } else "",
-                                fontSize = 11.sp, color = TextoSuave, maxLines = 1
+                                "Crypto Alert ", color = Texto,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
+                            )
+                            Text(
+                                "AI", color = Verde,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                         }
+                        Text(
+                            when {
+                                activoSel != null ->
+                                    "${activoSel!!.simbolo} · ${activoSel!!.nombre}".uppercase()
+                                verBallenas -> "SEÑALES · BALLENAS · MERCADO"
+                                verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
+                                verTodas -> "TODAS LAS SECCIONES"
+                                else -> seccion.subtitulo.uppercase()
+                            } + if (state.ultimaActualizacion > 0) {
+                                " · " + antigüedad(
+                                    state.ultimaActualizacion,
+                                    System.currentTimeMillis()
+                                ) + if (state.desdeCache) " (caché)" else ""
+                            } else "",
+                            fontSize = 10.sp, color = Cian, maxLines = 1
+                        )
                     }
-                },
-                actions = {
+                    ChipRelieve("● IA ACTIVA", Verde)
+                    Spacer(Modifier.width(8.dp))
                     if (state.cargando) CircularProgressIndicator(
                         modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
                     )
-                    IconButton(onClick = { vm.actualizar() }) {
-                        Icon(Icons.Filled.Refresh, "Actualizar ahora", tint = Cian)
+                    Box(
+                        Modifier.size(44.dp).clickable { vm.actualizar() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconoHexagonoDetalle(Icons.Filled.Refresh, Cian, 44)
                     }
                 }
-            )
+            }
         },
         bottomBar = {
-            NavigationBar(containerColor = Tarjeta) {
-                val principales = listOf(
-                    Seccion.INICIO, Seccion.RADAR, Seccion.ALERTAS, Seccion.MERCADOS
-                )
-                principales.forEach { s ->
-                    NavigationBarItem(
-                        selected = !verTodas && seccion == s,
-                        onClick = { seccion = s; verTodas = false; activoSel = null },
-                        icon = { Icon(s.icono, s.titulo) },
-                        label = { Text(s.titulo.substringBefore(" "), fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Cian, selectedTextColor = Cian,
-                            unselectedIconColor = TextoSuave, unselectedTextColor = TextoSuave,
-                            indicatorColor = Tarjeta2
+            // Navegación clonada: cristal, borde neón superior y
+            // selección hexagonal luminosa como la referencia.
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF081828), Color(0xFF030B16))
                         )
                     )
-                }
-                NavigationBarItem(
-                    selected = verTodas,
-                    onClick = { verTodas = true; activoSel = null },
-                    icon = { Icon(Icons.Filled.Menu, "Todas las secciones") },
-                    label = { Text("Secciones", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Cian, selectedTextColor = Cian,
-                        unselectedIconColor = TextoSuave, unselectedTextColor = TextoSuave,
-                        indicatorColor = Tarjeta2
+                    .border(1.dp, gradienteBordeNeon(), RoundedCornerShape(0.dp))
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+            ) {
+                Row(Modifier.fillMaxWidth()) {
+                    val principales = listOf(
+                        Seccion.INICIO, Seccion.RADAR,
+                        Seccion.ALERTAS, Seccion.MERCADOS
                     )
-                )
+                    principales.forEach { s ->
+                        val elegido = !verTodas && seccion == s
+                        Box(
+                            Modifier.weight(1f).height(62.dp)
+                                .clickable {
+                                    seccion = s; verTodas = false; activoSel = null
+                                    verBallenas = false; verMercadoCompleto = false
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (elegido) FondoSeleccionHexagonal()
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(contentAlignment = Alignment.TopEnd) {
+                                    Icon(
+                                        s.icono, s.titulo,
+                                        tint = if (elegido) Cian else TextoSuave,
+                                        modifier = Modifier.size(25.dp)
+                                    )
+                                    if (s == Seccion.ALERTAS &&
+                                        state.alertas.isNotEmpty()
+                                    ) {
+                                        Box(
+                                            Modifier.size(16.dp).clip(CircleShape)
+                                                .background(Rojo),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                "${state.alertas.size.coerceAtMost(9)}",
+                                                color = Color.White, fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    s.titulo.substringBefore(" "),
+                                    color = if (elegido) Cian else TextoSuave,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (elegido) {
+                                        FontWeight.ExtraBold
+                                    } else FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
+                    Box(
+                        Modifier.weight(1f).height(62.dp)
+                            .clickable { verTodas = true; activoSel = null },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (verTodas) FondoSeleccionHexagonal()
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                Icons.Filled.Menu, "Todas las secciones",
+                                tint = if (verTodas) Cian else TextoSuave,
+                                modifier = Modifier.size(25.dp)
+                            )
+                            Text(
+                                "Secciones",
+                                color = if (verTodas) Cian else TextoSuave,
+                                fontSize = 11.sp,
+                                fontWeight = if (verTodas) {
+                                    FontWeight.ExtraBold
+                                } else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
             }
         }
     ) { padding ->
@@ -1387,6 +1787,7 @@ fun App(
                 seccion == Seccion.IA -> PantallaIA(
                     state, vm, abrirActivo = { activoSel = it }
                 )
+                seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
@@ -1402,25 +1803,27 @@ fun Tarjeta(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    // onClick de la propia tarjeta: responde toda la superficie, con
-    // ondulación visible, en vez de un clickable en el modificador.
-    if (alTocar != null) {
-        Card(
-            onClick = alTocar,
-            modifier = modifier.fillMaxWidth().bordeNeon(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Tarjeta.copy(alpha = 0.88f)
-            )
-        ) { Column(Modifier.padding(14.dp)) { contenido() } }
-    } else {
-        Card(
-            modifier = modifier.fillMaxWidth().bordeNeon(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Tarjeta.copy(alpha = 0.88f)
-            )
-        ) { Column(Modifier.padding(14.dp)) { contenido() } }
+    // Tarjeta cristal clonada: gradiente, borde neón degradado, glow y
+    // sombra en capas, brillo superior. Toda la superficie responde.
+    val forma = RoundedCornerShape(18.dp)
+    var m = modifier.fillMaxWidth().glowCristal(18).clip(forma)
+        .background(gradienteCristal())
+        .border(1.2.dp, gradienteBordeNeon(), forma)
+    if (alTocar != null) m = m.clickable { alTocar() }
+    Box(m) {
+        // Brillo superior del cristal.
+        Box(
+            Modifier.fillMaxWidth().height(1.5.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent, Cian.copy(alpha = 0.85f),
+                            Verde.copy(alpha = 0.65f), Color.Transparent
+                        )
+                    )
+                )
+        )
+        Column(Modifier.padding(15.dp)) { contenido() }
     }
 }
 
@@ -1479,16 +1882,24 @@ fun FilaActivo(
     fuenteFallo: Boolean = false,
     alTocar: (() -> Unit)? = null
 ) {
+    // Fila clonada: icono circular, símbolo/nombre, precio y variación
+    // a la derecha y mini-velas, como fase01-inicio.
     Tarjeta(alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoHexagono(def.simbolo)
-            Spacer(Modifier.width(10.dp))
+            IconoActivoCircular(def.simbolo, 48)
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(
+                    def.simbolo, color = Texto,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 16.sp
+                )
+                Text(def.nombre, color = TextoSuave, fontSize = 12.sp)
                 when {
                     quote != null -> Text(
-                        "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}  ·  ${quote.fuente}",
-                        color = TextoSuave, fontSize = 12.sp
+                        quote.fuente + " · " + antigüedad(
+                            quote.datoEn, System.currentTimeMillis()
+                        ),
+                        color = TextoSuave, fontSize = 10.sp
                     )
                     cargando -> Text(
                         "Cargando precio…", color = Cian, fontSize = 12.sp
@@ -1504,21 +1915,30 @@ fun FilaActivo(
                 }
             }
             if (quote != null) {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        (if (def.unidad == "USD") "$" else "") +
+                            formatoPrecio(quote.precio, def.decimales),
+                        color = Texto, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp
+                    )
+                    Text(
+                        formatoVariacion(quote.variacion24h) +
+                            if (quote.variacion24h >= 0) " ▲" else " ▼",
+                        color = if (quote.variacion24h >= 0) Verde else Rojo,
+                        fontWeight = FontWeight.Bold, fontSize = 13.sp
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
                 if (quote.velas.size >= 2) {
                     MiniVelas(quote.velas)
                 } else {
                     Sparkline(quote.serie, quote.variacion24h >= 0)
                 }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    formatoVariacion(quote.variacion24h),
-                    color = if (quote.variacion24h >= 0) Verde else Rojo,
-                    fontWeight = FontWeight.Bold, fontSize = 14.sp
-                )
             }
             if (alTocar != null) {
-                Spacer(Modifier.width(4.dp))
-                Text("›", color = Cian, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(2.dp))
+                Text("›", color = Cian, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1546,56 +1966,82 @@ fun PantallaInicio(
     ) {
         item { AvisoError(state) }
         item {
+            EncabezadoReferencia(
+                etiquetaFase = "FASE 1 · INICIO",
+                tituloA = "Panel general",
+                tituloB = "del ecosistema",
+                subtitulo = "Radar, miedo y codicia e indicadores en tiempo real.",
+                chip = if (state.wsConectado) "● EN VIVO" else "● SONDEO",
+                chipColor = if (state.wsConectado) Verde else Ambar,
+                icono = Icons.Filled.Radar
+            )
+        }
+        item {
             Tarjeta {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Dashboard, null, tint = Cian)
-                    Spacer(Modifier.width(8.dp))
-                    Column {
-                        Text("Crypto Alert AI", color = Texto, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text("Panel inteligente · Centro de control · datos reales", color = TextoSuave, fontSize = 12.sp)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadarCanvas(state, Modifier.size(128.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Chip(
-                                "SEÑALES ACTIVAS ${state.reglas.count { it.activa }}",
-                                Cian
-                            )
-                            Chip(
-                                if (state.wsConectado) "RADAR EN VIVO"
-                                else "RADAR · SONDEO",
-                                if (state.wsConectado) Verde else Ambar
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            "Termómetro propio de la app (no es el índice " +
-                                "oficial de abajo)",
+                            "RADAR DE MERCADO", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 16.sp
+                        )
+                        Text(
+                            "Escaneo en tiempo real de activos",
                             color = TextoSuave, fontSize = 12.sp
                         )
-                        if (puntuacion == null) {
-                            Text("—", color = Texto, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                            Text("Esperando datos reales de las fuentes", color = Ambar, fontSize = 12.sp)
-                        } else {
-                            Text("$puntuacion/100", color = Texto, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                            Text(etiquetaPuntuacion(puntuacion), color = Verde, fontWeight = FontWeight.SemiBold)
+                    }
+                    ChipRelieve(
+                        if (state.wsConectado) "◎ ACTIVO" else "◎ SONDEO",
+                        if (state.wsConectado) Verde else Ambar
+                    )
+                }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    RadarCanvas(state, Modifier.size(292.dp))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EstadisticaReferencia(
+                        Icons.Filled.Radar,
+                        "${state.reglas.count { it.activa }}",
+                        "SEÑALES", Cian, Modifier.weight(1f)
+                    )
+                    EstadisticaReferencia(
+                        Icons.Filled.TrendingUp,
+                        "+$positivos", "ALCISTAS", Verde, Modifier.weight(1f)
+                    )
+                    EstadisticaReferencia(
+                        Icons.Filled.TrendingUp,
+                        "-${variaciones.size - positivos}", "BAJISTAS", Rojo,
+                        Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Termómetro propio de la app",
+                            color = TextoSuave, fontSize = 12.sp
+                        )
+                        Text(
+                            "No es el índice oficial de abajo. Fórmula: 50 + " +
+                                "media 24 h × 4, limitado a 0–100.",
+                            color = TextoSuave, fontSize = 11.sp
+                        )
+                    }
+                    if (puntuacion == null) {
+                        Text("—", color = Ambar, fontSize = 30.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                    } else {
+                        Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                "$positivos de ${variaciones.size} activos en verde (24 h)",
-                                color = TextoSuave, fontSize = 12.sp
+                                "$puntuacion/100", color = Texto, fontSize = 30.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                etiquetaPuntuacion(puntuacion), color = Verde,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Fórmula visible: 50 + media de la variación 24 h de tus activos × 4, " +
-                        "limitado a 0–100. Describe el momento; no predice ni recomienda comprar o vender.",
-                    color = TextoSuave, fontSize = 12.sp
-                )
             }
         }
         item {
@@ -1609,22 +2055,10 @@ fun PantallaInicio(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = abrirBallenas,
-                    modifier = Modifier.weight(1f).height(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Tarjeta2, contentColor = Cian
-                    ),
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("🐋 Ballenas", fontWeight = FontWeight.Bold) }
-                Button(
-                    onClick = abrirMercadoCompleto,
-                    modifier = Modifier.weight(1f).height(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Tarjeta2, contentColor = Verde
-                    ),
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Todo el mercado", fontWeight = FontWeight.Bold) }
+                BotonCristal("🐋 Ballenas", Modifier.weight(1f), Cian, abrirBallenas)
+                BotonNeon("Todo el mercado", Modifier.weight(1f)) {
+                    abrirMercadoCompleto()
+                }
             }
         }
         item {
@@ -1676,10 +2110,10 @@ fun PantallaInicio(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 5 (0.5.0): anomalías, flujos/liquidez y calendario macro, " +
+                "Fase 7 (0.7.0): backend 24/7, push y autodiagnóstico, " +
                     "todo el mercado sin preferencia. Toca cualquier activo para ver su gráfico. " +
                     "Con la app cerrada revisa cada 15 minutos " +
-                    "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
+                    "con conexión; el 24/7 real exige tu servidor y Firebase (Secciones → Vigilancia 24/7).",
                 color = TextoSuave, fontSize = 12.sp
             )
         }
@@ -1831,11 +2265,7 @@ fun PantallaRadar(
 
 @Composable
 fun Chip(texto: String, color: Color) {
-    Box(
-        Modifier.clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.14f))
-            .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp)
-    ) { Text(texto, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+    ChipRelieve(texto, color)
 }
 
 @Composable
@@ -2273,7 +2703,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
     ) {
         item {
             Text(
-                "Las 16 secciones de la especificación. Las de las fases 1 a 6 ya funcionan con datos reales; " +
+                "Las secciones de la especificación. Las de las fases 1 a 7 ya funcionan con datos reales; " +
                     "las demás dicen en qué fase llegan, sin datos simulados.",
                 color = TextoSuave, fontSize = 12.sp
             )
@@ -2288,12 +2718,12 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = Tarjeta)
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Icon(s.icono, s.titulo, tint = if (s.fase <= 2) Verde else Cian)
+                            Icon(s.icono, s.titulo, tint = if (s.fase <= 7) Verde else Cian)
                             Spacer(Modifier.height(6.dp))
                             Text(s.titulo, color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Text(
-                                if (s.fase <= 2) "Funciona en fase ${s.fase}" else "Llega en fase ${s.fase}",
-                                color = if (s.fase <= 2) Verde else Ambar, fontSize = 12.sp
+                                if (s.fase <= 7) "Funciona en fase ${s.fase}" else "Llega en fase ${s.fase}",
+                                color = if (s.fase <= 7) Verde else Ambar, fontSize = 12.sp
                             )
                         }
                     }

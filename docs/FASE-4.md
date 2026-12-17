@@ -58,3 +58,40 @@
   verificación; no prueba relación económica.
 - Las relaciones estructurales son contexto conocido, no medición; su
   fuerza real la dice la correlación calculada de cada ventana.
+
+## Corrección 0.4.1 (reporte real en el RedMagic, 2026-12-17)
+
+Dujani reportó con capturas: tarda mucho en cargar, no se puede
+acceder a los gráficos, presionar el círculo del grafo no funciona,
+BTC no va en tiempo real y la app se siente atorada. Causas raíz y
+corrección:
+
+- **Carga lenta**: la actualización era secuencial (30 peticiones de
+  precios y noticias, una tras otra, más 12 de series históricas) y
+  la pantalla no pintaba hasta terminar la última. Medido con las
+  fuentes reales: secuencial ≈ 23 s todo y ≈ 9 s las series; en
+  paralelo ≈ 3 s todo y ≈ 1,5 s los precios. Ahora cada fuente va en
+  paralelo con timeout corto (6/8 s), pinta en cuanto responde sobre
+  la caché, las series solo se descargan al abrir Intermercado y los
+  motores corren en segundo plano tras pintar. Mientras carga se ve
+  la caché con su antigüedad y «Cargando precio…», nunca «sin fuente
+  verificada» si solo está cargando.
+- **Gráficos inaccesibles**: las tarjetas de activo no eran tocables.
+  Ahora tocar un activo en Inicio, Mercados o Radar abre su detalle
+  con gráfico grande real (rangos 1H/24H/7D/30D/6M/1A, mínimo,
+  máximo, fuente y hora) y botón de crear alerta de ese activo.
+- **Círculos que no responden**: el grafo dibujaba nodos de 13 px y
+  aceptaba toques a 44 px, sin convertir desde dp; en una pantalla
+  densa eso es un círculo de ~4 dp imposible de tocar, y el detalle
+  quedaba fuera de pantalla. Ahora nodo de 15 dp, radio táctil de
+  30 dp, tolerancia de arista de 20 dp, desplazamiento automático
+  al detalle y lista tocable equivalente de nodos y relaciones bajo
+  el grafo. Celdas de la matriz más grandes (54×42 dp) y tarjetas
+  tocables con el `onClick` de la propia tarjeta.
+- **Tiempo real honesto**: el detalle abierto sondea el precio del
+  activo visible cada 5 s por defecto (ajustable: apagado/3/5/10/30
+  s), añade el punto al gráfico y muestra la hora del último dato.
+  Es sondeo a la fuente, no streaming tick a tick, y se pausa en
+  segundo plano para no gastar batería ni datos.
+- **Fluidez**: agrupación de expedientes y correlaciones fuera del
+  hilo principal; cálculos del grafo memorizados.

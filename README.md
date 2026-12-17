@@ -30,7 +30,7 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 - Seguimiento de reacción a +5, +15, +30 y +60 min, +4 h y +24 h con el
   precio real de cada comprobación o «sin dato». Detalle en `docs/FASE-2.md`.
 
-## Fase 4 (0.4.0-fase4): intermercado y grafo
+## Fase 4 (0.4.1-fase4, corrección de carga, gráficos y grafo): intermercado y grafo
 
 - Series históricas diarias reales (Kraken OHLC diario y Yahoo Finance
   6 meses) guardadas en Room con fuente y hora; sin serie suficiente se

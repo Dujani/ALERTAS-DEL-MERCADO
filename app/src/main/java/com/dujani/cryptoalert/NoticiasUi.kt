@@ -214,7 +214,7 @@ private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
 @Composable
 private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
     val color = colorEstado(expediente.estado)
-    Tarjeta(Modifier.clickable { alPulsar() }) {
+    Tarjeta(alTocar = { alPulsar() }) {
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -367,7 +367,7 @@ private fun DetalleExpediente(expediente: Expediente, volver: () -> Unit) {
             )
         }
         items(expediente.items, key = { it.enlace }) { item ->
-            Tarjeta(Modifier.clickable {
+            Tarjeta(alTocar = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.enlace)))
                 } catch (_: Exception) { /* sin navegador */ }

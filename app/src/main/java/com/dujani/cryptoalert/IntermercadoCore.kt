@@ -417,3 +417,53 @@ fun rupturasCorrelacion(
     val cambio = c.cambio ?: return@filter false
     abs(cambio) >= umbralCambio
 }
+
+
+// ---------- Hit-testing del grafo (corrección 0.4.1) ----------
+// Coordenadas en píxeles del lienzo; el radio táctil se pasa ya convertido
+// desde dp (28 dp mínimo) para que el dedo acierte en pantallas densas.
+
+/** Nodo más cercano al toque si está dentro del radio táctil; si no, null. */
+fun nodoEnToque(
+    posiciones: Map<String, Pair<Float, Float>>,
+    toqueX: Float, toqueY: Float, radioPx: Float
+): String? {
+    var mejor: String? = null
+    var mejorDistancia = Float.MAX_VALUE
+    for ((id, pos) in posiciones) {
+        val d = kotlin.math.hypot(toqueX - pos.first, toqueY - pos.second)
+        if (d < mejorDistancia) { mejorDistancia = d; mejor = id }
+    }
+    return if (mejorDistancia <= radioPx) mejor else null
+}
+
+/** Distancia de un punto al segmento a-b (para tocar aristas). */
+fun distanciaAlSegmento(
+    px: Float, py: Float, ax: Float, ay: Float, bx: Float, by: Float
+): Float {
+    val dx = bx - ax
+    val dy = by - ay
+    val longitud2 = dx * dx + dy * dy
+    if (longitud2 == 0f) return kotlin.math.hypot(px - ax, py - ay)
+    val t = (((px - ax) * dx + (py - ay) * dy) / longitud2).coerceIn(0f, 1f)
+    return kotlin.math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+}
+
+/** Arista más cercana al toque si está dentro de la tolerancia; si no, null. */
+fun aristaEnToque(
+    aristas: List<AristaGrafo>,
+    posiciones: Map<String, Pair<Float, Float>>,
+    toqueX: Float, toqueY: Float, toleranciaPx: Float
+): AristaGrafo? {
+    var mejor: AristaGrafo? = null
+    var mejorDistancia = Float.MAX_VALUE
+    for (a in aristas) {
+        val desde = posiciones[a.desde] ?: continue
+        val hasta = posiciones[a.hasta] ?: continue
+        val d = distanciaAlSegmento(
+            toqueX, toqueY, desde.first, desde.second, hasta.first, hasta.second
+        )
+        if (d < mejorDistancia) { mejorDistancia = d; mejor = a }
+    }
+    return if (mejorDistancia <= toleranciaPx) mejor else null
+}

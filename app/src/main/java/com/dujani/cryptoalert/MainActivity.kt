@@ -79,6 +79,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,12 +97,18 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -152,7 +159,10 @@ data class UiState(
     val alertas: List<AlertaEntity> = emptyList(),
     val seguimientos: List<SeguimientoEntity> = emptyList(),
     val evaluaciones: List<EvaluacionEntity> = emptyList(),
-    val series: List<SerieActivo> = emptyList()
+    val series: List<SerieActivo> = emptyList(),
+    val cargandoPrecios: Boolean = false,
+    val cargandoNoticias: Boolean = false,
+    val cargandoSeries: Boolean = false
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -176,39 +186,90 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 if (_state.value.ajustes.intervaloMin > 0) actualizar()
             }
         }
+        // Las series históricas ya no bloquean el arranque: solo se
+        // cargan de caché aquí y se descargan al abrir Intermercado.
+        viewModelScope.launch {
+            try {
+                val seriesCache = dao.series().map { it.aSerie() }
+                if (seriesCache.isNotEmpty()) {
+                    _state.update { it.copy(series = seriesCache) }
+                }
+            } catch (_: Exception) { /* sin caché de series */ }
+        }
     }
 
     private suspend fun cargarCache() {
+        // Primera pantalla desde caché de inmediato; la agrupación de
+        // expedientes (pesada) va fuera del hilo principal.
         try {
             val q = dao.quotes().map { it.aQuote() }
-            val n = dao.news().map { it.aNews() }
-            val seriesCache = try {
-                dao.series().map { it.aSerie() }
-            } catch (_: Exception) { emptyList() }
-            if (seriesCache.isNotEmpty()) {
-                _state.value = _state.value.copy(series = seriesCache)
+            if (q.isNotEmpty()) {
+                _state.update {
+                    it.copy(
+                        quotes = q.associateBy { x -> x.assetId },
+                        ultimaActualizacion = q.maxOfOrNull { x -> x.actualizadoEn } ?: 0L,
+                        desdeCache = true, cargando = false
+                    )
+                }
             }
-            if (q.isNotEmpty() || n.isNotEmpty()) {
-                _state.value = _state.value.copy(
-                    quotes = q.associateBy { it.assetId }, news = n,
-                    expedientes = agruparExpedientes(n, System.currentTimeMillis()),
-                    ultimaActualizacion = q.maxOfOrNull { it.actualizadoEn } ?: 0L,
-                    desdeCache = true, cargando = false
-                )
+            val n = dao.news().map { it.aNews() }
+            if (n.isNotEmpty()) {
+                val expedientes = withContext(Dispatchers.Default) {
+                    agruparExpedientes(n, System.currentTimeMillis())
+                }
+                _state.update {
+                    it.copy(news = n, expedientes = expedientes, cargando = false)
+                }
             }
         } catch (_: Exception) { /* sin caché todavía */ }
     }
 
+    private var actualizando = false
+
     fun actualizar() {
-        if (_state.value.cargando && _state.value.quotes.isNotEmpty()) return
-        _state.value = _state.value.copy(cargando = true, error = null)
+        if (actualizando) return
+        actualizando = true
+        _state.update {
+            it.copy(cargando = true, cargandoPrecios = true, cargandoNoticias = true, error = null)
+        }
         viewModelScope.launch {
             try {
-                val r = Red.actualizar()
+                val estados = java.util.Collections.synchronizedList(ArrayList<ProviderStatus>())
+                val quotesFrescas = java.util.Collections.synchronizedList(ArrayList<Quote>())
+                val r = Red.actualizar(
+                    incluirNoticias = true,
+                    alRecibirPrecios = { quotes, estado ->
+                        // Pintar en cuanto responde cada fuente de precios.
+                        estados.add(estado)
+                        if (quotes.isNotEmpty()) {
+                            quotesFrescas.addAll(quotes)
+                            val ahora = System.currentTimeMillis()
+                            _state.update { st ->
+                                val mapa = st.quotes.toMutableMap()
+                                quotes.forEach { mapa[it.assetId] = it }
+                                st.copy(
+                                    quotes = mapa,
+                                    estados = estados.toList(),
+                                    ultimaActualizacion = ahora,
+                                    desdeCache = false
+                                )
+                            }
+                            viewModelScope.launch {
+                                try {
+                                    dao.guardarQuotes(quotes.map { QuoteEntity.de(it) })
+                                } catch (_: Exception) { }
+                            }
+                        } else {
+                            _state.update { it.copy(estados = estados.toList()) }
+                        }
+                    },
+                    alRecibirNoticias = { _, estado ->
+                        estados.add(estado)
+                        _state.update { it.copy(estados = estados.toList()) }
+                    }
+                )
+                _state.update { it.copy(cargandoPrecios = false, cargandoNoticias = false) }
                 val ahora = System.currentTimeMillis()
-                val quotes = _state.value.quotes.toMutableMap()
-                r.quotes.forEach { quotes[it.assetId] = it }
-                dao.guardarQuotes(r.quotes.map { QuoteEntity.de(it) })
                 var news = _state.value.news
                 if (r.news.isNotEmpty()) {
                     val conocidas = dao.news().associateBy { it.enlace }
@@ -221,50 +282,113 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     dao.guardarNews(fusionadas.map { NewsEntity.de(it) })
                     dao.podarNews()
                     news = dao.news().map { it.aNews() }
-                    MotorNoticias.evaluar(
-                        appRef, agruparExpedientes(news, ahora)
+                }
+                val expedientes = withContext(Dispatchers.Default) {
+                    agruparExpedientes(news, ahora)
+                }
+                val fallos = r.estados.filter { !it.ok }
+                _state.update { st ->
+                    st.copy(
+                        news = news, expedientes = expedientes,
+                        estados = r.estados + st.estados.filter { e ->
+                            e.nombre.endsWith("histórico")
+                        },
+                        cargando = false,
+                        desdeCache = r.quotes.isEmpty() && st.quotes.isNotEmpty(),
+                        error = when {
+                            r.quotes.isEmpty() && st.quotes.isEmpty() ->
+                                "Sin conexión con las fuentes. Revisa tu internet y reintenta."
+                            fallos.isNotEmpty() ->
+                                "Algunas fuentes fallaron: ${fallos.joinToString { it.nombre }}. Se muestra lo demás y la caché."
+                            else -> null
+                        }
                     )
-                    recargarAlertas()
                 }
-                val expedientes = agruparExpedientes(news, ahora)
-                if (r.quotes.isNotEmpty()) {
-                    MotorAlertas.registrarSeguimientosVencidos(appRef, r.quotes)
-                    MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
-                    recargarAlertas()
+                // Motores en segundo plano, ya con la pantalla pintada.
+                launch(Dispatchers.Default) {
+                    try {
+                        if (r.news.isNotEmpty()) {
+                            MotorNoticias.evaluar(appRef, expedientes)
+                        }
+                        if (r.quotes.isNotEmpty()) {
+                            MotorAlertas.registrarSeguimientosVencidos(appRef, r.quotes)
+                            MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
+                        }
+                        recargarAlertas()
+                    } catch (_: Exception) { }
                 }
-                val (series, estadosSeries) =
-                    MotorIntermercado.seriesVigentes(appRef)
-                if (series.isNotEmpty()) {
-                    MotorIntermercado.evaluarRupturas(
-                        appRef, calcularCorrelaciones(series, 30, ahora)
-                    )
-                }
-                val estadosTodos = r.estados + estadosSeries
-                val fallos = estadosTodos.filter { !it.ok }
-                _state.value = _state.value.copy(
-                    quotes = quotes, news = news, expedientes = expedientes,
-                    series = if (series.isNotEmpty()) series else _state.value.series,
-                    estados = estadosTodos,
-                    cargando = false, desdeCache = r.quotes.isEmpty(),
-                    ultimaActualizacion = if (r.quotes.isNotEmpty()) ahora
-                        else _state.value.ultimaActualizacion,
-                    error = when {
-                        r.quotes.isEmpty() && quotes.isEmpty() ->
-                            "Sin conexión con las fuentes. Revisa tu internet y reintenta."
-                        fallos.isNotEmpty() ->
-                            "Algunas fuentes fallaron: ${fallos.joinToString { it.nombre }}. Se muestra lo demás y la caché."
-                        else -> null
-                    }
-                )
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    cargando = false, desdeCache = _state.value.quotes.isNotEmpty(),
-                    error = "No se pudo actualizar: ${e.message ?: "error de red"}. " +
-                        if (_state.value.quotes.isNotEmpty()) "Se muestra la última caché." else "Reintenta."
-                )
+                _state.update {
+                    it.copy(
+                        cargando = false, cargandoPrecios = false, cargandoNoticias = false,
+                        desdeCache = it.quotes.isNotEmpty(),
+                        error = "No se pudo actualizar: ${e.message ?: "error de red"}. " +
+                            if (it.quotes.isNotEmpty()) "Se muestra la última caché." else "Reintenta."
+                    )
+                }
+            } finally {
+                actualizando = false
             }
         }
     }
+
+    /** Series históricas solo cuando Intermercado las necesita. */
+    fun asegurarSeries() {
+        if (_state.value.cargandoSeries) return
+        val descargada = _state.value.series.maxOfOrNull { it.descargadaEn } ?: 0L
+        if (_state.value.series.size >= 12 &&
+            System.currentTimeMillis() - descargada < 6 * 3_600_000L
+        ) return
+        _state.update { it.copy(cargandoSeries = true) }
+        viewModelScope.launch {
+            try {
+                val (series, estadosSeries) = MotorIntermercado.seriesVigentes(appRef)
+                if (series.isNotEmpty()) {
+                    _state.update { st ->
+                        st.copy(
+                            series = series,
+                            estados = st.estados.filter { e ->
+                                !e.nombre.endsWith("histórico")
+                            } + estadosSeries
+                        )
+                    }
+                    launch(Dispatchers.Default) {
+                        try {
+                            val correlaciones = calcularCorrelaciones(
+                                series, 30, System.currentTimeMillis()
+                            )
+                            MotorIntermercado.evaluarRupturas(appRef, correlaciones)
+                        } catch (_: Exception) { }
+                    }
+                }
+            } catch (_: Exception) { } finally {
+                _state.update { it.copy(cargandoSeries = false) }
+            }
+        }
+    }
+
+    /** Sondeo de precio del activo abierto; actualiza también la lista. */
+    suspend fun precioRapido(def: AssetDef): Quote? {
+        val q = Red.precioRapido(def) ?: return null
+        _state.update { st ->
+            val anterior = st.quotes[def.id]
+            val fusionada = q.copy(
+                serie = if (q.serie.size >= 2) q.serie
+                    else (anterior?.serie ?: emptyList()) + q.precio,
+                variacion1h = q.variacion1h ?: anterior?.variacion1h,
+                volumenRatio = q.volumenRatio ?: anterior?.volumenRatio
+            )
+            st.copy(
+                quotes = st.quotes + (def.id to fusionada),
+                ultimaActualizacion = System.currentTimeMillis(),
+                desdeCache = false
+            )
+        }
+        return _state.value.quotes[def.id]
+    }
+
+    suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =
+        Red.serieDetalle(def, rango)
 
     fun guardarAjustes(a: Ajustes) {
         _state.value = _state.value.copy(ajustes = a)
@@ -391,6 +515,11 @@ fun App(
     }
     var expedientePedido by remember { mutableStateOf<String?>(null) }
     var verTodas by remember { mutableStateOf(false) }
+    var activoSel by remember { mutableStateOf<AssetDef?>(null) }
+    var crearAlertaPara by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(seccion) {
+        if (seccion == Seccion.INTERMERCADO) vm.asegurarSeries()
+    }
 
     Scaffold(
         containerColor = Fondo,
@@ -400,7 +529,12 @@ fun App(
                 title = {
                     Column {
                         Text(
-                            if (verTodas) "TODAS LAS SECCIONES" else seccion.titulo.uppercase(),
+                            when {
+                                activoSel != null ->
+                                    "${'$'}{activoSel!!.simbolo} · ${'$'}{activoSel!!.nombre}".uppercase()
+                                verTodas -> "TODAS LAS SECCIONES"
+                                else -> seccion.titulo.uppercase()
+                            },
                             fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Texto
                         )
                         Text(
@@ -431,7 +565,7 @@ fun App(
                 principales.forEach { s ->
                     NavigationBarItem(
                         selected = !verTodas && seccion == s,
-                        onClick = { seccion = s; verTodas = false },
+                        onClick = { seccion = s; verTodas = false; activoSel = null },
                         icon = { Icon(s.icono, s.titulo) },
                         label = { Text(s.titulo.substringBefore(" "), fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
@@ -443,7 +577,7 @@ fun App(
                 }
                 NavigationBarItem(
                     selected = verTodas,
-                    onClick = { verTodas = true },
+                    onClick = { verTodas = true; activoSel = null },
                     icon = { Icon(Icons.Filled.Menu, "Todas las secciones") },
                     label = { Text("Secciones", fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
@@ -459,10 +593,23 @@ fun App(
             Modifier.fillMaxSize().padding(padding)
                 .background(Brush.verticalGradient(listOf(Fondo, Color(0xFF06121F), Fondo)))
         ) {
+            val detalle = activoSel
             when {
+                detalle != null -> PantallaDetalleActivo(
+                    state = state, vm = vm, def = detalle,
+                    volver = { activoSel = null },
+                    crearAlerta = {
+                        crearAlertaPara = detalle.id
+                        activoSel = null
+                        seccion = Seccion.ALERTAS
+                        verTodas = false
+                    }
+                )
                 verTodas -> PantallaSecciones { s -> seccion = s; verTodas = false }
-                seccion == Seccion.INICIO -> PantallaInicio(state) { seccion = it }
-                seccion == Seccion.RADAR -> PantallaRadar(state)
+                seccion == Seccion.INICIO -> PantallaInicio(
+                    state, irA = { seccion = it }, abrirActivo = { activoSel = it }
+                )
+                seccion == Seccion.RADAR -> PantallaRadar(state) { activoSel = it }
                 seccion == Seccion.NOTICIAS ->
                     PantallaNoticias(
                         state, vm, expedientePedido ?: expedienteInicialId
@@ -473,10 +620,14 @@ fun App(
                         seccion = Seccion.NOTICIAS
                     }
                 seccion == Seccion.ALERTAS ->
-                    PantallaAlertas(state, vm, alertaInicialId = alertaInicialId)
+                    PantallaAlertas(
+                        state, vm, alertaInicialId = alertaInicialId,
+                        crearParaActivo = crearAlertaPara,
+                        alConsumirCrear = { crearAlertaPara = null }
+                    )
                 seccion == Seccion.HISTORIAL ->
                     PantallaAlertas(state, vm, pestanaInicial = "Historial")
-                seccion == Seccion.MERCADOS -> PantallaMercados(state)
+                seccion == Seccion.MERCADOS -> PantallaMercados(state) { activoSel = it }
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
@@ -486,12 +637,29 @@ fun App(
 }
 
 @Composable
-fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable () -> Unit) {
-    Card(
-        modifier = modifier.fillMaxWidth().border(1.dp, Borde, RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Tarjeta)
-    ) { Column(Modifier.padding(14.dp)) { contenido() } }
+fun Tarjeta(
+    modifier: Modifier = Modifier,
+    alTocar: (() -> Unit)? = null,
+    contenido: @Composable () -> Unit
+) {
+    // onClick de la propia tarjeta: responde toda la superficie, con
+    // ondulación visible, en vez de un clickable en el modificador.
+    if (alTocar != null) {
+        Card(
+            onClick = alTocar,
+            modifier = modifier.fillMaxWidth()
+                .border(1.dp, Borde, RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Tarjeta)
+        ) { Column(Modifier.padding(14.dp)) { contenido() } }
+    } else {
+        Card(
+            modifier = modifier.fillMaxWidth()
+                .border(1.dp, Borde, RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Tarjeta)
+        ) { Column(Modifier.padding(14.dp)) { contenido() } }
+    }
 }
 
 @Composable
@@ -500,6 +668,13 @@ fun AvisoError(state: UiState) {
         Tarjeta {
             Text("⚠ ${state.error}", color = Ambar, fontSize = 13.sp)
         }
+        Spacer(Modifier.height(10.dp))
+    }
+    if (state.cargando && state.quotes.isNotEmpty()) {
+        Text(
+            "Actualizando en segundo plano… se muestra lo último guardado.",
+            color = Cian, fontSize = 12.sp
+        )
         Spacer(Modifier.height(10.dp))
     }
     if (state.cargando && state.quotes.isEmpty() && state.news.isEmpty()) {
@@ -535,8 +710,14 @@ fun Sparkline(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modif
 }
 
 @Composable
-fun FilaActivo(def: AssetDef, quote: Quote?) {
-    Tarjeta {
+fun FilaActivo(
+    def: AssetDef,
+    quote: Quote?,
+    cargando: Boolean = false,
+    fuenteFallo: Boolean = false,
+    alTocar: (() -> Unit)? = null
+) {
+    Tarjeta(alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(42.dp).clip(CircleShape).background(Tarjeta2)
@@ -548,12 +729,21 @@ fun FilaActivo(def: AssetDef, quote: Quote?) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                if (quote == null) {
-                    Text("Sin fuente verificada en este momento", color = Ambar, fontSize = 12.sp)
-                } else {
-                    Text(
+                when {
+                    quote != null -> Text(
                         "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}  ·  ${quote.fuente}",
                         color = TextoSuave, fontSize = 12.sp
+                    )
+                    cargando -> Text(
+                        "Cargando precio…", color = Cian, fontSize = 12.sp
+                    )
+                    fuenteFallo -> Text(
+                        "La fuente no respondió · toca ↻ para reintentar",
+                        color = Ambar, fontSize = 12.sp
+                    )
+                    else -> Text(
+                        "Sin dato todavía · toca ↻ para actualizar",
+                        color = Ambar, fontSize = 12.sp
                     )
                 }
             }
@@ -566,12 +756,22 @@ fun FilaActivo(def: AssetDef, quote: Quote?) {
                     fontWeight = FontWeight.Bold, fontSize = 14.sp
                 )
             }
+            if (alTocar != null) {
+                Spacer(Modifier.width(4.dp))
+                Text("›", color = Cian, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
 
+private fun fuenteFallo(state: UiState, def: AssetDef): Boolean =
+    state.estados.any { it.nombre == def.fuente && !it.ok }
+
 @Composable
-fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
+fun PantallaInicio(
+    state: UiState, irA: (Seccion) -> Unit,
+    abrirActivo: (AssetDef) -> Unit = {}
+) {
     val activos = ACTIVOS.filter { it.id in state.ajustes.activosActivos }
     val variaciones = activos.mapNotNull { state.quotes[it.id]?.variacion24h }
     val puntuacion = puntuacionGlobal(variaciones)
@@ -624,11 +824,18 @@ fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
                 Spacer(Modifier.weight(1f))
                 Text(
                     "Ver mercados ›", color = Cian, fontSize = 13.sp,
-                    modifier = Modifier.clickable { irA(Seccion.MERCADOS) }.padding(4.dp)
+                    modifier = Modifier.clickable { irA(Seccion.MERCADOS) }.padding(horizontal = 10.dp, vertical = 10.dp)
                 )
             }
         }
-        items(activos) { def -> FilaActivo(def, state.quotes[def.id]) }
+        items(activos) { def ->
+            FilaActivo(
+                def, state.quotes[def.id],
+                cargando = state.cargandoPrecios,
+                fuenteFallo = fuenteFallo(state, def),
+                alTocar = { abrirActivo(def) }
+            )
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
@@ -651,7 +858,7 @@ fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 4: intermercado y grafo con correlaciones calculadas. " +
+                "Fase 4 (0.4.1): toca cualquier activo para ver su gráfico en tiempo real. " +
                     "Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
@@ -692,7 +899,7 @@ fun RadarCanvas(state: UiState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PantallaRadar(state: UiState) {
+fun PantallaRadar(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
     val conDatos = ACTIVOS.filter { it.id in state.ajustes.activosActivos }
         .mapNotNull { def -> state.quotes[def.id]?.let { def to it } }
         .sortedByDescending { abs(it.second.variacion24h) }
@@ -729,10 +936,10 @@ fun PantallaRadar(state: UiState) {
         items(conDatos) { (def, q) ->
             val intensidad = (abs(q.variacion24h) / 8.0).coerceIn(0.08, 1.0).toFloat()
             val color = if (q.variacion24h >= 0) Verde else Rojo
-            Tarjeta {
+            Tarjeta(alTocar = { abrirActivo(def) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("${def.simbolo} · ${def.nombre} ›", color = Texto, fontWeight = FontWeight.SemiBold)
                         Text("${formatoPrecio(q.precio, def.decimales)} ${def.unidad} · ${q.fuente}",
                             color = TextoSuave, fontSize = 12.sp)
                     }
@@ -763,7 +970,7 @@ fun Chip(texto: String, color: Color) {
 }
 
 @Composable
-fun PantallaMercados(state: UiState) {
+fun PantallaMercados(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
     var busqueda by remember { mutableStateOf("") }
     var categoria by remember { mutableStateOf<Categoria?>(null) }
     val visibles = ACTIVOS.filter { def ->
@@ -814,7 +1021,14 @@ fun PantallaMercados(state: UiState) {
         if (visibles.isEmpty()) {
             item { Tarjeta { Text("Ningún activo coincide con «$busqueda».", color = Ambar) } }
         }
-        items(visibles) { def -> FilaActivo(def, state.quotes[def.id]) }
+        items(visibles) { def ->
+            FilaActivo(
+                def, state.quotes[def.id],
+                cargando = state.cargandoPrecios,
+                fuenteFallo = fuenteFallo(state, def),
+                alTocar = { abrirActivo(def) }
+            )
+        }
     }
 }
 
@@ -938,10 +1152,10 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Text("Se guardan en el teléfono y mandan en Inicio y Radar.", color = TextoSuave, fontSize = 12.sp)
         }
         items(ACTIVOS) { def ->
-            Tarjeta {
+            Tarjeta(alTocar = { abrirActivo(def) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("${def.simbolo} · ${def.nombre} ›", color = Texto, fontWeight = FontWeight.SemiBold)
                         Text(def.categoria.etiqueta + " · " + def.fuente, color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(
@@ -1079,6 +1293,34 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                     }
             }
             Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
+            Text("PRECIO EN TIEMPO REAL (DETALLE ABIERTO)", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(0 to "Apagado", 3 to "3 s", 5 to "5 s", 10 to "10 s", 30 to "30 s")
+                    .forEach { (seg, etiqueta) ->
+                        FilterChip(
+                            selected = ajustes.sondeoSegundos == seg,
+                            onClick = { vm.guardarAjustes(ajustes.copy(sondeoSegundos = seg)) },
+                            label = { Text(etiqueta) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                labelColor = TextoSuave
+                            )
+                        )
+                    }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Al abrir un activo, su precio se consulta cada pocos segundos solo " +
+                    "mientras lo miras (sondeo a la fuente, no streaming); en segundo " +
+                    "plano se pausa para no gastar batería ni datos.",
+                color = TextoSuave, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(10.dp))
             Text(
                 "El intervalo actúa con la app abierta. Con la app cerrada, la vigilancia de " +
                     "alertas revisa cada 15 minutos con conexión. Al abrir, siempre se actualiza.",
@@ -1086,7 +1328,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.4.0-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.4.1-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Fase 4 de 10: intermercado y grafo con correlaciones " +
                         "calculadas y relaciones con evidencia. " +
@@ -1167,6 +1409,298 @@ fun PantallaFase(seccion: Seccion, irInicio: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Cian, contentColor = Fondo),
                 shape = RoundedCornerShape(14.dp)
             ) { Text("Volver a Inicio", fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+// ---------- Detalle de activo con gráfico (corrección 0.4.1) ----------
+
+@Composable
+fun GraficoGrande(puntos: List<PuntoGrafico>, positivo: Boolean) {
+    if (puntos.size < 2) {
+        Text(
+            "Sin serie suficiente para dibujar el gráfico todavía.",
+            color = Ambar, fontSize = 13.sp
+        )
+        return
+    }
+    val color = if (positivo) Verde else Rojo
+    val min = puntos.minOf { it.precio }
+    val max = puntos.maxOf { it.precio }
+    Canvas(Modifier.fillMaxWidth().height(220.dp)) {
+        val margenY = 14f
+        val rango = if (max - min == 0.0) 1.0 else max - min
+        fun x(i: Int) = size.width * i / (puntos.size - 1)
+        fun y(v: Double) =
+            size.height - margenY - ((v - min) / rango).toFloat() *
+                (size.height - margenY * 2)
+        // Rejilla horizontal suave (cuartiles del rango visible)
+        for (f in 0..4) {
+            val gy = margenY + (size.height - margenY * 2) * f / 4
+            drawLine(
+                Borde.copy(alpha = 0.55f),
+                Offset(0f, gy), Offset(size.width, gy), 1f
+            )
+        }
+        val linea = Path()
+        val area = Path()
+        puntos.forEachIndexed { i, p ->
+            if (i == 0) {
+                linea.moveTo(x(i), y(p.precio))
+                area.moveTo(x(i), size.height)
+                area.lineTo(x(i), y(p.precio))
+            } else {
+                linea.lineTo(x(i), y(p.precio))
+                area.lineTo(x(i), y(p.precio))
+            }
+        }
+        area.lineTo(size.width, size.height)
+        area.close()
+        drawPath(area, color.copy(alpha = 0.16f))
+        drawPath(linea, color, style = Stroke(width = 3.5f, cap = StrokeCap.Round))
+        val ultimo = puntos.last()
+        drawCircle(color, radius = 7f, center = Offset(x(puntos.size - 1), y(ultimo.precio)))
+        drawCircle(Fondo, radius = 3f, center = Offset(x(puntos.size - 1), y(ultimo.precio)))
+    }
+}
+
+@Composable
+fun PantallaDetalleActivo(
+    state: UiState,
+    vm: CryptoViewModel,
+    def: AssetDef,
+    volver: () -> Unit,
+    crearAlerta: () -> Unit
+) {
+    var rango by remember(def.id) { mutableStateOf("24H") }
+    var puntos by remember(def.id) { mutableStateOf<List<PuntoGrafico>>(emptyList()) }
+    var cargandoSerie by remember(def.id) { mutableStateOf(true) }
+    var errorSerie by remember(def.id) { mutableStateOf<String?>(null) }
+    var ultimoSondeoEn by remember(def.id) { mutableStateOf(0L) }
+    var reintento by remember(def.id) { mutableStateOf(0) }
+    val quote = state.quotes[def.id]
+    val sondeo = state.ajustes.sondeoSegundos
+
+    // Pausa en segundo plano: el sondeo solo corre con la app visible.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var enPrimerPlano by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observador = LifecycleEventObserver { _, evento ->
+            enPrimerPlano = evento == Lifecycle.Event.ON_RESUME ||
+                evento == Lifecycle.Event.ON_START
+            if (evento == Lifecycle.Event.ON_PAUSE ||
+                evento == Lifecycle.Event.ON_STOP
+            ) enPrimerPlano = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observador)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observador) }
+    }
+
+    LaunchedEffect(def.id, rango, reintento) {
+        cargandoSerie = true
+        errorSerie = null
+        val serie = vm.serieDetalle(def, rango)
+        if (serie.size >= 2) {
+            puntos = serie
+        } else if (puntos.isEmpty()) {
+            errorSerie = "La fuente no devolvió serie para este rango."
+        }
+        cargandoSerie = false
+    }
+
+    // Sondeo en tiempo real del activo abierto (honesto: sondeo, no streaming).
+    LaunchedEffect(def.id, sondeo, enPrimerPlano) {
+        if (sondeo <= 0 || !enPrimerPlano) return@LaunchedEffect
+        while (true) {
+            val q = vm.precioRapido(def)
+            if (q != null) {
+                ultimoSondeoEn = System.currentTimeMillis()
+                puntos = (puntos + PuntoGrafico(ultimoSondeoEn, q.precio))
+                    .distinctBy { it.tiempoEn }
+                    .sortedBy { it.tiempoEn }
+                    .takeLast(400)
+            }
+            delay(sondeo * 1000L)
+        }
+    }
+
+    val variacionRango = variacionSerie(puntos)
+    LazyColumn(
+        Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "‹ Volver", color = Cian, fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    modifier = Modifier.clickable { volver() }.padding(horizontal = 12.dp, vertical = 12.dp)
+                )
+                Spacer(Modifier.weight(1f))
+                if (sondeo > 0) {
+                    Chip(
+                        if (enPrimerPlano) "● EN VIVO · cada $sondeo s" else "⏸ Pausado",
+                        if (enPrimerPlano) Verde else Ambar
+                    )
+                } else {
+                    Chip("Sondeo apagado", TextoSuave)
+                }
+            }
+        }
+        item {
+            Tarjeta {
+                Text(
+                    "${def.simbolo} · ${def.nombre}",
+                    color = Texto, fontWeight = FontWeight.Bold, fontSize = 18.sp
+                )
+                if (quote == null) {
+                    Text(
+                        if (state.cargandoPrecios) "Cargando precio…"
+                        else "Sin precio todavía. Toca ↻ arriba para reintentar.",
+                        color = Ambar, fontSize = 14.sp
+                    )
+                } else {
+                    Text(
+                        "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}",
+                        color = Texto, fontWeight = FontWeight.Bold, fontSize = 34.sp
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "24 h ${formatoVariacion(quote.variacion24h)}",
+                            color = if (quote.variacion24h >= 0) Verde else Rojo,
+                            fontWeight = FontWeight.Bold, fontSize = 14.sp
+                        )
+                        quote.variacion1h?.let {
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                "1 h ${formatoVariacion(it)}",
+                                color = if (it >= 0) Verde else Rojo, fontSize = 13.sp
+                            )
+                        }
+                        variacionRango?.let {
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                "$rango ${formatoVariacion(it)}",
+                                color = if (it >= 0) Verde else Rojo, fontSize = 13.sp
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Fuente: ${quote.fuente} · dato de " +
+                            antigüedad(quote.datoEn, System.currentTimeMillis()) +
+                            if (ultimoSondeoEn > 0) {
+                                " · último sondeo " +
+                                    antigüedad(ultimoSondeoEn, System.currentTimeMillis())
+                            } else "",
+                        color = TextoSuave, fontSize = 12.sp
+                    )
+                    if (def.categoria == Categoria.METALES ||
+                        def.categoria == Categoria.ENERGIA
+                    ) {
+                        Text(
+                            "Precio de futuro, no spot.",
+                            color = Ambar, fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            Tarjeta {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("1H", "24H", "7D", "30D", "6M", "1A").forEach { r ->
+                        FilterChip(
+                            selected = rango == r,
+                            onClick = { rango = r },
+                            label = { Text(r) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Cian,
+                                selectedLabelColor = Fondo,
+                                labelColor = TextoSuave
+                            )
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                when {
+                    cargandoSerie && puntos.isEmpty() -> Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(
+                            color = Cian, modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text("Cargando gráfico…", color = TextoSuave)
+                    }
+                    errorSerie != null && puntos.isEmpty() -> Column {
+                        Text(errorSerie!!, color = Ambar, fontSize = 13.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { reintento++ },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Cian, contentColor = Fondo
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                    }
+                    else -> {
+                        GraficoGrande(
+                            puntos,
+                            (variacionRango ?: quote?.variacion24h ?: 0.0) >= 0
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(
+                                "Mín ${formatoPrecio(puntos.minOf { it.precio }, def.decimales)}",
+                                color = TextoSuave, fontSize = 12.sp
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "${puntos.size} puntos · $rango",
+                                color = TextoSuave, fontSize = 12.sp
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "Máx ${formatoPrecio(puntos.maxOf { it.precio }, def.decimales)}",
+                                color = TextoSuave, fontSize = 12.sp
+                            )
+                        }
+                        if (cargandoSerie) {
+                            Text(
+                                "Actualizando gráfico…",
+                                color = Cian, fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Button(
+                onClick = crearAlerta,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Verde, contentColor = Fondo
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(
+                    "🔔 Crear alerta de ${def.simbolo}",
+                    fontWeight = FontWeight.Bold, fontSize = 15.sp
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "El precio se consulta por sondeo cada $sondeo s solo mientras " +
+                    "miras este activo (ajustable en Ajustes); no es streaming " +
+                    "tick a tick y se pausa en segundo plano.",
+                color = TextoSuave, fontSize = 12.sp
+            )
         }
     }
 }

@@ -270,3 +270,73 @@ fun parseRss(
         )
     }.toList()
 }
+
+
+// ---------- Gráfico de detalle (corrección 0.4.1) ----------
+
+/** Punto con hora real para el gráfico grande del detalle de activo. */
+data class PuntoGrafico(val tiempoEn: Long, val precio: Double)
+
+/** OHLC de Kraken con hora de cada vela (cierre), ordenado y sin duplicados. */
+fun parseKrakenOhlcPuntos(json: String): List<PuntoGrafico> {
+    val result = JSONObject(json).getJSONObject("result")
+    val clave = result.keys().asSequence().firstOrNull { it != "last" }
+        ?: return emptyList()
+    val velas = result.getJSONArray(clave)
+    val porHora = LinkedHashMap<Long, Double>()
+    for (i in 0 until velas.length()) {
+        val vela = velas.getJSONArray(i)
+        val cierre = vela.optString(4).toDoubleOrNull() ?: continue
+        if (cierre <= 0) continue
+        porHora[vela.optLong(0) * 1000L] = cierre
+    }
+    return porHora.entries.sortedBy { it.key }.map { PuntoGrafico(it.key, it.value) }
+}
+
+/** Chart de Yahoo con hora de cada punto; descarta nulos y precios <= 0. */
+fun parseYahooPuntos(json: String): List<PuntoGrafico> {
+    val resultado = JSONObject(json).getJSONObject("chart")
+        .getJSONArray("result").getJSONObject(0)
+    val tiempos = resultado.optJSONArray("timestamp") ?: return emptyList()
+    val cierres = resultado.getJSONObject("indicators")
+        .getJSONArray("quote").getJSONObject(0).getJSONArray("close")
+    val porHora = LinkedHashMap<Long, Double>()
+    for (i in 0 until minOf(tiempos.length(), cierres.length())) {
+        if (cierres.isNull(i)) continue
+        val cierre = cierres.optDouble(i, 0.0)
+        if (cierre <= 0) continue
+        porHora[tiempos.optLong(i) * 1000L] = cierre
+    }
+    return porHora.entries.sortedBy { it.key }.map { PuntoGrafico(it.key, it.value) }
+}
+
+/**
+ * Reduce una serie a como mucho [maxPuntos] conservando primero, último
+ * y extremos por tramo, para que el gráfico no se deforme ni pese.
+ */
+fun reducirPuntos(puntos: List<PuntoGrafico>, maxPuntos: Int = 240): List<PuntoGrafico> {
+    if (puntos.size <= maxPuntos || maxPuntos < 4) return puntos
+    val salida = ArrayList<PuntoGrafico>()
+    val tramo = puntos.size.toDouble() / (maxPuntos / 2)
+    var i = 0
+    while (i < puntos.size) {
+        val fin = minOf(puntos.size, i + tramo.toInt().coerceAtLeast(1))
+        val bloque = puntos.subList(i, fin)
+        val min = bloque.minByOrNull { it.precio }
+        val max = bloque.maxByOrNull { it.precio }
+        listOfNotNull(min, max).sortedBy { it.tiempoEn }
+            .forEach { if (salida.lastOrNull()?.tiempoEn != it.tiempoEn) salida.add(it) }
+        i = fin
+    }
+    if (salida.firstOrNull()?.tiempoEn != puntos.first().tiempoEn) salida.add(0, puntos.first())
+    if (salida.lastOrNull()?.tiempoEn != puntos.last().tiempoEn) salida.add(puntos.last())
+    return salida
+}
+
+/** Variación % entre el primer y el último punto; null si no hay serie. */
+fun variacionSerie(puntos: List<PuntoGrafico>): Double? {
+    if (puntos.size < 2) return null
+    val primero = puntos.first().precio
+    if (primero == 0.0) return null
+    return (puntos.last().precio - primero) / abs(primero) * 100.0
+}

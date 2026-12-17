@@ -21,6 +21,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -30,6 +36,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.zip.GZIPInputStream
 
 @Entity(tableName = "quotes")
 data class QuoteEntity(
@@ -349,7 +356,9 @@ data class Ajustes(
     val rupturaActiva: Boolean = false,
     val rupturaUmbral: Double = 0.35,
     val rupturaUltimaEn: Long = 0L,
-    val rupturaUltimoPar: String = ""
+    val rupturaUltimoPar: String = "",
+    /** Sondeo del precio en el detalle abierto, segundos (0 = apagado). */
+    val sondeoSegundos: Int = 5
 )
 
 class AjustesRepo(private val context: Context) {
@@ -364,6 +373,7 @@ class AjustesRepo(private val context: Context) {
     private val claveRupturaUmbral = doublePreferencesKey("ruptura_umbral")
     private val claveRupturaUltima = longPreferencesKey("ruptura_ultima_en")
     private val claveRupturaPar = stringPreferencesKey("ruptura_ultimo_par")
+    private val claveSondeo = intPreferencesKey("sondeo_segundos")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -377,7 +387,8 @@ class AjustesRepo(private val context: Context) {
             rupturaActiva = p[claveRupturaActiva] ?: false,
             rupturaUmbral = p[claveRupturaUmbral] ?: 0.35,
             rupturaUltimaEn = p[claveRupturaUltima] ?: 0L,
-            rupturaUltimoPar = p[claveRupturaPar] ?: ""
+            rupturaUltimoPar = p[claveRupturaPar] ?: "",
+            sondeoSegundos = p[claveSondeo] ?: 5
         )
     }
 
@@ -394,6 +405,7 @@ class AjustesRepo(private val context: Context) {
             p[claveRupturaUmbral] = a.rupturaUmbral
             p[claveRupturaUltima] = a.rupturaUltimaEn
             p[claveRupturaPar] = a.rupturaUltimoPar
+            p[claveSondeo] = a.sondeoSegundos
         }
     }
 
@@ -403,16 +415,25 @@ class AjustesRepo(private val context: Context) {
 data class ResultadoRed(val quotes: List<Quote>, val news: List<NewsItem>, val estados: List<ProviderStatus>)
 
 object Red {
+    // Corrección 0.4.1: antes todo era secuencial (30 peticiones de
+    // precios+noticias y 12 de series, una tras otra, y la pantalla no
+    // pintaba hasta terminar la última). Ahora cada fuente va en
+    // paralelo con timeout corto y avisa en cuanto responde para que
+    // la interfaz pinte por partes sobre la caché.
     private fun get(url: String): Pair<String, Long> {
         val inicio = System.currentTimeMillis()
         val con = URL(url).openConnection() as HttpURLConnection
-        con.connectTimeout = 12000
-        con.readTimeout = 15000
+        con.connectTimeout = 6000
+        con.readTimeout = 8000
         con.setRequestProperty("User-Agent", "CryptoAlertAI/0.4 (Android)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
+        con.setRequestProperty("Accept-Encoding", "gzip")
         try {
             val codigo = con.responseCode
-            val flujo = if (codigo in 200..299) con.inputStream else con.errorStream
+            val crudo = if (codigo in 200..299) con.inputStream else con.errorStream
+            val flujo = if (con.contentEncoding?.contains("gzip", true) == true) {
+                GZIPInputStream(crudo)
+            } else crudo
             val texto = BufferedReader(InputStreamReader(flujo, Charsets.UTF_8)).use { it.readText() }
             if (codigo !in 200..299) throw IllegalStateException("HTTP $codigo")
             return texto to (System.currentTimeMillis() - inicio)
@@ -429,12 +450,10 @@ object Red {
     // Verificados en vivo el 2026-12-17 (docs/FUENTES.md). Solo RSS
     // públicos gratuitos sin clave; el contenido es de cada medio.
     private val feeds = listOf(
-        // Cripto (EN)
         Feed("Cointelegraph", "https://cointelegraph.com/rss", "EN", "Cripto"),
         Feed("Decrypt", "https://decrypt.co/feed", "EN", "Cripto"),
         Feed("The Block", "https://www.theblock.co/rss.xml", "EN", "Cripto"),
         Feed("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "EN", "Cripto"),
-        // Mercados (ES y EN)
         Feed("BBC Mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", "ES", "Mercados"),
         Feed("El Economista", "https://www.eleconomista.com.mx/rss/ultimas-noticias", "ES", "Mercados"),
         Feed(
@@ -444,7 +463,6 @@ object Red {
         ),
         Feed("Investing.com", "https://www.investing.com/rss/news.rss", "EN", "Mercados"),
         Feed("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "EN", "Mercados"),
-        // Macro y regulación: fuentes primarias oficiales
         Feed(
             "Reserva Federal", "https://www.federalreserve.gov/feeds/press_monetary.xml",
             "EN", "Macro", primaria = true
@@ -461,162 +479,251 @@ object Red {
             "CFTC", "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
             "EN", "Regulación", primaria = true
         ),
-        // Geopolítica
         Feed("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "EN", "Geopolítica"),
         Feed("The Guardian", "https://www.theguardian.com/world/rss", "EN", "Geopolítica"),
-        // Tecnología
         Feed("TechCrunch", "https://techcrunch.com/feed/", "EN", "Tecnología"),
         Feed("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "EN", "Tecnología")
     )
 
-    suspend fun actualizar(incluirNoticias: Boolean = true): ResultadoRed = withContext(Dispatchers.IO) {
-        val ahora = System.currentTimeMillis()
-        val quotes = ArrayList<Quote>()
-        val news = ArrayList<NewsItem>()
-        val estados = ArrayList<ProviderStatus>()
+    private val paresKraken = mapOf(
+        "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
+        "xlm" to "XLMUSD", "hbar" to "HBARUSD"
+    )
 
-        // Kraken: 5 cripto + serie horaria
-        try {
-            val (json, ms) = get(
-                "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD,XLMUSD,HBARUSD"
-            )
-            val base = parseKrakenTicker(json, ahora)
-            val conSerie = base.map { q ->
-                val def = ACTIVOS.first { it.id == q.assetId }
-                val par = mapOf(
-                    "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
-                    "xlm" to "XLMUSD", "hbar" to "HBARUSD"
-                )[def.id] ?: def.claveFuente
-                try {
-                    val (ohlc, _) = get("https://api.kraken.com/0/public/OHLC?pair=$par&interval=60")
-                    val serie = parseKrakenOhlc(ohlc)
-                    q.copy(
-                        serie = serie.cierres, variacion1h = serie.variacion1h,
-                        volumenRatio = serie.volumenRatio
-                    )
-                } catch (_: Exception) { q }
-            }
-            quotes += conSerie
-            estados += ProviderStatus(
-                "Kraken", true, ms, "Precios y serie horaria de 5 criptomonedas",
-                ahora, "${conSerie.size}/5 activos"
-            )
-        } catch (e: Exception) {
-            estados += ProviderStatus("Kraken", false, 0, "Error: ${e.message}", ahora, "0/5 activos")
-        }
-
-        // Yahoo Finance: metales, petróleo, índices y divisas
-        val yahooDefs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
-        var yahooOk = 0
-        var yahooMs = 0L
-        var yahooError = ""
-        for (def in yahooDefs) {
+    private suspend fun krakenQuotes(ahora: Long): Pair<List<Quote>, ProviderStatus> =
+        coroutineScope {
             try {
-                val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
                 val (json, ms) = get(
-                    "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                    "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD,XLMUSD,HBARUSD"
                 )
-                quotes += parseYahooChart(json, def, ahora)
-                yahooOk++; yahooMs += ms
-            } catch (e: Exception) {
-                yahooError = e.message ?: "error"
-            }
-        }
-        estados += ProviderStatus(
-            "Yahoo Finance", yahooOk > 0, if (yahooOk > 0) yahooMs / yahooOk else 0,
-            if (yahooOk == yahooDefs.size) "Metales, petróleo, índices y divisas (futuros e índices)"
-            else "Parcial: $yahooOk de ${yahooDefs.size}. Último error: $yahooError",
-            ahora, "$yahooOk/${yahooDefs.size} activos"
-        )
-
-        // RSS de noticias (el trabajo en segundo plano no las descarga)
-        for (feed in if (incluirNoticias) feeds else emptyList()) {
-            try {
-                val (xml, ms) = get(feed.url)
-                val items = parseRss(
-                    xml, feed.nombre, feed.idioma, feed.categoria, feed.primaria
-                ).take(20)
-                news += items
-                estados += ProviderStatus(
-                    "RSS ${feed.nombre}", items.isNotEmpty(), ms,
-                    "Titulares con enlace al original", ahora, "${items.size} titulares"
+                val base = parseKrakenTicker(json, ahora)
+                val conSerie = base.map { q ->
+                    async {
+                        val par = paresKraken[q.assetId] ?: return@async q
+                        try {
+                            val (ohlc, _) = withTimeoutOrNull(8000) {
+                                get("https://api.kraken.com/0/public/OHLC?pair=$par&interval=60")
+                            } ?: return@async q
+                            val serie = parseKrakenOhlc(ohlc)
+                            q.copy(
+                                serie = serie.cierres, variacion1h = serie.variacion1h,
+                                volumenRatio = serie.volumenRatio
+                            )
+                        } catch (_: Exception) { q }
+                    }
+                }.awaitAll()
+                conSerie to ProviderStatus(
+                    "Kraken", true, ms, "Precios y serie horaria de 5 criptomonedas",
+                    ahora, "${conSerie.size}/5 activos"
                 )
             } catch (e: Exception) {
-                estados += ProviderStatus(
-                    "RSS ${feed.nombre}", false, 0, "Error: ${e.message}", ahora, "0 titulares"
+                emptyList<Quote>() to ProviderStatus(
+                    "Kraken", false, 0, "Error: ${e.message}", ahora, "0/5 activos"
                 )
             }
         }
 
-        ResultadoRed(
-            quotes,
-            deduplicar(news.sortedByDescending { it.publicadoEn }).take(300),
-            estados
-        )
+    private suspend fun yahooQuotes(ahora: Long): Pair<List<Quote>, ProviderStatus> =
+        coroutineScope {
+            val defs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
+            val resultados = defs.map { def ->
+                async {
+                    try {
+                        val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                        val (json, ms) = get(
+                            "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                        )
+                        parseYahooChart(json, def, ahora) to ms
+                    } catch (_: Exception) { null }
+                }
+            }.awaitAll()
+            val quotes = resultados.mapNotNull { it?.first }
+            val ok = quotes.size
+            val msMedio = if (ok > 0) resultados.mapNotNull { it?.second }.average().toLong() else 0
+            quotes to ProviderStatus(
+                "Yahoo Finance", ok > 0, msMedio,
+                if (ok == defs.size) "Metales, petróleo, índices y divisas (futuros e índices)"
+                else "Parcial: $ok de ${defs.size} activos respondieron",
+                ahora, "$ok/${defs.size} activos"
+            )
+        }
+
+    /**
+     * Actualización en paralelo e incremental: [alRecibirPrecios] se
+     * llama en cuanto responde Kraken y en cuanto responde Yahoo, y
+     * [alRecibirNoticias] con cada feed RSS que llega, para pintar sin
+     * esperar a la fuente más lenta. Devuelve el total al terminar.
+     */
+    suspend fun actualizar(
+        incluirNoticias: Boolean = true,
+        alRecibirPrecios: ((List<Quote>, ProviderStatus) -> Unit)? = null,
+        alRecibirNoticias: ((List<NewsItem>, ProviderStatus) -> Unit)? = null
+    ): ResultadoRed = withContext(Dispatchers.IO) {
+        val ahora = System.currentTimeMillis()
+        coroutineScope {
+            val kraken = async {
+                krakenQuotes(ahora).also { alRecibirPrecios?.invoke(it.first, it.second) }
+            }
+            val yahoo = async {
+                yahooQuotes(ahora).also { alRecibirPrecios?.invoke(it.first, it.second) }
+            }
+            val semaforo = Semaphore(8)
+            val rss = (if (incluirNoticias) feeds else emptyList()).map { feed ->
+                async {
+                    semaforo.withPermit {
+                        val resultado = try {
+                            val (xml, ms) = get(feed.url)
+                            val items = parseRss(
+                                xml, feed.nombre, feed.idioma, feed.categoria, feed.primaria
+                            ).take(20)
+                            items to ProviderStatus(
+                                "RSS ${feed.nombre}", items.isNotEmpty(), ms,
+                                "Titulares con enlace al original", ahora,
+                                "${items.size} titulares"
+                            )
+                        } catch (e: Exception) {
+                            emptyList<NewsItem>() to ProviderStatus(
+                                "RSS ${feed.nombre}", false, 0,
+                                "Error: ${e.message}", ahora, "0 titulares"
+                            )
+                        }
+                        alRecibirNoticias?.invoke(resultado.first, resultado.second)
+                        resultado
+                    }
+                }
+            }
+            val (qKraken, eKraken) = kraken.await()
+            val (qYahoo, eYahoo) = yahoo.await()
+            val rssResultados = rss.awaitAll()
+            ResultadoRed(
+                qKraken + qYahoo,
+                deduplicar(
+                    rssResultados.flatMap { it.first }
+                        .sortedByDescending { it.publicadoEn }
+                ).take(300),
+                listOf(eKraken, eYahoo) + rssResultados.map { it.second }
+            )
+        }
+    }
+
+    /** Precio rápido de un solo activo para el detalle abierto (sondeo). */
+    suspend fun precioRapido(def: AssetDef): Quote? = withContext(Dispatchers.IO) {
+        val ahora = System.currentTimeMillis()
+        try {
+            if (def.fuente == "Kraken") {
+                val par = paresKraken[def.id] ?: return@withContext null
+                val (json, _) = get("https://api.kraken.com/0/public/Ticker?pair=$par")
+                parseKrakenTicker(json, ahora).firstOrNull { it.assetId == def.id }
+            } else {
+                val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                val (json, _) = get(
+                    "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=1d&interval=1m"
+                )
+                parseYahooChart(json, def, ahora)
+            }
+        } catch (_: Exception) { null }
     }
 
     /**
-     * Series históricas diarias reales (fase 4): Kraken OHLC diario para
-     * las 5 cripto y Yahoo chart 6 meses/1 día para el resto. Verificado
-     * en vivo el 2026-12-17. Lo que falle se dice en el estado; no se
-     * rellena con datos inventados.
+     * Serie real para el gráfico grande del detalle, por rango.
+     * Kraken OHLC por intervalo; Yahoo chart rango/intervalo. Se recorta
+     * a la ventana pedida y se reduce a 240 puntos conservando extremos.
+     */
+    suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =
+        withContext(Dispatchers.IO) {
+            val ventanaMs = when (rango) {
+                "1H" -> 3_600_000L
+                "24H" -> 86_400_000L
+                "7D" -> 7 * 86_400_000L
+                "30D" -> 30 * 86_400_000L
+                "6M" -> 182 * 86_400_000L
+                else -> 365 * 86_400_000L
+            }
+            val puntos = try {
+                if (def.fuente == "Kraken") {
+                    val par = paresKraken[def.id] ?: return@withContext emptyList()
+                    val intervalo = when (rango) {
+                        "1H" -> 1; "24H" -> 15; "7D" -> 60
+                        "30D" -> 240; else -> 1440
+                    }
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/OHLC?pair=$par&interval=$intervalo"
+                    )
+                    parseKrakenOhlcPuntos(json)
+                } else {
+                    val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                    val (r, i) = when (rango) {
+                        "1H" -> "1d" to "1m"
+                        "24H" -> "1d" to "5m"
+                        "7D" -> "1mo" to "60m"
+                        "30D" -> "3mo" to "1d"
+                        "6M" -> "6mo" to "1d"
+                        else -> "1y" to "1d"
+                    }
+                    val (json, _) = get(
+                        "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=$r&interval=$i"
+                    )
+                    parseYahooPuntos(json)
+                }
+            } catch (_: Exception) { emptyList() }
+            val desde = System.currentTimeMillis() - ventanaMs
+            reducirPuntos(puntos.filter { it.tiempoEn >= desde })
+        }
+
+    /**
+     * Series históricas diarias reales (fase 4), ahora en paralelo:
+     * Kraken OHLC diario y Yahoo chart 6 meses/1 día.
      */
     suspend fun descargarSeries(): Pair<List<SerieActivo>, List<ProviderStatus>> =
         withContext(Dispatchers.IO) {
             val ahora = System.currentTimeMillis()
-            val series = ArrayList<SerieActivo>()
-            val estados = ArrayList<ProviderStatus>()
-            val paresKraken = mapOf(
-                "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
-                "xlm" to "XLMUSD", "hbar" to "HBARUSD"
-            )
-            var krakenOk = 0
-            var krakenError = ""
-            for ((assetId, par) in paresKraken) {
-                try {
-                    val (json, _) = get(
-                        "https://api.kraken.com/0/public/OHLC?pair=$par&interval=1440"
-                    )
-                    val puntos = parseKrakenOhlcDiario(json)
-                    if (puntos.isNotEmpty()) {
-                        series += SerieActivo(assetId, puntos, "Kraken OHLC diario", ahora)
-                        krakenOk++
+            coroutineScope {
+                val kraken = paresKraken.map { (assetId, par) ->
+                    async {
+                        try {
+                            val (json, _) = get(
+                                "https://api.kraken.com/0/public/OHLC?pair=$par&interval=1440"
+                            )
+                            val puntos = parseKrakenOhlcDiario(json)
+                            if (puntos.isEmpty()) null
+                            else SerieActivo(assetId, puntos, "Kraken OHLC diario", ahora)
+                        } catch (_: Exception) { null }
                     }
-                } catch (e: Exception) {
-                    krakenError = e.message ?: "error"
                 }
-            }
-            estados += ProviderStatus(
-                "Kraken histórico", krakenOk > 0, 0,
-                if (krakenOk == paresKraken.size) "Serie diaria de 5 criptomonedas"
-                else "Parcial: $krakenOk de ${paresKraken.size}. Último error: $krakenError",
-                ahora, "$krakenOk/${paresKraken.size} series"
-            )
-            val yahooDefs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
-            var yahooOk = 0
-            var yahooError = ""
-            for (def in yahooDefs) {
-                try {
-                    val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                    val (json, _) = get(
-                        "https://query1.finance.yahoo.com/v8/finance/chart/" +
-                            "$simbolo?range=6mo&interval=1d"
-                    )
-                    val puntos = parseYahooHistorico(json)
-                    if (puntos.isNotEmpty()) {
-                        series += SerieActivo(def.id, puntos, "Yahoo Finance diario", ahora)
-                        yahooOk++
+                val yahooDefs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
+                val yahoo = yahooDefs.map { def ->
+                    async {
+                        try {
+                            val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                            val (json, _) = get(
+                                "https://query1.finance.yahoo.com/v8/finance/chart/" +
+                                    "$simbolo?range=6mo&interval=1d"
+                            )
+                            val puntos = parseYahooHistorico(json)
+                            if (puntos.isEmpty()) null
+                            else SerieActivo(def.id, puntos, "Yahoo Finance diario", ahora)
+                        } catch (_: Exception) { null }
                     }
-                } catch (e: Exception) {
-                    yahooError = e.message ?: "error"
                 }
+                val seriesKraken = kraken.awaitAll().filterNotNull()
+                val seriesYahoo = yahoo.awaitAll().filterNotNull()
+                val estados = listOf(
+                    ProviderStatus(
+                        "Kraken histórico", seriesKraken.isNotEmpty(), 0,
+                        if (seriesKraken.size == paresKraken.size)
+                            "Serie diaria de 5 criptomonedas"
+                        else "Parcial: ${seriesKraken.size} de ${paresKraken.size} series",
+                        ahora, "${seriesKraken.size}/${paresKraken.size} series"
+                    ),
+                    ProviderStatus(
+                        "Yahoo histórico", seriesYahoo.isNotEmpty(), 0,
+                        if (seriesYahoo.size == yahooDefs.size)
+                            "Serie diaria 6 meses: metales, petróleo, índices y divisas"
+                        else "Parcial: ${seriesYahoo.size} de ${yahooDefs.size} series",
+                        ahora, "${seriesYahoo.size}/${yahooDefs.size} series"
+                    )
+                )
+                (seriesKraken + seriesYahoo) to estados
             }
-            estados += ProviderStatus(
-                "Yahoo histórico", yahooOk > 0, 0,
-                if (yahooOk == yahooDefs.size) "Serie diaria 6 meses: metales, petróleo, índices y divisas"
-                else "Parcial: $yahooOk de ${yahooDefs.size}. Último error: $yahooError",
-                ahora, "$yahooOk/${yahooDefs.size} series"
-            )
-            series to estados
         }
 }

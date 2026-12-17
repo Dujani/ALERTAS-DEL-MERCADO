@@ -110,7 +110,9 @@ fun PantallaAlertas(
     state: UiState,
     vm: CryptoViewModel,
     alertaInicialId: Long? = null,
-    pestanaInicial: String = "Alertas"
+    pestanaInicial: String = "Alertas",
+    crearParaActivo: String? = null,
+    alConsumirCrear: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var pestana by remember {
@@ -128,6 +130,12 @@ fun PantallaAlertas(
         ActivityResultContracts.RequestPermission()
     ) { concedido -> permiso = concedido }
 
+    LaunchedEffect(crearParaActivo) {
+        if (crearParaActivo != null) {
+            creando = true
+            pestana = PestanaAlertas.REGLAS
+        }
+    }
     LaunchedEffect(alertaInicialId) {
         if (alertaInicialId != null) {
             detalleId = alertaInicialId
@@ -145,16 +153,18 @@ fun PantallaAlertas(
             EditorRegla(
                 state = state,
                 existente = editando,
+                assetInicial = crearParaActivo,
                 alGuardar = { regla ->
                     vm.guardarRegla(regla)
                     creando = false
                     editando = null
+                    alConsumirCrear()
                     pestana = PestanaAlertas.REGLAS
                     if (!permiso && Build.VERSION.SDK_INT >= 33) {
                         lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 },
-                alCancelar = { creando = false; editando = null }
+                alCancelar = { creando = false; editando = null; alConsumirCrear() }
             )
         }
         return
@@ -630,10 +640,11 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
 fun EditorRegla(
     state: UiState,
     existente: Regla?,
+    assetInicial: String? = null,
     alGuardar: (Regla) -> Unit,
     alCancelar: () -> Unit
 ) {
-    var assetId by remember { mutableStateOf(existente?.assetId ?: "btc") }
+    var assetId by remember { mutableStateOf(existente?.assetId ?: assetInicial ?: "btc") }
     var tipo by remember { mutableStateOf(existente?.tipo ?: TipoRegla.PRECIO) }
     var direccion by remember { mutableStateOf(existente?.direccion ?: Direccion.ENCIMA) }
     var enfriamiento by remember {

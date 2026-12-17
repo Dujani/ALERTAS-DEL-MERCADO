@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -34,6 +35,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,13 +49,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 
 private fun colorCoef(v: Double): Color = when {
@@ -112,9 +115,9 @@ fun PantallaIntermercado(
     }
     val simbolos = ACTIVOS.associate { it.id to it.simbolo }
     val variaciones = state.quotes.mapValues { it.value.variacion24h }
-    val divergencias = detectarDivergencias(
-        correlaciones30, variaciones, state.ajustes.umbralDivergenciaPct
-    )
+    val divergencias = remember(correlaciones30, variaciones, state.ajustes.umbralDivergenciaPct) {
+        detectarDivergencias(correlaciones30, variaciones, state.ajustes.umbralDivergenciaPct)
+    }
     val sinSerie = ACTIVOS.filter { def ->
         series.firstOrNull { it.assetId == def.id }?.suficiente != true
     }
@@ -129,8 +132,18 @@ fun PantallaIntermercado(
     val expedienteContagio = expedientesConActivos
         .firstOrNull { it.id == expedienteSel } ?: expedientesConActivos.firstOrNull()
 
+    val estadoLista = rememberLazyListState()
+    val alcance = rememberCoroutineScope()
+    LaunchedEffect(nodoSel, aristaSel) {
+        // El detalle va justo tras el grafo: llevarlo a la vista para
+        // que tocar un círculo nunca parezca que no hace nada.
+        if (nodoSel != null || aristaSel != null) {
+            estadoLista.animateScrollToItem(3)
+        }
+    }
     LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
+        state = estadoLista,
+        modifier = Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
@@ -207,6 +220,57 @@ fun PantallaIntermercado(
                     alTocarNodo = { nodoSel = it; aristaSel = null },
                     alTocarArista = { aristaSel = it; nodoSel = null }
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "O toca aquí, sin acertar en el círculo:",
+                    color = TextoSuave, fontSize = 11.sp
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    nodos.forEach { id ->
+                        FilterChip(
+                            selected = nodoSel == id,
+                            onClick = { nodoSel = id; aristaSel = null },
+                            label = { Text(simbolos[id] ?: id, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Cian,
+                                selectedLabelColor = Fondo,
+                                containerColor = Tarjeta2, labelColor = Texto
+                            )
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                aristas.sortedByDescending { it.intensidad }.take(8).forEach { arista ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (aristaSel == arista) Tarjeta2 else Color.Transparent
+                            )
+                            .clickable { aristaSel = arista; nodoSel = null }
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(10.dp).clip(RoundedCornerShape(3.dp))
+                                .background(colorArista(arista.tipo))
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "${simbolos[arista.desde] ?: arista.desde} ↔ " +
+                                "${simbolos[arista.hasta] ?: arista.hasta} · " +
+                                arista.tipo.etiqueta,
+                            color = Texto, fontSize = 13.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text("Ver detalle ›", color = Cian, fontSize = 12.sp)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 Text(
                     "Verde: correlación 30 días |r| ≥ 0,35 · Cian: " +
                         "co-mención en expedientes · Ámbar: relación " +
@@ -259,7 +323,7 @@ fun PantallaIntermercado(
                         Row(
                             Modifier.fillMaxWidth().clickable {
                                 aristaSel = arista; nodoSel = null
-                            }.padding(vertical = 4.dp),
+                            }.padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -305,6 +369,7 @@ fun PantallaIntermercado(
                             "📰 ${exp.titulo} (${exp.estado.etiqueta}) ›",
                             color = Cian, fontSize = 12.sp,
                             modifier = Modifier.clickable { abrirExpediente(exp.id) }
+                                .padding(vertical = 10.dp)
                         )
                     }
                 }
@@ -544,6 +609,7 @@ fun PantallaIntermercado(
                         "Ver expediente completo ›",
                         color = Cian, fontSize = 12.sp,
                         modifier = Modifier.clickable { abrirExpediente(exp.id) }
+                                .padding(vertical = 10.dp)
                     )
                 }
             }
@@ -642,12 +708,21 @@ private fun GrafoCanvas(
     alTocarNodo: (String) -> Unit,
     alTocarArista: (AristaGrafo) -> Unit
 ) {
+    // Corrección 0.4.1: antes radio y toque iban en píxeles crudos
+    // (nodo de 13 px y acierto de 44 px: en un RedMagic denso eso es
+    // un círculo de ~4 dp imposible de tocar). Ahora todo en dp.
+    val densidad = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().height(340.dp)) {
         val anchoPx = constraints.maxWidth.toFloat()
         val altoPx = constraints.maxHeight.toFloat()
+        val margenPx = with(densidad) { 42.dp.toPx() }
+        val radioNodoPx = with(densidad) { 15.dp.toPx() }
+        val radioToquePx = with(densidad) { 30.dp.toPx() }
+        val toleranciaAristaPx = with(densidad) { 20.dp.toPx() }
+        val textoPx = with(densidad) { 12.sp.toPx() }
         val posiciones = remember(nodos, anchoPx, altoPx) {
             val centro = Offset(anchoPx / 2, altoPx / 2)
-            val radio = minOf(anchoPx, altoPx) / 2 - 34f
+            val radio = minOf(anchoPx, altoPx) / 2 - margenPx
             nodos.mapIndexed { i, id ->
                 val angulo = 2 * PI * i / nodos.size - PI / 2
                 id to Offset(
@@ -656,34 +731,24 @@ private fun GrafoCanvas(
                 )
             }.toMap()
         }
+        val posicionesPar = remember(posiciones) {
+            posiciones.mapValues { it.value.x to it.value.y }
+        }
         Canvas(
             Modifier.fillMaxSize().pointerInput(nodos, aristas, posiciones) {
                 detectTapGestures { toque ->
-                    val nodo = posiciones.entries
-                        .minByOrNull { (_, pos) -> hypot(toque.x - pos.x, toque.y - pos.y) }
-                    if (nodo != null &&
-                        hypot(toque.x - nodo.value.x, toque.y - nodo.value.y) < 44f
-                    ) {
-                        alTocarNodo(nodo.key)
+                    val nodo = nodoEnToque(
+                        posicionesPar, toque.x, toque.y, radioToquePx
+                    )
+                    if (nodo != null) {
+                        alTocarNodo(nodo)
                         return@detectTapGestures
                     }
-                    val arista = aristas
-                        .filter { it.desde in posiciones && it.hasta in posiciones }
-                        .minByOrNull { a ->
-                            distanciaSegmento(
-                                toque,
-                                posiciones.getValue(a.desde),
-                                posiciones.getValue(a.hasta)
-                            )
-                        }
-                    if (arista != null) {
-                        val d = distanciaSegmento(
-                            toque,
-                            posiciones.getValue(arista.desde),
-                            posiciones.getValue(arista.hasta)
-                        )
-                        if (d < 36f) alTocarArista(arista)
-                    }
+                    val arista = aristaEnToque(
+                        aristas, posicionesPar, toque.x, toque.y,
+                        toleranciaAristaPx
+                    )
+                    if (arista != null) alTocarArista(arista)
                 }
             }
         ) {
@@ -703,14 +768,15 @@ private fun GrafoCanvas(
                 val elegido = nodoSel == id
                 drawCircle(
                     color = if (elegido) Verde else if (esActivo) Cian else Ambar,
-                    radius = if (elegido) 17f else 13f, center = pos
+                    radius = if (elegido) radioNodoPx * 1.25f else radioNodoPx,
+                    center = pos
                 )
-                drawCircle(color = Fondo, radius = 5f, center = pos)
+                drawCircle(color = Fondo, radius = radioNodoPx * 0.38f, center = pos)
                 drawContext.canvas.nativeCanvas.drawText(
-                    etiquetas[id] ?: id, pos.x, pos.y - 20f,
+                    etiquetas[id] ?: id, pos.x, pos.y - radioNodoPx - 6f,
                     android.graphics.Paint().apply {
                         color = android.graphics.Color.rgb(230, 242, 255)
-                        textSize = 26f
+                        textSize = textoPx
                         textAlign = android.graphics.Paint.Align.CENTER
                         isFakeBoldText = elegido
                     }
@@ -718,15 +784,6 @@ private fun GrafoCanvas(
             }
         }
     }
-}
-
-private fun distanciaSegmento(p: Offset, a: Offset, b: Offset): Float {
-    val dx = b.x - a.x
-    val dy = b.y - a.y
-    val longitud2 = dx * dx + dy * dy
-    if (longitud2 == 0f) return hypot(p.x - a.x, p.y - a.y)
-    val t = (((p.x - a.x) * dx + (p.y - a.y) * dy) / longitud2).coerceIn(0f, 1f)
-    return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
 }
 
 @Composable
@@ -737,11 +794,11 @@ private fun MatrizCorrelaciones(
     val porPar = correlaciones.associateBy { setOf(it.a, it.b) }
     Column(Modifier.horizontalScroll(rememberScrollState())) {
         Row {
-            Box(Modifier.width(64.dp))
+            Box(Modifier.width(72.dp))
             ACTIVOS.forEach { def ->
                 Text(
                     def.simbolo.take(6), color = TextoSuave, fontSize = 9.sp,
-                    modifier = Modifier.width(46.dp).padding(2.dp)
+                    modifier = Modifier.width(54.dp).padding(2.dp)
                 )
             }
         }
@@ -749,12 +806,12 @@ private fun MatrizCorrelaciones(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     fila.simbolo.take(6), color = TextoSuave, fontSize = 9.sp,
-                    modifier = Modifier.width(64.dp).padding(2.dp)
+                    modifier = Modifier.width(72.dp).padding(2.dp)
                 )
                 ACTIVOS.forEach { columna ->
                     if (fila.id == columna.id) {
                         Box(
-                            Modifier.width(46.dp).height(30.dp).padding(1.dp)
+                            Modifier.width(54.dp).height(42.dp).padding(1.dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(Tarjeta2),
                             contentAlignment = Alignment.Center
@@ -762,7 +819,7 @@ private fun MatrizCorrelaciones(
                     } else {
                         val par = porPar[setOf(fila.id, columna.id)]
                         Box(
-                            Modifier.width(46.dp).height(30.dp).padding(1.dp)
+                            Modifier.width(54.dp).height(42.dp).padding(1.dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(
                                     par?.let {

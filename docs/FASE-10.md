@@ -79,3 +79,20 @@ de versión en esta fase: los datos se conservan al actualizar encima.
   compara SSIM/PSNR/diferencia por regiones contra las referencias y
   publica informe; las diferencias restantes se reportan, sin afirmar
   clon perfecto. La captura de Dujani en su RedMagic es la prueba final.
+
+## Precisión visual medible (añadido)
+- Captura CI por pantalla (10 secciones + ESTADOS con la vista previa
+  del motor: normal/presionado/seleccionado/desactivado) en emulador
+  efímero con tamaño/densidad restablecidos y escala de letra 1.0.
+- `tools/comparar_visual.py`: SSIM, PSNR, ΔE LAB medio/p95 y por
+  regiones 4×6, superposición 1:1 a la resolución de la captura,
+  HEX dominantes, geometría, degradados, glow, sombras, neón y
+  densidad de bordes (proxy de tipografía/iconografía) de captura y
+  referencia. Medidor validado contra la propia referencia
+  (SSIM 1.0, ΔE 0): valida el medidor, no el diseño.
+- Fuente no identificada en las referencias: se usa la del sistema,
+  sin afirmar identidad tipográfica ni usar fuente sin licencia.
+  Iconos originales no disponibles: se usan los del motor.
+- Corrección en bucle con el informe de cada run; diferencias
+  restantes reportadas. No se afirma 100% sin medición que lo
+  demuestre; la captura en el RedMagic es la prueba final.

@@ -1541,6 +1541,7 @@ class MainActivity : ComponentActivity() {
     private var alertaInicialId by mutableStateOf<Long?>(null)
     private var expedienteInicialId by mutableStateOf<String?>(null)
     private var seccionInicial by mutableStateOf<String?>(null)
+    private var pestanaInicial by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1548,6 +1549,7 @@ class MainActivity : ComponentActivity() {
         alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
         expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)
         seccionInicial = intent?.getStringExtra(EXTRA_SECCION)
+        pestanaInicial = intent?.getStringExtra("pestana")
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
@@ -1566,7 +1568,8 @@ class MainActivity : ComponentActivity() {
                 App(
                     alertaInicialId = alertaInicialId,
                     expedienteInicialId = expedienteInicialId,
-                    seccionInicial = seccionInicial
+                    seccionInicial = seccionInicial,
+                    pestanaInicial = pestanaInicial
                 )
             }
         }
@@ -1607,7 +1610,8 @@ fun App(
     vm: CryptoViewModel = viewModel(),
     alertaInicialId: Long? = null,
     expedienteInicialId: String? = null,
-    seccionInicial: String? = null
+    seccionInicial: String? = null,
+    pestanaInicial: String? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
@@ -1857,7 +1861,7 @@ fun App(
                 seccion == Seccion.EVALUACION -> PantallaEvaluacion(state, vm)
                 seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
-                seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state)
+                seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state, pestanaInicial)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
             }

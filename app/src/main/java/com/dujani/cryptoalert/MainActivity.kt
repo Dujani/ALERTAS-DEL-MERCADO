@@ -212,6 +212,9 @@ data class UiState(
     val ajustesAprendizaje: List<AjusteAprendizajeEntity> = emptyList()
 )
 
+/** Solo captura CI con datos de ejemplo: sin red ni WebSocket. */
+object ModoCaptura { var activo: Boolean = false }
+
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private val appRef = app
     private val dao = CryptoDb.get(app).dao()
@@ -225,9 +228,11 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(ajustes = a) }
             }
         }
-        iniciarWebSocket()
-        refrescarTokenServidor()
-        refrescarTokenFcm()
+        if (!ModoCaptura.activo) {
+            iniciarWebSocket()
+            refrescarTokenServidor()
+            refrescarTokenFcm()
+        }
         viewModelScope.launch {
             try {
                 _state.update {
@@ -242,7 +247,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { recargarAlertas() }
         viewModelScope.launch {
             cargarCache()
-            actualizar()
+            if (!ModoCaptura.activo) actualizar()
             while (true) {
                 val min = _state.value.ajustes.intervaloMin
                 delay((if (min <= 0) 15 else min) * 60_000L)
@@ -1552,6 +1557,7 @@ class MainActivity : ComponentActivity() {
         seccionInicial = intent?.getStringExtra(EXTRA_SECCION)
         pestanaInicial = intent?.getStringExtra("pestana")
         ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
+        ModoCaptura.activo = ejemploInicial
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(

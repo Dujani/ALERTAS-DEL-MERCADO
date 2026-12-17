@@ -108,7 +108,7 @@ class NoticiasTest {
         )
         // Dos fuentes que coinciden en lo esencial: confirmada.
         val dos = listOf(
-            item("Kraken parent Payward launches xPO to tokenize private company shares", "The Block"),
+            item("Kraken parent Payward launches xPO to tokenize shares in private companies", "The Block"),
             item("Kraken's parent unveils new way to buy into private companies before IPO", "Decrypt")
         )
         assertEquals(EstadoVerificacion.CONFIRMADA, evaluarEstado(dos, ahora).first)
@@ -197,7 +197,7 @@ class NoticiasTest {
     @Test
     fun transicionesDeEstadoEnLaLineaDeTiempo() {
         val primera = item(
-            "Kraken parent Payward launches xPO to tokenize private company shares",
+            "Kraken parent Payward launches xPO to tokenize shares in private companies",
             "The Block", publicadoHaceHoras = 5, primeraVistaHaceHoras = 5
         )
         val segunda = item(
@@ -220,7 +220,7 @@ class NoticiasTest {
         val expediente = agruparExpedientes(
             listOf(
                 item(
-                    "Kraken parent Payward launches xPO to tokenize private company shares",
+                    "Kraken parent Payward launches xPO to tokenize shares in private companies",
                     "The Block", resumen = "Bitcoin traders watch the launch."
                 ),
                 item(

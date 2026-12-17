@@ -402,7 +402,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private var actualizando = false
 
     fun actualizar() {
-        if (actualizando) return
+        if (ModoCaptura.activo || actualizando) return
         actualizando = true
         _state.update {
             it.copy(cargando = true, cargandoPrecios = true, cargandoNoticias = true, error = null)
@@ -557,7 +557,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun asegurarSeries() {
-        if (_state.value.cargandoSeries) return
+        if (ModoCaptura.activo || _state.value.cargandoSeries) return
         val descargada = _state.value.series.maxOfOrNull { it.descargadaEn } ?: 0L
         if (_state.value.series.size >= ACTIVOS.size &&
             System.currentTimeMillis() - descargada < 6 * 3_600_000L
@@ -763,7 +763,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cargarCalendario() {
-        if (_state.value.cargandoCalendario) return
+        if (ModoCaptura.activo || _state.value.cargandoCalendario) return
         val guardado = _state.value.calendarioEn
         if (_state.value.eventosMacro.isNotEmpty() &&
             System.currentTimeMillis() - guardado < 12 * 3_600_000L

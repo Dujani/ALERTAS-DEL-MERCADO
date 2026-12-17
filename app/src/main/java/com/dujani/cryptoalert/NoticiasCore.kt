@@ -332,7 +332,7 @@ fun evaluarEstado(items: List<NewsItem>, ahoraMs: Long): Pair<EstadoVerificacion
             contradicciones.isNotEmpty() -> EstadoVerificacion.PARCIAL to
                 "${fuentes.size} fuentes (${fuentes.joinToString()}) cuentan el hecho, " +
                     "pero con cifras que difieren."
-            mejorSimilitud >= 0.30 -> EstadoVerificacion.CONFIRMADA to
+            mejorSimilitud >= 0.25 -> EstadoVerificacion.CONFIRMADA to
                 "${fuentes.size} fuentes independientes (${fuentes.joinToString()}) " +
                     "coinciden en lo esencial."
             else -> EstadoVerificacion.PARCIAL to
@@ -357,21 +357,21 @@ fun evaluarEstado(items: List<NewsItem>, ahoraMs: Long): Pair<EstadoVerificacion
 
 /**
  * ¿Cuentan dos ítems el mismo acontecimiento? Umbral transparente:
- * similitud de Jaccard de títulos >= 0,45, o >= 0,28 compartiendo al
+ * similitud de Jaccard de títulos >= 0,45, o >= 0,25 compartiendo al
  * menos 3 palabras significativas, una entidad conocida y una palabra
  * poco común; siempre dentro de una ventana de 72 horas.
  */
 fun mismoAcontecimiento(a: NewsItem, b: NewsItem): Boolean {
     if (a.enlace == b.enlace) return true
-    if (normalizarTitulo(a.titulo) == normalizarTitulo(b.titulo) &&
-        a.titulo.isNotBlank()
-    ) return true
     if (a.publicadoEn > 0 && b.publicadoEn > 0 &&
         abs(a.publicadoEn - b.publicadoEn) > 72 * 3_600_000L
     ) return false
+    if (normalizarTitulo(a.titulo) == normalizarTitulo(b.titulo) &&
+        a.titulo.isNotBlank()
+    ) return true
     val similitud = similitudTitulos(a.titulo, b.titulo)
     if (similitud >= 0.45) return true
-    if (similitud < 0.28) return false
+    if (similitud < 0.25) return false
     val compartidos = tokensSignificativos(a.titulo) intersect tokensSignificativos(b.titulo)
     if (compartidos.size < 3) return false
     if (compartidos.all { it in PALABRAS_COMUNES }) return false

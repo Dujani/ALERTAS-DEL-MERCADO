@@ -7,7 +7,7 @@
   se reproducen artículos completos.
 - **Expedientes por acontecimiento**: el mismo hecho contado por varias
   fuentes se agrupa con un umbral transparente (similitud de Jaccard de
-  títulos ≥ 0,45, o ≥ 0,28 con 3+ palabras compartidas, una entidad o
+  títulos ≥ 0,45, o ≥ 0,25 con 3+ palabras compartidas, una entidad o
   activo común y una palabra poco común; ventana de 72 h). Deduplicación
   por enlace exacto y duplicado de la misma fuente; el contraste entre
   fuentes distintas se conserva.

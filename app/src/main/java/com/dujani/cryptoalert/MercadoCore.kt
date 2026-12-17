@@ -126,7 +126,7 @@ fun parseCoinGeckoPrecios(
             variacion24h = d.optDouble("usd_24h_change", 0.0),
             serie = emptyList(), fuente = "CoinGecko",
             actualizadoEn = ahoraMs,
-            datoEn = d.optLong("last_updated_at", 0L) * 1000L
+            datoEn = (d.optLong("last_updated_at", 0L) * 1000L)
                 .takeIf { it > 0 } ?: ahoraMs
         )
     }

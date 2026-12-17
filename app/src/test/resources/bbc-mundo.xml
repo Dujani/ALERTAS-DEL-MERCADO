@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+    <channel>
+        <title><![CDATA[BBC Mundo]]></title>
+        <description><![CDATA[BBC Mundo - Noticias - BBC News Mundo]]></description>
+        <link>https://www.bbc.com/mundo</link>
+        <image>
+            <url>http://www.bbc.co.uk/mundo/images/gel/rss_logo.gif</url>
+            <title>BBC Mundo</title>
+            <link>https://www.bbc.com/mundo</link>
+        </image>
+        <generator>RSS for Node</generator>
+        <lastBuildDate>Thu, 17 Dec 2026 17:52:35 GMT</lastBuildDate>
+        <atom:link href="https://feeds.bbci.co.uk/mundo/rss.xml" rel="self" type="application/rss+xml"/>
+        <copyright><![CDATA[Derechos Reservados de la British Broadcasting Corporation (Corporación Británica de Radiodifusión) ]]></copyright>
+        <language><![CDATA[es]]></language>
+        <ttl>15</ttl>
+        
+<item>
+            <title><![CDATA[Cuánto se parece la estrategia de máxima presión de Trump sobre Cuba con la que aplicó en Venezuela (y qué puede ser diferente)]]></title>
+            <description><![CDATA[Washington repite ante La Habana varios pasos que dio antes de capturar al presidente venezolano Nicolás Maduro. ¿Lanzará también una operación militar en la isla?]]></description>
+            <link>https://www.bbc.com/mundo/articles/cqdr18rvx8veo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cqdr18rvx8veo#0</guid>
+            <pubDate>Thu, 17 Dec 2026 12:15:28 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/730b/live/0ebac200-f9a0-11f1-8b80-f3cfe103793d.jpg"/>
+        </item>
+<item>
+            <title><![CDATA[La Corte Penal Internacional ordena arrestar a 2 altos mandos militares venezolanos por presuntos crímenes de lesa humanidad durante el gobierno de Maduro]]></title>
+            <description><![CDATA[Los nombres del general Iván Rafael Hernández Dala y del coronel Alexander Enrique Granko Arteaga han aparecido en diversos informes internacionales en los últimos años.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c68088demgzxo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c68088demgzxo#0</guid>
+            <pubDate>Thu, 17 Dec 2026 12:57:07 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/15c9/live/3ee816c0-fa19-11f1-a380-ff5aea4ad335.jpg"/>
+        </item>
+<item>
+            <title><![CDATA[Qué es el Tercer Comando Puro, la banda "narcopentecostal" que usa la bandera de Israel como insignia y gana fuerza en Brasil]]></title>
+            <description><![CDATA[Los servicios de inteligencia brasileños consideran al TCP la tercera organización criminal más poderosa del país y advierten que su influencia se ha expandido en los últimos años.]]></description>
+            <link>https://www.bbc.com/mundo/articles/crz6q220yx50o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/crz6q220yx50o#0</guid>
+            <pubDate>Thu, 17 Dec 2026 13:16:27 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/c34f/live/e7e370a0-bf86-11ef-aff0-072ce821b6ab.png"/>
+        </item>
+</channel></rss>

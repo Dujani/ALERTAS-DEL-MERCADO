@@ -34,7 +34,13 @@ val ACTIVOS: List<AssetDef> = listOf(
 
 data class Quote(
     val assetId: String, val precio: Double, val variacion24h: Double,
-    val serie: List<Double>, val fuente: String, val actualizadoEn: Long
+    val serie: List<Double>, val fuente: String, val actualizadoEn: Long,
+    /** Variación de la última hora si la fuente da serie horaria real; null si no. */
+    val variacion1h: Double? = null,
+    /** Volumen de la última hora completa frente a la media de horas previas; null sin volumen real. */
+    val volumenRatio: Double? = null,
+    /** Hora del dato en la fuente (puede ser anterior si el mercado está cerrado). */
+    val datoEn: Long = actualizadoEn
 )
 
 data class NewsItem(
@@ -111,26 +117,64 @@ fun parseKrakenTicker(json: String, ahoraMs: Long): List<Quote> {
     }
 }
 
-fun parseKrakenOhlcCloses(json: String): List<Double> {
+data class SerieOhlc(
+    val cierres: List<Double>,
+    val variacion1h: Double?,
+    val volumenRatio: Double?,
+    val ultimaVelaEn: Long
+)
+
+fun parseKrakenOhlc(json: String): SerieOhlc {
     val result = JSONObject(json).getJSONObject("result")
-    val clave = result.keys().asSequence().firstOrNull { it != "last" } ?: return emptyList()
+    val clave = result.keys().asSequence().firstOrNull { it != "last" }
+        ?: return SerieOhlc(emptyList(), null, null, 0L)
     val velas = result.getJSONArray(clave)
     val cierres = ArrayList<Double>()
-    for (i in 0 until velas.length()) cierres.add(velas.getJSONArray(i).getString(4).toDouble())
-    return cierres.takeLast(24)
+    val volumenes = ArrayList<Double>()
+    var ultimaVelaEn = 0L
+    for (i in 0 until velas.length()) {
+        val vela = velas.getJSONArray(i)
+        cierres.add(vela.getString(4).toDouble())
+        volumenes.add(vela.optString(6).toDoubleOrNull() ?: 0.0)
+        ultimaVelaEn = vela.optLong(0) * 1000L
+    }
+    val variacion1h = if (cierres.size >= 2 && cierres[cierres.size - 2] != 0.0) {
+        (cierres.last() - cierres[cierres.size - 2]) / abs(cierres[cierres.size - 2]) * 100.0
+    } else null
+    // Última hora completa = penúltima vela (la última está en curso).
+    val volumenRatio = if (volumenes.size >= 8) {
+        val ultimaCompleta = volumenes[volumenes.size - 2]
+        val previas = volumenes.dropLast(2).takeLast(23).filter { it > 0 }
+        if (previas.size >= 5 && previas.average() > 0) {
+            ultimaCompleta / previas.average()
+        } else null
+    } else null
+    return SerieOhlc(cierres.takeLast(24), variacion1h, volumenRatio, ultimaVelaEn)
 }
+
+fun parseKrakenOhlcCloses(json: String): List<Double> = parseKrakenOhlc(json).cierres
 
 fun parseYahooChart(json: String, def: AssetDef, ahoraMs: Long): Quote {
     val chart = JSONObject(json).getJSONObject("chart")
     val resultado = chart.getJSONArray("result").getJSONObject(0)
     val meta = resultado.getJSONObject("meta")
     val precio = meta.getDouble("regularMarketPrice")
-    val cierresJson = resultado.getJSONObject("indicators").getJSONArray("quote")
-        .getJSONObject(0).getJSONArray("close")
-    val cierres = ArrayList<Double>()
+    val indicador = resultado.getJSONObject("indicators").getJSONArray("quote").getJSONObject(0)
+    val cierresJson = indicador.getJSONArray("close")
+    val volumenJson = indicador.optJSONArray("volume")
+    val tiemposJson = resultado.optJSONArray("timestamp")
+    val puntos = ArrayList<Triple<Long, Double, Double>>() // hora, cierre, volumen
     for (i in 0 until cierresJson.length()) {
-        if (!cierresJson.isNull(i)) cierres.add(cierresJson.getDouble(i))
+        if (cierresJson.isNull(i)) continue
+        val hora = if (tiemposJson != null && i < tiemposJson.length()) {
+            tiemposJson.optLong(i) * 1000L
+        } else 0L
+        val volumen = if (volumenJson != null && i < volumenJson.length() &&
+            !volumenJson.isNull(i)
+        ) volumenJson.optDouble(i, 0.0) else 0.0
+        puntos.add(Triple(hora, cierresJson.getDouble(i), volumen))
     }
+    val cierres = puntos.map { it.second }
     val previo = when {
         meta.has("chartPreviousClose") && !meta.isNull("chartPreviousClose") ->
             meta.getDouble("chartPreviousClose")
@@ -138,8 +182,37 @@ fun parseYahooChart(json: String, def: AssetDef, ahoraMs: Long): Quote {
         else -> precio
     }
     val variacion = if (previo != 0.0) (precio - previo) / abs(previo) * 100.0 else 0.0
-    val serie = if (cierres.isNotEmpty() && cierres.last() != precio) cierres + precio else cierres
-    return Quote(def.id, precio, variacion, serie, "Yahoo Finance", ahoraMs)
+    val serie = (if (cierres.isNotEmpty() && cierres.last() != precio) {
+        cierres + precio
+    } else cierres).takeLast(48)
+
+    // Variación 1 h solo si hay puntos horarios reales alrededor de hace una hora.
+    val datoEn = meta.optLong("regularMarketTime", 0L) * 1000L
+    val referencia = if (datoEn > 0) datoEn else puntos.lastOrNull()?.first ?: 0L
+    val variacion1h = if (referencia > 0 && puntos.size >= 2) {
+        val objetivo = referencia - 3_600_000L
+        val cercano = puntos.filter { it.first in (objetivo - 1_800_000L)..(objetivo + 1_800_000L) }
+            .minByOrNull { abs(it.first - objetivo) }
+        if (cercano != null && cercano.second != 0.0) {
+            (precio - cercano.second) / abs(cercano.second) * 100.0
+        } else null
+    } else null
+
+    // Volumen: última hora con volumen > 0 frente a la media de las previas.
+    // DXY y USD/MXN devuelven volumen 0: queda null y la regla no se ofrece.
+    val volumenes = puntos.map { it.third }.filter { it > 0 }
+    val volumenRatio = if (volumenes.size >= 6) {
+        val previas = volumenes.dropLast(1).takeLast(24)
+        if (previas.size >= 5 && previas.average() > 0) {
+            volumenes.last() / previas.average()
+        } else null
+    } else null
+
+    return Quote(
+        def.id, precio, variacion, serie, "Yahoo Finance", ahoraMs,
+        variacion1h = variacion1h, volumenRatio = volumenRatio,
+        datoEn = if (datoEn > 0) datoEn else ahoraMs
+    )
 }
 
 private fun desescapar(s: String): String = s

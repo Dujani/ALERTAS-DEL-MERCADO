@@ -1,6 +1,7 @@
 package com.dujani.cryptoalert
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -14,6 +15,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -54,6 +57,64 @@ data class NewsEntity(
     }
 }
 
+@Entity(tableName = "reglas")
+data class ReglaEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val assetId: String, val tipo: String, val direccion: String,
+    val umbral: Double, val activa: Boolean, val enfriamientoMin: Int,
+    val creadaEn: Long, val ultimaDisparadaEn: Long?
+) {
+    fun aRegla() = Regla(
+        id, assetId,
+        TipoRegla.entries.firstOrNull { it.name == tipo } ?: TipoRegla.PRECIO,
+        Direccion.entries.firstOrNull { it.name == direccion } ?: Direccion.ENCIMA,
+        umbral, activa, enfriamientoMin, creadaEn, ultimaDisparadaEn
+    )
+    companion object {
+        fun de(r: Regla) = ReglaEntity(
+            r.id, r.assetId, r.tipo.name, r.direccion.name, r.umbral,
+            r.activa, r.enfriamientoMin, r.creadaEn, r.ultimaDisparadaEn
+        )
+    }
+}
+
+@Entity(tableName = "alertas")
+data class AlertaEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val reglaId: Long, val assetId: String, val descripcion: String,
+    val precio: Double, val valorObservado: Double,
+    val variacion1h: Double?, val variacion24h: Double,
+    val puntuacion: Int, val nivel: String, val desglose: String,
+    val fuente: String, val datoEn: Long, val disparadaEn: Long,
+    val notificada: Boolean
+)
+
+@Entity(tableName = "seguimientos")
+data class SeguimientoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val alertaId: Long, val minutosObjetivo: Int, val programadaPara: Long,
+    val comprobadaEn: Long?, val precio: Double?,
+    val variacionDesdeAlerta: Double?, val estado: String
+) {
+    fun aSeguimiento() = Seguimiento(
+        id, alertaId, minutosObjetivo, programadaPara, comprobadaEn,
+        precio, variacionDesdeAlerta, estado
+    )
+    companion object {
+        fun de(s: Seguimiento) = SeguimientoEntity(
+            s.id, s.alertaId, s.minutosObjetivo, s.programadaPara,
+            s.comprobadaEn, s.precio, s.variacionDesdeAlerta, s.estado
+        )
+    }
+}
+
+@Entity(tableName = "evaluaciones")
+data class EvaluacionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val evaluadaEn: Long, val origen: String, val detalle: String,
+    val reglasEvaluadas: Int, val disparadas: Int
+)
+
 @Dao
 interface CryptoDao {
     @Query("SELECT * FROM quotes")
@@ -70,33 +131,132 @@ interface CryptoDao {
 
     @Query("DELETE FROM news WHERE enlace NOT IN (SELECT enlace FROM news ORDER BY publicadoEn DESC LIMIT 120)")
     suspend fun podarNews()
+
+    // ----- Fase 2: reglas, alertas, seguimiento y evaluaciones -----
+    @Query("SELECT * FROM reglas ORDER BY creadaEn DESC")
+    suspend fun reglas(): List<ReglaEntity>
+
+    @Insert
+    suspend fun insertarRegla(r: ReglaEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarRegla(r: ReglaEntity)
+
+    @Query("DELETE FROM reglas WHERE id = :id")
+    suspend fun borrarRegla(id: Long)
+
+    @Query("UPDATE reglas SET ultimaDisparadaEn = :cuando WHERE id = :id")
+    suspend fun marcarReglaDisparada(id: Long, cuando: Long)
+
+    @Query("SELECT * FROM alertas ORDER BY disparadaEn DESC LIMIT 200")
+    suspend fun alertas(): List<AlertaEntity>
+
+    @Query("SELECT * FROM alertas WHERE id = :id")
+    suspend fun alerta(id: Long): AlertaEntity?
+
+    @Insert
+    suspend fun insertarAlerta(a: AlertaEntity): Long
+
+    @Query("SELECT * FROM seguimientos ORDER BY programadaPara ASC")
+    suspend fun seguimientos(): List<SeguimientoEntity>
+
+    @Insert
+    suspend fun insertarSeguimientos(s: List<SeguimientoEntity>): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarSeguimiento(s: SeguimientoEntity)
+
+    @Query("SELECT * FROM seguimientos WHERE estado = 'PENDIENTE' AND programadaPara <= :ahora ORDER BY programadaPara ASC")
+    suspend fun seguimientosVencidos(ahora: Long): List<SeguimientoEntity>
+
+    @Insert
+    suspend fun insertarEvaluacion(e: EvaluacionEntity)
+
+    @Query("SELECT * FROM evaluaciones ORDER BY evaluadaEn DESC LIMIT 30")
+    suspend fun evaluaciones(): List<EvaluacionEntity>
+
+    @Query("DELETE FROM evaluaciones WHERE id NOT IN (SELECT id FROM evaluaciones ORDER BY evaluadaEn DESC LIMIT 100)")
+    suspend fun podarEvaluaciones()
 }
 
-@Database(entities = [QuoteEntity::class, NewsEntity::class], version = 1, exportSchema = false)
+@Database(
+    entities = [
+        QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
+        AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class
+    ],
+    version = 2, exportSchema = false
+)
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
     companion object {
         @Volatile private var instancia: CryptoDb? = null
+
+        private val MIGRACION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reglas` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`assetId` TEXT NOT NULL, `tipo` TEXT NOT NULL, `direccion` TEXT NOT NULL, " +
+                        "`umbral` REAL NOT NULL, `activa` INTEGER NOT NULL, `enfriamientoMin` INTEGER NOT NULL, " +
+                        "`creadaEn` INTEGER NOT NULL, `ultimaDisparadaEn` INTEGER)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `alertas` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`reglaId` INTEGER NOT NULL, `assetId` TEXT NOT NULL, `descripcion` TEXT NOT NULL, " +
+                        "`precio` REAL NOT NULL, `valorObservado` REAL NOT NULL, `variacion1h` REAL, " +
+                        "`variacion24h` REAL NOT NULL, `puntuacion` INTEGER NOT NULL, `nivel` TEXT NOT NULL, " +
+                        "`desglose` TEXT NOT NULL, `fuente` TEXT NOT NULL, `datoEn` INTEGER NOT NULL, " +
+                        "`disparadaEn` INTEGER NOT NULL, `notificada` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `seguimientos` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`alertaId` INTEGER NOT NULL, `minutosObjetivo` INTEGER NOT NULL, " +
+                        "`programadaPara` INTEGER NOT NULL, `comprobadaEn` INTEGER, `precio` REAL, " +
+                        "`variacionDesdeAlerta` REAL, `estado` TEXT NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `evaluaciones` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`evaluadaEn` INTEGER NOT NULL, `origen` TEXT NOT NULL, `detalle` TEXT NOT NULL, " +
+                        "`reglasEvaluadas` INTEGER NOT NULL, `disparadas` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
-            ).build().also { instancia = it }
+            ).addMigrations(MIGRACION_1_2).build().also { instancia = it }
         }
     }
 }
 
 private val Context.dataStore by preferencesDataStore(name = "ajustes")
 
-data class Ajustes(val activosActivos: Set<String>, val intervaloMin: Int)
+data class Ajustes(
+    val activosActivos: Set<String>,
+    val intervaloMin: Int,
+    /** Puntuación mínima para notificar (0, 25, 45, 65 u 85). */
+    val nivelMinimoNotificacion: Int = 45,
+    val sonidoAlertas: Boolean = true,
+    val vibracionAlertas: Boolean = true,
+    val enfriamientoDefectoMin: Int = 60
+)
 
 class AjustesRepo(private val context: Context) {
     private val claveActivos = stringSetPreferencesKey("activos_activos")
     private val claveIntervalo = intPreferencesKey("intervalo_min")
+    private val claveNivelMinimo = intPreferencesKey("nivel_minimo_notificacion")
+    private val claveSonido = booleanPreferencesKey("sonido_alertas")
+    private val claveVibracion = booleanPreferencesKey("vibracion_alertas")
+    private val claveEnfriamiento = intPreferencesKey("enfriamiento_defecto_min")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
             activosActivos = p[claveActivos] ?: ACTIVOS.map { it.id }.toSet(),
-            intervaloMin = p[claveIntervalo] ?: 15
+            intervaloMin = p[claveIntervalo] ?: 15,
+            nivelMinimoNotificacion = p[claveNivelMinimo] ?: 45,
+            sonidoAlertas = p[claveSonido] ?: true,
+            vibracionAlertas = p[claveVibracion] ?: true,
+            enfriamientoDefectoMin = p[claveEnfriamiento] ?: 60
         )
     }
 
@@ -104,6 +264,10 @@ class AjustesRepo(private val context: Context) {
         context.dataStore.edit { p ->
             p[claveActivos] = a.activosActivos
             p[claveIntervalo] = a.intervaloMin
+            p[claveNivelMinimo] = a.nivelMinimoNotificacion
+            p[claveSonido] = a.sonidoAlertas
+            p[claveVibracion] = a.vibracionAlertas
+            p[claveEnfriamiento] = a.enfriamientoDefectoMin
         }
     }
 
@@ -118,7 +282,7 @@ object Red {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 12000
         con.readTimeout = 15000
-        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.1 (Android)")
+        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.2 (Android)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         try {
             val codigo = con.responseCode
@@ -140,7 +304,7 @@ object Red {
         Feed("Investing.com", "https://www.investing.com/rss/news.rss", "EN", "Mercados")
     )
 
-    suspend fun actualizar(): ResultadoRed = withContext(Dispatchers.IO) {
+    suspend fun actualizar(incluirNoticias: Boolean = true): ResultadoRed = withContext(Dispatchers.IO) {
         val ahora = System.currentTimeMillis()
         val quotes = ArrayList<Quote>()
         val news = ArrayList<NewsItem>()
@@ -160,7 +324,11 @@ object Red {
                 )[def.id] ?: def.claveFuente
                 try {
                     val (ohlc, _) = get("https://api.kraken.com/0/public/OHLC?pair=$par&interval=60")
-                    q.copy(serie = parseKrakenOhlcCloses(ohlc))
+                    val serie = parseKrakenOhlc(ohlc)
+                    q.copy(
+                        serie = serie.cierres, variacion1h = serie.variacion1h,
+                        volumenRatio = serie.volumenRatio
+                    )
                 } catch (_: Exception) { q }
             }
             quotes += conSerie
@@ -181,7 +349,7 @@ object Red {
             try {
                 val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
                 val (json, ms) = get(
-                    "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=5d&interval=1d"
+                    "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=5d&interval=60m"
                 )
                 quotes += parseYahooChart(json, def, ahora)
                 yahooOk++; yahooMs += ms
@@ -196,8 +364,8 @@ object Red {
             ahora, "$yahooOk/${yahooDefs.size} activos"
         )
 
-        // RSS de noticias
-        for (feed in feeds) {
+        // RSS de noticias (el trabajo en segundo plano no las descarga)
+        for (feed in if (incluirNoticias) feeds else emptyList()) {
             try {
                 val (xml, ms) = get(feed.url)
                 val items = parseRss(xml, feed.nombre, feed.idioma, feed.categoria)

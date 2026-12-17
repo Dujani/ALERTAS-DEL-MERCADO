@@ -18,6 +18,18 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 - Las 16 secciones de la especificación en la navegación; las de fases
   posteriores lo dicen claramente, sin datos simulados.
 
+## Fase 2 (0.2.0-fase2): alertas y seguimiento
+
+- Reglas por precio, variación 1 h / 24 h y volumen inusual solo donde la
+  fuente da volumen real; crear, editar, activar y borrar, en Room.
+- Puntuación explicable 0–100 con desglose guardado y niveles de la
+  especificación; notificaciones por nivel con sonido, vibración,
+  enfriamiento anti-spam y agrupación.
+- Vigilancia con WorkManager cada 15 minutos con conexión (mínimo real de
+  Android, sin prometer tiempo real ni 24/7) y al abrir la app.
+- Seguimiento de reacción a +5, +15, +30 y +60 min, +4 h y +24 h con el
+  precio real de cada comprobación o «sin dato». Detalle en `docs/FASE-2.md`.
+
 ## Plan por fases
 
 1. Fundación y datos reales

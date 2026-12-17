@@ -147,10 +147,15 @@ data class UiState(
     val error: String? = null,
     val ultimaActualizacion: Long = 0L,
     val desdeCache: Boolean = false,
-    val ajustes: Ajustes = Ajustes(ACTIVOS.map { it.id }.toSet(), 15)
+    val ajustes: Ajustes = Ajustes(ACTIVOS.map { it.id }.toSet(), 15),
+    val reglas: List<Regla> = emptyList(),
+    val alertas: List<AlertaEntity> = emptyList(),
+    val seguimientos: List<SeguimientoEntity> = emptyList(),
+    val evaluaciones: List<EvaluacionEntity> = emptyList()
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
+    private val appRef = app
     private val dao = CryptoDb.get(app).dao()
     private val ajustesRepo = AjustesRepo(app)
     private val _state = MutableStateFlow(UiState())
@@ -160,6 +165,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             ajustesRepo.flujo.collect { a -> _state.value = _state.value.copy(ajustes = a) }
         }
+        viewModelScope.launch { recargarAlertas() }
         viewModelScope.launch {
             cargarCache()
             actualizar()
@@ -200,6 +206,11 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     dao.guardarNews(r.news.map { NewsEntity.de(it) })
                     dao.podarNews()
                 }
+                if (r.quotes.isNotEmpty()) {
+                    MotorAlertas.registrarSeguimientosVencidos(appRef, r.quotes)
+                    MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
+                    recargarAlertas()
+                }
                 val fallos = r.estados.filter { !it.ok }
                 _state.value = _state.value.copy(
                     quotes = quotes, news = news, estados = r.estados,
@@ -228,27 +239,77 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(ajustes = a)
         viewModelScope.launch { ajustesRepo.guardar(a) }
     }
+
+    private suspend fun recargarAlertas() {
+        try {
+            _state.value = _state.value.copy(
+                reglas = dao.reglas().map { it.aRegla() },
+                alertas = dao.alertas(),
+                seguimientos = dao.seguimientos(),
+                evaluaciones = dao.evaluaciones()
+            )
+        } catch (_: Exception) { /* base aún sin tablas de fase 2 */ }
+    }
+
+    fun guardarRegla(regla: Regla) {
+        viewModelScope.launch {
+            if (regla.id == 0L) {
+                dao.insertarRegla(ReglaEntity.de(regla))
+            } else {
+                dao.guardarRegla(ReglaEntity.de(regla))
+            }
+            recargarAlertas()
+            // Evaluar al momento con la última cotización fresca si la hay.
+            val frescas = _state.value.quotes.values.filter {
+                System.currentTimeMillis() - it.actualizadoEn < 20 * 60_000L
+            }
+            if (frescas.isNotEmpty()) {
+                MotorAlertas.evaluar(appRef, frescas, "al guardar la regla")
+                recargarAlertas()
+            }
+        }
+    }
+
+    fun borrarRegla(id: Long) {
+        viewModelScope.launch {
+            dao.borrarRegla(id)
+            recargarAlertas()
+        }
+    }
 }
 
 class MainActivity : ComponentActivity() {
+    private var alertaInicialId by mutableStateOf<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
+        MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     primary = Cian, secondary = Verde, background = Fondo,
                     surface = Tarjeta, onBackground = Texto, onSurface = Texto
                 )
-            ) { App() }
+            ) { App(alertaInicialId = alertaInicialId) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        alertaInicialId = intent.getLongExtra(EXTRA_ALERTA_ID, -1L).takeIf { it > 0 }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(vm: CryptoViewModel = viewModel()) {
+fun App(vm: CryptoViewModel = viewModel(), alertaInicialId: Long? = null) {
     val state by vm.state.collectAsStateWithLifecycle()
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
+    LaunchedEffect(alertaInicialId) {
+        if (alertaInicialId != null) seccion = Seccion.ALERTAS
+    }
     var verTodas by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -263,7 +324,7 @@ fun App(vm: CryptoViewModel = viewModel()) {
                             fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Texto
                         )
                         Text(
-                            "Crypto Alert AI · Fase 1" +
+                            "Crypto Alert AI · Fase 2" +
                                 if (state.ultimaActualizacion > 0)
                                     " · datos de ${antigüedad(state.ultimaActualizacion, System.currentTimeMillis())}" +
                                         if (state.desdeCache) " (caché)" else ""
@@ -285,7 +346,7 @@ fun App(vm: CryptoViewModel = viewModel()) {
         bottomBar = {
             NavigationBar(containerColor = Tarjeta) {
                 val principales = listOf(
-                    Seccion.INICIO, Seccion.RADAR, Seccion.NOTICIAS, Seccion.MERCADOS
+                    Seccion.INICIO, Seccion.RADAR, Seccion.ALERTAS, Seccion.MERCADOS
                 )
                 principales.forEach { s ->
                     NavigationBarItem(
@@ -323,6 +384,10 @@ fun App(vm: CryptoViewModel = viewModel()) {
                 seccion == Seccion.INICIO -> PantallaInicio(state) { seccion = it }
                 seccion == Seccion.RADAR -> PantallaRadar(state)
                 seccion == Seccion.NOTICIAS -> PantallaNoticias(state)
+                seccion == Seccion.ALERTAS ->
+                    PantallaAlertas(state, vm, alertaInicialId = alertaInicialId)
+                seccion == Seccion.HISTORIAL ->
+                    PantallaAlertas(state, vm, pestanaInicial = "Historial")
                 seccion == Seccion.MERCADOS -> PantallaMercados(state)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
@@ -477,16 +542,29 @@ fun PantallaInicio(state: UiState, irA: (Seccion) -> Unit) {
         }
         items(activos) { def -> FilaActivo(def, state.quotes[def.id]) }
         item {
-            Button(
-                onClick = { irA(Seccion.RADAR) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Cian, contentColor = Fondo),
-                shape = RoundedCornerShape(14.dp)
-            ) { Text("Ver radar completo →", fontWeight = FontWeight.Bold) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { irA(Seccion.RADAR) },
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Cian, contentColor = Fondo),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Ver radar →", fontWeight = FontWeight.Bold) }
+                Button(
+                    onClick = { irA(Seccion.ALERTAS) },
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Verde, contentColor = Fondo),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text(
+                        "Alertas (${state.reglas.count { it.activa }} reglas) →",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 1: fundación y datos reales. Alertas llegan en la fase 2; " +
-                    "sin servidor todavía no hay vigilancia 24/7 con la app cerrada (fase 7).",
+                "Fase 2: alertas y seguimiento. Con la app cerrada revisa cada 15 minutos " +
+                    "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
             )
         }
@@ -803,7 +881,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Text("MODO DE OPERACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             val modos = listOf(
-                "LOCAL" to "En este dispositivo · activo en fase 1",
+                "LOCAL" to "En este dispositivo · activo en fase 2",
                 "ONLINE" to "Proveedores API con tu clave · fase 6",
                 "NUBE" to "Casa / Rentado · fases 6–7",
                 "AUTOMÁTICO" to "Elige y muestra el motivo · fase 6"
@@ -866,6 +944,106 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             }
         }
         item {
+            Text("ALERTAS", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text("Nivel mínimo que notifica", color = Texto, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                NivelAlerta.entries.forEach { nivel ->
+                    FilterChip(
+                        selected = ajustes.nivelMinimoNotificacion == nivel.minimo,
+                        onClick = {
+                            vm.guardarAjustes(
+                                ajustes.copy(nivelMinimoNotificacion = nivel.minimo)
+                            )
+                        },
+                        label = { Text("${nivel.etiqueta} ${nivel.minimo}+") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            labelColor = TextoSuave
+                        )
+                    )
+                }
+            }
+            Text(
+                "Las alertas por debajo de ese nivel se guardan en la app sin avisar.",
+                color = TextoSuave, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(10.dp))
+            Tarjeta {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Sonido de alertas", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("Tono de notificación del sistema por nivel", color = TextoSuave, fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = ajustes.sonidoAlertas,
+                        onCheckedChange = { vm.guardarAjustes(ajustes.copy(sonidoAlertas = it)) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Fondo, checkedTrackColor = Verde
+                        )
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Vibración de alertas", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("Patrón de vibración al notificar", color = TextoSuave, fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = ajustes.vibracionAlertas,
+                        onCheckedChange = { vm.guardarAjustes(ajustes.copy(vibracionAlertas = it)) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Fondo, checkedTrackColor = Verde
+                        )
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("Enfriamiento por defecto de reglas nuevas", color = Texto, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(15, 30, 60, 240, 1440).forEach { min ->
+                    FilterChip(
+                        selected = ajustes.enfriamientoDefectoMin == min,
+                        onClick = {
+                            vm.guardarAjustes(ajustes.copy(enfriamientoDefectoMin = min))
+                        },
+                        label = {
+                            Text(
+                                when {
+                                    min < 60 -> "$min min"
+                                    min < 1440 -> "${min / 60} h"
+                                    else -> "24 h"
+                                }
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            labelColor = TextoSuave
+                        )
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Tarjeta {
+                Text("Vigilancia en segundo plano", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Con la app cerrada revisa cada 15 minutos si hay conexión (mínimo real " +
+                        "de Android, sin despertar exacto). No es tiempo real ni 24/7: eso " +
+                        "exige el servidor de la fase 7. Sin conexión no se dispara nada con " +
+                        "datos viejos y el fallo queda registrado en Alertas → Historial.",
+                    color = TextoSuave, fontSize = 12.sp
+                )
+            }
+        }
+        item {
             Text("INTERVALO DE ACTUALIZACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(
@@ -887,16 +1065,16 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "El intervalo actúa con la app abierta. Con la app cerrada no hay vigilancia todavía: " +
-                    "eso exige el backend 24/7 de la fase 7. Al abrir, siempre se actualiza.",
+                "El intervalo actúa con la app abierta. Con la app cerrada, la vigilancia de " +
+                    "alertas revisa cada 15 minutos con conexión. Al abrir, siempre se actualiza.",
                 color = TextoSuave, fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.1.0-fase1", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.2.0-fase2", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Fase 1 de 10: fundación y datos reales. Sin datos de ejemplo, " +
-                        "sin señales de compra o venta y sin claves guardadas.",
+                    "Fase 2 de 10: alertas y seguimiento sobre la fundación de datos reales. " +
+                        "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
                     color = TextoSuave, fontSize = 12.sp
                 )
             }
@@ -912,7 +1090,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
     ) {
         item {
             Text(
-                "Las 16 secciones de la especificación. Las de fase 1 ya funcionan con datos reales; " +
+                "Las 16 secciones de la especificación. Las de las fases 1 y 2 ya funcionan con datos reales; " +
                     "las demás dicen en qué fase llegan, sin datos simulados.",
                 color = TextoSuave, fontSize = 12.sp
             )
@@ -927,12 +1105,12 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = Tarjeta)
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Icon(s.icono, s.titulo, tint = if (s.fase == 1) Verde else Cian)
+                            Icon(s.icono, s.titulo, tint = if (s.fase <= 2) Verde else Cian)
                             Spacer(Modifier.height(6.dp))
                             Text(s.titulo, color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Text(
-                                if (s.fase == 1) "Funciona en fase 1" else "Llega en fase ${s.fase}",
-                                color = if (s.fase == 1) Verde else Ambar, fontSize = 12.sp
+                                if (s.fase <= 2) "Funciona en fase ${s.fase}" else "Llega en fase ${s.fase}",
+                                color = if (s.fase <= 2) Verde else Ambar, fontSize = 12.sp
                             )
                         }
                     }

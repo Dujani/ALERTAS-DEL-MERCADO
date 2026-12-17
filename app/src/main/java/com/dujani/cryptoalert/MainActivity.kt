@@ -201,7 +201,9 @@ data class UiState(
     val diagnosticoEn: Long = 0L,
     val diagnosticoCargando: Boolean = false,
     val fcmTokenRegistrado: Boolean = false,
-    val fcmError: String? = null
+    val fcmError: String? = null,
+    // Fase 8: memoria histórica (escenarios/informes/simulaciones/investigación)
+    val memoriaFase8: List<MemoriaFase8Entity> = emptyList()
 )
 
 class CryptoViewModel(app: Application) : AndroidViewModel(app) {
@@ -348,6 +350,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             val historial = dao.anomaliasHistorial()
             if (historial.isNotEmpty()) {
                 _state.update { it.copy(anomaliasHistorial = historial) }
+            }
+            val memoria8 = dao.memoriaFase8()
+            if (memoria8.isNotEmpty()) {
+                _state.update { it.copy(memoriaFase8 = memoria8) }
             }
             val historialIA = dao.analisisIA().map { it.aAnalisis() }
             if (historialIA.isNotEmpty()) {
@@ -514,6 +520,17 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Series históricas solo cuando Intermercado las necesita. */
+    /** Guarda en memoria histórica fase 8 y refresca el estado. */
+    fun guardarMemoriaFase8(m: MemoriaFase8Entity) {
+        viewModelScope.launch {
+            try {
+                dao.insertarMemoriaFase8(m)
+                dao.podarMemoriaFase8()
+                _state.update { it.copy(memoriaFase8 = dao.memoriaFase8()) }
+            } catch (_: Exception) { }
+        }
+    }
+
     fun asegurarSeries() {
         if (_state.value.cargandoSeries) return
         val descargada = _state.value.series.maxOfOrNull { it.descargadaEn } ?: 0L
@@ -1571,7 +1588,10 @@ fun App(
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(seccion) {
         if (seccion == Seccion.INTERMERCADO ||
-            seccion == Seccion.RIESGOS
+            seccion == Seccion.RIESGOS ||
+            seccion == Seccion.OPORTUNIDADES ||
+            seccion == Seccion.SIMULADOR ||
+            seccion == Seccion.INFORMES
         ) vm.asegurarSeries()
         if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
@@ -1787,6 +1807,10 @@ fun App(
                 seccion == Seccion.IA -> PantallaIA(
                     state, vm, abrirActivo = { activoSel = it }
                 )
+                seccion == Seccion.OPORTUNIDADES ->
+                    PantallaOportunidades(state, vm) { activoSel = it }
+                seccion == Seccion.SIMULADOR -> PantallaSimulador(state, vm)
+                seccion == Seccion.INFORMES -> PantallaInformes(state, vm)
                 seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)

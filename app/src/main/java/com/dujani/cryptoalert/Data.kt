@@ -242,6 +242,22 @@ data class CacheFase5Entity(
     @PrimaryKey val clave: String, val texto: String, val obtenidoEn: Long
 )
 
+
+/** Memoria histórica fase 8: escenarios, informes, simulaciones e investigaciones. */
+@Entity(tableName = "memoria_fase8")
+data class MemoriaFase8Entity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tipo: String,            // ESCENARIO / INFORME / SIMULACION / INVESTIGACION
+    val assetId: String,
+    val simbolo: String,
+    val titulo: String,
+    val detalle: String,         // texto completo exportable
+    val sesgo: String,           // ALCISTA/NEUTRAL/BAJISTA o ""
+    val probabilidad: Int,
+    val precio: Double,
+    val creadoEn: Long
+)
+
 /** Historial de análisis IA (fase 6), con modo y coste medidos. */
 @Entity(tableName = "analisis_ia")
 data class AnalisisIAEntity(
@@ -477,6 +493,17 @@ interface CryptoDao {
 
     @Query("SELECT * FROM alertas_servidor ORDER BY creadaEn DESC LIMIT 100")
     suspend fun alertasServidor(): List<AlertaServidorEntity>
+
+    // ----- Fase 8: memoria histórica -----
+    @Insert
+    suspend fun insertarMemoriaFase8(m: MemoriaFase8Entity): Long
+
+    @Query("SELECT * FROM memoria_fase8 ORDER BY creadoEn DESC LIMIT 100")
+    suspend fun memoriaFase8(): List<MemoriaFase8Entity>
+
+    @Query("DELETE FROM memoria_fase8 WHERE id NOT IN " +
+        "(SELECT id FROM memoria_fase8 ORDER BY creadoEn DESC LIMIT 300)")
+    suspend fun podarMemoriaFase8()
 }
 
 @Database(
@@ -486,9 +513,9 @@ interface CryptoDao {
         ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class,
         AnomaliaEntity::class, EventoMacroEntity::class, CacheFase5Entity::class,
         AnalisisIAEntity::class, DiagnosticoEntity::class,
-        AlertaServidorEntity::class
+        AlertaServidorEntity::class, MemoriaFase8Entity::class
     ],
-    version = 8, exportSchema = false
+    version = 9, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -637,12 +664,26 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `memoria_fase8` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`tipo` TEXT NOT NULL, `assetId` TEXT NOT NULL, " +
+                        "`simbolo` TEXT NOT NULL, `titulo` TEXT NOT NULL, " +
+                        "`detalle` TEXT NOT NULL, `sesgo` TEXT NOT NULL, " +
+                        "`probabilidad` INTEGER NOT NULL, " +
+                        "`precio` REAL NOT NULL, `creadoEn` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
                 MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6,
-                MIGRACION_6_7, MIGRACION_7_8
+                MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9
             ).build().also { instancia = it }
         }
     }

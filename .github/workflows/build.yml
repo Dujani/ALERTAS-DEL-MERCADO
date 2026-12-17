@@ -35,7 +35,7 @@ jobs:
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: CryptoAlertAI-fase7-apk
+          name: CryptoAlertAI-fase8-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 

@@ -180,3 +180,12 @@ central de la fase 6 se mantiene como diccionario único.
 - La iconografía es Material Icons dentro de hexágonos dibujados en
   código; los iconos ilustrados de la referencia no tienen equivalente
   exacto sin usar la captura, que está prohibido como fondo.
+
+### Fase 8 (fase08-*.webp)
+
+| Pantalla | Referencia | Implementación |
+|---|---|---|
+| Escenarios | ANÁLISIS DE ESCENARIOS, FASE 8 · ESCENARIOS, tarjeta BTC con velas, ALCISTA/NEUTRAL/BAJISTA con % PROBABILIDAD, barra, Evidencias/Invalidación, Objetivo | Mismas etiquetas y estructura con activo elegible de todo el mercado seguido, velas y precio reales, probabilidades estimadas que suman 100 |
+| Oportunidades y Riesgos | TODO EL MERCADO, OPORTUNIDADES n DETECTADAS, filas SCORE con volumen/RSI/mini-velas, RIESGOS n ACTIVOS, cobertura y sesgo general | Mismas etiquetas con puntuación y desglose reales; sin rellenar listas con ejemplos si nadie supera el umbral |
+| Simulador | Parámetros, Capital con slider, Riesgo Conservador/Moderado/Agresivo, Horizonte, velas, Resultado por escenario, Valor estimado, Ejecutar simulación | Mismos controles; capital en USD reales y resultado desde ventanas históricas, no proyección inventada |
+| Informes y memoria | DIARIO/SEMANAL/IA, Ver informe, Historial de escenarios con ACIERTO/NO SE CUMPLIÓ/EN CURSO, Investigación profunda, Iniciar investigación | Mismas etiquetas; informes de texto exportables guardados en Room, sin fingir PDF ni tamaños; estado del escenario medido contra precio actual |

@@ -76,3 +76,24 @@ No es una señal de compra/venta ni promete rendimiento futuro.
   posterior se muestran en cada caso.
 - Muestras pequeñas: la fiabilidad se etiqueta MUESTRA PEQUEÑA con
   menos de 10 casos cerrados y no se proponen ajustes sin n ≥ 10.
+
+## Añadido: icono animado, icono de escritorio y pantalla completa
+
+- Arriba en la esquina superior izquierda, el icono del diseño 13
+  editado (`diseno13-3-editado.webp`, fondo retirado a transparente)
+  con la animación recreada en Compose (`IconoAnimadoRadar`): radar
+  girando en sentido horario siguiendo su línea vertical delantera
+  difuminada, cambio instantáneo rojo/verde al tocar cada
+  semicírculo, semicírculos estáticos con partículas de su color,
+  continentes teñidos del color tocado y bucle continuo. Solo anima
+  con la app en primer plano (RESUMED); en segundo plano no gasta
+  batería. Referencia: `icono-animado.mp4`.
+- Icono principal de escritorio/launcher: el mismo símbolo completo
+  sin recorte (inset 14 % dentro de la zona segura adaptativa) y
+  fondo transparente. Android exige declarar una capa de fondo en el
+  adaptive icon: va transparente, así que si el lanzador exige fondo
+  pondrá el suyo; en lanzadores que lo respetan se ve sin fondo.
+- Pantalla completa inmersiva: barras del sistema ocultas, deslizar
+  desde el borde las muestra un momento.
+- versionCode 12 (misma versión 0.9.0-fase9) para actualizar encima
+  de la entrega anterior de la fase 9.

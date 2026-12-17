@@ -1542,6 +1542,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pantallaCompleta()
         alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
         expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)
         seccionInicial = intent?.getStringExtra(EXTRA_SECCION)
@@ -1567,6 +1568,26 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /** Pantalla completa: oculta barras del sistema; deslizar desde
+     *  el borde las muestra un momento (comportamiento transitorio). */
+    private fun pantallaCompleta() {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        val controlador = androidx.core.view.WindowInsetsControllerCompat(
+            window, window.decorView
+        )
+        controlador.hide(
+            androidx.core.view.WindowInsetsCompat.Type.systemBars()
+        )
+        controlador.systemBarsBehavior =
+            androidx.core.view.WindowInsetsControllerCompat
+                .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) pantallaCompleta()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1630,7 +1651,7 @@ fun App(
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LogoHexagonoVelas(50)
+                    IconoAnimadoRadar(54)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Row {

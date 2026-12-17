@@ -627,7 +627,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             guardarAjustes(
                 ajustes.copy(
                     macroAvisados = (ajustes.macroAvisados +
-                        pendientes.map { it.id }).takeLast(50).toSet()
+                        pendientes.map { it.id }).toList().takeLast(50).toSet()
                 )
             )
         }

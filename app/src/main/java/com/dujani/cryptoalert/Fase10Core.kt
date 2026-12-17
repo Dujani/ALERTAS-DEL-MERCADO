@@ -31,7 +31,7 @@ sealed interface ResultadoActualizacion {
 /** Compara versiones tipo 1.0.0-fase10 / v1.2.3 por sus números. */
 fun compararVersiones(a: String, b: String): Int {
     fun partes(v: String): List<Int> =
-        Regex("""\d+""").findAll(v.removePrefix("v").removePrefix("V"))
+        Regex("""\d+""").findAll(v.substringBefore("-").removePrefix("v").removePrefix("V"))
             .map { it.value.toInt() }.toList()
     val pa = partes(a); val pb = partes(b)
     for (i in 0 until maxOf(pa.size, pb.size)) {

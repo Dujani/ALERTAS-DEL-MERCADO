@@ -373,7 +373,7 @@ fun simularHistorico(
 ): ResultadoSimulacion? {
     if (cierres.size < 40 || capital <= 0) return null
     val diasPedidos = horizonteMeses.coerceIn(1, 24) * 21
-    val dias = min(diasPedidos, cierres.size - 1)
+    val dias = min(diasPedidos, cierres.size - 6) // al menos 5 ventanas reales
     if (dias < 10) return null
     val retornos = mutableListOf<Double>()
     var peorCaida = 0.0

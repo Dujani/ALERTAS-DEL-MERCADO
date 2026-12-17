@@ -96,3 +96,19 @@ de versión en esta fase: los datos se conservan al actualizar encima.
 - Corrección en bucle con el informe de cada run; diferencias
   restantes reportadas. No se afirma 100% sin medición que lo
   demuestre; la captura en el RedMagic es la prueba final.
+
+## Prompt maestro de ingeniería inversa visual 1:1 (añadido)
+- Referencia como fuente de verdad; análisis forense en
+  `docs/MANIFIESTO-DISENO.md` (geometría, HEX dominantes, degradados,
+  glow, sombras, neón, material por imagen).
+- Motor de diseño único con componentes modulares funcionales y
+  estados normal/presionado/seleccionado/desactivado; animación del
+  icono radar sincronizada; responsive sin deformar.
+- Medición CI reproducible: SSIM, PSNR, MAE, RMSE, ΔE LAB medio/p95
+  y por regiones 4×6, superposición 50% 1:1 y mapa de diferencias,
+  clasificación A–E basada en métricas (A: SSIM≥0.98 y ΔE≤2;
+  B: ≥0.95/≤5; C: ≥0.90/≤10; D: ≥0.80/≤20; E: resto).
+- Corrección iterativa documentada por run; diferencias restantes
+  en el informe visual. No se declara 100% si las métricas no lo
+  demuestran. Validación en RedMagic: la hace Dujani instalando;
+  Muse no instala nada.

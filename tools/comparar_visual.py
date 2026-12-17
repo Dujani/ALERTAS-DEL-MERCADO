@@ -79,6 +79,14 @@ def metricas_material(a):
         "hex_dominantes": dominantes(a),
     }
 
+def clasificar(ssim_v, delta_e):
+    """A-E basada en métricas medidas, no en opinión."""
+    if ssim_v >= 0.98 and delta_e <= 2: return "A"
+    if ssim_v >= 0.95 and delta_e <= 5: return "B"
+    if ssim_v >= 0.90 and delta_e <= 10: return "C"
+    if ssim_v >= 0.80 and delta_e <= 20: return "D"
+    return "E"
+
 def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
     cap = Image.open(captura_ruta).convert("RGB")
     ref = cargar_referencia(referencia_ruta, cap.size)
@@ -108,6 +116,9 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
         "ssim": round(ssim(ga,gb),4), "psnr_db": round(psnr(a,b),2),
         "dif_color_media_rgb": round(float(np.abs(a.astype(float)-b.astype(float)).mean()),2),
         "delta_e_lab_medio": round(float(delta_e.mean()),2),
+        "mae_rgb": round(float(np.abs(a.astype(float)-b.astype(float)).mean()),2),
+        "rmse_rgb": round(float(np.sqrt(((a.astype(float)-b.astype(float))**2).mean())),2),
+        "clasificacion": clasificar(ssim(ga,gb), float(delta_e.mean())),
         "delta_e_lab_p95": round(float(np.percentile(delta_e,95)),2),
         "dif_regiones_4x6_rgb": regiones_rgb,
         "delta_e_regiones_4x6": regiones_lab,
@@ -138,15 +149,16 @@ def main():
     with open(os.path.join(salida,"informe-visual.json"),"w") as f:
         json.dump(resultados,f,indent=2,ensure_ascii=False)
     lineas = ["# Comparación visual de precisión CI (emulador, nunca el teléfono de Dujani)","",
-        "| Pantalla | SSIM | PSNR dB | ΔE LAB medio | ΔE p95 | Región peor ΔE |",
-        "|---|---:|---:|---:|---:|---:|"]
+        "| Pantalla | SSIM | PSNR dB | MAE | RMSE | ΔE LAB medio | ΔE p95 | Región peor ΔE | Clase A-E |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|:---:|"]
     for r in resultados:
         if "error" in r:
-            lineas.append(f"| {r['pantalla']} | — | — | {r['error']} | — | — |")
+            lineas.append(f"| {r['pantalla']} | — | — | — | — | {r['error']} | — | — | — |")
         else:
             lineas.append(f"| {r['pantalla']} | {r['ssim']} | {r['psnr_db']} | "
+                          f"{r['mae_rgb']} | {r['rmse_rgb']} | "
                           f"{r['delta_e_lab_medio']} | {r['delta_e_lab_p95']} | "
-                          f"{r['region_peor_lab']} |")
+                          f"{r['region_peor_lab']} | {r['clasificacion']} |")
     lineas += ["",
         "Superposición 1:1 a la resolución de la captura en cada "
         "`*-comparacion.jpg` (captura | mezcla 50% | diferencia x3).",

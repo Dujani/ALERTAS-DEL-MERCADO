@@ -95,3 +95,55 @@ corrección:
   segundo plano para no gastar batería ni datos.
 - **Fluidez**: agrupación de expedientes y correlaciones fuera del
   hilo principal; cálculos del grafo memorizados.
+
+## 0.4.2-fase4 (miedo/codicia, velas, ballenas, declaraciones, todo el mercado)
+
+Peticiones de Dujani del 2026-12-17 13:30–13:43 CST, con fidelidad visual
+a las láminas aprobadas (`diseno-aprobado/01`–`05`, la 05 es la futurista
+de Inicio/Mercados/Declaraciones/Ballenas): misma paleta, etiquetas,
+composición, tarjetas cristal con borde luminoso, navegación inferior
+Inicio/Radar/Alertas/Mercados/Secciones y velocímetro semicircular.
+
+- **Carga prácticamente instantánea — causa raíz**: en 0.4.1 los precios y
+  los 17 RSS competían por la red a la vez, Kraken no pintaba hasta
+  terminar ticker + 5 OHLC, Yahoo esperaba a todos los activos y había
+  carreras de estado que podían pisar precios recién pintados. Ahora:
+  caché persistida (precios, mini-velas y miedo/codicia) pintada al
+  instante, precios y miedo antes que noticias, cada activo pinta en
+  cuanto responde su fuente, todo el estado con `update {}` y cada precio
+  se persiste al llegar. Primera instalación: pintado progresivo desde la
+  primera fuente que responde.
+- **Tiempo real**: WebSocket público de Kraken v2 (ticker + velas 1 min)
+  para las 5 cripto iniciales con reconexión y respaldo a sondeo; Yahoo y
+  CoinGecko por sondeo declarado. Chip «EN VIVO» honesto según la vía.
+- **Velas**: OHLC reales verdes alcistas y rojas bajistas en el detalle por
+  rango (1H/24H/7D/30D/6M/1A) y mini-velas a la derecha de cada activo en
+  Inicio, Mercados y Radar, actualizándose con el precio.
+- **Miedo y codicia**: velocímetro 0–100 bajo el radar con aguja animada,
+  clasificación, fuente alternative.me, hora, valor de ayer y caducidad;
+  el termómetro propio de la app va separado y etiquetado distinto.
+- **Ballenas**: compras/ventas masivas y desequilibrio del libro (Kraken),
+  transferencias BTC/ETH/XLM/HBAR/XRP (mempool.space, Blockscout, Horizon,
+  Hedera, XRPL) con umbral editable en USD y monedas, filtros, enlace al
+  explorador, interpretación prudente e invalidación; etiquetado de
+  exchange solo con dirección conocida con fuente (lista vacía en 0.4.2:
+  «destino no identificado»). Tradicionales: volumen inusual Yahoo y
+  Form 4 SEC con retraso; flujo institucional en tiempo real declarado
+  no disponible. Alerta opcional desactivada por defecto con enfriamiento.
+- **Declaraciones que mueven el mercado**: clasificación por actor
+  (presidente/gobierno, banco central, CEO/empresario, empresa, regulador,
+  analista, rumor) y acontecimiento (declaración, comunicado, resultados
+  y guía, regulación, hack, ETF/flujos, macro), quién declara, fuente
+  primaria u oficial, activos y clases afectadas enlazados, tono,
+  verificación y reacción de precio medida («coincidió con», sin
+  causalidad), ordenable por hora y por magnitud de reacción.
+- **Todo el mercado sin excepción ni preferencia**: catálogo/buscador de
+  criptomonedas (CoinGecko, páginas de 100 ordenables por capitalización,
+  subidas, bajadas y volumen) y de activos tradicionales (Yahoo:
+  Criptomonedas/Acciones/Materias primas/Divisas, buscador y listas);
+  cualquier activo se abre en detalle con velas, se sigue con ★ y crea
+  alertas igual que los demás. La lista inicial queda como seguimiento
+  inicial editable.
+- La fase 5 sigue sin implementarse en esta entrega; por orden de Dujani
+  (2026-12-17 13:43 CST) las fases 5 a 10 van después, en orden, cada una
+  con su rama, CI, APK firmada e imagen, aplicando todo lo anterior.

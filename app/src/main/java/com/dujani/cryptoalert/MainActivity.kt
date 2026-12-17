@@ -114,16 +114,19 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-val Fondo = Color(0xFF040B14)
-val Tarjeta = Color(0xFF0A1626)
-val Tarjeta2 = Color(0xFF0E1E33)
-val Borde = Color(0xFF1C3A55)
-val Cian = Color(0xFF22D3EE)
-val Verde = Color(0xFF4ADE80)
-val Rojo = Color(0xFFF87171)
-val Ambar = Color(0xFFFBBF24)
-val Texto = Color(0xFFE6F2FF)
-val TextoSuave = Color(0xFF93A9C4)
+// Paleta tal cual las láminas aprobadas (diseno-aprobado/01-05):
+// negro azulado profundo, cian, verde fosforescente, rojo solo
+// bajada/miedo y ámbar para avisos. Nada de colores inventados.
+val Fondo = Color(0xFF020A14)
+val Tarjeta = Color(0xFF07182B)
+val Tarjeta2 = Color(0xFF0A2238)
+val Borde = Color(0xFF14405E)
+val Cian = Color(0xFF00D5FF)
+val Verde = Color(0xFF2EE66B)
+val Rojo = Color(0xFFFF4040)
+val Ambar = Color(0xFFFFB020)
+val Texto = Color(0xFFF2F8FF)
+val TextoSuave = Color(0xFF8FA8BF)
 
 enum class Seccion(val titulo: String, val icono: ImageVector, val fase: Int, val descripcion: String) {
     INICIO("Inicio", Icons.Filled.Home, 1, "Centro de control con termómetro de mercado y activos clave."),
@@ -160,6 +163,9 @@ data class UiState(
     val seguimientos: List<SeguimientoEntity> = emptyList(),
     val evaluaciones: List<EvaluacionEntity> = emptyList(),
     val series: List<SerieActivo> = emptyList(),
+    val miedoCodicia: MiedoCodicia? = null,
+    val miedoError: Boolean = false,
+    val wsConectado: Boolean = false,
     val cargandoPrecios: Boolean = false,
     val cargandoNoticias: Boolean = false,
     val cargandoSeries: Boolean = false
@@ -174,8 +180,11 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            ajustesRepo.flujo.collect { a -> _state.value = _state.value.copy(ajustes = a) }
+            ajustesRepo.flujo.collect { a ->
+                _state.update { it.copy(ajustes = a) }
+            }
         }
+        iniciarWebSocket()
         viewModelScope.launch { recargarAlertas() }
         viewModelScope.launch {
             cargarCache()
@@ -198,6 +207,68 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // WebSocket público de Kraken: tickers y velas de 1 min en tiempo
+    // real para las 5 cripto iniciales; respaldo a sondeo si se cae.
+    private var krakenWs: KrakenWs? = null
+    private var ultimaPersistenciaWs = 0L
+
+    private fun iniciarWebSocket() {
+        krakenWs = KrakenWs(
+            alTick = { tick ->
+                _state.update { st ->
+                    val anterior = st.quotes[tick.assetId] ?: return@update st
+                    val velas = actualizarVelaEnCurso(
+                        anterior.velas, tick.precio, tick.datoEn
+                    )
+                    st.copy(
+                        quotes = st.quotes + (tick.assetId to anterior.copy(
+                            precio = tick.precio,
+                            variacion24h = tick.variacion24h,
+                            serie = (anterior.serie + tick.precio).takeLast(96),
+                            actualizadoEn = tick.datoEn,
+                            datoEn = tick.datoEn,
+                            velas = velas
+                        )),
+                        ultimaActualizacion = tick.datoEn,
+                        desdeCache = false
+                    )
+                }
+                persistirWsConFreno()
+            },
+            alVela = { assetId, vela ->
+                _state.update { st ->
+                    val anterior = st.quotes[assetId] ?: return@update st
+                    st.copy(
+                        quotes = st.quotes + (assetId to anterior.copy(
+                            velas = fusionarVelaWs(anterior.velas, vela)
+                        ))
+                    )
+                }
+            },
+            alEstado = { conectado ->
+                _state.update { it.copy(wsConectado = conectado) }
+            }
+        ).also { it.iniciar() }
+    }
+
+    /** Guarda la caché WS como mucho cada 30 s (pintado instantáneo). */
+    private fun persistirWsConFreno() {
+        val ahora = System.currentTimeMillis()
+        if (ahora - ultimaPersistenciaWs < 30_000L) return
+        ultimaPersistenciaWs = ahora
+        val quotes = _state.value.quotes.values.toList()
+        viewModelScope.launch {
+            try {
+                dao.guardarQuotes(quotes.map { QuoteEntity.de(it) })
+            } catch (_: Exception) { }
+        }
+    }
+
+    override fun onCleared() {
+        krakenWs?.detener()
+        super.onCleared()
+    }
+
     private suspend fun cargarCache() {
         // Primera pantalla desde caché de inmediato; la agrupación de
         // expedientes (pesada) va fuera del hilo principal.
@@ -210,6 +281,11 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         ultimaActualizacion = q.maxOfOrNull { x -> x.actualizadoEn } ?: 0L,
                         desdeCache = true, cargando = false
                     )
+                }
+            }
+            dao.miedoCodicia()?.let { guardado ->
+                _state.update {
+                    it.copy(miedoCodicia = guardado.aMiedoCodicia(), cargando = false)
                 }
             }
             val n = dao.news().map { it.aNews() }
@@ -238,6 +314,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 val quotesFrescas = java.util.Collections.synchronizedList(ArrayList<Quote>())
                 val r = Red.actualizar(
                     incluirNoticias = true,
+                    seguidos = _state.value.ajustes.seguidosExtraDefs(),
                     alRecibirPrecios = { quotes, estado ->
                         // Pintar en cuanto responde cada fuente de precios.
                         estados.add(estado)
@@ -266,6 +343,31 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     alRecibirNoticias = { _, estado ->
                         estados.add(estado)
                         _state.update { it.copy(estados = estados.toList()) }
+                    },
+                    alRecibirMiedoCodicia = { indice, estado ->
+                        estados.add(estado)
+                        if (indice != null) {
+                            _state.update {
+                                it.copy(
+                                    miedoCodicia = indice, miedoError = false,
+                                    estados = estados.toList()
+                                )
+                            }
+                            viewModelScope.launch {
+                                try {
+                                    dao.guardarMiedoCodicia(
+                                        MiedoCodiciaEntity.de(indice)
+                                    )
+                                } catch (_: Exception) { }
+                            }
+                        } else {
+                            _state.update {
+                                it.copy(
+                                    miedoError = true,
+                                    estados = estados.toList()
+                                )
+                            }
+                        }
                     }
                 )
                 _state.update { it.copy(cargandoPrecios = false, cargandoNoticias = false) }
@@ -336,7 +438,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     fun asegurarSeries() {
         if (_state.value.cargandoSeries) return
         val descargada = _state.value.series.maxOfOrNull { it.descargadaEn } ?: 0L
-        if (_state.value.series.size >= 12 &&
+        if (_state.value.series.size >= ACTIVOS.size &&
             System.currentTimeMillis() - descargada < 6 * 3_600_000L
         ) return
         _state.update { it.copy(cargandoSeries = true) }
@@ -376,7 +478,12 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 serie = if (q.serie.size >= 2) q.serie
                     else (anterior?.serie ?: emptyList()) + q.precio,
                 variacion1h = q.variacion1h ?: anterior?.variacion1h,
-                volumenRatio = q.volumenRatio ?: anterior?.volumenRatio
+                volumenRatio = q.volumenRatio ?: anterior?.volumenRatio,
+                velas = actualizarVelaEnCurso(
+                    if (q.velas.isNotEmpty()) q.velas
+                    else anterior?.velas ?: emptyList(),
+                    q.precio, System.currentTimeMillis()
+                )
             )
             st.copy(
                 quotes = st.quotes + (def.id to fusionada),
@@ -390,20 +497,96 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun serieDetalle(def: AssetDef, rango: String): List<PuntoGrafico> =
         Red.serieDetalle(def, rango)
 
+    suspend fun velasDetalle(def: AssetDef, rango: String): List<Vela> =
+        Red.velasDetalle(def, rango)
+
+    // ----- Mercado completo y ballenas (bajo demanda) -----
+    suspend fun mercadoCripto(pagina: Int) = Red.mercadoCripto(pagina)
+    suspend fun buscarCripto(texto: String) = Red.buscarCripto(texto)
+    suspend fun mercadoTradicional(lista: String) = Red.mercadoTradicional(lista)
+    suspend fun buscarTradicional(texto: String) = Red.buscarTradicional(texto)
+
+    suspend fun preciosRapidos(defs: List<AssetDef>): Map<String, Quote> =
+        Red.quotesSeguidos(defs, System.currentTimeMillis()).first
+            .associateBy { it.assetId }
+
+    suspend fun cargarBallenas(
+        precios: Map<String, Double>, umbralUsd: Double
+    ): Red.ResultadoBallenas {
+        val resultado = Red.ballenas(precios, umbralUsd)
+        _state.update { st ->
+            st.copy(
+                estados = st.estados.filter { e ->
+                    resultado.estados.none { it.nombre == e.nombre }
+                } + resultado.estados
+            )
+        }
+        // Alerta opcional con enfriamiento de 1 hora, apagada por defecto.
+        val ajustes = _state.value.ajustes
+        val ahora = System.currentTimeMillis()
+        if (ajustes.alertaBallenas &&
+            ahora - ajustes.alertaBallenasUltimaEn > 3_600_000L
+        ) {
+            val grande = resultado.movimientos.firstOrNull {
+                superaUmbral(it, ajustes.umbralBallenasUsd,
+                    ajustes.umbralMonedasDe(it.assetId))
+            }
+            if (grande != null) {
+                MotorBallenas.notificar(appRef, grande)
+                guardarAjustes(ajustes.copy(alertaBallenasUltimaEn = ahora))
+            }
+        }
+        return resultado
+    }
+
+    /** Seguir/dejar de seguir cualquier activo del mercado completo. */
+    fun alternarSeguido(def: AssetDef) {
+        val ajustes = _state.value.ajustes
+        val codificado = codificarSeguido(def)
+        val yaSeguido = ajustes.seguidosExtraDefs().any { it.id == def.id }
+        val nuevos = if (yaSeguido) {
+            ajustes.seguidosExtra.filter {
+                decodificarSeguido(it)?.id != def.id
+            }.toSet()
+        } else {
+            ajustes.seguidosExtra + codificado
+        }
+        guardarAjustes(ajustes.copy(seguidosExtra = nuevos))
+        if (!yaSeguido) {
+            // Precio inmediato del recién seguido, sin esperar al ciclo.
+            viewModelScope.launch {
+                try {
+                    val (quotes, _) = Red.quotesSeguidos(
+                        listOf(def), System.currentTimeMillis()
+                    ) { qs, _ ->
+                        _state.update { st ->
+                            val mapa = st.quotes.toMutableMap()
+                            qs.forEach { mapa[it.assetId] = it }
+                            st.copy(quotes = mapa)
+                        }
+                    }
+                    if (quotes.isNotEmpty()) {
+                        dao.guardarQuotes(quotes.map { QuoteEntity.de(it) })
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+    }
+
     fun guardarAjustes(a: Ajustes) {
-        _state.value = _state.value.copy(ajustes = a)
+        _state.update { it.copy(ajustes = a) }
         viewModelScope.launch { ajustesRepo.guardar(a) }
     }
 
     private suspend fun recargarAlertas() {
         try {
-            _state.value = _state.value.copy(
+            _state.update { st -> st.copy(
                 reglasNoticias = dao.reglasNoticias().map { it.aRegla() },
                 reglas = dao.reglas().map { it.aRegla() },
                 alertas = dao.alertas(),
                 seguimientos = dao.seguimientos(),
                 evaluaciones = dao.evaluaciones()
-            )
+            ) }
         } catch (_: Exception) { /* base aún sin tablas de fase 2 */ }
     }
 
@@ -472,7 +655,14 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     primary = Cian, secondary = Verde, background = Fondo,
-                    surface = Tarjeta, onBackground = Texto, onSurface = Texto
+                    surface = Tarjeta, onBackground = Texto, onSurface = Texto,
+                    surfaceVariant = Tarjeta2, outline = Borde,
+                    error = Rojo, tertiary = Ambar
+                ),
+                shapes = androidx.compose.material3.Shapes(
+                    small = RoundedCornerShape(10.dp),
+                    medium = RoundedCornerShape(14.dp),
+                    large = RoundedCornerShape(18.dp)
                 )
             ) {
                 App(
@@ -516,6 +706,8 @@ fun App(
     var expedientePedido by remember { mutableStateOf<String?>(null) }
     var verTodas by remember { mutableStateOf(false) }
     var activoSel by remember { mutableStateOf<AssetDef?>(null) }
+    var verBallenas by remember { mutableStateOf(false) }
+    var verMercadoCompleto by remember { mutableStateOf(false) }
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(seccion) {
         if (seccion == Seccion.INTERMERCADO) vm.asegurarSeries()
@@ -527,24 +719,37 @@ fun App(
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Fondo),
                 title = {
-                    Column {
-                        Text(
-                            when {
-                                activoSel != null ->
-                                    "${'$'}{activoSel!!.simbolo} · ${'$'}{activoSel!!.nombre}".uppercase()
-                                verTodas -> "TODAS LAS SECCIONES"
-                                else -> seccion.titulo.uppercase()
-                            },
-                            fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Texto
-                        )
-                        Text(
-                            "Crypto Alert AI · Fase 4" +
-                                if (state.ultimaActualizacion > 0)
-                                    " · datos de ${antigüedad(state.ultimaActualizacion, System.currentTimeMillis())}" +
-                                        if (state.desdeCache) " (caché)" else ""
-                                else "",
-                            fontSize = 12.sp, color = TextoSuave
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconoHexagono("AI", Verde)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Row {
+                                Text(
+                                    "Crypto Alert ", color = Texto,
+                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
+                                )
+                                Text(
+                                    "AI", color = Verde,
+                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
+                                )
+                            }
+                            Text(
+                                when {
+                                    activoSel != null ->
+                                        "${'$'}{activoSel!!.simbolo} · ${'$'}{activoSel!!.nombre}".uppercase()
+                                    verBallenas -> "BALLENAS"
+                                    verMercadoCompleto -> "MERCADO COMPLETO"
+                                    verTodas -> "TODAS LAS SECCIONES"
+                                    else -> seccion.titulo.uppercase()
+                                } + if (state.ultimaActualizacion > 0) {
+                                    " · datos de " + antigüedad(
+                                        state.ultimaActualizacion,
+                                        System.currentTimeMillis()
+                                    ) + if (state.desdeCache) " (caché)" else ""
+                                } else "",
+                                fontSize = 11.sp, color = TextoSuave, maxLines = 1
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -589,10 +794,9 @@ fun App(
             }
         }
     ) { padding ->
-        Box(
-            Modifier.fillMaxSize().padding(padding)
-                .background(Brush.verticalGradient(listOf(Fondo, Color(0xFF06121F), Fondo)))
-        ) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            FondoFuturista()
+            Box(Modifier.fillMaxSize()) {
             val detalle = activoSel
             when {
                 detalle != null -> PantallaDetalleActivo(
@@ -605,11 +809,25 @@ fun App(
                         verTodas = false
                     }
                 )
+                verBallenas -> PantallaBallenas(
+                    state, vm, volver = { verBallenas = false }
+                ) { activoSel = it }
+                verMercadoCompleto -> PantallaMercadoCompleto(
+                    state, vm, volver = { verMercadoCompleto = false }
+                ) { activoSel = it }
                 verTodas -> PantallaSecciones { s -> seccion = s; verTodas = false }
                 seccion == Seccion.INICIO -> PantallaInicio(
-                    state, irA = { seccion = it }, abrirActivo = { activoSel = it }
+                    state, vm, irA = { seccion = it },
+                    abrirActivo = { activoSel = it },
+                    abrirBallenas = { verBallenas = true },
+                    abrirMercadoCompleto = { verMercadoCompleto = true }
                 )
-                seccion == Seccion.RADAR -> PantallaRadar(state) { activoSel = it }
+                seccion == Seccion.RADAR -> PantallaRadar(
+                    state, abrirBallenas = { verBallenas = true }
+                ) { activoSel = it }
+                seccion == Seccion.FLUJOS -> PantallaBallenas(
+                    state, vm, volver = { seccion = Seccion.INICIO }
+                ) { activoSel = it }
                 seccion == Seccion.NOTICIAS ->
                     PantallaNoticias(
                         state, vm, expedientePedido ?: expedienteInicialId
@@ -627,10 +845,13 @@ fun App(
                     )
                 seccion == Seccion.HISTORIAL ->
                     PantallaAlertas(state, vm, pestanaInicial = "Historial")
-                seccion == Seccion.MERCADOS -> PantallaMercados(state) { activoSel = it }
+                seccion == Seccion.MERCADOS -> PantallaMercados(
+                    state, abrirMercadoCompleto = { verMercadoCompleto = true }
+                ) { activoSel = it }
                 seccion == Seccion.FUENTES -> PantallaFuentes(state)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
+            }
             }
         }
     }
@@ -647,17 +868,19 @@ fun Tarjeta(
     if (alTocar != null) {
         Card(
             onClick = alTocar,
-            modifier = modifier.fillMaxWidth()
-                .border(1.dp, Borde, RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Tarjeta)
+            modifier = modifier.fillMaxWidth().bordeNeon(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Tarjeta.copy(alpha = 0.88f)
+            )
         ) { Column(Modifier.padding(14.dp)) { contenido() } }
     } else {
         Card(
-            modifier = modifier.fillMaxWidth()
-                .border(1.dp, Borde, RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Tarjeta)
+            modifier = modifier.fillMaxWidth().bordeNeon(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Tarjeta.copy(alpha = 0.88f)
+            )
         ) { Column(Modifier.padding(14.dp)) { contenido() } }
     }
 }
@@ -719,13 +942,7 @@ fun FilaActivo(
 ) {
     Tarjeta(alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(42.dp).clip(CircleShape).background(Tarjeta2)
-                    .border(1.dp, Borde, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(def.simbolo.take(2), color = Cian, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
+            IconoHexagono(def.simbolo)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -748,7 +965,11 @@ fun FilaActivo(
                 }
             }
             if (quote != null) {
-                Sparkline(quote.serie, quote.variacion24h >= 0)
+                if (quote.velas.size >= 2) {
+                    MiniVelas(quote.velas)
+                } else {
+                    Sparkline(quote.serie, quote.variacion24h >= 0)
+                }
                 Spacer(Modifier.width(8.dp))
                 Text(
                     formatoVariacion(quote.variacion24h),
@@ -769,10 +990,14 @@ private fun fuenteFallo(state: UiState, def: AssetDef): Boolean =
 
 @Composable
 fun PantallaInicio(
-    state: UiState, irA: (Seccion) -> Unit,
-    abrirActivo: (AssetDef) -> Unit = {}
+    state: UiState, vm: CryptoViewModel, irA: (Seccion) -> Unit,
+    abrirActivo: (AssetDef) -> Unit = {},
+    abrirBallenas: () -> Unit = {},
+    abrirMercadoCompleto: () -> Unit = {}
 ) {
-    val activos = ACTIVOS.filter { it.id in state.ajustes.activosActivos }
+    val activos = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
     val variaciones = activos.mapNotNull { state.quotes[it.id]?.variacion24h }
     val puntuacion = puntuacionGlobal(variaciones)
     val positivos = variaciones.count { it >= 0 }
@@ -788,7 +1013,7 @@ fun PantallaInicio(
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text("Crypto Alert AI", color = Texto, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text("Centro de control · datos reales, sin predicciones", color = TextoSuave, fontSize = 12.sp)
+                        Text("Panel inteligente · Centro de control · datos reales", color = TextoSuave, fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -796,7 +1021,23 @@ fun PantallaInicio(
                     RadarCanvas(state, Modifier.size(128.dp))
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text("Termómetro de mercado", color = TextoSuave, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Chip(
+                                "SEÑALES ACTIVAS ${state.reglas.count { it.activa }}",
+                                Cian
+                            )
+                            Chip(
+                                if (state.wsConectado) "RADAR EN VIVO"
+                                else "RADAR · SONDEO",
+                                if (state.wsConectado) Verde else Ambar
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Termómetro propio de la app (no es el índice " +
+                                "oficial de abajo)",
+                            color = TextoSuave, fontSize = 12.sp
+                        )
                         if (puntuacion == null) {
                             Text("—", color = Texto, fontSize = 40.sp, fontWeight = FontWeight.Bold)
                             Text("Esperando datos reales de las fuentes", color = Ambar, fontSize = 12.sp)
@@ -819,8 +1060,46 @@ fun PantallaInicio(
             }
         }
         item {
+            // Debajo del radar: velocímetro miedo/codicia 0-100 (lámina 05).
+            VelocimetroMiedoCodicia(
+                indice = state.miedoCodicia,
+                cargando = state.cargando,
+                errorFuente = state.miedoError,
+                reintentar = { vm.actualizar() }
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = abrirBallenas,
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Tarjeta2, contentColor = Cian
+                    ),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("🐋 Ballenas", fontWeight = FontWeight.Bold) }
+                Button(
+                    onClick = abrirMercadoCompleto,
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Tarjeta2, contentColor = Verde
+                    ),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Todo el mercado", fontWeight = FontWeight.Bold) }
+            }
+        }
+        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("ACTIVOS CLAVE", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "INDICADORES DE ACTIVOS", color = TextoSuave,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.width(8.dp))
+                Chip(
+                    if (state.wsConectado) "● EN VIVO · Kraken WS"
+                    else "● SONDEO",
+                    if (state.wsConectado) Verde else Ambar
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
                     "Ver mercados ›", color = Cian, fontSize = 13.sp,
@@ -858,7 +1137,8 @@ fun PantallaInicio(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 4 (0.4.1): toca cualquier activo para ver su gráfico en tiempo real. " +
+                "Fase 4 (0.4.2): velas verdes/rojas en tiempo real y todo el mercado " +
+                    "sin preferencia. Toca cualquier activo para ver su gráfico. " +
                     "Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; sin servidor todavía no hay vigilancia 24/7 (fase 7).",
                 color = TextoSuave, fontSize = 12.sp
@@ -869,7 +1149,10 @@ fun PantallaInicio(
 
 @Composable
 fun RadarCanvas(state: UiState, modifier: Modifier = Modifier) {
-    val activos = ACTIVOS.filter { it.id in state.ajustes.activosActivos }
+    val activos = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
+    val barrido = anguloBarridoRadar()
     Canvas(modifier) {
         val centro = Offset(size.width / 2, size.height / 2)
         val radioMax = size.minDimension / 2 - 6f
@@ -878,11 +1161,34 @@ fun RadarCanvas(state: UiState, modifier: Modifier = Modifier) {
         }
         drawLine(Borde, Offset(centro.x - radioMax, centro.y), Offset(centro.x + radioMax, centro.y), 1.5f)
         drawLine(Borde, Offset(centro.x, centro.y - radioMax), Offset(centro.x, centro.y + radioMax), 1.5f)
+        // Barrido de radar animado, tal cual la lámina (verde fosforescente).
         drawArc(
-            color = Verde.copy(alpha = 0.20f), startAngle = -70f, sweepAngle = 55f,
+            color = Verde.copy(alpha = 0.20f), startAngle = barrido - 55f,
+            sweepAngle = 55f,
             useCenter = true, topLeft = Offset(centro.x - radioMax, centro.y - radioMax),
             size = Size(radioMax * 2, radioMax * 2)
         )
+        val angBarrido = Math.toRadians(barrido.toDouble())
+        drawLine(
+            Verde,
+            centro,
+            Offset(
+                centro.x + (cos(angBarrido) * radioMax).toFloat(),
+                centro.y + (sin(angBarrido) * radioMax).toFloat()
+            ),
+            2.5f, cap = StrokeCap.Round
+        )
+        // Hexágono central IA de la lámina.
+        val hex = Path()
+        val rHex = radioMax * 0.22f
+        for (i in 0..5) {
+            val ang = PI / 3 * i - PI / 2
+            val px = centro.x + (cos(ang) * rHex).toFloat()
+            val py = centro.y + (sin(ang) * rHex).toFloat()
+            if (i == 0) hex.moveTo(px, py) else hex.lineTo(px, py)
+        }
+        hex.close()
+        drawPath(hex, Cian.copy(alpha = 0.75f), style = Stroke(2f))
         activos.forEachIndexed { i, def ->
             val q = state.quotes[def.id] ?: return@forEachIndexed
             val angulo = 2 * PI * i / activos.size - PI / 2
@@ -899,8 +1205,13 @@ fun RadarCanvas(state: UiState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PantallaRadar(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
-    val conDatos = ACTIVOS.filter { it.id in state.ajustes.activosActivos }
+fun PantallaRadar(
+    state: UiState, abrirBallenas: () -> Unit = {},
+    abrirActivo: (AssetDef) -> Unit = {}
+) {
+    val conDatos = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
         .mapNotNull { def -> state.quotes[def.id]?.let { def to it } }
         .sortedByDescending { abs(it.second.variacion24h) }
     LazyColumn(
@@ -928,6 +1239,21 @@ fun PantallaRadar(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
             }
         }
         item {
+            Button(
+                onClick = abrirBallenas,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Tarjeta2, contentColor = Cian
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(
+                    "🐋 Ballenas y grandes movimientos",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        item {
             Text("MAPA DE CALOR · VARIACIÓN 24 H", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         if (conDatos.isEmpty()) {
@@ -943,8 +1269,12 @@ fun PantallaRadar(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
                         Text("${formatoPrecio(q.precio, def.decimales)} ${def.unidad} · ${q.fuente}",
                             color = TextoSuave, fontSize = 12.sp)
                     }
+                    if (q.velas.size >= 2) {
+                        MiniVelas(q.velas)
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Box(
-                        Modifier.width(90.dp).height(12.dp).clip(RoundedCornerShape(6.dp))
+                        Modifier.width(64.dp).height(12.dp).clip(RoundedCornerShape(6.dp))
                             .background(Tarjeta2)
                     ) {
                         Box(
@@ -970,10 +1300,16 @@ fun Chip(texto: String, color: Color) {
 }
 
 @Composable
-fun PantallaMercados(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
+fun PantallaMercados(
+    state: UiState, abrirMercadoCompleto: () -> Unit = {},
+    abrirActivo: (AssetDef) -> Unit = {}
+) {
     var busqueda by remember { mutableStateOf("") }
     var categoria by remember { mutableStateOf<Categoria?>(null) }
-    val visibles = ACTIVOS.filter { def ->
+    val universo = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
+    val visibles = universo.filter { def ->
         (categoria == null || def.categoria == categoria) &&
             (busqueda.isBlank() || def.simbolo.contains(busqueda, true) ||
                 def.nombre.contains(busqueda, true))
@@ -1017,9 +1353,31 @@ fun PantallaMercados(state: UiState, abrirActivo: (AssetDef) -> Unit = {}) {
                     "Oro, plata y petróleo son futuros, no precio spot.",
                 color = TextoSuave, fontSize = 12.sp
             )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = abrirMercadoCompleto,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Verde, contentColor = Fondo
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(
+                    "TODO EL MERCADO · buscar y seguir cualquiera",
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
         if (visibles.isEmpty()) {
-            item { Tarjeta { Text("Ningún activo coincide con «$busqueda».", color = Ambar) } }
+            item {
+                Tarjeta {
+                    Text(
+                        "Ningún activo seguido coincide con «$busqueda». " +
+                            "Búscalo en Todo el mercado y síguelo con ★.",
+                        color = Ambar
+                    )
+                }
+            }
         }
         items(visibles) { def ->
             FilaActivo(
@@ -1081,7 +1439,15 @@ fun PantallaFuentes(state: UiState) {
                 Text("Atribución y límites", color = Texto, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "• Kraken: API pública sin clave, precios y velas horarias de BTC, ETH, XRP, XLM y HBAR.\n" +
+                    "• Kraken: API pública sin clave, precios, velas y WebSocket " +
+                        "de BTC, ETH, XRP, XLM y HBAR; operaciones y libro para ballenas.\n" +
+                        "• alternative.me: índice de miedo y codicia cripto 0-100, " +
+                        "actualización diaria.\n" +
+                        "• CoinGecko: mercado cripto completo y buscador, por lotes " +
+                        "bajo demanda.\n" +
+                        "• mempool.space, Blockscout, Horizon (Stellar), Hedera " +
+                        "mirror node y XRPL: grandes movimientos on-chain.\n" +
+                        "• SEC EDGAR: formularios 4 de insiders, con retraso.\n" +
                         "• Yahoo Finance: endpoint público de gráficos sin clave; puede limitar peticiones (HTTP 429). " +
                         "Oro, plata y petróleo son futuros COMEX/NYMEX.\n" +
                         "• RSS de medios (Cointelegraph, Decrypt, The Block, CoinDesk, BBC, " +
@@ -1148,8 +1514,13 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
         }
         item {
-            Text("ACTIVOS PRIORITARIOS", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("Se guardan en el teléfono y mandan en Inicio y Radar.", color = TextoSuave, fontSize = 12.sp)
+            Text("ACTIVOS SEGUIDOS · SIN PREFERENCIA", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Seguimiento inicial editable: ningún activo tiene preferencia. " +
+                    "En Mercados → Todo el mercado puedes seguir cualquier " +
+                    "criptomoneda o acción igual que estos.",
+                color = TextoSuave, fontSize = 12.sp
+            )
         }
         items(ACTIVOS) { def ->
             Tarjeta {
@@ -1315,11 +1686,26 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Al abrir un activo, su precio se consulta cada pocos segundos solo " +
-                    "mientras lo miras (sondeo a la fuente, no streaming); en segundo " +
-                    "plano se pausa para no gastar batería ni datos.",
+                "Las 5 cripto iniciales van por WebSocket público de Kraken " +
+                    "(ticker y velas de 1 min); el resto por sondeo cada pocos " +
+                    "segundos solo mientras miras el activo. En segundo plano " +
+                    "se pausa para no gastar batería ni datos.",
                 color = TextoSuave, fontSize = 12.sp
             )
+            Spacer(Modifier.height(10.dp))
+            Tarjeta {
+                Text(
+                    "Ballenas y grandes movimientos",
+                    color = Texto, fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "Umbral actual ${formatoUsdGrande(ajustes.umbralBallenasUsd)} " +
+                        "(editable en Ballenas). Alerta opcional " +
+                        if (ajustes.alertaBallenas) "activada" else "desactivada" +
+                        ", con enfriamiento de 1 hora.",
+                    color = TextoSuave, fontSize = 12.sp
+                )
+            }
             Spacer(Modifier.height(10.dp))
             Text(
                 "El intervalo actúa con la app abierta. Con la app cerrada, la vigilancia de " +
@@ -1328,10 +1714,10 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.4.1-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("Versión 0.4.2-fase4", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Fase 4 de 10: intermercado y grafo con correlaciones " +
-                        "calculadas y relaciones con evidencia. " +
+                    "Fase 4 de 10 (0.4.2): miedo/codicia, velas en tiempo real, " +
+                        "ballenas, declaraciones y todo el mercado sin preferencia. " +
                         "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
                     color = TextoSuave, fontSize = 12.sp
                 )
@@ -1474,6 +1860,8 @@ fun PantallaDetalleActivo(
 ) {
     var rango by remember(def.id) { mutableStateOf("24H") }
     var puntos by remember(def.id) { mutableStateOf<List<PuntoGrafico>>(emptyList()) }
+    var velas by remember(def.id) { mutableStateOf<List<Vela>>(emptyList()) }
+    var verVelas by remember(def.id) { mutableStateOf(true) }
     var cargandoSerie by remember(def.id) { mutableStateOf(true) }
     var errorSerie by remember(def.id) { mutableStateOf<String?>(null) }
     var ultimoSondeoEn by remember(def.id) { mutableStateOf(0L) }
@@ -1499,6 +1887,7 @@ fun PantallaDetalleActivo(
     LaunchedEffect(def.id, rango, reintento) {
         cargandoSerie = true
         errorSerie = null
+        velas = vm.velasDetalle(def, rango)
         val serie = vm.serieDetalle(def, rango)
         if (serie.size >= 2) {
             puntos = serie
@@ -1537,13 +1926,16 @@ fun PantallaDetalleActivo(
                     modifier = Modifier.clickable { volver() }.padding(horizontal = 12.dp, vertical = 12.dp)
                 )
                 Spacer(Modifier.weight(1f))
-                if (sondeo > 0) {
-                    Chip(
-                        if (enPrimerPlano) "● EN VIVO · cada $sondeo s" else "⏸ Pausado",
+                when {
+                    def.fuente == "Kraken" && state.wsConectado ->
+                        Chip("● EN VIVO · WebSocket Kraken", Verde)
+                    sondeo > 0 -> Chip(
+                        if (enPrimerPlano) {
+                            "● EN VIVO · sondeo cada $sondeo s"
+                        } else "⏸ Pausado",
                         if (enPrimerPlano) Verde else Ambar
                     )
-                } else {
-                    Chip("Sondeo apagado", TextoSuave)
+                    else -> Chip("Sondeo apagado", TextoSuave)
                 }
             }
         }
@@ -1649,10 +2041,47 @@ fun PantallaDetalleActivo(
                         ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
                     }
                     else -> {
-                        GraficoGrande(
-                            puntos,
-                            (variacionRango ?: quote?.variacion24h ?: 0.0) >= 0
-                        )
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = verVelas,
+                                onClick = { verVelas = true },
+                                label = { Text("Velas") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Verde,
+                                    selectedLabelColor = Fondo,
+                                    labelColor = TextoSuave
+                                )
+                            )
+                            FilterChip(
+                                selected = !verVelas,
+                                onClick = { verVelas = false },
+                                label = { Text("Línea") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Cian,
+                                    selectedLabelColor = Fondo,
+                                    labelColor = TextoSuave
+                                )
+                            )
+                            Chip("Verde alcista · Roja bajista", TextoSuave)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        // Última vela viva con el precio actual (WS/sondeo).
+                        val velasVivas = if (quote != null && velas.isNotEmpty()) {
+                            actualizarVelaEnCurso(
+                                velas, quote.precio, System.currentTimeMillis()
+                            )
+                        } else velas
+                        if (verVelas && velasVivas.size >= 2) {
+                            GraficoVelas(velasVivas)
+                        } else {
+                            GraficoGrande(
+                                puntos,
+                                (variacionRango ?: quote?.variacion24h ?: 0.0) >= 0
+                            )
+                        }
                         Spacer(Modifier.height(6.dp))
                         Row(Modifier.fillMaxWidth()) {
                             Text(
@@ -1661,7 +2090,8 @@ fun PantallaDetalleActivo(
                             )
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "${puntos.size} puntos · $rango",
+                                if (verVelas) "${velas.size} velas · $rango"
+                                else "${puntos.size} puntos · $rango",
                                 color = TextoSuave, fontSize = 12.sp
                             )
                             Spacer(Modifier.weight(1f))
@@ -1695,10 +2125,50 @@ fun PantallaDetalleActivo(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
+            val seguido = state.ajustes.seguidosExtraDefs().any { it.id == def.id } ||
+                def.id in state.ajustes.activosActivos
+            Button(
+                onClick = {
+                    if (def.id in state.ajustes.activosActivos &&
+                        state.ajustes.seguidosExtraDefs().none { it.id == def.id }
+                    ) {
+                        vm.guardarAjustes(
+                            state.ajustes.copy(
+                                activosActivos =
+                                    state.ajustes.activosActivos - def.id
+                            )
+                        )
+                    } else if (!seguido) {
+                        vm.alternarSeguido(def)
+                    } else {
+                        vm.alternarSeguido(def)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Tarjeta2,
+                    contentColor = if (seguido) Ambar else Cian
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(
+                    if (seguido) "★ Siguiendo · tocar para dejar de seguir"
+                    else "☆ Seguir este activo",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(Modifier.height(6.dp))
             Text(
-                "El precio se consulta por sondeo cada $sondeo s solo mientras " +
-                    "miras este activo (ajustable en Ajustes); no es streaming " +
-                    "tick a tick y se pausa en segundo plano.",
+                if (def.fuente == "Kraken") {
+                    "Precio y vela en vivo por WebSocket público de Kraken " +
+                        "con la app visible; si se desconecta, sondeo cada " +
+                        "$sondeo s. En segundo plano se pausa."
+                } else {
+                    "El precio se consulta por sondeo cada $sondeo s solo " +
+                        "mientras miras este activo (ajustable en Ajustes); " +
+                        "no es streaming tick a tick y se pausa en segundo plano."
+                },
                 color = TextoSuave, fontSize = 12.sp
             )
         }

@@ -41,16 +41,47 @@ import java.util.zip.GZIPInputStream
 @Entity(tableName = "quotes")
 data class QuoteEntity(
     @PrimaryKey val assetId: String, val precio: Double, val variacion24h: Double,
-    val serie: String, val fuente: String, val actualizadoEn: Long
+    val serie: String, val fuente: String, val actualizadoEn: Long,
+    /** Mini-velas serializadas hora:apertura:maximo:minimo:cierre (0.4.2). */
+    val velas: String = ""
 ) {
     fun aQuote() = Quote(
         assetId, precio, variacion24h,
-        serie.split(",").mapNotNull { it.toDoubleOrNull() }, fuente, actualizadoEn
+        serie.split(",").mapNotNull { it.toDoubleOrNull() }, fuente, actualizadoEn,
+        velas = velas.split(",").mapNotNull { trozo ->
+            val p = trozo.split(":")
+            if (p.size != 5) null else {
+                val t = p[0].toLongOrNull()
+                val a = p[1].toDoubleOrNull(); val mx = p[2].toDoubleOrNull()
+                val mn = p[3].toDoubleOrNull(); val c = p[4].toDoubleOrNull()
+                if (t == null || a == null || mx == null || mn == null || c == null) {
+                    null
+                } else Vela(t, a, mx, mn, c)
+            }
+        }
     )
     companion object {
         fun de(q: Quote) = QuoteEntity(
             q.assetId, q.precio, q.variacion24h,
-            q.serie.joinToString(","), q.fuente, q.actualizadoEn
+            q.serie.joinToString(","), q.fuente, q.actualizadoEn,
+            q.velas.takeLast(48).joinToString(",") {
+                "${it.tiempoEn}:${it.apertura}:${it.maximo}:${it.minimo}:${it.cierre}"
+            }
+        )
+    }
+}
+
+@Entity(tableName = "miedo_codicia")
+data class MiedoCodiciaEntity(
+    @PrimaryKey val id: Int = 1, val valor: Int, val valorAyer: Int?,
+    val datoEn: Long, val obtenidoEn: Long
+) {
+    fun aMiedoCodicia() = MiedoCodicia(
+        valor, clasificacionMiedoCodicia(valor), valorAyer, datoEn, obtenidoEn
+    )
+    companion object {
+        fun de(m: MiedoCodicia) = MiedoCodiciaEntity(
+            1, m.valor, m.valorAyer, m.datoEn, m.obtenidoEn
         )
     }
 }
@@ -258,15 +289,22 @@ interface CryptoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarSeries(s: List<SerieEntity>)
+
+    // ----- 0.4.2: miedo y codicia guardado para pintar al instante -----
+    @Query("SELECT * FROM miedo_codicia WHERE id = 1")
+    suspend fun miedoCodicia(): MiedoCodiciaEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarMiedoCodicia(m: MiedoCodiciaEntity)
 }
 
 @Database(
     entities = [
         QuoteEntity::class, NewsEntity::class, ReglaEntity::class,
         AlertaEntity::class, SeguimientoEntity::class, EvaluacionEntity::class,
-        ReglaNoticiaEntity::class, SerieEntity::class
+        ReglaNoticiaEntity::class, SerieEntity::class, MiedoCodiciaEntity::class
     ],
-    version = 4, exportSchema = false
+    version = 5, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -332,10 +370,26 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `quotes` ADD COLUMN `velas` TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `miedo_codicia` (" +
+                        "`id` INTEGER NOT NULL, `valor` INTEGER NOT NULL, " +
+                        "`valorAyer` INTEGER, `datoEn` INTEGER NOT NULL, " +
+                        "`obtenidoEn` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
-            ).addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build().also { instancia = it }
+            ).addMigrations(
+                MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5
+            ).build().also { instancia = it }
         }
     }
 }
@@ -358,8 +412,27 @@ data class Ajustes(
     val rupturaUltimaEn: Long = 0L,
     val rupturaUltimoPar: String = "",
     /** Sondeo del precio en el detalle abierto, segundos (0 = apagado). */
-    val sondeoSegundos: Int = 5
-)
+    val sondeoSegundos: Int = 5,
+    /** Umbral editable de grandes movimientos, en USD (0.4.2). */
+    val umbralBallenasUsd: Double = 250_000.0,
+    /** Umbrales en monedas por activo: "btc:10,eth:100" (0.4.2). */
+    val umbralMonedas: String = "",
+    /** Alerta opcional de ballenas, desactivada por defecto (0.4.2). */
+    val alertaBallenas: Boolean = false,
+    val alertaBallenasUltimaEn: Long = 0L,
+    /** Activos seguidos del mercado completo, codificados (0.4.2). */
+    val seguidosExtra: Set<String> = emptySet()
+) {
+    fun seguidosExtraDefs(): List<AssetDef> =
+        seguidosExtra.mapNotNull { decodificarSeguido(it) }
+    fun umbralMonedasDe(assetId: String): Double =
+        umbralMonedas.split(",").firstNotNullOfOrNull { trozo ->
+            val partes = trozo.split(":")
+            if (partes.size == 2 && partes[0] == assetId) {
+                partes[1].toDoubleOrNull()
+            } else null
+        } ?: 0.0
+}
 
 class AjustesRepo(private val context: Context) {
     private val claveActivos = stringSetPreferencesKey("activos_activos")
@@ -374,6 +447,11 @@ class AjustesRepo(private val context: Context) {
     private val claveRupturaUltima = longPreferencesKey("ruptura_ultima_en")
     private val claveRupturaPar = stringPreferencesKey("ruptura_ultimo_par")
     private val claveSondeo = intPreferencesKey("sondeo_segundos")
+    private val claveUmbralBallenas = doublePreferencesKey("umbral_ballenas_usd")
+    private val claveUmbralMonedas = stringPreferencesKey("umbral_monedas")
+    private val claveAlertaBallenas = booleanPreferencesKey("alerta_ballenas")
+    private val claveAlertaBallenasUltima = longPreferencesKey("alerta_ballenas_ultima")
+    private val claveSeguidos = stringSetPreferencesKey("seguidos_extra")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -388,7 +466,12 @@ class AjustesRepo(private val context: Context) {
             rupturaUmbral = p[claveRupturaUmbral] ?: 0.35,
             rupturaUltimaEn = p[claveRupturaUltima] ?: 0L,
             rupturaUltimoPar = p[claveRupturaPar] ?: "",
-            sondeoSegundos = p[claveSondeo] ?: 5
+            sondeoSegundos = p[claveSondeo] ?: 5,
+            umbralBallenasUsd = p[claveUmbralBallenas] ?: 250_000.0,
+            umbralMonedas = p[claveUmbralMonedas] ?: "",
+            alertaBallenas = p[claveAlertaBallenas] ?: false,
+            alertaBallenasUltimaEn = p[claveAlertaBallenasUltima] ?: 0L,
+            seguidosExtra = p[claveSeguidos] ?: emptySet()
         )
     }
 
@@ -406,13 +489,22 @@ class AjustesRepo(private val context: Context) {
             p[claveRupturaUltima] = a.rupturaUltimaEn
             p[claveRupturaPar] = a.rupturaUltimoPar
             p[claveSondeo] = a.sondeoSegundos
+            p[claveUmbralBallenas] = a.umbralBallenasUsd
+            p[claveUmbralMonedas] = a.umbralMonedas
+            p[claveAlertaBallenas] = a.alertaBallenas
+            p[claveAlertaBallenasUltima] = a.alertaBallenasUltimaEn
+            p[claveSeguidos] = a.seguidosExtra
         }
     }
 
     suspend fun leer(): Ajustes = flujo.first()
 }
 
-data class ResultadoRed(val quotes: List<Quote>, val news: List<NewsItem>, val estados: List<ProviderStatus>)
+data class ResultadoRed(
+    val quotes: List<Quote>, val news: List<NewsItem>,
+    val estados: List<ProviderStatus>,
+    val miedoCodicia: MiedoCodicia? = null
+)
 
 object Red {
     // Corrección 0.4.1: antes todo era secuencial (30 peticiones de
@@ -420,12 +512,40 @@ object Red {
     // pintaba hasta terminar la última). Ahora cada fuente va en
     // paralelo con timeout corto y avisa en cuanto responde para que
     // la interfaz pinte por partes sobre la caché.
+    internal fun getPublico(url: String): Pair<String, Long> = get(url)
+
+    internal fun postPublico(url: String, cuerpoJson: String): Pair<String, Long> {
+        val inicio = System.currentTimeMillis()
+        val con = URL(url).openConnection() as HttpURLConnection
+        con.connectTimeout = 6000
+        con.readTimeout = 12000
+        con.requestMethod = "POST"
+        con.doOutput = true
+        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.4 (Android; github.com/Dujani/CryptoAlertAI)")
+        con.setRequestProperty("Content-Type", "application/json")
+        con.setRequestProperty("Accept-Encoding", "gzip")
+        try {
+            con.outputStream.use { it.write(cuerpoJson.toByteArray(Charsets.UTF_8)) }
+            val codigo = con.responseCode
+            val crudo = if (codigo in 200..299) con.inputStream else con.errorStream
+            val flujo = if (con.contentEncoding?.contains("gzip", true) == true) {
+                GZIPInputStream(crudo)
+            } else crudo
+            val texto = BufferedReader(InputStreamReader(flujo, Charsets.UTF_8))
+                .use { it.readText() }
+            if (codigo !in 200..299) throw IllegalStateException("HTTP $codigo")
+            return texto to (System.currentTimeMillis() - inicio)
+        } finally {
+            con.disconnect()
+        }
+    }
+
     private fun get(url: String): Pair<String, Long> {
         val inicio = System.currentTimeMillis()
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 6000
         con.readTimeout = 8000
-        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.4 (Android)")
+        con.setRequestProperty("User-Agent", "CryptoAlertAI/0.4 (Android; github.com/Dujani/CryptoAlertAI)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         con.setRequestProperty("Accept-Encoding", "gzip")
         try {
@@ -439,6 +559,15 @@ object Red {
             return texto to (System.currentTimeMillis() - inicio)
         } finally {
             con.disconnect()
+        }
+    }
+
+    /** Yahoo: query1 y, si falla (429 visto en vivo), query2. */
+    internal fun getYahoo(ruta: String): Pair<String, Long> {
+        return try {
+            get("https://query1.finance.yahoo.com$ruta")
+        } catch (e: Exception) {
+            get("https://query2.finance.yahoo.com$ruta")
         }
     }
 
@@ -490,13 +619,25 @@ object Red {
         "xlm" to "XLMUSD", "hbar" to "HBARUSD"
     )
 
-    private suspend fun krakenQuotes(ahora: Long): Pair<List<Quote>, ProviderStatus> =
+    private suspend fun krakenQuotes(
+        ahora: Long,
+        alRecibir: ((List<Quote>, ProviderStatus) -> Unit)? = null
+    ): Pair<List<Quote>, ProviderStatus> =
         coroutineScope {
             try {
                 val (json, ms) = get(
                     "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD,XLMUSD,HBARUSD"
                 )
                 val base = parseKrakenTicker(json, ahora)
+                // 0.4.2: pintar precios YA con el ticker; las velas OHLC
+                // llegan después y enriquecen sin bloquear la pantalla.
+                alRecibir?.invoke(
+                    base,
+                    ProviderStatus(
+                        "Kraken", true, ms, "Precios de 5 criptomonedas",
+                        ahora, "${base.size}/5 activos"
+                    )
+                )
                 val conSerie = base.map { q ->
                     async {
                         val par = paresKraken[q.assetId] ?: return@async q
@@ -505,10 +646,20 @@ object Red {
                                 get("https://api.kraken.com/0/public/OHLC?pair=$par&interval=60")
                             } ?: return@async q
                             val serie = parseKrakenOhlc(ohlc)
-                            q.copy(
+                            val enriquecida = q.copy(
                                 serie = serie.cierres, variacion1h = serie.variacion1h,
-                                volumenRatio = serie.volumenRatio
+                                volumenRatio = serie.volumenRatio,
+                                velas = parseKrakenVelas(ohlc).takeLast(24)
                             )
+                            alRecibir?.invoke(
+                                listOf(enriquecida),
+                                ProviderStatus(
+                                    "Kraken", true, ms,
+                                    "Precios y velas de 5 criptomonedas",
+                                    ahora, "5/5 activos"
+                                )
+                            )
+                            enriquecida
                         } catch (_: Exception) { q }
                     }
                 }.awaitAll()
@@ -523,17 +674,31 @@ object Red {
             }
         }
 
-    private suspend fun yahooQuotes(ahora: Long): Pair<List<Quote>, ProviderStatus> =
+    private suspend fun yahooQuotes(
+        ahora: Long,
+        alRecibir: ((List<Quote>, ProviderStatus) -> Unit)? = null
+    ): Pair<List<Quote>, ProviderStatus> =
         coroutineScope {
             val defs = ACTIVOS.filter { it.fuente == "Yahoo Finance" }
             val resultados = defs.map { def ->
                 async {
                     try {
                         val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                        val (json, ms) = get(
-                            "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                        val (json, ms) = getYahoo(
+                            "/v8/finance/chart/$simbolo?range=5d&interval=60m"
                         )
-                        parseYahooChart(json, def, ahora) to ms
+                        val quote = parseYahooChart(json, def, ahora)
+                        // 0.4.2: cada activo pinta en cuanto responde,
+                        // sin esperar a los otros seis.
+                        alRecibir?.invoke(
+                            listOf(quote),
+                            ProviderStatus(
+                                "Yahoo Finance", true, ms,
+                                "Metales, petróleo, índices y divisas (futuros e índices)",
+                                ahora, "1/${defs.size} activos"
+                            )
+                        )
+                        quote to ms
                     } catch (_: Exception) { null }
                 }
             }.awaitAll()
@@ -554,19 +719,51 @@ object Red {
      * [alRecibirNoticias] con cada feed RSS que llega, para pintar sin
      * esperar a la fuente más lenta. Devuelve el total al terminar.
      */
+    /** Miedo y codicia de alternative.me (verificado en vivo 2026-12-17). */
+    suspend fun miedoCodicia(): Pair<MiedoCodicia?, ProviderStatus> =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            try {
+                val (json, ms) = get("https://api.alternative.me/fng/?limit=2")
+                val indice = parseMiedoCodicia(json, ahora)
+                indice to ProviderStatus(
+                    "alternative.me", true, ms,
+                    "Índice de miedo y codicia cripto, actualización diaria",
+                    ahora, "${indice.valor}/100"
+                )
+            } catch (e: Exception) {
+                null to ProviderStatus(
+                    "alternative.me", false, 0,
+                    "Error: ${e.message}", ahora, "sin dato"
+                )
+            }
+        }
+
     suspend fun actualizar(
         incluirNoticias: Boolean = true,
+        seguidos: List<AssetDef> = emptyList(),
         alRecibirPrecios: ((List<Quote>, ProviderStatus) -> Unit)? = null,
-        alRecibirNoticias: ((List<NewsItem>, ProviderStatus) -> Unit)? = null
+        alRecibirNoticias: ((List<NewsItem>, ProviderStatus) -> Unit)? = null,
+        alRecibirMiedoCodicia: ((MiedoCodicia?, ProviderStatus) -> Unit)? = null
     ): ResultadoRed = withContext(Dispatchers.IO) {
         val ahora = System.currentTimeMillis()
         coroutineScope {
-            val kraken = async {
-                krakenQuotes(ahora).also { alRecibirPrecios?.invoke(it.first, it.second) }
+            // 0.4.2: precios y miedo/codicia primero; los 17 RSS ya no
+            // compiten por la red ni retrasan Inicio/Mercados.
+            val kraken = async { krakenQuotes(ahora, alRecibirPrecios) }
+            val yahoo = async { yahooQuotes(ahora, alRecibirPrecios) }
+            val miedo = async {
+                miedoCodicia().also {
+                    alRecibirMiedoCodicia?.invoke(it.first, it.second)
+                }
             }
-            val yahoo = async {
-                yahooQuotes(ahora).also { alRecibirPrecios?.invoke(it.first, it.second) }
+            val seguidosAsync = async {
+                quotesSeguidos(seguidos, ahora, alRecibirPrecios)
             }
+            val (qKraken, eKraken) = kraken.await()
+            val (qYahoo, eYahoo) = yahoo.await()
+            val (indice, eMiedo) = miedo.await()
+            val (qSeguidos, eSeguidos) = seguidosAsync.await()
             val semaforo = Semaphore(8)
             val rss = (if (incluirNoticias) feeds else emptyList()).map { feed ->
                 async {
@@ -592,16 +789,16 @@ object Red {
                     }
                 }
             }
-            val (qKraken, eKraken) = kraken.await()
-            val (qYahoo, eYahoo) = yahoo.await()
             val rssResultados = rss.awaitAll()
             ResultadoRed(
-                qKraken + qYahoo,
+                qKraken + qYahoo + qSeguidos,
                 deduplicar(
                     rssResultados.flatMap { it.first }
                         .sortedByDescending { it.publicadoEn }
                 ).take(300),
-                listOf(eKraken, eYahoo) + rssResultados.map { it.second }
+                listOf(eKraken, eYahoo, eMiedo) + eSeguidos +
+                    rssResultados.map { it.second },
+                miedoCodicia = indice
             )
         }
     }
@@ -610,14 +807,20 @@ object Red {
     suspend fun precioRapido(def: AssetDef): Quote? = withContext(Dispatchers.IO) {
         val ahora = System.currentTimeMillis()
         try {
-            if (def.fuente == "Kraken") {
+            if (def.fuente == "CoinGecko") {
+                val (json, _) = get(
+                    "https://api.coingecko.com/api/v3/simple/price?ids=${def.claveFuente}" +
+                        "&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true"
+                )
+                parseCoinGeckoPrecios(json, listOf(def), ahora).firstOrNull()
+            } else if (def.fuente == "Kraken") {
                 val par = paresKraken[def.id] ?: return@withContext null
                 val (json, _) = get("https://api.kraken.com/0/public/Ticker?pair=$par")
                 parseKrakenTicker(json, ahora).firstOrNull { it.assetId == def.id }
             } else {
                 val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                val (json, _) = get(
-                    "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=1d&interval=1m"
+                val (json, _) = getYahoo(
+                    "/v8/finance/chart/$simbolo?range=1d&interval=1m"
                 )
                 parseYahooChart(json, def, ahora)
             }
@@ -640,7 +843,17 @@ object Red {
                 else -> 365 * 86_400_000L
             }
             val puntos = try {
-                if (def.fuente == "Kraken") {
+                if (def.fuente == "CoinGecko") {
+                    val dias = when (rango) {
+                        "1H", "24H" -> 1; "7D" -> 7; "30D" -> 30
+                        "6M" -> 180; else -> 365
+                    }
+                    val (json, _) = get(
+                        "https://api.coingecko.com/api/v3/coins/${def.claveFuente}" +
+                            "/market_chart?vs_currency=usd&days=$dias"
+                    )
+                    parseCoinGeckoChart(json)
+                } else if (def.fuente == "Kraken") {
                     val par = paresKraken[def.id] ?: return@withContext emptyList()
                     val intervalo = when (rango) {
                         "1H" -> 1; "24H" -> 15; "7D" -> 60
@@ -660,14 +873,67 @@ object Red {
                         "6M" -> "6mo" to "1d"
                         else -> "1y" to "1d"
                     }
-                    val (json, _) = get(
-                        "https://query1.finance.yahoo.com/v8/finance/chart/$simbolo?range=$r&interval=$i"
+                    val (json, _) = getYahoo(
+                        "/v8/finance/chart/$simbolo?range=$r&interval=$i"
                     )
                     parseYahooPuntos(json)
                 }
             } catch (_: Exception) { emptyList() }
             val desde = System.currentTimeMillis() - ventanaMs
             reducirPuntos(puntos.filter { it.tiempoEn >= desde })
+        }
+
+
+    /** Velas OHLC reales del detalle por rango (0.4.2). */
+    suspend fun velasDetalle(def: AssetDef, rango: String): List<Vela> =
+        withContext(Dispatchers.IO) {
+            val ventanaMs = when (rango) {
+                "1H" -> 3_600_000L
+                "24H" -> 86_400_000L
+                "7D" -> 7 * 86_400_000L
+                "30D" -> 30 * 86_400_000L
+                "6M" -> 182 * 86_400_000L
+                else -> 365 * 86_400_000L
+            }
+            val velas = try {
+                if (def.fuente == "CoinGecko") {
+                    val dias = when (rango) {
+                        "1H", "24H" -> 1; "7D" -> 7; "30D" -> 30
+                        "6M" -> 180; else -> 365
+                    }
+                    val (json, _) = get(
+                        "https://api.coingecko.com/api/v3/coins/${def.claveFuente}" +
+                            "/market_chart?vs_currency=usd&days=$dias"
+                    )
+                    velasDesdePrecios(parseCoinGeckoChart(json), 110)
+                } else if (def.fuente == "Kraken") {
+                    val par = paresKraken[def.id] ?: return@withContext emptyList()
+                    val intervalo = when (rango) {
+                        "1H" -> 1; "24H" -> 15; "7D" -> 60
+                        "30D" -> 240; else -> 1440
+                    }
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/OHLC?pair=$par&interval=$intervalo"
+                    )
+                    parseKrakenVelas(json)
+                } else {
+                    val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                    val (r, i) = when (rango) {
+                        "1H" -> "1d" to "1m"
+                        "24H" -> "1d" to "5m"
+                        "7D" -> "1mo" to "60m"
+                        "30D" -> "3mo" to "1d"
+                        "6M" -> "6mo" to "1d"
+                        else -> "1y" to "1d"
+                    }
+                    val (json, _) = getYahoo(
+                        "/v8/finance/chart/$simbolo?range=$r&interval=$i"
+                    )
+                    parseYahooVelas(json)
+                }
+            } catch (_: Exception) { emptyList() }
+            val desde = System.currentTimeMillis() - ventanaMs
+            agregarVelas(velas.filter { it.tiempoEn >= desde }, 110)
         }
 
     /**
@@ -695,9 +961,8 @@ object Red {
                     async {
                         try {
                             val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                            val (json, _) = get(
-                                "https://query1.finance.yahoo.com/v8/finance/chart/" +
-                                    "$simbolo?range=6mo&interval=1d"
+                            val (json, _) = getYahoo(
+                                "/v8/finance/chart/$simbolo?range=6mo&interval=1d"
                             )
                             val puntos = parseYahooHistorico(json)
                             if (puntos.isEmpty()) null
@@ -726,4 +991,265 @@ object Red {
                 (seriesKraken + seriesYahoo) to estados
             }
         }
+
+    /** Cotizaciones de activos seguidos del mercado completo, por lotes. */
+    suspend fun quotesSeguidos(
+        seguidos: List<AssetDef>, ahora: Long,
+        alRecibir: ((List<Quote>, ProviderStatus) -> Unit)? = null
+    ): Pair<List<Quote>, List<ProviderStatus>> = withContext(Dispatchers.IO) {
+        if (seguidos.isEmpty()) return@withContext emptyList<Quote>() to emptyList()
+        coroutineScope {
+            val cripto = seguidos.filter { it.fuente == "CoinGecko" }
+            val tradicional = seguidos.filter { it.fuente == "Yahoo Finance" }
+            val estados = ArrayList<ProviderStatus>()
+            val quotes = ArrayList<Quote>()
+            val loteCripto = async {
+                if (cripto.isEmpty()) return@async emptyList<Quote>()
+                try {
+                    // CoinGecko admite muchos ids por petición: un lote.
+                    val ids = cripto.joinToString(",") { it.claveFuente }
+                    val (json, ms) = get(
+                        "https://api.coingecko.com/api/v3/simple/price?ids=$ids" +
+                            "&vs_currencies=usd&include_24hr_change=true" +
+                            "&include_last_updated_at=true"
+                    )
+                    val qs = parseCoinGeckoPrecios(json, cripto, ahora)
+                    val estado = ProviderStatus(
+                        "CoinGecko", qs.isNotEmpty(), ms,
+                        "Criptomonedas seguidas del mercado completo",
+                        ahora, "${qs.size}/${cripto.size} activos"
+                    )
+                    alRecibir?.invoke(qs, estado)
+                    synchronized(estados) { estados += estado }
+                    qs
+                } catch (e: Exception) {
+                    synchronized(estados) {
+                        estados += ProviderStatus(
+                            "CoinGecko", false, 0, "Error: ${e.message}",
+                            ahora, "0/${cripto.size} activos"
+                        )
+                    }
+                    emptyList()
+                }
+            }
+            val loteTradicional = tradicional.map { def ->
+                async {
+                    try {
+                        val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                        val (json, ms) = getYahoo(
+                            "/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                        )
+                        val q = parseYahooChart(json, def, ahora)
+                        alRecibir?.invoke(
+                            listOf(q),
+                            ProviderStatus(
+                                "Yahoo Finance", true, ms,
+                                "Activos tradicionales seguidos", ahora,
+                                "1/${tradicional.size} activos"
+                            )
+                        )
+                        q
+                    } catch (_: Exception) { null }
+                }
+            }
+            quotes += loteCripto.await()
+            quotes += loteTradicional.awaitAll().filterNotNull()
+            quotes.toList() to estados.toList()
+        }
+    }
+
+    // ---------- Mercado completo (bajo demanda, por lotes) ----------
+
+    suspend fun mercadoCripto(pagina: Int): Pair<List<ItemCatalogo>, ProviderStatus> =
+        withContext(Dispatchers.IO) {
+            val ahora = System.currentTimeMillis()
+            try {
+                val (json, ms) = get(
+                    "https://api.coingecko.com/api/v3/coins/markets" +
+                        "?vs_currency=usd&order=market_cap_desc&per_page=100" +
+                        "&page=$pagina&sparkline=true&price_change_percentage=24h"
+                )
+                val items = parseCoinGeckoMarkets(json)
+                items to ProviderStatus(
+                    "CoinGecko", items.isNotEmpty(), ms,
+                    "Mercado cripto completo por capitalización, página $pagina",
+                    ahora, "${items.size} criptomonedas"
+                )
+            } catch (e: Exception) {
+                emptyList<ItemCatalogo>() to ProviderStatus(
+                    "CoinGecko", false, 0, "Error: ${e.message}", ahora, "sin datos"
+                )
+            }
+        }
+
+    suspend fun buscarCripto(texto: String): List<ItemCatalogo> =
+        withContext(Dispatchers.IO) {
+            try {
+                val q = URLEncoder.encode(texto, "UTF-8")
+                val (json, _) = get(
+                    "https://api.coingecko.com/api/v3/search?query=$q"
+                )
+                parseCoinGeckoSearch(json)
+            } catch (_: Exception) { emptyList() }
+        }
+
+    suspend fun mercadoTradicional(
+        lista: String
+    ): Pair<List<ItemCatalogo>, ProviderStatus> = withContext(Dispatchers.IO) {
+        val ahora = System.currentTimeMillis()
+        try {
+            val (json, ms) = getYahoo(
+                "/v1/finance/screener/predefined/saved?scrIds=$lista&count=100"
+            )
+            val items = parseYahooScreener(json)
+            items to ProviderStatus(
+                "Yahoo Finance", items.isNotEmpty(), ms,
+                "Mercado tradicional: $lista", ahora, "${items.size} activos"
+            )
+        } catch (e: Exception) {
+            emptyList<ItemCatalogo>() to ProviderStatus(
+                "Yahoo Finance", false, 0, "Error: ${e.message}", ahora, "sin datos"
+            )
+        }
+    }
+
+    suspend fun buscarTradicional(texto: String): List<ItemCatalogo> =
+        withContext(Dispatchers.IO) {
+            try {
+                val q = URLEncoder.encode(texto, "UTF-8")
+                val (json, _) = getYahoo(
+                    "/v1/finance/search?q=$q&quotesCount=25&newsCount=0"
+                )
+                parseYahooSearch(json)
+            } catch (_: Exception) { emptyList() }
+        }
+
+    // ---------- Grandes movimientos / ballenas (bajo demanda) ----------
+
+    data class ResultadoBallenas(
+        val movimientos: List<MovimientoGrande>,
+        val desequilibrios: Map<String, DesequilibrioLibro>,
+        val filings: List<FilingInsider>,
+        val estados: List<ProviderStatus>
+    )
+
+    /**
+     * Fuentes públicas verificadas en vivo el 2026-12-17. Solo se llama
+     * al abrir Ballenas: XRPL (~1 MB) y Blockscout no cargan al arranque.
+     */
+    suspend fun ballenas(
+        precios: Map<String, Double>, umbralUsd: Double
+    ): ResultadoBallenas = withContext(Dispatchers.IO) {
+        val ahora = System.currentTimeMillis()
+        coroutineScope {
+            val estados = java.util.Collections.synchronizedList(
+                ArrayList<ProviderStatus>()
+            )
+            suspend fun <T> fuente(
+                nombre: String, cobertura: String, bloque: () -> T
+            ): T? {
+                val inicio = System.currentTimeMillis()
+                return try {
+                    val r = bloque()
+                    estados += ProviderStatus(
+                        nombre, true, System.currentTimeMillis() - inicio,
+                        cobertura, ahora, "ok"
+                    )
+                    r
+                } catch (e: Exception) {
+                    estados += ProviderStatus(
+                        nombre, false, 0, "Error: ${e.message}", ahora, "sin datos"
+                    )
+                    null
+                }
+            }
+            val pares = mapOf(
+                "btc" to ("BTC" to "XBTUSD"), "eth" to ("ETH" to "ETHUSD"),
+                "xrp" to ("XRP" to "XRPUSD"), "xlm" to ("XLM" to "XLMUSD"),
+                "hbar" to ("HBAR" to "HBARUSD")
+            )
+            val trades = pares.map { (id, par) ->
+                async {
+                    fuente("Kraken operaciones", "Compras/ventas grandes ${par.first}") {
+                        val (json, _) = get(
+                            "https://api.kraken.com/0/public/Trades?pair=${par.second}"
+                        )
+                        parseKrakenTrades(json, id, par.first, umbralUsd)
+                    } ?: emptyList()
+                }
+            }
+            val libros = pares.map { (id, par) ->
+                async {
+                    val d = fuente("Kraken libro", "Desequilibrio ${par.first}") {
+                        val (json, _) = get(
+                            "https://api.kraken.com/0/public/Depth?pair=${par.second}&count=100"
+                        )
+                        parseKrakenDepth(json)
+                    }
+                    if (d == null) null else id to d
+                }
+            }
+            val btc = async {
+                fuente("mempool.space", "Transferencias BTC grandes sin confirmar") {
+                    val (json, _) = get("https://mempool.space/api/mempool/recent")
+                    parseMempoolRecientes(json, precios["btc"], umbralUsd)
+                } ?: emptyList()
+            }
+            val eth = async {
+                fuente("Blockscout", "Transferencias ETH grandes") {
+                    val (json, _) = get(
+                        "https://eth.blockscout.com/api/v2/transactions?filter=validated"
+                    )
+                    parseBlockscout(json, precios["eth"], umbralUsd)
+                } ?: emptyList()
+            }
+            val xlm = async {
+                fuente("Horizon", "Pagos XLM grandes") {
+                    val (json, _) = get(
+                        "https://horizon.stellar.org/payments?limit=200&order=desc"
+                    )
+                    parseHorizon(json, precios["xlm"], umbralUsd)
+                } ?: emptyList()
+            }
+            val hbar = async {
+                fuente("Hedera mirror", "Transferencias HBAR grandes") {
+                    val (json, _) = get(
+                        "https://mainnet-public.mirrornode.hedera.com" +
+                            "/api/v1/transactions?limit=100&order=desc" +
+                            "&transactiontype=CRYPTOTRANSFER"
+                    )
+                    parseHedera(json, precios["hbar"], umbralUsd)
+                } ?: emptyList()
+            }
+            val xrp = async {
+                fuente("XRPL", "Pagos XRP grandes del último ledger") {
+                    val (json, _) = postPublico(
+                        "https://xrplcluster.com",
+                        """{"method":"ledger","params":[{"ledger_index":"validated","transactions":true,"expand":true}]}"""
+                    )
+                    parseXrplLedger(json, precios["xrp"], umbralUsd, ahora)
+                } ?: emptyList()
+            }
+            val sec = async {
+                fuente("SEC EDGAR", "Formularios 4 de insiders, con retraso") {
+                    val (json, _) = get(
+                        "https://www.sec.gov/cgi-bin/browse-edgar" +
+                            "?action=getcurrent&type=4&output=atom"
+                    )
+                    parseSecForm4(json)
+                } ?: emptyList()
+            }
+            val movimientos = (
+                trades.awaitAll().flatten() + btc.await() + eth.await() +
+                    xlm.await() + hbar.await() + xrp.await()
+                ).distinctBy { it.id }
+                .sortedByDescending { it.horaEn }
+            ResultadoBallenas(
+                movimientos = movimientos,
+                desequilibrios = libros.awaitAll().filterNotNull().toMap(),
+                filings = sec.await(),
+                estados = estados.toList()
+            )
+        }
+    }
 }

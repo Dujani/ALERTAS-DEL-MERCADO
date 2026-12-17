@@ -91,3 +91,36 @@ velas diarias por par) y Yahoo Finance chart
 se descartan, no se rellenan). Sin clave, uso personal con atribución;
 Yahoo puede limitar peticiones y dar el último cierre de mercado
 cerrado, y la app lo muestra con su hora.
+
+## Añadidas en la 0.4.2 (verificadas en vivo el 2026-12-17 ~19:33–19:45 UTC)
+
+| Fuente | Uso | Endpoint | Respuesta en la verificación |
+|---|---|---|---|
+| alternative.me | Índice de miedo y codicia cripto 0–100, diario, con valor de ayer | `api.alternative.me/fng/?limit=2` | HTTP 200 en ~0,95 s; valor 8 «Extreme Fear», día anterior 6 |
+| Kraken WebSocket v2 | Tickers y velas de 1 min en tiempo real (BTC/ETH/XRP/XLM/HBAR) | `wss://ws.kraken.com/v2` canales `ticker` y `ohlc` interval 1 | 101 Switching Protocols; snapshot y actualizaciones en <1 s |
+| CoinGecko | Mercado cripto completo por capitalización (páginas de 100), buscador y precios por lotes | `api.coingecko.com/api/v3/coins/markets`, `/search`, `/simple/price`, `/coins/<id>/market_chart` | HTTP 200; BTC/ETH/USDT… con precio, capitalización, volumen y sparkline |
+| Yahoo Finance buscador/screener | Todo el mercado tradicional: buscar cualquier símbolo y listas (más activas, subidas, bajadas) | `query2.finance.yahoo.com/v1/finance/search`, `/v1/finance/screener/predefined/saved` | HTTP 200; NVDA localizada y en «most_actives» con precio y volumen |
+| Kraken Trades/Depth | Compras/ventas grandes ejecutadas y desequilibrio del libro | `api.kraken.com/0/public/Trades`, `/Depth?count=100` | HTTP 200 con precio, volumen, lado y niveles |
+| mempool.space | Transferencias BTC grandes sin confirmar | `mempool.space/api/mempool/recent` | HTTP 200 con txid y valor en satoshis |
+| Blockscout | Transferencias ETH grandes confirmadas | `eth.blockscout.com/api/v2/transactions?filter=validated` | HTTP 200 (~120 KB), valor en wei, origen/destino |
+| Horizon (Stellar) | Pagos XLM nativos grandes | `horizon.stellar.org/payments?limit=200&order=desc` | HTTP 200; se filtran pagos nativos |
+| Hedera mirror node | Transferencias HBAR grandes | `mainnet-public.mirrornode.hedera.com/api/v1/transactions` | HTTP 200 con transfers en tinybars |
+| XRPL | Pagos XRP grandes del último ledger validado | `xrplcluster.com` JSON-RPC `ledger` validated expand | HTTP 200 (~1 MB por ledger; solo bajo demanda al abrir Ballenas) |
+| SEC EDGAR | Formularios 4 de insiders (con retraso declarado) | `sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=4&output=atom` | HTTP 200 Atom; exige User-Agent identificable |
+
+Límites honestos:
+
+- **Todo el mercado sin preferencia**: son miles de activos; el catálogo se
+  carga por lotes y bajo demanda (páginas de 100 en CoinGecko, listas de
+  Yahoo), no todos tick a tick en tiempo real gratis. Lo seguido por el
+  usuario se actualiza con prioridad de sondeo; eso no es preferencia
+  editorial. NVDA es un activo más del universo.
+- **Ballenas**: solo se etiqueta «hacia/desde exchange» si la dirección está
+  en una lista conocida con fuente verificable. En 0.4.2 esa lista está
+  vacía a propósito (sin fuente fiable comprobada), así que todo destino
+  desconocido se muestra «destino no identificado» y nunca se afirma
+  billetera fría/caliente. Sin flujo institucional tradicional en tiempo
+  real gratuito: volumen inusual de Yahoo y Form 4 de la SEC con retraso.
+- **Yahoo** puede devolver 429 en query1; la app reintenta en query2.
+- **alternative.me** se actualiza a diario; si falla se muestra el último
+  guardado con antigüedad, nunca un valor inventado.

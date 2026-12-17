@@ -615,3 +615,53 @@ object MotorIntermercado {
         }
     }
 }
+
+// ---------- Alerta opcional de ballenas (0.4.2, apagada por defecto) ----------
+
+object MotorBallenas {
+    fun notificar(context: Context, m: MovimientoGrande) {
+        if (!Notificaciones.permisoConcedido(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager?.getNotificationChannel("ballenas") == null) {
+                manager?.createNotificationChannel(
+                    NotificationChannel(
+                        "ballenas", "Grandes movimientos",
+                        NotificationManager.IMPORTANCE_DEFAULT
+                    ).apply {
+                        description = "Ballenas y grandes movimientos de Crypto Alert AI"
+                    }
+                )
+            }
+        }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_SECCION, Seccion.FLUJOS.name)
+        }
+        val pendiente = PendingIntent.getActivity(
+            context, 77_001, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notificacion = NotificationCompat.Builder(context, "ballenas")
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle("${m.simbolo} · ${m.tipo.etiqueta}")
+            .setContentText(
+                "${formatoPrecio(m.cantidad, 4)} ${m.simbolo} · " +
+                    formatoUsdGrande(m.valorUsd)
+            )
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    "${formatoPrecio(m.cantidad, 4)} ${m.simbolo} · " +
+                        formatoUsdGrande(m.valorUsd) + "\n" + m.interpretacion +
+                        "\nFuente: ${m.fuente}"
+                )
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendiente)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(77_001, notificacion)
+        } catch (_: SecurityException) { }
+    }
+}

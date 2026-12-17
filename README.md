@@ -30,6 +30,21 @@ construida por fases con datos reales, evidencias y pruebas en cada entrega.
 - Seguimiento de reacción a +5, +15, +30 y +60 min, +4 h y +24 h con el
   precio real de cada comprobación o «sin dato». Detalle en `docs/FASE-2.md`.
 
+## Fase 4 (0.4.2-fase4): miedo/codicia, velas, ballenas, declaraciones y todo el mercado
+
+- Velocímetro de miedo y codicia 0–100 (alternative.me) bajo el radar,
+  diseño futurista clonado de las láminas aprobadas en todas las pantallas,
+  carga prácticamente instantánea desde caché y WebSocket de Kraken.
+- Velas verdes/rojas en detalle y mini-velas en tiempo real en la lista.
+- Ballenas y grandes movimientos on-chain y de Kraken con etiquetado
+  honesto; volumen inusual y Form 4 SEC en tradicionales.
+- Declaraciones que mueven el mercado: presidentes, bancos centrales,
+  CEO/empresarios, empresas, reguladores, analistas y rumores, con
+  reacción de precio medida sin afirmar causalidad.
+- Todo el mercado sin excepción ni preferencia: catálogo y buscador de
+  criptomonedas y activos tradicionales, seguir y alertar cualquiera.
+  Detalle en `docs/FASE-4.md` y fuentes en `docs/FUENTES.md`.
+
 ## Fase 4 (0.4.1-fase4, corrección de carga, gráficos y grafo): intermercado y grafo
 
 - Series históricas diarias reales (Kraken OHLC diario y Yahoo Finance

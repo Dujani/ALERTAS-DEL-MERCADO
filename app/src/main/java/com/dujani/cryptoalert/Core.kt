@@ -8,7 +8,7 @@ import kotlin.math.abs
 
 enum class Categoria(val etiqueta: String) {
     CRIPTO("Cripto"), METALES("Metales"), ENERGIA("Energía"),
-    INDICES("Índices"), DIVISAS("Divisas")
+    INDICES("Índices"), DIVISAS("Divisas"), ACCIONES("Acciones")
 }
 
 data class AssetDef(
@@ -29,7 +29,10 @@ val ACTIVOS: List<AssetDef> = listOf(
     AssetDef("nasdaq", "NASDAQ", "Nasdaq Composite", Categoria.INDICES, "Yahoo Finance", "^IXIC", 2, "pts"),
     AssetDef("sp500", "S&P 500", "S&P 500", Categoria.INDICES, "Yahoo Finance", "^GSPC", 2, "pts"),
     AssetDef("usd", "USD", "Índice dólar (DXY)", Categoria.DIVISAS, "Yahoo Finance", "DX-Y.NYB", 3, "pts"),
-    AssetDef("mxn", "USD/MXN", "Dólar / peso mexicano", Categoria.DIVISAS, "Yahoo Finance", "MXN=X", 4, "MXN")
+    AssetDef("mxn", "USD/MXN", "Dólar / peso mexicano", Categoria.DIVISAS, "Yahoo Finance", "MXN=X", 4, "MXN"),
+    // Un activo más del universo, sin preferencia: el mercado completo
+    // permite seguir cualquier otro igual que este.
+    AssetDef("nvda", "NVDA", "Nvidia", Categoria.ACCIONES, "Yahoo Finance", "NVDA")
 )
 
 data class Quote(
@@ -40,7 +43,9 @@ data class Quote(
     /** Volumen de la última hora completa frente a la media de horas previas; null sin volumen real. */
     val volumenRatio: Double? = null,
     /** Hora del dato en la fuente (puede ser anterior si el mercado está cerrado). */
-    val datoEn: Long = actualizadoEn
+    val datoEn: Long = actualizadoEn,
+    /** Velas OHLC reales recientes para las mini-velas de la lista (0.4.2). */
+    val velas: List<Vela> = emptyList()
 )
 
 data class NewsItem(
@@ -221,7 +226,10 @@ fun parseYahooChart(json: String, def: AssetDef, ahoraMs: Long): Quote {
     return Quote(
         def.id, precio, variacion, serie, "Yahoo Finance", ahoraMs,
         variacion1h = variacion1h, volumenRatio = volumenRatio,
-        datoEn = if (datoEn > 0) datoEn else ahoraMs
+        datoEn = if (datoEn > 0) datoEn else ahoraMs,
+        velas = try { parseYahooVelas(json).takeLast(24) } catch (_: Exception) {
+            emptyList()
+        }
     )
 }
 

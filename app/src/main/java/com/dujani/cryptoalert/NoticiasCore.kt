@@ -62,7 +62,9 @@ data class Expediente(
     val categorias: List<String>,
     val primeraVistaEn: Long,
     val ultimaPublicacionEn: Long,
-    val transiciones: List<Pair<Long, EstadoVerificacion>>
+    val transiciones: List<Pair<Long, EstadoVerificacion>>,
+    /** Clasificación por actor y acontecimiento (0.4.2). */
+    val clasificacion: ClasificacionNoticia = ClasificacionNoticia()
 ) {
     val fuentes: List<String> get() = items.map { it.fuente }.distinct()
     val hayPrimaria: Boolean get() = items.any { it.primaria }
@@ -132,7 +134,8 @@ private val ALIAS_ACTIVOS: Map<String, List<String>> = mapOf(
     "nasdaq" to listOf("nasdaq"),
     "sp500" to listOf("s&p 500", "s&p500", "sp500", "standard & poor"),
     "usd" to listOf("dolar", "dollar", "dxy", "billete verde"),
-    "mxn" to listOf("peso mexicano", "mxn", "usd/mxn", "banxico", "superpeso")
+    "mxn" to listOf("peso mexicano", "mxn", "usd/mxn", "banxico", "superpeso"),
+    "nvda" to listOf("nvidia", "nvda", "jensen huang")
 )
 
 /** Entidades conocidas: empresas, organismos y países relevantes. */
@@ -425,7 +428,8 @@ private fun construirExpediente(items: List<NewsItem>, ahoraMs: Long): Expedient
         primeraVistaEn = items.map { it.primeraVistaEn }.filter { it > 0 }
             .minOrNull() ?: 0L,
         ultimaPublicacionEn = items.map { it.publicadoEn }.maxOrNull() ?: 0L,
-        transiciones = transiciones
+        transiciones = transiciones,
+        clasificacion = clasificarExpediente(ordenados)
     )
 }
 
@@ -510,4 +514,221 @@ fun expedientesQueDisparan(
         return emptyList()
     }
     return expedientes.filter { expedienteCoincide(regla, it) }
+}
+
+// ---------- Clasificación por actor y acontecimiento (0.4.2) ----------
+// Declaraciones de presidentes, gobiernos, bancos centrales, CEO y
+// empresarios, empresas, reguladores, analistas y rumores, para todo
+// el mercado sin preferencia por ninguna empresa: cualquier persona o
+// empresa detectada en las noticias entra igual. Reglas locales
+// visibles; la reacción de precio se mide, nunca se afirma causalidad.
+
+enum class TipoActor(val etiqueta: String) {
+    PRESIDENTE_GOBIERNO("Presidente / gobierno"),
+    BANCO_CENTRAL("Banco central"),
+    CEO_EMPRESARIO("CEO / empresario"),
+    EMPRESA("Empresa / proyecto"),
+    REGULADOR("Regulador"),
+    ANALISTA("Analista / banco"),
+    RUMOR("Rumor sin confirmar"),
+    MEDIO("Medio / sin actor claro")
+}
+
+enum class TipoAcontecimiento(val etiqueta: String) {
+    DECLARACION("Declaración"),
+    COMUNICADO("Comunicado oficial"),
+    RESULTADOS_GUIA("Resultados y guía"),
+    REGULACION("Regulación / gobierno"),
+    HACK_SEGURIDAD("Hack / seguridad"),
+    ETF_FLUJOS("ETF / flujos"),
+    MACRO("Macroeconomía"),
+    OTRO("Otro acontecimiento")
+}
+
+data class ClasificacionNoticia(
+    val actor: TipoActor = TipoActor.MEDIO,
+    val acontecimiento: TipoAcontecimiento = TipoAcontecimiento.OTRO,
+    /** Persona o empresa que declara, si se detecta en el texto. */
+    val quien: String? = null,
+    /** Clases de activos afectadas según los activos enlazados. */
+    val clases: List<String> = emptyList()
+)
+
+/** Personas conocidas solo para nombrar quién declara; no es preferencia. */
+private val PERSONAS: List<Pair<String, TipoActor>> = listOf(
+    "Donald Trump" to TipoActor.PRESIDENTE_GOBIERNO,
+    "Joe Biden" to TipoActor.PRESIDENTE_GOBIERNO,
+    "Claudia Sheinbaum" to TipoActor.PRESIDENTE_GOBIERNO,
+    "Xi Jinping" to TipoActor.PRESIDENTE_GOBIERNO,
+    "Vladimir Putin" to TipoActor.PRESIDENTE_GOBIERNO,
+    "Jerome Powell" to TipoActor.BANCO_CENTRAL,
+    "Christine Lagarde" to TipoActor.BANCO_CENTRAL,
+    "Victoria Rodríguez Ceja" to TipoActor.BANCO_CENTRAL,
+    "Jensen Huang" to TipoActor.CEO_EMPRESARIO,
+    "Elon Musk" to TipoActor.CEO_EMPRESARIO,
+    "Tim Cook" to TipoActor.CEO_EMPRESARIO,
+    "Satya Nadella" to TipoActor.CEO_EMPRESARIO,
+    "Mark Zuckerberg" to TipoActor.CEO_EMPRESARIO,
+    "Sundar Pichai" to TipoActor.CEO_EMPRESARIO,
+    "Andy Jassy" to TipoActor.CEO_EMPRESARIO,
+    "Michael Saylor" to TipoActor.CEO_EMPRESARIO,
+    "Brian Armstrong" to TipoActor.CEO_EMPRESARIO,
+    "Sam Altman" to TipoActor.CEO_EMPRESARIO,
+    "Changpeng Zhao" to TipoActor.CEO_EMPRESARIO,
+    "Vitalik Buterin" to TipoActor.CEO_EMPRESARIO
+)
+
+private val PALABRAS_PRESIDENTE = listOf(
+    "presidente", "president", "presidenta", "casa blanca", "white house",
+    "gobierno", "government", "primer ministro", "prime minister",
+    "canciller", "secretario del tesoro", "treasury secretary", "arancel",
+    "tariff", "decreto", "executive order"
+)
+private val PALABRAS_BANCO_CENTRAL = listOf(
+    "banco central", "central bank", "reserva federal", "federal reserve",
+    "fomc", "banxico", "banco de mexico", "bce", "ecb",
+    "banco central europeo", "european central bank", "powell", "lagarde"
+)
+private val PALABRAS_CEO = listOf(
+    "ceo", "consejero delegado", "director ejecutivo", "chief executive",
+    "fundador", "founder", "empresario", "directivo", "presidente ejecutivo"
+)
+private val PALABRAS_REGULADOR = listOf(
+    "sec", "cftc", "regulador", "regulator", "comision de bolsa",
+    "fiscalia", "demanda", "lawsuit", "sancion", "multa", "fine"
+)
+private val PALABRAS_ANALISTA = listOf(
+    "analista", "analyst", "precio objetivo", "price target", "upgrade",
+    "downgrade", "goldman", "morgan stanley", "jpmorgan", "jp morgan",
+    "citi", "ubs", "barclays", "bank of america", "wells fargo"
+)
+private val PALABRAS_RUMOR = listOf(
+    "rumor", "rumores", "reportedly", "segun fuentes", "fuentes cercanas",
+    "sin confirmar", "unconfirmed", "especulacion", "speculation",
+    "podria anunciar", "estaria preparando"
+)
+private val PALABRAS_DECLARACION = listOf(
+    "dice", "dijo", "declara", "declaraciones", "afirma", "asegura",
+    "says", "said", "warns", "advierte", "anuncia que", "promete",
+    "amenaza", "threatens", "entrevista", "interview"
+)
+private val PALABRAS_COMUNICADO = listOf(
+    "comunicado", "press release", "nota de prensa", "anuncia oficialmente",
+    "informa que", "presenta oficialmente"
+)
+private val PALABRAS_RESULTADOS = listOf(
+    "resultados", "earnings", "ingresos", "revenue", "beneficio neto",
+    "guia", "guidance", "previsiones", "forecast", "outlook", "dividendo"
+)
+private val PALABRAS_HACK = listOf(
+    "hack", "hackeo", "exploit", "robo", "vulneracion", "breach",
+    "ataque informatico", "fondos robados", "stolen"
+)
+private val PALABRAS_ETF = listOf(
+    "etf", "flujos", "inflows", "outflows", "entradas netas",
+    "salidas netas", "fondo cotizado"
+)
+private val PALABRAS_MACRO = listOf(
+    "inflacion", "inflation", "ipc", "cpi", "empleo", "jobs", "pib",
+    "gdp", "tipos de interes", "tasas de interes", "interest rate",
+    "recesion", "recession", "deficit"
+)
+
+private fun contieneAlguna(texto: String, palabras: List<String>): Boolean =
+    palabras.any { contieneAlias(texto, it) || texto.contains(it) }
+
+/** Clases de activos afectadas a partir de los activos enlazados. */
+fun clasesDeActivos(assetIds: List<String>): List<String> {
+    val clases = LinkedHashSet<String>()
+    assetIds.forEach { id ->
+        val def = ACTIVOS.firstOrNull { it.id == id }
+        val clase = when {
+            def != null -> when (def.categoria) {
+                Categoria.CRIPTO -> "Cripto"
+                Categoria.ACCIONES -> "Acciones"
+                Categoria.METALES, Categoria.ENERGIA -> "Materias primas"
+                Categoria.DIVISAS -> "Divisas"
+                Categoria.INDICES -> "Índices"
+            }
+            id.startsWith("cg:") -> "Cripto"
+            id.startsWith("yf:") -> "Acciones / tradicional"
+            else -> null
+        }
+        if (clase != null) clases += clase
+    }
+    return clases.toList()
+}
+
+fun clasificarExpediente(items: List<NewsItem>): ClasificacionNoticia {
+    val texto = sinAcentos(items.joinToString(" ") { it.titulo + " " + it.resumen })
+    val persona = PERSONAS.firstOrNull { (nombre, _) ->
+        contieneAlias(texto, sinAcentos(nombre)) ||
+            contieneAlias(texto, sinAcentos(nombre.substringAfterLast(" ")))
+    }
+    val esRumor = contieneAlguna(texto, PALABRAS_RUMOR)
+    val primariaRegulador = items.any {
+        it.primaria && it.fuente in setOf("SEC", "CFTC")
+    }
+    val primariaBancoCentral = items.any {
+        it.primaria && it.fuente in setOf("Reserva Federal", "BCE")
+    }
+    val actor = when {
+        persona != null -> persona.second
+        primariaBancoCentral || contieneAlguna(texto, PALABRAS_BANCO_CENTRAL) ->
+            TipoActor.BANCO_CENTRAL
+        primariaRegulador || contieneAlguna(texto, PALABRAS_REGULADOR) ->
+            TipoActor.REGULADOR
+        contieneAlguna(texto, PALABRAS_PRESIDENTE) ->
+            TipoActor.PRESIDENTE_GOBIERNO
+        contieneAlguna(texto, PALABRAS_CEO) -> TipoActor.CEO_EMPRESARIO
+        contieneAlguna(texto, PALABRAS_ANALISTA) -> TipoActor.ANALISTA
+        contieneAlguna(texto, PALABRAS_COMUNICADO) -> TipoActor.EMPRESA
+        esRumor -> TipoActor.RUMOR
+        else -> TipoActor.MEDIO
+    }
+    val acontecimiento = when {
+        contieneAlguna(texto, PALABRAS_HACK) -> TipoAcontecimiento.HACK_SEGURIDAD
+        contieneAlguna(texto, PALABRAS_RESULTADOS) ->
+            TipoAcontecimiento.RESULTADOS_GUIA
+        contieneAlguna(texto, PALABRAS_ETF) -> TipoAcontecimiento.ETF_FLUJOS
+        contieneAlguna(texto, PALABRAS_MACRO) -> TipoAcontecimiento.MACRO
+        actor == TipoActor.REGULADOR ||
+            actor == TipoActor.PRESIDENTE_GOBIERNO ->
+            TipoAcontecimiento.REGULACION
+        contieneAlguna(texto, PALABRAS_COMUNICADO) ->
+            TipoAcontecimiento.COMUNICADO
+        contieneAlguna(texto, PALABRAS_DECLARACION) ||
+            actor == TipoActor.CEO_EMPRESARIO ||
+            actor == TipoActor.BANCO_CENTRAL -> TipoAcontecimiento.DECLARACION
+        else -> TipoAcontecimiento.OTRO
+    }
+    val quien = persona?.first
+        ?: entidadesEnTexto(items.joinToString(" ") { it.titulo + " " + it.resumen })
+            .firstOrNull()
+    val activos = activosEnTexto(items.joinToString(" ") { it.titulo + " " + it.resumen })
+    return ClasificacionNoticia(actor, acontecimiento, quien, clasesDeActivos(activos))
+}
+
+/** ¿Es una declaración que puede mover el mercado? (vista dedicada). */
+fun esDeclaracionMercado(e: Expediente): Boolean =
+    e.clasificacion.actor in setOf(
+        TipoActor.PRESIDENTE_GOBIERNO, TipoActor.BANCO_CENTRAL,
+        TipoActor.CEO_EMPRESARIO, TipoActor.EMPRESA, TipoActor.REGULADOR
+    ) || e.clasificacion.acontecimiento == TipoAcontecimiento.DECLARACION
+
+/**
+ * Reacción de precio medida tras la noticia: variación entre el último
+ * precio anterior y el posterior dentro de la ventana. Se presenta como
+ * «coincidió con», nunca como causalidad. Null si no hay serie.
+ */
+fun reaccionPrecio(
+    serie: List<PuntoGrafico>, noticiaEn: Long, ventanaMs: Long = 4 * 3_600_000L
+): Double? {
+    if (serie.size < 2 || noticiaEn <= 0) return null
+    val antes = serie.filter { it.tiempoEn <= noticiaEn }.maxByOrNull { it.tiempoEn }
+        ?: return null
+    val despues = serie.filter {
+        it.tiempoEn > noticiaEn && it.tiempoEn <= noticiaEn + ventanaMs
+    }.maxByOrNull { it.tiempoEn } ?: return null
+    return variacionEntre(antes.precio, despues.precio)
 }

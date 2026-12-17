@@ -95,8 +95,18 @@ fun PantallaNoticias(
     var categoria by remember { mutableStateOf("Todas") }
     var estadoFiltro by remember { mutableStateOf<EstadoVerificacion?>(null) }
     var activoFiltro by remember { mutableStateOf<String?>(null) }
+    var actorFiltro by remember { mutableStateOf<TipoActor?>(null) }
+    var acontecimientoFiltro by remember {
+        mutableStateOf<TipoAcontecimiento?>(null)
+    }
+    var soloDeclaraciones by remember { mutableStateOf(false) }
+    var ordenReaccion by remember { mutableStateOf(false) }
 
-    val visibles = state.expedientes.filter { e ->
+    val filtrados = state.expedientes.filter { e ->
+        (!soloDeclaraciones || esDeclaracionMercado(e)) &&
+            (actorFiltro == null || e.clasificacion.actor == actorFiltro) &&
+            (acontecimientoFiltro == null ||
+                e.clasificacion.acontecimiento == acontecimientoFiltro) &&
         (categoria == "Todas" ||
             (categoria == "Español" && e.items.any { it.idioma == "ES" }) ||
             categoria in e.categorias) &&
@@ -106,6 +116,11 @@ fun PantallaNoticias(
                 sinAcentos(busqueda.trim()) in sinAcentos(it.titulo + " " + it.resumen)
             })
     }
+    val visibles = if (ordenReaccion) {
+        filtrados.sortedByDescending {
+            kotlin.math.abs(reaccionDeExpediente(state, it) ?: 0.0)
+        }
+    } else filtrados
 
     LazyColumn(
         Modifier.fillMaxSize().padding(14.dp),
@@ -114,11 +129,41 @@ fun PantallaNoticias(
         item { AvisoError(state) }
         item {
             Text(
-                "Expedientes por acontecimiento: la misma noticia contada por varias " +
-                    "fuentes se agrupa y se contrasta. El estado dice cuánto contraste " +
-                    "hay, no certifica la verdad. Análisis local por diccionario, sin IA todavía.",
+                if (soloDeclaraciones) {
+                    "DECLARACIONES QUE MUEVEN EL MERCADO"
+                } else "NOTICIAS",
+                color = Texto, fontWeight = FontWeight.Bold, fontSize = 19.sp
+            )
+            Text(
+                if (soloDeclaraciones) {
+                    "Impacto medido en tiempo real · presidentes, gobiernos, " +
+                        "bancos centrales, CEO y empresarios, empresas y " +
+                        "reguladores, sin preferencia por ninguna empresa."
+                } else {
+                    "Últimas noticias con contraste entre fuentes. Expedientes " +
+                        "por acontecimiento: el estado dice cuánto contraste hay, " +
+                        "no certifica la verdad. Análisis local, sin IA todavía."
+                },
                 color = TextoSuave, fontSize = 12.sp
             )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipFiltro("Todas las noticias", !soloDeclaraciones) {
+                    soloDeclaraciones = false
+                }
+                ChipFiltro(
+                    "Declaraciones que mueven el mercado", soloDeclaraciones
+                ) { soloDeclaraciones = true }
+            }
+            if (soloDeclaraciones) {
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipFiltro("Por hora", !ordenReaccion) { ordenReaccion = false }
+                    ChipFiltro("Por magnitud de reacción", ordenReaccion) {
+                        ordenReaccion = true
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -164,6 +209,35 @@ fun PantallaNoticias(
                 }
             }
             Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChipFiltro("Todo actor", actorFiltro == null) { actorFiltro = null }
+                TipoActor.entries.forEach { actor ->
+                    val n = state.expedientes.count {
+                        it.clasificacion.actor == actor
+                    }
+                    ChipFiltro("${actor.etiqueta} ($n)", actorFiltro == actor) {
+                        actorFiltro = actor
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChipFiltro("Todo acontecimiento", acontecimientoFiltro == null) {
+                    acontecimientoFiltro = null
+                }
+                TipoAcontecimiento.entries.forEach { tipo ->
+                    ChipFiltro(
+                        tipo.etiqueta, acontecimientoFiltro == tipo
+                    ) { acontecimientoFiltro = tipo }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Text(
                 "${visibles.size} expedientes · ${state.news.size} titulares de " +
                     "${state.news.map { it.fuente }.distinct().size} fuentes",
@@ -182,7 +256,19 @@ fun PantallaNoticias(
             }
         }
         items(visibles, key = { it.id }) { expediente ->
-            TarjetaExpediente(expediente) { detalleId = expediente.id }
+            TarjetaExpediente(expediente, state) { detalleId = expediente.id }
+        }
+        if (soloDeclaraciones) {
+            item {
+                Tarjeta {
+                    Text(
+                        "ⓘ Impacto estimado según reacción de precio tras la " +
+                            "declaración (ventana medida con la serie real del " +
+                            "activo). Coincidir en el tiempo no prueba causalidad.",
+                        color = TextoSuave, fontSize = 12.sp
+                    )
+                }
+            }
         }
     }
 }
@@ -212,7 +298,35 @@ private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
 }
 
 @Composable
-private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
+fun colorActor(actor: TipoActor): Color = when (actor) {
+    TipoActor.PRESIDENTE_GOBIERNO -> Cian
+    TipoActor.BANCO_CENTRAL -> Ambar
+    TipoActor.CEO_EMPRESARIO -> Color(0xFFB388FF)
+    TipoActor.EMPRESA -> Verde
+    TipoActor.REGULADOR -> Color(0xFFFF8A65)
+    TipoActor.ANALISTA -> TextoSuave
+    TipoActor.RUMOR -> Rojo
+    TipoActor.MEDIO -> TextoSuave
+}
+
+/** Reacción medida del primer activo enlazado con serie en caché. */
+fun reaccionDeExpediente(state: UiState, e: Expediente): Double? {
+    val noticiaEn = e.items.minOfOrNull {
+        if (it.publicadoEn > 0) it.publicadoEn else it.primeraVistaEn
+    } ?: return null
+    for (assetId in e.activos) {
+        val velas = state.quotes[assetId]?.velas ?: continue
+        if (velas.size < 2) continue
+        val serie = velas.map { PuntoGrafico(it.tiempoEn, it.cierre) }
+        reaccionPrecio(serie, noticiaEn)?.let { return it }
+    }
+    return null
+}
+
+@Composable
+private fun TarjetaExpediente(
+    expediente: Expediente, state: UiState, alPulsar: () -> Unit
+) {
     val color = colorEstado(expediente.estado)
     Tarjeta(alTocar = { alPulsar() }) {
         Row(
@@ -220,6 +334,14 @@ private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Chip(
+                expediente.clasificacion.actor.etiqueta.uppercase(),
+                colorActor(expediente.clasificacion.actor)
+            )
+            Chip(
+                expediente.clasificacion.acontecimiento.etiqueta.uppercase(),
+                Cian
+            )
             Chip(expediente.estado.etiqueta.uppercase(), color)
             if (expediente.hayPrimaria) Chip("FUENTE OFICIAL", Verde)
             Chip(
@@ -237,6 +359,26 @@ private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
             expediente.titulo, color = Texto,
             fontWeight = FontWeight.SemiBold, fontSize = 15.sp
         )
+        expediente.clasificacion.quien?.let { quien ->
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Declara: $quien" +
+                    if (expediente.hayPrimaria) " · fuente primaria oficial"
+                    else " · vía ${expediente.fuentes.joinToString()}",
+                color = Texto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+            )
+        }
+        reaccionDeExpediente(state, expediente)?.let { reaccion ->
+            val simbolo = expediente.activos.firstOrNull()?.let { id ->
+                ACTIVOS.firstOrNull { it.id == id }?.simbolo
+            } ?: ""
+            Text(
+                "Reacción medida: coincidió con ${formatoVariacion(reaccion)}" +
+                    if (simbolo.isNotEmpty()) " en $simbolo tras la noticia" else "",
+                color = if (reaccion >= 0) Verde else Rojo,
+                fontSize = 12.sp, fontWeight = FontWeight.Bold
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             expediente.fuentes.joinToString(" · ") +
@@ -255,6 +397,7 @@ private fun TarjetaExpediente(expediente: Expediente, alPulsar: () -> Unit) {
                 Chip(def?.simbolo ?: id.uppercase(), Cian)
             }
             Chip("Tono ${expediente.tono.lowercase()} (orientativo)", TextoSuave)
+            expediente.clasificacion.clases.forEach { Chip(it, Verde) }
             expediente.categorias.forEach { Chip(it, TextoSuave) }
         }
     }
@@ -311,6 +454,31 @@ private fun DetalleExpediente(expediente: Expediente, volver: () -> Unit) {
                         "Tono léxico ${expediente.tono.lowercase()} (orientativo, no es un hecho).",
                     color = TextoSuave, fontSize = 13.sp
                 )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Chip(
+                        expediente.clasificacion.actor.etiqueta.uppercase(),
+                        colorActor(expediente.clasificacion.actor)
+                    )
+                    Chip(
+                        expediente.clasificacion.acontecimiento.etiqueta.uppercase(),
+                        Cian
+                    )
+                    expediente.clasificacion.clases.forEach { Chip(it, Verde) }
+                }
+                expediente.clasificacion.quien?.let { quien ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Quién declara: $quien" +
+                            if (expediente.hayPrimaria) {
+                                " · fuente primaria oficial"
+                            } else " · según las fuentes del expediente",
+                        color = Texto, fontSize = 13.sp
+                    )
+                }
                 if (expediente.entidades.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
                     Text(

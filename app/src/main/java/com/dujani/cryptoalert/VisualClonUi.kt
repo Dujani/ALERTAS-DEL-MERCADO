@@ -293,15 +293,35 @@ fun EncabezadoReferencia(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    tituloA, color = Texto, fontSize = 37.sp,
-                    fontWeight = FontWeight.ExtraBold, lineHeight = 39.sp
-                )
-                if (tituloB.isNotBlank()) {
+                if (tituloEnLinea) {
+                    // Láminas fase03/04/07/08/09: título en una línea.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tituloA, color = Texto, fontSize = 29.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 32.sp, maxLines = 1, softWrap = false
+                        )
+                        if (tituloB.isNotBlank()) {
+                            Text(
+                                tituloB, color = Cian, fontSize = 29.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                lineHeight = 32.sp, maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                } else {
                     Text(
-                        tituloB, color = Cian, fontSize = 34.sp,
-                        fontWeight = FontWeight.ExtraBold, lineHeight = 36.sp
+                        tituloA, color = Texto, fontSize = 37.sp,
+                        fontWeight = FontWeight.ExtraBold, lineHeight = 39.sp
                     )
+                    if (tituloB.isNotBlank()) {
+                        Text(
+                            tituloB, color = Cian, fontSize = 34.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 36.sp
+                        )
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(subtitulo, color = TextoSuave, fontSize = 13.sp)

@@ -9,6 +9,7 @@ adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 adb shell pm disable com.google.android.apps.nexuslauncher || true
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 mkdir -p capturas
 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity --es seccion INICIO --ez ejemplo true
 sleep 8
@@ -19,7 +20,8 @@ for s in "$@"; do
     adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
   fi
   sleep 4
-  for intento in 1 2 3; do
+  adb shell am force-stop com.google.android.apps.nexuslauncher || true
+  for intento in 1 2 3 4 5; do
     if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ] && head -c 8 "capturas/$s.png" | grep -q PNG; then
       break
     fi

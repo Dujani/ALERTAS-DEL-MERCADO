@@ -131,7 +131,7 @@ object MotorDiseno {
 
     // Material cristal: gradientes y glow compartidos
     fun gradienteCristal(): Brush = Brush.linearGradient(
-        listOf(cristalClaro, tarjeta, cristalOscuro, tarjeta2)
+        listOf(cristalClaro, superficie3, tarjeta2, tarjeta, cristalOscuro, cristalProfundo, tarjeta2)
     )
     fun gradienteBordeNeon(): Brush = Brush.linearGradient(
         listOf(
@@ -229,11 +229,7 @@ fun BotonMotor(
             .heightIn(min = altoMinimoAdaptado(MotorDiseno.altoBoton, escalaLetra))
             .scale(material.escala)
             .alpha(material.alfa)
-            .shadow(
-                material.elevacion, RoundedCornerShape(MotorDiseno.radioBoton),
-                ambientColor = acento.copy(alpha = 0.55f),
-                spotColor = MotorDiseno.verde.copy(alpha = 0.45f)
-            )
+            .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioBoton), elevacion = 18)
             .clip(RoundedCornerShape(MotorDiseno.radioBoton))
             .background(material.fondo)
             .border(1.2.dp, material.borde, RoundedCornerShape(MotorDiseno.radioBoton))
@@ -272,11 +268,7 @@ fun ChipMotor(
     val material = materialEstado(estado, acento)
     Box(
         Modifier.scale(material.escala).alpha(material.alfa)
-            .shadow(
-                material.elevacion / 2, RoundedCornerShape(MotorDiseno.radioChip),
-                ambientColor = acento.copy(alpha = 0.6f),
-                spotColor = acento.copy(alpha = 0.5f)
-            )
+            .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioChip), elevacion = 12)
             .clip(RoundedCornerShape(MotorDiseno.radioChip))
             .background(material.fondo)
             .border(1.dp, material.borde, RoundedCornerShape(MotorDiseno.radioChip))
@@ -303,13 +295,8 @@ fun TarjetaMotor(
 ) {
     Box(
         modifier
-            .shadow(
-                14.dp, RoundedCornerShape(MotorDiseno.radioTarjeta),
-                ambientColor = MotorDiseno.cian.copy(alpha = 0.55f),
-                spotColor = MotorDiseno.verde.copy(alpha = 0.45f)
-            )
+            .relieve1000(MotorDiseno.cian, RoundedCornerShape(MotorDiseno.radioTarjeta), elevacion = 26)
             .clip(RoundedCornerShape(MotorDiseno.radioTarjeta))
-            .background(MotorDiseno.gradienteCristal())
             .border(
                 1.2.dp, MotorDiseno.gradienteBordeNeon(),
                 RoundedCornerShape(MotorDiseno.radioTarjeta)

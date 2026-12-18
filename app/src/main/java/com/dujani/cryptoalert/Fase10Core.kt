@@ -86,32 +86,129 @@ fun decidirActualizacion(versionActual: String, release: ReleaseRepo?): Resultad
         else -> ResultadoActualizacion.AlDia(release.etiqueta)
     }
 
-/** Consulta la última release; 404 = aún no hay release publicada. */
-fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
+// ---------- Fase 15: mismo sistema que MicMask ----------
+// Fuente robusta sin límite de API: Atom de releases (todas las
+// publicadas, se elige la más reciente aunque se salten números) +
+// update.json adjunto a esa release, siempre sin caché y con reintento.
+// Sin release publicada no se inventa ninguna actualización.
+
+data class EntradaAtom(val etiqueta: String, val titulo: String, val notas: String, val urlPagina: String)
+
+private fun desescaparXml(t: String): String = t
+    .replace(Regex("<[^>]+>"), " ")
+    .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+    .replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&")
+    .replace(Regex("\\s+"), " ").trim()
+
+/** Parsea releases.atom; la etiqueta sale del enlace /releases/tag/<tag>. */
+fun parsearAtomReleases(xml: String): List<EntradaAtom> =
+    Regex("(?s)<entry>(.*?)</entry>").findAll(xml).mapNotNull { m ->
+        val e = m.groupValues[1]
+        val enlace = Regex("""href="([^"]*/releases/tag/([^"/]+))"""").find(e) ?: return@mapNotNull null
+        val titulo = Regex("(?s)<title>(.*?)</title>").find(e)?.groupValues?.get(1) ?: enlace.groupValues[2]
+        val notas = Regex("(?s)<content[^>]*>(.*?)</content>").find(e)?.groupValues?.get(1) ?: ""
+        EntradaAtom(
+            etiqueta = java.net.URLDecoder.decode(enlace.groupValues[2], "UTF-8"),
+            titulo = desescaparXml(titulo),
+            notas = desescaparXml(notas),
+            urlPagina = enlace.groupValues[1]
+        )
+    }.toList()
+
+/** La más reciente publicada, aunque se salten números de versión. */
+fun releaseMasReciente(entradas: List<EntradaAtom>): EntradaAtom? =
+    entradas.filter { Regex("^[vV]?\\d").containsMatchIn(it.etiqueta) }
+        .maxWithOrNull { a, b -> compararVersiones(a.etiqueta, b.etiqueta) }
+
+/** update.json adjunto a la release (formato MicMask): tag/version,
+ *  notes y assets[{name,url,size,sha256}] o campos apk directos. */
+fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? {
+    val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+    val etiqueta = o.optString("tag").ifBlank {
+        o.optString("version").takeIf { it.isNotBlank() }?.let { if (it.startsWith("v")) it else "v$it" }
+    }.ifBlank { entrada?.etiqueta ?: return null }
+    val notas = o.optString("notes").ifBlank { o.optString("body") }.ifBlank { entrada?.notas ?: "" }
+    val nombre = o.optString("name").ifBlank { entrada?.titulo ?: etiqueta }
+    val pagina = o.optString("html_url").ifBlank { entrada?.urlPagina ?: "" }
+    fun repo(nombreApk: String, url: String, tamano: Long, sha: String?) =
+        if (nombreApk.endsWith(".apk", true) && urlApkValida(url)) ReleaseRepo(
+            etiqueta, nombre, notas, url, nombreApk, tamano,
+            sha?.removePrefix("sha256:")?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }?.lowercase(),
+            pagina
+        ) else null
+    val activos = o.optJSONArray("assets")
+    if (activos != null) for (i in 0 until activos.length()) {
+        val a = activos.optJSONObject(i) ?: continue
+        repo(a.optString("name"), a.optString("url").ifBlank { a.optString("browser_download_url") },
+            a.optLong("size", 0L), a.optString("sha256").ifBlank { a.optString("digest") })?.let { return it }
+    }
+    return repo(
+        o.optString("apk_name").ifBlank { "CryptoAlertAI.apk" },
+        o.optString("apk_url").ifBlank { o.optString("url") },
+        o.optLong("apk_size", o.optLong("size", 0L)),
+        o.optString("sha256").ifBlank { o.optString("digest") }
+    )
+}
+
+private fun bajarTextoSinCache(url: String): Pair<Int, String> {
     var con: HttpURLConnection? = null
     return try {
-        con = (URL("https://api.github.com/repos/Dujani/CryptoAlertAI/releases/latest")
-            .openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000; readTimeout = 8_000
-            setRequestProperty("Accept", "application/vnd.github+json")
+        val sep = if (url.contains('?')) "&" else "?"
+        con = (URL("$url${sep}t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000; readTimeout = 8_000; useCaches = false
+            setRequestProperty("Cache-Control", "no-cache, no-store")
+            setRequestProperty("Pragma", "no-cache")
             setRequestProperty("User-Agent", "CryptoAlertAI")
         }
-        when (con.responseCode) {
-            200 -> decidirActualizacion(
-                versionActual,
-                parsearRelease(con.inputStream.bufferedReader().readText())
-            )
-            404 -> ResultadoActualizacion.SinRelease(
-                "El repositorio Dujani/CryptoAlertAI aún no publica releases. Sin release no hay actualización que ofrecer."
-            )
-            else -> ResultadoActualizacion.Error(
-                "GitHub respondió ${con.responseCode} al consultar actualizaciones."
-            )
+        val codigo = con.responseCode
+        codigo to if (codigo in 200..299) con.inputStream.bufferedReader().readText() else ""
+    } finally { con?.disconnect() }
+}
+
+private fun bajarConReintento(url: String, intentos: Int = 3): Pair<Int, String> {
+    var ultimo: Exception? = null
+    repeat(intentos) { i ->
+        try {
+            val r = bajarTextoSinCache(url)
+            if (r.first in 200..299 || r.first == 404) return r
+            ultimo = Exception("HTTP ${r.first}")
+        } catch (e: Exception) { ultimo = e }
+        if (i < intentos - 1) Thread.sleep(400L * (i + 1))
+    }
+    throw ultimo ?: Exception("sin conexión")
+}
+
+/** Consulta Atom + update.json sin caché, con reintento; sin API. */
+fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
+    return try {
+        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/CryptoAlertAI/releases.atom")
+        if (codigo == 404) return ResultadoActualizacion.SinRelease(
+            "El repositorio Dujani/CryptoAlertAI aún no publica releases. Sin release no hay actualización que ofrecer."
+        )
+        val entradas = parsearAtomReleases(atom)
+        val reciente = releaseMasReciente(entradas) ?: return ResultadoActualizacion.SinRelease(
+            "El repositorio no tiene una release publicada con APK. No se inventa ninguna actualización."
+        )
+        if (compararVersiones(reciente.etiqueta, versionActual) <= 0)
+            return ResultadoActualizacion.AlDia(reciente.etiqueta)
+        // update.json de esa release exacta (aunque se salten números);
+        // respaldo: latest/download/update.json.
+        val urls = listOf(
+            "https://github.com/Dujani/CryptoAlertAI/releases/download/${reciente.etiqueta}/update.json",
+            "https://github.com/Dujani/CryptoAlertAI/releases/latest/download/update.json"
+        )
+        for (u in urls) {
+            val (c, texto) = runCatching { bajarConReintento(u) }.getOrNull() ?: continue
+            if (c !in 200..299) continue
+            val release = parsearUpdateJson(texto, reciente) ?: continue
+            if (compararVersiones(release.etiqueta, versionActual) > 0)
+                return ResultadoActualizacion.Nueva(release)
         }
+        ResultadoActualizacion.Error(
+            "Hay una release más reciente (${reciente.etiqueta}) pero sin update.json con APK válido adjunto; no se ofrece descarga sin verificar."
+        )
     } catch (e: Exception) {
         ResultadoActualizacion.Error("No se pudo consultar el repositorio: ${e.message ?: "sin conexión"}")
-    } finally {
-        con?.disconnect()
     }
 }
 

@@ -104,6 +104,23 @@ fun FondoOmega(modifier: Modifier = Modifier) {
                 drawLine(diag, Offset(d, size.height), Offset(d + size.height, 0f), 1f)
                 d += paso * 3
             }
+            // Hexágonos grandes multicapa con glow (profundidad 1000%).
+            fun hexFondo(centro: Offset, radio: Float, color: Color, grosor: Float) {
+                val ruta = androidx.compose.ui.graphics.Path()
+                for (i in 0..5) {
+                    val a = Math.PI / 3 * i - Math.PI / 2
+                    val px = centro.x + (kotlin.math.cos(a) * radio).toFloat()
+                    val py = centro.y + (kotlin.math.sin(a) * radio).toFloat()
+                    if (i == 0) ruta.moveTo(px, py) else ruta.lineTo(px, py)
+                }
+                ruta.close()
+                drawPath(ruta, color, style = androidx.compose.ui.graphics.drawscope.Stroke(grosor))
+            }
+            hexFondo(Offset(size.width * 0.97f, size.height * 0.14f), size.width * 0.36f, MotorDiseno.cian.copy(alpha = 0.22f), 3f)
+            hexFondo(Offset(size.width * 0.97f, size.height * 0.14f), size.width * 0.27f, MotorDiseno.verde.copy(alpha = 0.16f), 2.4f)
+            hexFondo(Offset(size.width * 0.97f, size.height * 0.14f), size.width * 0.18f, MotorDiseno.violeta.copy(alpha = 0.14f), 2f)
+            hexFondo(Offset(size.width * 0.01f, size.height * 0.82f), size.width * 0.32f, MotorDiseno.cian.copy(alpha = 0.15f), 2.6f)
+            hexFondo(Offset(size.width * 0.01f, size.height * 0.82f), size.width * 0.22f, MotorDiseno.verde.copy(alpha = 0.11f), 2f)
             // Scanlines
             val scan = MotorDiseno.cianSuave.copy(alpha = 0.035f)
             var sy = 0f
@@ -125,21 +142,12 @@ fun PanelOmega(
 ) {
     val forma = formaBiselada(MotorDiseno.cortePanel)
     var m = modifier.fillMaxWidth()
-        .shadow(14.dp, forma, ambientColor = acento, spotColor = acento)
+        .relieve1000(acento, forma, elevacion = 26)
         .clip(forma)
-        .background(
-            Brush.linearGradient(
-                listOf(
-                    MotorDiseno.superficie3.copy(alpha = 0.98f),
-                    MotorDiseno.tarjeta2,
-                    MotorDiseno.tarjeta,
-                    MotorDiseno.cristalOscuro
-                )
-            )
-        )
-        .border(1.dp, acento.copy(alpha = 0.62f), forma)
+        .border(1.4.dp, Brush.linearGradient(listOf(acento, MotorDiseno.verde.copy(alpha=0.7f), acento.copy(alpha=0.4f))), forma)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
+        CapasRelieve1000(acento)
         // Línea luminosa superior (panel:before) y marca inferior
         Box(
             Modifier.align(Alignment.TopEnd).padding(end = 16.dp)

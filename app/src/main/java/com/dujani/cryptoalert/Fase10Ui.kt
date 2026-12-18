@@ -41,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,7 +60,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -441,56 +446,165 @@ private suspend fun descargarEInstalar(
     } finally { con?.disconnect() }
 }
 
+/**
+ * Fase 15, mismo sistema que MicMask: detecta siempre la versión más
+ * reciente publicada (aunque se salte números) al abrir, con la app
+ * abierta cada 3 minutos en primer plano, al volver a primer plano y
+ * al cambiar de pantalla. Al detectarse: diálogo y tarjeta de aviso
+ * en pantalla; descarga solo si acepta, progreso 0-100.
+ */
 @Composable
-fun DialogoActualizacionAlAbrir() {
+fun AvisoActualizacion(seccion: String) {
     val ctx = LocalContext.current
     val alcance = rememberCoroutineScope()
     var release by remember { mutableStateOf<ReleaseRepo?>(null) }
+    var dialogoVisible by remember { mutableStateOf(false) }
+    var tarjetaVisible by remember { mutableStateOf(false) }
     var progreso by remember { mutableIntStateOf(-1) }
     var mensaje by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        val (version, _) = versionInstalada(ctx)
-        val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
-        if (r is ResultadoActualizacion.Nueva) release = r.release
+    var ultimaConsulta by remember { mutableStateOf(0L) }
+    var enPrimerPlano by remember { mutableStateOf(true) }
+    val cicloVida = LocalLifecycleOwner.current.lifecycle
+
+    fun consultar(forzar: Boolean = false) {
+        if (ModoCaptura.activo || progreso in 0..99) return
+        val ahora = System.currentTimeMillis()
+        if (!forzar && ahora - ultimaConsulta < 45_000L) return
+        ultimaConsulta = ahora
+        alcance.launch {
+            val (version, _) = versionInstalada(ctx)
+            val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
+            if (r is ResultadoActualizacion.Nueva) {
+                val esOtra = release?.etiqueta != r.release.etiqueta
+                release = r.release
+                tarjetaVisible = true
+                if (esOtra) dialogoVisible = true
+            }
+        }
     }
+
+    // Al abrir.
+    LaunchedEffect(Unit) { consultar(forzar = true) }
+    // Al cambiar de pantalla.
+    LaunchedEffect(seccion) { consultar() }
+    // Al volver a primer plano.
+    DisposableEffect(cicloVida) {
+        val obs = LifecycleEventObserver { _, evento ->
+            enPrimerPlano = evento == Lifecycle.Event.ON_RESUME ||
+                (enPrimerPlano && evento != Lifecycle.Event.ON_PAUSE)
+            if (evento == Lifecycle.Event.ON_RESUME) consultar()
+        }
+        cicloVida.addObserver(obs)
+        onDispose { cicloVida.removeObserver(obs) }
+    }
+    // Con la app abierta: cada 3 minutos en primer plano, con reintento
+    // en la siguiente vuelta si la consulta falla.
+    LaunchedEffect(enPrimerPlano) {
+        while (enPrimerPlano) {
+            delay(3 * 60_000L)
+            if (enPrimerPlano) consultar(forzar = true)
+        }
+    }
+
     val rel = release ?: return
-    AlertDialog(
-        onDismissRequest = { if (progreso < 0) release = null },
-        title = { Text("Actualización disponible") },
-        text = {
-            Column {
-                Text("${rel.nombre} (${rel.etiqueta}) desde el repositorio oficial.")
-                if (rel.notas.isNotBlank()) Text(rel.notas.take(600), fontSize = 12.sp)
+    fun actualizar() {
+        if (progreso >= 0) return
+        progreso = 0
+        alcance.launch {
+            mensaje = descargarEInstalar(ctx, rel) { progreso = it }
+            if (progreso >= 100) { dialogoVisible = false; tarjetaVisible = false }
+            else progreso = -1
+        }
+    }
+
+    if (dialogoVisible) {
+        AlertDialog(
+            onDismissRequest = { if (progreso < 0) dialogoVisible = false },
+            title = { Text("Actualización disponible") },
+            text = {
+                Column {
+                    Text("${rel.nombre} (${rel.etiqueta}) desde el repositorio oficial.")
+                    if (rel.notas.isNotBlank()) Text(rel.notas.take(600), fontSize = 12.sp)
+                    if (progreso in 0..100) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("PROGRESO DE DESCARGA  $progreso %", fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(
+                            progress = { progreso / 100f },
+                            modifier = Modifier.fillMaxWidth().height(8.dp)
+                        )
+                    }
+                    mensaje?.let { Text(it, fontSize = 12.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = progreso < 0, onClick = { actualizar() }) {
+                    Text("ACTUALIZAR AHORA")
+                }
+            },
+            dismissButton = {
+                TextButton(enabled = progreso < 0, onClick = { dialogoVisible = false }) {
+                    Text("AHORA NO")
+                }
+            }
+        )
+    }
+
+    // Tarjeta de aviso en pantalla, como MicMask: queda visible tras
+    // cerrar el diálogo hasta actualizar u ocultarla.
+    if (tarjetaVisible && !dialogoVisible) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 92.dp),
+            contentAlignment = Alignment.BottomCenter) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .relieve1000(Verde, RoundedCornerShape(16.dp), elevacion = 30)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.4.dp, Brush.linearGradient(listOf(Verde, Cian, Verde.copy(alpha = 0.5f))), RoundedCornerShape(16.dp))
+                    .padding(14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Download, null, tint = Verde)
+                    Spacer(Modifier.size(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Actualización disponible: ${rel.etiqueta}", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(rel.nombre, color = TextoSuave, fontSize = 12.sp, maxLines = 1)
+                    }
+                    TextButton(enabled = progreso < 0, onClick = { tarjetaVisible = false }) {
+                        Text("✕", color = TextoSuave)
+                    }
+                }
                 if (progreso in 0..100) {
-                    Spacer(Modifier.height(10.dp))
-                    Text("PROGRESO DE DESCARGA  $progreso %", fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("DESCARGANDO  $progreso %", color = Verde, fontWeight = FontWeight.Bold)
                     LinearProgressIndicator(
-                        progress = { progreso / 100f },
+                        progress = { progreso / 100f }, color = Verde, trackColor = Tarjeta2,
                         modifier = Modifier.fillMaxWidth().height(8.dp)
                     )
                 }
-                mensaje?.let { Text(it, fontSize = 12.sp) }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = progreso < 0,
-                onClick = {
-                    progreso = 0
-                    alcance.launch {
-                        mensaje = descargarEInstalar(ctx, rel) { progreso = it }
-                        if (progreso >= 100) release = null
+                mensaje?.let { Text(it, color = TextoSuave, fontSize = 12.sp) }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        Modifier.weight(1f).clip(RoundedCornerShape(50))
+                            .background(Brush.horizontalGradient(listOf(Cian, Verde)))
+                            .clickable(enabled = progreso < 0) { actualizar() }
+                            .padding(vertical = 11.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("ACTUALIZAR AHORA", color = MotorDiseno.textoSobreNeon,
+                            fontWeight = FontWeight.ExtraBold)
+                    }
+                    TextButton(enabled = progreso < 0, onClick = { dialogoVisible = true }) {
+                        Text("VER NOVEDADES", color = Cian)
                     }
                 }
-            ) { Text("ACTUALIZAR AHORA") }
-        },
-        dismissButton = {
-            TextButton(enabled = progreso < 0, onClick = { release = null }) {
-                Text("Actualizar más tarde")
             }
         }
-    )
+    }
 }
+
+@Composable
+fun DialogoActualizacionAlAbrir() = AvisoActualizacion("INICIO")
 
 @Composable
 private fun PestanaActualizacion() {

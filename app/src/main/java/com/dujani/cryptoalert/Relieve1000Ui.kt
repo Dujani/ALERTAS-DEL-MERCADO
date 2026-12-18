@@ -1,0 +1,118 @@
+package com.dujani.cryptoalert
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+// Fase 15: relieve real multicapa 300/400/1000% futurista. Nada plano
+// tipo zinc: cada superficie lleva sombra profunda desplazada, capa
+// metálica inferior, cristal con degradado, bisel luminoso superior,
+// luz rasante diagonal, borde interior, glow de acento y micro
+// hexágonos. Se aplica en los componentes compartidos (paneles,
+// tarjetas, botones, chips, navegación, fondo, icono y tarjeta de
+// actualización), así llega a todas las pantallas sin excepción.
+
+/** Capas de relieve detrás del contenido: profundidad física. */
+fun Modifier.relieve1000(
+    acento: Color = MotorDiseno.cian,
+    forma: Shape,
+    elevacion: Int = 22
+): Modifier = this
+    .shadow(
+        elevacion.dp, forma,
+        ambientColor = MotorDiseno.negro.copy(alpha = 0.9f),
+        spotColor = acento.copy(alpha = 0.75f)
+    )
+    .shadow(
+        (elevacion / 2).dp, forma,
+        ambientColor = acento.copy(alpha = 0.55f),
+        spotColor = MotorDiseno.verde.copy(alpha = 0.45f)
+    )
+    .drawBehind {
+        val r = CornerRadius(18f, 18f)
+        // Capa metálica inferior desplazada (grosor físico del panel).
+        drawRoundRect(
+            Brush.linearGradient(
+                listOf(MotorDiseno.cristalIcono, MotorDiseno.cristalOscuro, acento.copy(alpha = 0.5f))
+            ),
+            topLeft = Offset(0f, 7f), size = Size(size.width, size.height), cornerRadius = r
+        )
+        drawRoundRect(
+            MotorDiseno.negro.copy(alpha = 0.55f),
+            topLeft = Offset(0f, 12f), size = Size(size.width, size.height), cornerRadius = r
+        )
+        // Cristal principal con degradado multicapa.
+        drawRoundRect(
+            Brush.linearGradient(
+                listOf(
+                    MotorDiseno.cristalClaro.copy(alpha = 0.95f),
+                    MotorDiseno.tarjeta2, MotorDiseno.tarjeta,
+                    MotorDiseno.cristalOscuro, MotorDiseno.superficie3.copy(alpha = 0.7f)
+                ),
+                start = Offset(0f, 0f), end = Offset(size.width, size.height)
+            ),
+            cornerRadius = r
+        )
+        // Luz rasante diagonal de cristal.
+        drawRoundRect(
+            Brush.linearGradient(
+                listOf(
+                    MotorDiseno.blanco.copy(alpha = 0.16f), Color.Transparent,
+                    acento.copy(alpha = 0.10f), Color.Transparent
+                ),
+                start = Offset(0f, 0f), end = Offset(size.width * 0.7f, size.height)
+            ),
+            cornerRadius = r
+        )
+        // Bisel superior luminoso + borde interior + glow inferior.
+        drawLine(
+            Brush.horizontalGradient(listOf(Color.Transparent, MotorDiseno.blanco.copy(alpha = 0.75f), acento, Color.Transparent)),
+            Offset(14f, 1.5f), Offset(size.width - 14f, 1.5f), strokeWidth = 3f
+        )
+        drawRoundRect(
+            acento.copy(alpha = 0.35f), topLeft = Offset(3f, 3f),
+            size = Size(size.width - 6f, size.height - 6f),
+            cornerRadius = CornerRadius(15f, 15f), style = Stroke(1.4f)
+        )
+        drawLine(
+            Brush.horizontalGradient(listOf(Color.Transparent, acento.copy(alpha = 0.8f), MotorDiseno.verde.copy(alpha = 0.6f), Color.Transparent)),
+            Offset(18f, size.height - 2f), Offset(size.width - 18f, size.height - 2f), strokeWidth = 3f
+        )
+    }
+
+/** Micro-hexágonos y destellos sobre la superficie, sin tapar datos. */
+@Composable
+fun CapasRelieve1000(acento: Color = MotorDiseno.cian) {
+    Canvas(Modifier.fillMaxSize()) {
+        fun hex(centro: Offset, radio: Float, color: Color, grosor: Float) {
+            val p = Path()
+            for (i in 0..5) {
+                val a = PI / 3 * i - PI / 2
+                val x = centro.x + (cos(a) * radio).toFloat()
+                val y = centro.y + (sin(a) * radio).toFloat()
+                if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+            }
+            p.close(); drawPath(p, color, style = Stroke(grosor))
+        }
+        hex(Offset(size.width - 26f, 24f), 17f, acento.copy(alpha = 0.28f), 1.6f)
+        hex(Offset(size.width - 26f, 24f), 10f, MotorDiseno.verde.copy(alpha = 0.22f), 1.2f)
+        hex(Offset(20f, size.height - 18f), 12f, acento.copy(alpha = 0.16f), 1.2f)
+        drawCircle(acento.copy(alpha = 0.5f), 2.4f, Offset(size.width - 52f, 14f))
+        drawCircle(MotorDiseno.verde.copy(alpha = 0.45f), 2f, Offset(34f, size.height - 10f))
+    }
+}

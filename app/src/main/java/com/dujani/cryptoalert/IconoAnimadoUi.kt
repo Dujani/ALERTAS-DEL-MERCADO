@@ -121,15 +121,40 @@ fun IconoAnimadoRadar(tamano: Int = 54) {
                     )
                 )
             }
-            // Marco OMEGA 300: hexágono luminoso y ticks HUD.
+            // Relieve 1000: anillos cristal/metal con glow acumulado.
+            for ((factor, alfa, grosor) in listOf(
+                Triple(0.99f, 0.35f, 0.05f), Triple(0.94f, 0.55f, 0.03f),
+                Triple(0.86f, 0.30f, 0.02f), Triple(0.66f, 0.25f, 0.018f)
+            )) {
+                drawCircle(
+                    color.copy(alpha = alfa), radio * factor, centro,
+                    style = Stroke(size.minDimension * grosor)
+                )
+            }
+            // Reflejo diagonal de cristal sobre el globo.
+            drawLine(
+                MotorDiseno.blanco.copy(alpha = 0.35f),
+                Offset(centro.x - radioGlobo * 0.55f, centro.y - radioGlobo * 0.8f),
+                Offset(centro.x - radioGlobo * 0.15f, centro.y + radioGlobo * 0.75f),
+                strokeWidth = size.minDimension * 0.035f
+            )
+            // Marco OMEGA 1000: hexágono luminoso multicapa y ticks HUD.
             val rHex = size.minDimension / 2f * 0.98f
-            for (i in 0 until 6) {
+            for (capa in 0..2) {
+             val rCapa = rHex * (1f - capa * 0.07f)
+             val colorCapa = when (capa) {
+                 0 -> MotorDiseno.cian.copy(alpha = 0.35f)
+                 1 -> MotorDiseno.cian.copy(alpha = 0.9f)
+                 else -> MotorDiseno.verde.copy(alpha = 0.75f)
+             }
+             for (i in 0 until 6) {
                 val a1 = Math.toRadians((60.0 * i - 90.0))
                 val a2 = Math.toRadians((60.0 * (i + 1) - 90.0))
-                drawLine(MotorDiseno.cian.copy(alpha = 0.85f),
-                    Offset(centro.x + (rHex * cos(a1)).toFloat(), centro.y + (rHex * sin(a1)).toFloat()),
-                    Offset(centro.x + (rHex * cos(a2)).toFloat(), centro.y + (rHex * sin(a2)).toFloat()),
-                    strokeWidth = size.minDimension * 0.022f)
+                drawLine(colorCapa,
+                    Offset(centro.x + (rCapa * cos(a1)).toFloat(), centro.y + (rCapa * sin(a1)).toFloat()),
+                    Offset(centro.x + (rCapa * cos(a2)).toFloat(), centro.y + (rCapa * sin(a2)).toFloat()),
+                    strokeWidth = size.minDimension * (0.034f - capa * 0.008f))
+             }
             }
             // Anillo tenue de contorno para cerrar el símbolo.
             drawArc(

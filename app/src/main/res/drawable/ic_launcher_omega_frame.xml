@@ -1,14 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Marco hexagonal OMEGA 300 del icono, fondo transparente. -->
+<!-- OMEGA 1000: marco hexagonal multicapa cristal/metal, glow acumulado,
+     bisel luz/sombra y reflejos. Fondo transparente, sin recorte. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#1ED8FF" android:strokeWidth="2.2"
+    <!-- sombra profunda desplazada -->
+    <path android:strokeColor="#99000000" android:strokeWidth="4"
+        android:fillColor="#00000000"
+        android:pathData="M54,9 L95,33 L95,81 L54,105 L13,81 L13,33 Z"/>
+    <!-- cristal interior con gradiente -->
+    <path android:pathData="M54,6 L95,30 L95,78 L54,102 L13,78 L13,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="13" android:startY="6" android:endX="95" android:endY="102"
+                android:type="linear">
+                <item android:offset="0" android:color="#3322E06B"/>
+                <item android:offset="0.35" android:color="#141ED8FF"/>
+                <item android:offset="0.7" android:color="#0A04101E"/>
+                <item android:offset="1" android:color="#33FF3B4E"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glow acumulado: tres hexágonos -->
+    <path android:strokeColor="#661ED8FF" android:strokeWidth="5"
         android:fillColor="#00000000"
         android:pathData="M54,6 L95,30 L95,78 L54,102 L13,78 L13,30 Z"/>
-    <path android:strokeColor="#22E06B" android:strokeWidth="2"
+    <path android:strokeColor="#FF1ED8FF" android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M54,6 L95,30 L95,78 L54,102 L13,78 L13,30 Z"/>
+    <path android:strokeColor="#FF22E06B" android:strokeWidth="2"
         android:fillColor="#00000000"
         android:pathData="M54,12 L89,32 L89,76 L54,96 L19,76 L19,32 Z"/>
-    <path android:strokeColor="#FF3B4E" android:strokeWidth="2.4"
-        android:pathData="M20,86 L34,94 M88,86 L74,94"/>
+    <path android:strokeColor="#AA8C74FF" android:strokeWidth="1.4"
+        android:fillColor="#00000000"
+        android:pathData="M54,18 L83,35 L83,73 L54,90 L25,73 L25,35 Z"/>
+    <!-- bisel de luz superior y sombra inferior -->
+    <path android:strokeColor="#E6FFFFFF" android:strokeWidth="2.2"
+        android:pathData="M20,26 L54,7 L88,26"/>
+    <path android:strokeColor="#FF3B4E" android:strokeWidth="2.6"
+        android:pathData="M20,86 L54,101 L88,86"/>
+    <!-- reflejo diagonal de cristal -->
+    <path android:fillColor="#2EFFFFFF"
+        android:pathData="M30,14 L52,14 L34,94 L20,84 Z"/>
+    <!-- ticks HUD -->
+    <path android:strokeColor="#FF35FF9D" android:strokeWidth="2.4"
+        android:pathData="M54,2 L54,10 M102,54 L94,54 M54,106 L54,98 M6,54 L14,54"/>
 </vector>

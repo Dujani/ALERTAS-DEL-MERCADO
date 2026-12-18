@@ -1776,7 +1776,6 @@ fun App(
         if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
 
-    DialogoActualizacionAlAbrir()
     Scaffold(
         containerColor = Fondo,
         topBar = {
@@ -2015,6 +2014,8 @@ fun App(
             }
         }
     }
+    // Fase 15: aviso de actualización encima de todo, como MicMask.
+    AvisoActualizacion(seccion.name)
 }
 
 @Composable

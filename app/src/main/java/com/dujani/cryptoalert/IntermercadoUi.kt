@@ -757,26 +757,69 @@ private fun GrafoCanvas(
                 }
             }
         ) {
+            // Fondo realista OMEGA: hexágonos, anillos orbitales y glow.
+            val centroG = Offset(size.width / 2, size.height / 2)
+            for (f in listOf(0.98f, 0.78f, 0.58f, 0.38f)) {
+                drawCircle(MotorDiseno.cian.copy(alpha = 0.10f), size.minDimension / 2 * f, centroG,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.6f))
+            }
+            fun hexG(c: Offset, r: Float, color: Color, g: Float) {
+                val ruta = androidx.compose.ui.graphics.Path()
+                for (i in 0..5) {
+                    val a = PI / 3 * i - PI / 2
+                    val x = c.x + (cos(a) * r).toFloat(); val y = c.y + (sin(a) * r).toFloat()
+                    if (i == 0) ruta.moveTo(x, y) else ruta.lineTo(x, y)
+                }
+                ruta.close(); drawPath(ruta, color, style = androidx.compose.ui.graphics.drawscope.Stroke(g))
+            }
+            hexG(centroG, size.minDimension * 0.46f, MotorDiseno.cian.copy(alpha = 0.16f), 2.2f)
+            hexG(centroG, size.minDimension * 0.36f, MotorDiseno.verde.copy(alpha = 0.12f), 1.8f)
+            hexG(Offset(size.width * 0.08f, size.height * 0.12f), 34f, MotorDiseno.cian.copy(alpha = 0.18f), 1.6f)
+            hexG(Offset(size.width * 0.93f, size.height * 0.88f), 40f, MotorDiseno.verde.copy(alpha = 0.14f), 1.6f)
+            drawCircle(
+                androidx.compose.ui.graphics.Brush.radialGradient(
+                    listOf(MotorDiseno.cian.copy(alpha = 0.14f), Color.Transparent),
+                    center = centroG, radius = size.minDimension * 0.55f
+                ), size.minDimension * 0.55f, centroG
+            )
             for (arista in aristas) {
                 val a = posiciones[arista.desde] ?: continue
                 val b = posiciones[arista.hasta] ?: continue
                 val elegida = aristaSel == arista
-                drawLine(
-                    color = colorArista(arista.tipo)
-                        .copy(alpha = if (elegida) 0.95f else 0.18f + 0.45f * arista.intensidad.toFloat()),
-                    start = a, end = b,
-                    strokeWidth = if (elegida) 5f else 1f + 3f * arista.intensidad.toFloat()
-                )
+                // Arista con glow acumulado: halo ancho, núcleo y brillo.
+                val colA = colorArista(arista.tipo)
+                val alfaA = if (elegida) 0.95f else 0.25f + 0.55f * arista.intensidad.toFloat()
+                val anchoA = if (elegida) 6f else 1.6f + 3.6f * arista.intensidad.toFloat()
+                drawLine(colA.copy(alpha = alfaA * 0.22f), a, b, strokeWidth = anchoA * 4.2f)
+                drawLine(colA.copy(alpha = alfaA * 0.45f), a, b, strokeWidth = anchoA * 2.1f)
+                drawLine(colA.copy(alpha = alfaA), a, b, strokeWidth = anchoA)
+                drawLine(MotorDiseno.blanco.copy(alpha = alfaA * 0.55f), a, b, strokeWidth = anchoA * 0.35f)
             }
             for ((id, pos) in posiciones) {
                 val esActivo = id in etiquetas
                 val elegido = nodoSel == id
+                // Nodo esfera cristal/metal realista: sombra, glow,
+                // degradado radial, bisel, anillo y reflejo especular.
+                val colN = if (elegido) Verde else if (esActivo) Cian else Ambar
+                val rN = if (elegido) radioNodoPx * 1.3f else radioNodoPx
+                drawCircle(MotorDiseno.negro.copy(alpha = 0.65f), rN * 1.05f, Offset(pos.x, pos.y + rN * 0.35f))
+                drawCircle(colN.copy(alpha = 0.20f), rN * 1.85f, pos)
+                drawCircle(colN.copy(alpha = 0.30f), rN * 1.45f, pos)
                 drawCircle(
-                    color = if (elegido) Verde else if (esActivo) Cian else Ambar,
-                    radius = if (elegido) radioNodoPx * 1.25f else radioNodoPx,
-                    center = pos
+                    androidx.compose.ui.graphics.Brush.radialGradient(
+                        listOf(MotorDiseno.blanco, colN, MotorDiseno.cristalOscuro),
+                        center = Offset(pos.x - rN * 0.35f, pos.y - rN * 0.4f),
+                        radius = rN * 1.5f
+                    ), rN, pos
                 )
-                drawCircle(color = Fondo, radius = radioNodoPx * 0.38f, center = pos)
+                drawCircle(colN.copy(alpha = 0.9f), rN, pos,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.4f))
+                drawCircle(MotorDiseno.blanco.copy(alpha = 0.5f), rN * 0.82f, pos,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.2f))
+                drawCircle(MotorDiseno.blanco.copy(alpha = 0.9f), rN * 0.20f,
+                    Offset(pos.x - rN * 0.38f, pos.y - rN * 0.42f))
+                drawCircle(color = Fondo, radius = radioNodoPx * 0.30f, center = pos)
+                drawCircle(colN, radius = radioNodoPx * 0.16f, center = pos)
                 drawContext.canvas.nativeCanvas.drawText(
                     etiquetas[id] ?: id, pos.x, pos.y - radioNodoPx - 6f,
                     android.graphics.Paint().apply {

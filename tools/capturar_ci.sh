@@ -21,6 +21,13 @@ for s in "$@"; do
     adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
   fi
   sleep 4
+  # Fase 18: si el emulador quedo en el launcher, relanzar la app y
+  # esperar; una captura del launcher no mide la pantalla.
+  if ! adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; then
+    echo "foco fuera de la app en $s; relanzando"
+    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true || true
+    sleep 6
+  fi
   adb shell am force-stop com.google.android.apps.nexuslauncher || true
   for intento in 1 2 3 4 5; do
     if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ] && head -c 8 "capturas/$s.png" | grep -q PNG; then

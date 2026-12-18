@@ -257,14 +257,11 @@ fun PantallaNoticias(
         }
         if (soloDeclaraciones) {
             item {
-                Tarjeta {
-                    Text(
-                        "ⓘ Impacto estimado según reacción de precio tras la " +
-                            "declaración (ventana medida con la serie real del " +
-                            "activo). Coincidir en el tiempo no prueba causalidad.",
-                        color = TextoSuave, fontSize = 12.sp
-                    )
-                }
+                NotaEjemplo(
+                    "Impacto estimado según reacción de precio tras la " +
+                        "declaración (ventana medida con la serie real del " +
+                        "activo). Coincidir en el tiempo no prueba causalidad."
+                )
             }
         }
     }
@@ -284,9 +281,8 @@ private fun FilaChips(opciones: List<String>, elegida: String, alElegir: (String
 
 @Composable
 private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
-    FilterChip(
-        selected = elegido, onClick = alPulsar,
-        label = { Text(texto, fontSize = 12.sp) },
+    ChipEjemplo(texto, elegido, alPulsar = alPulsar)
+},
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = Cian, selectedLabelColor = Fondo,
             labelColor = TextoSuave
@@ -324,80 +320,35 @@ fun reaccionDeExpediente(state: UiState, e: Expediente): Double? {
 private fun TarjetaExpediente(
     expediente: Expediente, state: UiState, alPulsar: () -> Unit
 ) {
-    val color = colorEstado(expediente.estado)
-    Tarjeta(alTocar = { alPulsar() }) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Chip(
-                expediente.clasificacion.actor.etiqueta.uppercase(),
-                colorActor(expediente.clasificacion.actor)
-            )
-            Chip(
-                expediente.clasificacion.acontecimiento.etiqueta.uppercase(),
-                Cian
-            )
-            Chip(expediente.estado.etiqueta.uppercase(), color)
-            if (expediente.hayPrimaria) Chip("FUENTE OFICIAL", Verde)
-            Chip(
-                "${expediente.fuentes.size} " +
-                    if (expediente.fuentes.size == 1) "fuente" else "fuentes",
-                Cian
-            )
-            if (expediente.republicada) Chip("REPUBLICADA", Ambar)
-            if (expediente.contradicciones.isNotEmpty()) {
-                Chip("CIFRAS QUE DIFIEREN", Rojo)
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            expediente.titulo, color = Texto,
-            fontWeight = FontWeight.SemiBold, fontSize = 15.sp
-        )
-        expediente.clasificacion.quien?.let { quien ->
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Declara: $quien" +
-                    if (expediente.hayPrimaria) " · fuente primaria oficial"
-                    else " · vía ${expediente.fuentes.joinToString()}",
-                color = Texto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
-            )
-        }
-        reaccionDeExpediente(state, expediente)?.let { reaccion ->
-            val simbolo = expediente.activos.firstOrNull()?.let { id ->
-                ACTIVOS.firstOrNull { it.id == id }?.simbolo
-            } ?: ""
-            Text(
-                "Reacción medida: coincidió con ${formatoVariacion(reaccion)}" +
-                    if (simbolo.isNotEmpty()) " en $simbolo tras la noticia" else "",
-                color = if (reaccion >= 0) Verde else Rojo,
-                fontSize = 12.sp, fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            expediente.fuentes.joinToString(" · ") +
-                if (expediente.ultimaPublicacionEn > 0) {
-                    " · ${antigüedad(expediente.ultimaPublicacionEn, System.currentTimeMillis())}"
-                } else "",
-            color = TextoSuave, fontSize = 12.sp
-        )
-        Spacer(Modifier.height(6.dp))
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            expediente.activos.forEach { id ->
-                val def = ACTIVOS.firstOrNull { it.id == id }
-                Chip(def?.simbolo ?: id.uppercase(), Cian)
-            }
-            Chip("Tono ${expediente.tono.lowercase()} (orientativo)", TextoSuave)
-            expediente.clasificacion.clases.forEach { Chip(it, Verde) }
-            expediente.categorias.forEach { Chip(it, TextoSuave) }
-        }
-    }
+    // .stmt del ejemplo: variante por actor, datos reales del expediente.
+    val reaccion = reaccionDeExpediente(state, expediente)
+    val simbolo = expediente.activos.firstOrNull()?.let { id ->
+        ACTIVOS.firstOrNull { it.id == id }?.simbolo
+    } ?: ""
+    TarjetaDeclaracionEjemplo(
+        rol = expediente.clasificacion.actor.etiqueta,
+        impacto = expediente.estado.etiqueta,
+        cita = expediente.titulo,
+        fuente = listOfNotNull(
+            expediente.clasificacion.quien?.let { "Declara: $it" },
+            expediente.fuentes.joinToString(" · "),
+            if (expediente.hayPrimaria) "fuente primaria oficial" else null,
+            if (expediente.ultimaPublicacionEn > 0) {
+                antigüedad(
+                    expediente.ultimaPublicacionEn, System.currentTimeMillis()
+                )
+            } else null
+        ).joinToString(" · "),
+        tags = (expediente.activos.map { id ->
+            ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
+        } + expediente.categorias).take(3),
+        reaccion = reaccion?.let {
+            "coincidió con ${formatoVariacion(it)}" +
+                if (simbolo.isNotEmpty()) " en $simbolo" else ""
+        } ?: "",
+        variante = varianteDeclaracion(expediente.clasificacion.actor),
+        alTocar = alPulsar
+    )
 }
 
 @Composable

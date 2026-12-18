@@ -81,10 +81,21 @@ fun Modifier.glowCristal(radio: Int = 18): Modifier = this
 @Composable
 fun FondoProfundoClon(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
+        // .screen del ejemplo: radial cian abajo, azul arriba-derecha,
+        // lineal #07101E -> #050A14 60% -> #040812.
         drawRect(
             Brush.verticalGradient(
-                listOf(MotorDiseno.fondoAlto, MotorDiseno.fondo, MotorDiseno.fondoBajo)
+                listOf(MotorDiseno.fondoAlto, MotorDiseno.fondo, MotorDiseno.cristalProfundo)
             )
+        )
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Cian.copy(alpha = 0.10f), MotorDiseno.transparente),
+                center = Offset(size.width * 0.5f, size.height),
+                radius = size.width * 1.2f
+            ),
+            radius = size.width * 1.2f,
+            center = Offset(size.width * 0.5f, size.height)
         )
         // Resplandor ambiental cian arriba-derecha y verde abajo-izquierda.
         drawCircle(
@@ -344,22 +355,16 @@ fun EncabezadoReferencia(
 /** Chip píldora con relieve y glow. */
 @Composable
 fun ChipRelieve(texto: String, color: Color) {
+    // Fase 13: .tag del ejemplo.
     Box(
-        Modifier.shadow(
-            6.dp, RoundedCornerShape(50),
-            ambientColor = color.copy(alpha = 0.6f),
-            spotColor = color.copy(alpha = 0.5f)
-        )
-            .clip(RoundedCornerShape(50))
-            .background(
-                Brush.linearGradient(
-                    listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0.10f))
-                )
-            )
-            .border(1.dp, color.copy(alpha = 0.8f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+        Modifier.height(22.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(color.copy(alpha = 0.14f))
+            .border(1.dp, color.copy(alpha = 0.65f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 9.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(texto, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(texto, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -374,11 +379,11 @@ fun BotonNeon(
 ) {
     Box(
         modifier.height(52.dp).glowCristal(16)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(MotorDiseno.radioBoton))
             .background(Brush.linearGradient(listOf(colorA, colorB)))
             .border(
                 1.dp, MotorDiseno.blanco.copy(alpha = 0.35f),
-                RoundedCornerShape(16.dp)
+                RoundedCornerShape(MotorDiseno.radioBoton)
             )
             .clickable { alTocar() }
             .padding(horizontal = 14.dp),
@@ -398,9 +403,9 @@ fun BotonCristal(
 ) {
     Box(
         modifier.height(52.dp).glowCristal(16)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(MotorDiseno.radioBoton))
             .background(gradienteCristal())
-            .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(16.dp))
+            .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(MotorDiseno.radioBoton))
             .clickable { alTocar() }
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center

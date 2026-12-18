@@ -79,14 +79,7 @@ private fun colorArista(tipo: TipoArista): Color = when (tipo) {
 
 @Composable
 private fun ChipVentana(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
-    FilterChip(
-        selected = elegido, onClick = alPulsar,
-        label = { Text(texto, fontSize = 12.sp) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Cian, selectedLabelColor = Fondo,
-            containerColor = Tarjeta2, labelColor = TextoSuave
-        )
-    )
+    ChipEjemplo(texto, elegido, alPulsar = alPulsar)
 }
 
 @Composable

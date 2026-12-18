@@ -2022,28 +2022,8 @@ fun Tarjeta(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    // Tarjeta cristal clonada: gradiente, borde neón degradado, glow y
-    // sombra en capas, brillo superior. Toda la superficie responde.
-    val forma = RoundedCornerShape(18.dp)
-    var m = modifier.fillMaxWidth().glowCristal(18).clip(forma)
-        .background(gradienteCristal())
-        .border(1.2.dp, gradienteBordeNeon(), forma)
-    if (alTocar != null) m = m.clickable { alTocar() }
-    Box(m) {
-        // Brillo superior del cristal.
-        Box(
-            Modifier.fillMaxWidth().height(1.5.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            MotorDiseno.transparente, Cian.copy(alpha = 0.85f),
-                            Verde.copy(alpha = 0.65f), MotorDiseno.transparente
-                        )
-                    )
-                )
-        )
-        Column(Modifier.padding(15.dp)) { contenido() }
-    }
+    // Fase 13: .card del ejemplo en todas las pantallas.
+    TarjetaEjemplo(modifier = modifier, alTocar = alTocar, contenido = contenido)
 }
 
 @Composable

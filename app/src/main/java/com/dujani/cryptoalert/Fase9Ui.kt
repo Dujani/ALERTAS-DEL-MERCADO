@@ -68,13 +68,7 @@ private fun Tarjeta9(
     borde: Color = Borde,
     contenido: @Composable () -> Unit
 ) {
-    Box(
-        Modifier.fillMaxWidth().glowCristal(18)
-            .clip(RoundedCornerShape(18.dp))
-            .background(gradienteCristal())
-            .border(1.3.dp, borde.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
-            .padding(15.dp)
-    ) { Column { contenido() } }
+    TarjetaEjemplo(acento = borde, contenido = contenido)
 }
 
 @Composable

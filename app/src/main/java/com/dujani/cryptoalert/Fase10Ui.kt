@@ -120,27 +120,16 @@ private fun chequeosReales(ctx: Context, state: UiState): List<ChequeoSistema> {
 }
 
 @Composable
-private fun Tarjeta10(borde: Color = Borde, contenido: @Composable () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth().glowCristal(18)
-            .clip(RoundedCornerShape(18.dp))
-            .background(gradienteCristal())
-            .border(1.3.dp, borde.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
-            .padding(15.dp)
-    ) { Column { contenido() } }
+private fun Tarjeta10(
+    borde: Color = Borde,
+    contenido: @Composable () -> Unit
+) {
+    TarjetaEjemplo(acento = borde, contenido = contenido)
 }
 
 @Composable
 private fun Chip10(texto: String, elegido: Boolean, alTocar: () -> Unit) {
-    Box(
-        Modifier.clip(RoundedCornerShape(50))
-            .background(if (elegido) Verde.copy(alpha = 0.22f) else Tarjeta2)
-            .border(1.dp, if (elegido) Verde else Borde, RoundedCornerShape(50))
-            .clickable { alTocar() }.padding(horizontal = 14.dp, vertical = 8.dp)
-    ) {
-        Text(texto, color = if (elegido) Verde else TextoSuave,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold)
-    }
+    ChipEjemplo(texto, elegido, MotorDiseno.verde, alTocar)
 }
 
 @Composable

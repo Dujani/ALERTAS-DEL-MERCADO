@@ -65,16 +65,7 @@ import kotlin.math.roundToInt
 
 @Composable
 private fun ChipFase6(texto: String, seleccionado: Boolean, alTocar: () -> Unit) {
-    FilterChip(
-        selected = seleccionado,
-        onClick = alTocar,
-        label = { Text(texto, fontSize = 12.sp) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Cian,
-            selectedLabelColor = Fondo,
-            labelColor = TextoSuave
-        )
-    )
+    ChipEjemplo(texto, seleccionado, alPulsar = alTocar)
 }
 
 @Composable

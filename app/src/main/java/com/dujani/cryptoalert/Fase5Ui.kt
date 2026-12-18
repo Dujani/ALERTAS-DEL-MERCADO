@@ -72,16 +72,7 @@ private fun EncabezadoFase5(
 
 @Composable
 private fun ChipFase5(texto: String, seleccionado: Boolean, alTocar: () -> Unit) {
-    FilterChip(
-        selected = seleccionado,
-        onClick = alTocar,
-        label = { Text(texto, fontSize = 12.sp) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Cian,
-            selectedLabelColor = Fondo,
-            labelColor = TextoSuave
-        )
-    )
+    ChipEjemplo(texto, seleccionado, alPulsar = alTocar)
 }
 
 private fun fmtZ(z: Double?): String =

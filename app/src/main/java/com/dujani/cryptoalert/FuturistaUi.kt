@@ -426,7 +426,7 @@ fun PantallaBallenas(
                 )
                 Spacer(Modifier.weight(1f))
                 if (cargando) ChipRelieve("CONSULTANDO…", Cian)
-                else ChipRelieve("● EN VIVO", Verde)
+                else EnVivoEjemplo("EN VIVO", true)
             }
             EncabezadoReferencia(
                 etiquetaFase = "FASE 5 · BALLENAS",
@@ -435,7 +435,7 @@ fun PantallaBallenas(
                 subtitulo = "Movimientos grandes detectados en tiempo real. " +
                     "Solo se etiqueta «hacia/desde exchange» si la dirección " +
                     "es conocida con fuente; si no, destino no identificado.",
-                chip = "CONCEPTO FIEL · DATOS DE EJEMPLO",
+                chip = "CONCEPTO FIEL · DATOS REALES",
                 chipColor = Cian,
                 icono = Icons.Filled.Radar
             )
@@ -486,20 +486,7 @@ fun PantallaBallenas(
                 ) {
                     listOf(50_000.0, 100_000.0, 250_000.0, 500_000.0, 1_000_000.0)
                         .forEach { umbral ->
-                            FilterChip(
-                                selected = ajustes.umbralBallenasUsd == umbral,
-                                onClick = {
-                                    vm.guardarAjustes(
-                                        ajustes.copy(umbralBallenasUsd = umbral)
-                                    )
-                                },
-                                label = { Text(formatoUsdGrande(umbral), fontSize = 12.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Cian,
-                                    selectedLabelColor = Fondo,
-                                    labelColor = TextoSuave
-                                )
-                            )
+                            ChipEjemplo(formatoUsdGrande(umbral), ajustes.umbralBallenasUsd == umbral) { vm.guardarAjustes(ajustes.copy(umbralBallenasUsd = umbral)) }
                         }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -628,15 +615,7 @@ fun PantallaBallenas(
                         TipoMovimiento.HACIA_EXCHANGE -> "Hacia exchange"
                         else -> "Desde exchange"
                     }
-                    FilterChip(
-                        selected = filtroTipo == tipo,
-                        onClick = { filtroTipo = tipo },
-                        label = { Text(etiquetaLammina, fontSize = 12.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Verde, selectedLabelColor = Fondo,
-                            labelColor = TextoSuave
-                        )
-                    )
+                    ChipEjemplo(etiquetaLammina, filtroTipo == tipo, acentoBallena(varianteBallena(tipo))) { filtroTipo = tipo }
                 }
             }
         }
@@ -672,53 +651,29 @@ fun PantallaBallenas(
             }
         }
         items(movimientos, key = { it.id }) { m ->
-            val color = when (m.tipo) {
-                TipoMovimiento.COMPRA_GRANDE, TipoMovimiento.DESDE_EXCHANGE -> Verde
-                TipoMovimiento.VENTA_GRANDE, TipoMovimiento.HACIA_EXCHANGE -> Rojo
-                else -> Cian
-            }
-            Tarjeta(alTocar = {
-                ACTIVOS.firstOrNull { it.id == m.assetId }?.let(abrirActivo)
-            }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoActivoCircular(m.simbolo, 50)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            when (m.tipo) {
-                                TipoMovimiento.COMPRA_GRANDE -> "COMPRA MASIVA"
-                                TipoMovimiento.VENTA_GRANDE -> "VENTA MASIVA"
-                                TipoMovimiento.TRANSFERENCIA ->
-                                    "TRANSFERENCIA GRANDE"
-                                TipoMovimiento.HACIA_EXCHANGE -> "HACIA EXCHANGE"
-                                TipoMovimiento.DESDE_EXCHANGE ->
-                                    "DESDE EXCHANGE"
-                                else -> m.tipo.etiqueta.uppercase()
-                            },
-                            color = color, fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
-                        )
-                        Text(
-                            "${m.simbolo} · ${formatoPrecio(m.cantidad, 4)} ${m.simbolo}",
-                            color = Texto, fontSize = 13.sp
-                        )
-                        Text(
-                            "${formatoPrecio(m.cantidad, 4)} ${m.simbolo} · " +
-                                formatoUsdGrande(m.valorUsd) +
-                                (m.precioUsd?.let {
-                                    " a ${formatoPrecio(it, 2)} USD"
-                                } ?: ""),
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                    }
-                    Chip(
-                        if (m.horaEn > 0) {
-                            antigüedad(m.horaEn, System.currentTimeMillis())
-                        } else "sin hora",
-                        TextoSuave
-                    )
+            // .wcard del ejemplo con datos reales del movimiento.
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TarjetaBallenaEjemplo(
+                    titulo = when (m.tipo) {
+                        TipoMovimiento.COMPRA_GRANDE -> "Compra masiva"
+                        TipoMovimiento.VENTA_GRANDE -> "Venta masiva"
+                        TipoMovimiento.TRANSFERENCIA -> "Transferencia grande"
+                        TipoMovimiento.HACIA_EXCHANGE -> "Hacia exchange"
+                        TipoMovimiento.DESDE_EXCHANGE -> "Desde exchange"
+                        else -> m.tipo.etiqueta
+                    },
+                    subtitulo = "${m.simbolo} · ${formatoPrecio(m.cantidad, 4)} ${m.simbolo}",
+                    importe = formatoUsdGrande(m.valorUsd),
+                    cuando = (if (m.horaEn > 0) {
+                        antigüedad(m.horaEn, System.currentTimeMillis())
+                    } else "sin hora") + " · " + m.fuente,
+                    variacion = m.precioUsd?.let {
+                        "a ${formatoPrecio(it, 2)} USD"
+                    } ?: "",
+                    variante = varianteBallena(m.tipo)
+                ) {
+                    ACTIVOS.firstOrNull { it.id == m.assetId }?.let(abrirActivo)
                 }
-                Spacer(Modifier.height(6.dp))
                 Text(m.detalle, color = TextoSuave, fontSize = 12.sp)
                 if (m.origen != null || m.destino != null) {
                     Text(
@@ -727,14 +682,14 @@ fun PantallaBallenas(
                         color = TextoSuave, fontSize = 12.sp
                     )
                 }
-                Text(
-                    "Interpretación: ${m.interpretacion}",
-                    color = Texto, fontSize = 12.sp
+                InterpretacionEjemplo(
+                    titulo = "Interpretación prudente",
+                    flujo = "",
+                    texto = m.interpretacion + " " + m.invalidacion,
+                    aviso = "Sin certeza de intención: no es señal de compra ni venta."
                 )
-                Text(m.invalidacion, color = TextoSuave, fontSize = 12.sp)
-                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Fuente: ${m.fuente}", color = TextoSuave, fontSize = 11.sp)
+                    ConceptoEjemplo()
                     Spacer(Modifier.weight(1f))
                     Text(
                         "Ver en explorador ›", color = Verde, fontSize = 13.sp,

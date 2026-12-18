@@ -16,7 +16,7 @@ import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 
 // Adaptador mínimo a motores compatibles reales (fase 17):
-// Haze 1.7.3 (cristal/blur) y SceneView 3.6.0 + Filament 1.70.0
+// Haze 1.7.0 (Kotlin 2.2.21 exacto; 1.7.3 exige AGP9.1/compileSdk37) (cristal/blur) y SceneView 4.18.0 (fila SDK36/Kotlin2.2/JVM21)
 // (3D PBR), Apache-2.0, dentro de la APK. No es un motor propio.
 val estadoHazeOmega = HazeState()
 

@@ -23,11 +23,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     kotlinOptions {
-        jvmTarget = "17"
+        jvmTarget = "21"
     }
     buildFeatures {
         compose = true
@@ -65,8 +65,8 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     // Motores visuales compatibles (fase 17): Haze cristal/blur y
     // SceneView+Filament 3D PBR, Apache-2.0, compileSdk 36/Kotlin 2.2.
-    implementation("dev.chrisbanes.haze:haze:1.7.3")
-    implementation("io.github.sceneview:sceneview:3.6.0")
+    implementation("dev.chrisbanes.haze:haze:1.7.0")
+    implementation("io.github.sceneview:sceneview:4.18.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

@@ -61,8 +61,7 @@
   "engines_downloaded": [
     {
       "name": "SceneView",
-      "version": "3.6.0",
-      "filament": "1.70.0",
+      "version": "4.18.0",
       "license": "Apache-2.0",
       "source": "Maven Central io.github.sceneview:sceneview",
       "used_in": "Escena3DOmega.kt globo/anillos radar Inicio",
@@ -70,7 +69,7 @@
     },
     {
       "name": "Haze",
-      "version": "1.7.3",
+      "version": "1.7.0",
       "license": "Apache-2.0",
       "source": "Maven Central dev.chrisbanes.haze:haze",
       "used_in": "PanelOmega cristal/blur, FondoOmega fuente",

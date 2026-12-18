@@ -149,7 +149,7 @@ fun PanelOmega(
             blurRadius = 18.dp
             noiseFactor = 0.08f
             backgroundColor = MotorDiseno.tarjeta
-            tint = HazeTint(acento.copy(alpha = 0.16f))
+            tints = listOf(HazeTint(acento.copy(alpha = 0.16f)))
         }
         .relieve1000(acento, forma, elevacion = 26)
         .clip(forma)

@@ -7,3 +7,16 @@ Medición: capturas CI y SSIM/PSNR/DeltaE en informe-visual; sin afirmar 1:1 sin
 
 ## OMEGA 300 Universal Adapter (añadido 2026-12-18)
 Modo A VISUAL ONLY: solo capa visual; funciones/servicios/BD/API/lógica intactos. Selección inteligente de motores solo visuales REQUIRED, financieros/IA/datos/API/auth/BD DISABLED para este añadido. Manifest en docs/omega-dependency-manifest.json con versiones reales; Compose/Skia nativo basta, sin dependencias nuevas. Referencia: ZIP 53 imágenes SHA-256 f1c6ad90…66550e, formas/tamaños/texturas/colores/superficies/gráficas detalladas, nunca captura como fondo, datos reales en uso normal.
+
+## Dónde se ejecuta cada motor (aclaración 2026-12-18)
+| Motor | Dónde | Archivo/componente real | Estado |
+|---|---|---|---|
+| Reference Image Analysis / Segmentation / Token Extraction / Pixel Geometry | Aquí/CI al construir | docs/MANIFIESTO-DISENO.md, MotorDiseno.kt | Verificado en repo |
+| Screenshot Comparison / SSIM / PSNR / DeltaE | CI emulador efímero | tools/comparar_visual.py, artefacto comparacion-visual | Verificado run 50369931895 |
+| Global Theme / Material Surface / Lighting / Reflection / relieve 3D | Dentro de la APK (Compose/Skia) | MotorDiseno.kt, Relieve1000Ui.kt, OmegaUi.kt | Compilado CI verde |
+| Animation / icono radar | Dentro de la APK | IconoAnimadoUi.kt | Compilado |
+| Responsive Geometry / HUD Navigation | Dentro de la APK | MotorDiseno.kt, OmegaUi.kt FondoSeleccionOmega | Compilado |
+| Financial Graphics velas/radar/grafo | Dentro de la APK | VelasCore.kt, IntermercadoUi.kt, UnoAUnoUi.kt | Compilado, datos reales |
+| Dependencias compilación | Gradle/CI | build.gradle.kts, Compose BOM 2025.12.01 | Sin dependencias nuevas |
+| Termux | Solo clon/push/firma con clave | ~/CryptoAlertAI, ~/claves | Sin motores permanentes ni paquetes pesados |
+Compose/Skia nativo basta; no se instalan 100 motores ni SDK 3D.

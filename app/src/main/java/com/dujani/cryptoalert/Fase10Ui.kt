@@ -150,6 +150,12 @@ fun PantallaConsolidacion(state: UiState, pestanaInicial: String? = null) {
     val pestanas = listOf("Consolidación", "Seguridad y rendimiento", "Manual", "Actualización", "Diseño")
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Spacer(Modifier.height(8.dp))
+        BarraFaseReferencia(
+            etiquetaFase = "FASE 10 · CONSOLIDACIÓN",
+            subtitulo = "Inteligencia · Mercado · Alertas",
+            chip = "● SISTEMA ACTIVO"
+        )
+        Spacer(Modifier.height(10.dp))
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -173,14 +179,8 @@ private fun PestanaConsolidacion(state: UiState) {
     val salud = puntuacionSalud(chequeos)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Chip("10  FASE 10 · CONSOLIDACIÓN", Cian)
-                Spacer(Modifier.weight(1f))
-                Chip("● SISTEMA ACTIVO", Verde)
-            }
-            Spacer(Modifier.height(8.dp))
-            Text("Versión final", color = Texto, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-            Text("lista para usar", color = Cian, fontSize = 17.sp)
+            Text("Versión final", color = Texto, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
+            Text("lista para usar", color = Cian, fontSize = 20.sp)
             Text(
                 "Pendiente tu comprobación en el RedMagic: no se declara validada sin ella.",
                 color = TextoSuave, fontSize = 12.sp

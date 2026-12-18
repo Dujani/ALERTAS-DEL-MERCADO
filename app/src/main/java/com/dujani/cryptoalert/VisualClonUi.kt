@@ -243,33 +243,24 @@ fun EncabezadoReferencia(
     subtitulo: String,
     chip: String? = null,
     chipColor: Color = Verde,
-    icono: ImageVector? = null
+    icono: ImageVector? = null,
+    tituloEnLinea: Boolean = false
 ) {
+    // Fase 11: en la referencia el título va directo sobre el fondo,
+    // sin tarjeta que lo encierre; hexágono luminoso a la derecha.
     Box(
-        Modifier.fillMaxWidth().glowCristal(20)
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MotorDiseno.cristalIcono, MotorDiseno.cristalIcono2,
-                        MotorDiseno.cristalProfundo
-                    )
-                )
-            )
-            .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(20.dp))
-            .padding(16.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp)
     ) {
-        // Radar/hexágono decorativo de fondo a la derecha.
         Canvas(Modifier.fillMaxSize()) {
-            val centro = Offset(size.width * 0.86f, size.height * 0.45f)
-            for (i in 1..3) {
+            val centro = Offset(size.width * 0.90f, size.height * 0.42f)
+            for (i in 1..2) {
                 drawCircle(
-                    Cian.copy(alpha = 0.16f), radius = size.height * 0.16f * i,
+                    Cian.copy(alpha = 0.13f), radius = size.height * 0.20f * i,
                     center = centro, style = Stroke(1.6f)
                 )
             }
             val hex = Path()
-            val r = size.height * 0.42f
+            val r = size.height * 0.40f
             for (i in 0..5) {
                 val ang = PI / 3 * i - PI / 2
                 val px = centro.x + (cos(ang) * r).toFloat()
@@ -277,7 +268,7 @@ fun EncabezadoReferencia(
                 if (i == 0) hex.moveTo(px, py) else hex.lineTo(px, py)
             }
             hex.close()
-            drawPath(hex, Verde.copy(alpha = 0.22f), style = Stroke(2f))
+            drawPath(hex, Verde.copy(alpha = 0.20f), style = Stroke(2f))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -303,8 +294,8 @@ fun EncabezadoReferencia(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    tituloA, color = Texto, fontSize = 34.sp,
-                    fontWeight = FontWeight.ExtraBold, lineHeight = 36.sp
+                    tituloA, color = Texto, fontSize = 37.sp,
+                    fontWeight = FontWeight.ExtraBold, lineHeight = 39.sp
                 )
                 if (tituloB.isNotBlank()) {
                     Text(
@@ -324,7 +315,7 @@ fun EncabezadoReferencia(
                 )
             }
             if (icono != null) {
-                IconoHexagonoDetalle(icono, Verde, 76)
+                IconoHexagonoDetalle(icono, Verde, 68)
             }
         }
     }

@@ -1642,11 +1642,96 @@ fun estadoEjemploCaptura(base: UiState): UiState {
             variacion1h = 0.6, volumenRatio = 1.4, velas = velas
         )
     }.toMap()
+    val series = ACTIVOS.mapIndexed { idx, activo ->
+        val basePrecio = 100.0 * (idx + 1)
+        SerieActivo(
+            activo.id,
+            (0 until 90).map { d ->
+                PuntoSerie(
+                    ahora - (89 - d) * 86_400_000L,
+                    basePrecio * (1 + 0.0015 * d +
+                        0.02 * kotlin.math.sin(d / 5.0 + idx))
+                )
+            },
+            "Ejemplo captura CI", ahora
+        )
+    }
+    val expedientes = listOf(
+        Triple("SEC aprueba nuevas solicitudes de ETF de Ethereum al contado",
+            EstadoVerificacion.CONFIRMADA, "eth"),
+        Triple("Ballena transfiere 12.400 BTC a exchange: posible presión vendedora",
+            EstadoVerificacion.PARCIAL, "btc"),
+        Triple("Posible hack en puente cross-chain de Solana: retiros pausados",
+            EstadoVerificacion.EN_DESARROLLO, "btc"),
+        Triple("Rumores de listamiento de XRP en Coinbase Japón",
+            EstadoVerificacion.NO_VERIFICADA, "xrp")
+    ).mapIndexed { i, (titulo, estado, activoId) ->
+        Expediente(
+            id = "ejemplo-$i", titulo = titulo,
+            items = listOf(
+                NewsItem(
+                    titulo, "https://ejemplo.invalid/$i",
+                    if (i == 0) "SEC" else "Ejemplo captura CI",
+                    "ES", "Cripto", ahora - (i + 1) * 3_600_000L,
+                    "Resumen de ejemplo solo para la captura de " +
+                        "comparación visual en CI.",
+                    primaria = i == 0, primeraVistaEn = ahora
+                )
+            ),
+            estado = estado, motivoEstado = "Ejemplo captura CI",
+            activos = listOf(activoId), entidades = emptyList(),
+            tono = "Neutral", contradicciones = emptyList(),
+            republicada = false, categorias = listOf("Cripto"),
+            primeraVistaEn = ahora,
+            ultimaPublicacionEn = ahora - (i + 1) * 3_600_000L,
+            transiciones = listOf(ahora to estado)
+        )
+    }
+    val reglas = ACTIVOS.take(4).mapIndexed { i, activo ->
+        Regla(
+            id = i + 1L, assetId = activo.id, tipo = TipoRegla.VAR_24H,
+            direccion = Direccion.ENCIMA, umbral = 2.0 + i,
+            creadaEn = ahora
+        )
+    }
+    val alertas = ACTIVOS.take(4).mapIndexed { i, activo ->
+        AlertaEntity(
+            id = i + 1L, reglaId = i + 1L, assetId = activo.id,
+            descripcion = "Ruptura de resistencia + volumen elevado",
+            precio = quotes[activo.id]?.precio ?: 0.0,
+            valorObservado = 2.84, variacion1h = 0.6,
+            variacion24h = if (i % 2 == 0) 2.84 else -1.92,
+            puntuacion = 92 - i * 14,
+            nivel = listOf("Crítico", "Alto", "Moderado", "Bajo")[i],
+            desglose = "Ejemplo captura CI",
+            fuente = "Ejemplo captura CI", datoEn = ahora,
+            disparadaEn = ahora - (i + 1) * 600_000L,
+            notificada = true
+        )
+    }
+    val anomalias = ACTIVOS.take(5).mapIndexed { i, activo ->
+        Anomalia(
+            assetId = activo.id, simbolo = activo.simbolo,
+            nombre = activo.nombre,
+            precio = quotes[activo.id]?.precio ?: 0.0,
+            variacion24h = 4.8 - i * 0.7,
+            zRendimiento = 3.2 - i * 0.25, volumenRatio = 1.8,
+            volatilidadDeltaPct = 182.0 - i * 30,
+            rangoDeltaPct = 40.0, huecoPct = null,
+            sinNoticia = true, muestras = 90,
+            fuente = "Ejemplo captura CI", datoEn = ahora,
+            explicacion = "Movimiento sin noticia localizada",
+            velas = quotes[activo.id]?.velas ?: emptyList()
+        )
+    }
     return base.copy(
         quotes = quotes, cargando = false, cargandoPrecios = false,
-        ultimaActualizacion = ahora,
+        cargandoNoticias = false, cargandoSeries = false,
+        ultimaActualizacion = ahora, series = series,
+        expedientes = expedientes, reglas = reglas, alertas = alertas,
+        anomalias = anomalias, wsConectado = true,
         miedoCodicia = MiedoCodicia(
-            72, clasificacionMiedoCodicia(72), 65, ahora, ahora
+            68, clasificacionMiedoCodicia(68), 62, ahora, ahora
         )
     )
 }
@@ -1704,10 +1789,10 @@ fun App(
                             listOf(MotorDiseno.cristalProfundo, Fondo.copy(alpha = 0.92f))
                         )
                     )
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoAnimadoRadar(54)
+                    IconoAnimadoRadar(48)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Row {
@@ -1814,23 +1899,25 @@ fun App(
                             }
                         }
                     }
+                    val seccionesElegido = verTodas ||
+                        seccion !in principales
                     Box(
                         Modifier.weight(1f).height(62.dp)
                             .clickable { verTodas = true; activoSel = null },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (verTodas) FondoSeleccionHexagonal()
+                        if (seccionesElegido) FondoSeleccionHexagonal()
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Filled.Menu, "Todas las secciones",
-                                tint = if (verTodas) Cian else TextoSuave,
+                                tint = if (seccionesElegido) Cian else TextoSuave,
                                 modifier = Modifier.size(25.dp)
                             )
                             Text(
                                 "Secciones",
-                                color = if (verTodas) Cian else TextoSuave,
+                                color = if (seccionesElegido) Cian else TextoSuave,
                                 fontSize = 11.sp,
-                                fontWeight = if (verTodas) {
+                                fontWeight = if (seccionesElegido) {
                                     FontWeight.ExtraBold
                                 } else FontWeight.Normal
                             )
@@ -2088,14 +2175,11 @@ fun PantallaInicio(
     ) {
         item { AvisoError(state) }
         item {
-            EncabezadoReferencia(
+            BarraFaseReferencia(
                 etiquetaFase = "FASE 1 · INICIO",
-                tituloA = "Panel general",
-                tituloB = "del ecosistema",
-                subtitulo = "Radar, miedo y codicia e indicadores en tiempo real.",
+                subtitulo = "Panel general del ecosistema",
                 chip = if (state.wsConectado) "● EN VIVO" else "● SONDEO",
-                chipColor = if (state.wsConectado) Verde else Ambar,
-                icono = Icons.Filled.Radar
+                chipColor = if (state.wsConectado) Verde else Ambar
             )
         }
         item {
@@ -2117,7 +2201,7 @@ fun PantallaInicio(
                     )
                 }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    RadarCanvas(state, Modifier.size(292.dp))
+                    RadarCanvas(state, Modifier.size(264.dp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EstadisticaReferencia(

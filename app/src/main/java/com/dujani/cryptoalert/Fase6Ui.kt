@@ -101,6 +101,12 @@ fun PantallaIA(
         "Análisis IA", "Modos de IA", "Clave y gasto", "Evidencias"
     )
     Column(Modifier.fillMaxSize().padding(14.dp)) {
+        BarraFaseReferencia(
+            etiquetaFase = "FASE 6 · ANÁLISIS IA",
+            subtitulo = "Señales · Radar · IA",
+            chip = "● IA ACTIVA"
+        )
+        Spacer(Modifier.height(10.dp))
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -167,12 +173,6 @@ private fun VistaAnalisisIA(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                EtiquetaFase6("FASE 6 · ANÁLISIS IA", Cian)
-                Spacer(Modifier.weight(1f))
-                EtiquetaFase6("IA ACTIVA", Verde)
-            }
-            Spacer(Modifier.height(8.dp))
             Text(
                 "Todo el mercado sin excepción: elige cualquier activo " +
                     "seguido o búscalo. Local no envía nada; Online y Nube " +

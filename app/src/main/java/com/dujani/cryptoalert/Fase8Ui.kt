@@ -263,10 +263,11 @@ fun PantallaOportunidades(
     ) {
         item {
             EncabezadoReferencia(
-                "ANÁLISIS DE ESCENARIOS", "FASE 8 ·", "ESCENARIOS",
+                "ANÁLISIS DE ESCENARIOS", "FASE 8 · ", "ESCENARIOS",
                 "Tres caminos posibles según el contexto actual. " +
                     "Probabilidades estimadas por reglas visibles, no certezas.",
-                chip = "TODO EL MERCADO", icono = Icons.Filled.CandlestickChart
+                chip = "TODO EL MERCADO", icono = Icons.Filled.CandlestickChart,
+                tituloEnLinea = true
             )
         }
         if (defs.isEmpty()) {

@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -128,23 +129,19 @@ fun PantallaNoticias(
     ) {
         item { AvisoError(state) }
         item {
-            Text(
-                if (soloDeclaraciones) {
-                    "DECLARACIONES QUE MUEVEN EL MERCADO"
-                } else "NOTICIAS",
-                color = Texto, fontWeight = FontWeight.Bold, fontSize = 19.sp
-            )
-            Text(
-                if (soloDeclaraciones) {
-                    "Impacto medido en tiempo real · presidentes, gobiernos, " +
-                        "bancos centrales, CEO y empresarios, empresas y " +
-                        "reguladores, sin preferencia por ninguna empresa."
+            EncabezadoReferencia(
+                etiquetaFase = "FASE 3",
+                tituloA = "FASE 3 · ",
+                tituloB = if (soloDeclaraciones) "DECLARACIONES" else "NOTICIAS",
+                subtitulo = if (soloDeclaraciones) {
+                    "Impacto medido en tiempo real, sin preferencia " +
+                        "por ninguna empresa."
                 } else {
-                    "Últimas noticias con contraste entre fuentes. Expedientes " +
-                        "por acontecimiento: el estado dice cuánto contraste hay, " +
-                        "no certifica la verdad. Análisis local, sin IA todavía."
+                    "Expedientes por acontecimiento · Verificación " +
+                        "en tiempo real"
                 },
-                color = TextoSuave, fontSize = 12.sp
+                icono = Icons.Filled.Newspaper,
+                tituloEnLinea = true
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -148,17 +148,26 @@ fun PantallaIntermercado(
     ) {
         item { AvisoError(state) }
         item {
+            EncabezadoReferencia(
+                etiquetaFase = "FASE 4",
+                tituloA = "INTER",
+                tituloB = "MERCADO",
+                subtitulo = "Mapa de relaciones entre activos y entidades",
+                icono = Icons.Filled.Hub,
+                tituloEnLinea = true
+            )
+        }
+        item {
             Tarjeta {
                 Text(
                     "RELACIONES CON EVIDENCIA",
-                    color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp
+                    color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Correlación calculada con rendimientos diarios reales " +
+                    "Correlación con rendimientos diarios reales " +
                         "(Kraken y Yahoo Finance). Correlación no es " +
-                        "causalidad: dos activos pueden moverse juntos por " +
-                        "un tercer factor. Toca un nodo o una línea del grafo.",
+                        "causalidad. Toca un nodo o una línea del grafo.",
                     color = TextoSuave, fontSize = 12.sp
                 )
                 Spacer(Modifier.height(8.dp))

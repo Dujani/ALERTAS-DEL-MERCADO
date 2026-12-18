@@ -168,8 +168,9 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
     ) {
         item {
             EncabezadoReferencia(
-                etiquetaFase = "FASE 7 · VIGILANCIA 24/7",
-                tituloA = "Vigilancia", tituloB = "24/7",
+                etiquetaFase = "FASE 7",
+                tituloA = "VIGILANCIA ", tituloB = "24/7",
+                tituloEnLinea = true,
                 subtitulo = "Tu servidor vigila todo el mercado aunque " +
                     "cierres la app. Sin servidor conectado, no hay " +
                     "24/7 real: se declara, no se finge.",

@@ -13,22 +13,51 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image
 
-RECORTE = (0.145, 0.055, 0.865, 0.945)
+# Fase 11: cada lamina es una maqueta con marco y fondo exterior que
+# NO forman parte de la interfaz. Recorte calibrado por referencia al
+# rectangulo de pantalla (x0, y0, x1, y1 en fracciones), medido sobre
+# los bordes del telefono en cada imagen. Comparar contra la maqueta
+# entera hundia el SSIM con margenes negros ajenos a la app.
+RECORTES = {
+    "fase01-inicio": (0.188, 0.138, 0.812, 0.887),
+    "fase02-alertas": (0.135, 0.072, 0.865, 0.952),
+    "fase03-noticias": (0.140, 0.072, 0.863, 0.955),
+    "fase04-intermercado": (0.124, 0.095, 0.876, 0.915),
+    "fase05-anomalias": (0.140, 0.075, 0.860, 0.930),
+    "fase06-analisis-ia": (0.188, 0.082, 0.808, 0.918),
+    "fase07-vigilancia-24-7": (0.123, 0.058, 0.877, 0.942),
+    "fase08-escenarios": (0.145, 0.065, 0.850, 0.950),
+    "fase09-evaluacion": (0.178, 0.048, 0.822, 0.955),
+    "fase10-consolidacion": (0.140, 0.105, 0.847, 0.905),
+}
+RECORTE = (0.14, 0.07, 0.86, 0.95)
 
 def cargar_referencia(ruta, tamano):
     img = Image.open(ruta).convert("RGB")
     w, h = img.size
-    caja = (int(w*RECORTE[0]), int(h*RECORTE[1]),
-            int(w*RECORTE[2]), int(h*RECORTE[3]))
+    nombre = os.path.splitext(os.path.basename(ruta))[0]
+    r = RECORTES.get(nombre, RECORTE)
+    caja = (int(w*r[0]), int(h*r[1]), int(w*r[2]), int(h*r[3]))
     return img.crop(caja).resize(tamano)  # 1:1 con la captura
 
+def _media_ventana(x, v=11):
+    # Media movil v x v con suma integral (bordes recortados).
+    integral = np.pad(x, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    suma = (integral[v:, v:] - integral[:-v, v:]
+            - integral[v:, :-v] + integral[:-v, :-v])
+    return suma / (v * v)
+
 def ssim(a, b):
+    # SSIM local estandar: ventana 11x11, media del mapa. El SSIM
+    # global de fase 10 no era comparable con la literatura.
     a = a.astype(np.float64); b = b.astype(np.float64)
     c1, c2 = (0.01*255)**2, (0.03*255)**2
-    ma, mb = a.mean(), b.mean()
-    va, vb = a.var(), b.var()
-    cov = ((a-ma)*(b-mb)).mean()
-    return float(((2*ma*mb+c1)*(2*cov+c2))/((ma**2+mb**2+c1)*(va+vb+c2)))
+    ma, mb = _media_ventana(a), _media_ventana(b)
+    va = _media_ventana(a*a) - ma*ma
+    vb = _media_ventana(b*b) - mb*mb
+    cov = _media_ventana(a*b) - ma*mb
+    mapa = ((2*ma*mb+c1)*(2*cov+c2)) / ((ma**2+mb**2+c1)*(va+vb+c2))
+    return float(mapa.mean())
 
 def psnr(a, b):
     mse = float(((a.astype(np.float64)-b.astype(np.float64))**2).mean())

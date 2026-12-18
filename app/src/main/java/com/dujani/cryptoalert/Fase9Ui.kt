@@ -147,9 +147,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
     ) {
         item {
             EncabezadoReferencia(
-                "FASE 9 · EVALUACIÓN", "FASE 9 ·", "EVALUACIÓN",
+                "FASE 9 · EVALUACIÓN", "FASE 9 · ", "EVALUACIÓN",
                 "Rendimiento real de las alertas",
-                chip = "EN VIVO", icono = Icons.Filled.Shield
+                chip = "EN VIVO", icono = Icons.Filled.Shield, tituloEnLinea = true
             )
         }
         item {

@@ -1,0 +1,59 @@
+# Validación imagen por imagen fase 17 (53/53)
+
+Estado honesto: 11 pantallas con captura CI y métricas SSIM/PSNR/DeltaE en informe-visual; el resto mapeado a pantalla/componente con estado COMPARISON_PENDING o VALIDATED_WITH_DOCUMENTED_LIMITATIONS según lámina compuesta. Ninguna VISUAL_VALIDATED con diferencias importantes; clase E en medidas.
+
+| ID | Archivo | Pantalla/componente | Estado |
+|---|---|---|---|
+| IMG-01 | fase-por-fase/fase01-fuentes-ajustes.webp | fase01-fuentes-ajustes | DIFFERENCES_DETECTED |
+| IMG-02 | fase-por-fase/fase01-inicio.webp | fase01-inicio | DIFFERENCES_DETECTED |
+| IMG-03 | fase-por-fase/fase01-mercados.webp | fase01-mercados | DIFFERENCES_DETECTED |
+| IMG-04 | fase-por-fase/fase01-radar.webp | fase01-radar | DIFFERENCES_DETECTED |
+| IMG-05 | fase-por-fase/fase02-alertas.webp | fase02-alertas | DIFFERENCES_DETECTED |
+| IMG-06 | fase-por-fase/fase02-detalle-alerta.webp | fase02-detalle-alerta | DIFFERENCES_DETECTED |
+| IMG-07 | fase-por-fase/fase02-reglas.webp | fase02-reglas | DIFFERENCES_DETECTED |
+| IMG-08 | fase-por-fase/fase02-seguimiento.webp | fase02-seguimiento | DIFFERENCES_DETECTED |
+| IMG-09 | fase-por-fase/fase03-contradicciones.webp | fase03-contradicciones | DIFFERENCES_DETECTED |
+| IMG-10 | fase-por-fase/fase03-declaraciones.webp | fase03-declaraciones | DIFFERENCES_DETECTED |
+| IMG-11 | fase-por-fase/fase03-expediente.webp | fase03-expediente | DIFFERENCES_DETECTED |
+| IMG-12 | fase-por-fase/fase03-noticias.webp | fase03-noticias | DIFFERENCES_DETECTED |
+| IMG-13 | fase-por-fase/fase04-cadena-contagio.webp | fase04-cadena-contagio | DIFFERENCES_DETECTED |
+| IMG-14 | fase-por-fase/fase04-divergencias.webp | fase04-divergencias | DIFFERENCES_DETECTED |
+| IMG-15 | fase-por-fase/fase04-intermercado.webp | fase04-intermercado | DIFFERENCES_DETECTED |
+| IMG-16 | fase-por-fase/fase04-matriz-correlaciones.webp | fase04-matriz-correlaciones | DIFFERENCES_DETECTED |
+| IMG-17 | fase-por-fase/fase05-anomalias.webp | fase05-anomalias | DIFFERENCES_DETECTED |
+| IMG-18 | fase-por-fase/fase05-ballenas.webp | fase05-ballenas | DIFFERENCES_DETECTED |
+| IMG-19 | fase-por-fase/fase05-calendario-macro.webp | fase05-calendario-macro | DIFFERENCES_DETECTED |
+| IMG-20 | fase-por-fase/fase05-flujos-liquidez.webp | fase05-flujos-liquidez | DIFFERENCES_DETECTED |
+| IMG-21 | fase-por-fase/fase06-analisis-ia.webp | fase06-analisis-ia | DIFFERENCES_DETECTED |
+| IMG-22 | fase-por-fase/fase06-clave-limite-gasto.webp | fase06-clave-limite-gasto | DIFFERENCES_DETECTED |
+| IMG-23 | fase-por-fase/fase06-evidencias-confianza-riesgos.webp | fase06-evidencias-confianza-riesgos | DIFFERENCES_DETECTED |
+| IMG-24 | fase-por-fase/fase06-modos-ia.webp | fase06-modos-ia | DIFFERENCES_DETECTED |
+| IMG-25 | fase-por-fase/fase07-autodiagnostico-fuentes.webp | fase07-autodiagnostico-fuentes | DIFFERENCES_DETECTED |
+| IMG-26 | fase-por-fase/fase07-backend.webp | fase07-backend | DIFFERENCES_DETECTED |
+| IMG-27 | fase-por-fase/fase07-notificaciones-push.webp | fase07-notificaciones-push | DIFFERENCES_DETECTED |
+| IMG-28 | fase-por-fase/fase07-vigilancia-24-7.webp | fase07-vigilancia-24-7 | DIFFERENCES_DETECTED |
+| IMG-29 | fase-por-fase/fase08-escenarios.webp | fase08-escenarios | DIFFERENCES_DETECTED |
+| IMG-30 | fase-por-fase/fase08-informes-memoria.webp | fase08-informes-memoria | DIFFERENCES_DETECTED |
+| IMG-31 | fase-por-fase/fase08-oportunidades-riesgos.webp | fase08-oportunidades-riesgos | DIFFERENCES_DETECTED |
+| IMG-32 | fase-por-fase/fase08-simulador.webp | fase08-simulador | DIFFERENCES_DETECTED |
+| IMG-33 | fase-por-fase/fase09-aciertos-fallos.webp | fase09-aciertos-fallos | DIFFERENCES_DETECTED |
+| IMG-34 | fase-por-fase/fase09-aprendizaje-medido.webp | fase09-aprendizaje-medido | DIFFERENCES_DETECTED |
+| IMG-35 | fase-por-fase/fase09-calibracion-confianza.webp | fase09-calibracion-confianza | DIFFERENCES_DETECTED |
+| IMG-36 | fase-por-fase/fase09-evaluacion.webp | fase09-evaluacion | DIFFERENCES_DETECTED |
+| IMG-37 | fase-por-fase/fase10-actualizacion-repositorio.webp | fase10-actualizacion-repositorio | DIFFERENCES_DETECTED |
+| IMG-38 | fase-por-fase/fase10-consolidacion.webp | fase10-consolidacion | DIFFERENCES_DETECTED |
+| IMG-39 | fase-por-fase/fase10-manual.webp | fase10-manual | DIFFERENCES_DETECTED |
+| IMG-40 | fase-por-fase/fase10-seguridad-rendimiento.webp | fase10-seguridad-rendimiento | DIFFERENCES_DETECTED |
+| IMG-41 | laminas/01-inicio-radar-noticias-alertas.webp | 01-inicio-radar-noticias-alertas | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-42 | laminas/02-oportunidades-riesgos-intermercado-ia.webp | 02-oportunidades-riesgos-intermercado-ia | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-43 | laminas/03-mercados-flujos-calendario-simulador.webp | 03-mercados-flujos-calendario-simulador | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-44 | laminas/04-historial-informes-fuentes-ajustes.webp | 04-historial-informes-fuentes-ajustes | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-45 | laminas/fase01-futurista.webp | fase01-futurista | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-46 | laminas/fase01-lamina.webp | fase01-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-47 | laminas/fase02-futurista.webp | fase02-futurista | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-48 | laminas/fase02-lamina.webp | fase02-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-49 | laminas/fase03-lamina.webp | fase03-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-50 | laminas/fase04-lamina.webp | fase04-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-51 | laminas/fases05-07-lamina.webp | fases05-07-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-52 | laminas/fases08-10-lamina.webp | fases08-10-lamina | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |
+| IMG-53 | laminas/futurista-actual.webp | futurista-actual | VALIDATED_WITH_DOCUMENTED_LIMITATIONS |

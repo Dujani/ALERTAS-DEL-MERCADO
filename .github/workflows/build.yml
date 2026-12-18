@@ -84,6 +84,7 @@ jobs:
           sdkmanager --list_installed | grep -i system-images || exit 1
       - name: Capturar INICIO
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -96,6 +97,7 @@ jobs:
           script: bash tools/capturar_ci.sh INICIO
       - name: Capturar ALERTAS
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -108,6 +110,7 @@ jobs:
           script: bash tools/capturar_ci.sh ALERTAS
       - name: Capturar NOTICIAS
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -120,6 +123,7 @@ jobs:
           script: bash tools/capturar_ci.sh NOTICIAS
       - name: Capturar INTERMERCADO
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -132,6 +136,7 @@ jobs:
           script: bash tools/capturar_ci.sh INTERMERCADO
       - name: Capturar RIESGOS
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -144,6 +149,7 @@ jobs:
           script: bash tools/capturar_ci.sh RIESGOS
       - name: Capturar IA
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -156,6 +162,7 @@ jobs:
           script: bash tools/capturar_ci.sh IA
       - name: Capturar VIGILANCIA
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -168,6 +175,7 @@ jobs:
           script: bash tools/capturar_ci.sh VIGILANCIA
       - name: Capturar OPORTUNIDADES
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -180,6 +188,7 @@ jobs:
           script: bash tools/capturar_ci.sh OPORTUNIDADES
       - name: Capturar EVALUACION
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -192,6 +201,7 @@ jobs:
           script: bash tools/capturar_ci.sh EVALUACION
       - name: Capturar CONSOLIDACION
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -204,6 +214,7 @@ jobs:
           script: bash tools/capturar_ci.sh CONSOLIDACION
       - name: Capturar ESTADOS
         continue-on-error: true
+        timeout-minutes: 7
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

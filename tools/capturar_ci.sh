@@ -18,11 +18,11 @@ for s in "$@"; do
   fi
   sleep 4
   for intento in 1 2 3; do
-    if adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ]; then
+    if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ]; then
       break
     fi
     echo "reintento captura $s ($intento)"; sleep 3
-    adb wait-for-device || true
+    timeout 10 adb wait-for-device || true
   done
   echo "capturada $s"
 done

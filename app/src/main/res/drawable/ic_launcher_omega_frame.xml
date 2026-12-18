@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marco hexagonal OMEGA 300 del icono, fondo transparente. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#1ED8FF" android:strokeWidth="2.2"
+        android:fillColor="#00000000"
+        android:pathData="M54,6 L95,30 L95,78 L54,102 L13,78 L13,30 Z"/>
+    <path android:strokeColor="#22E06B" android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M54,12 L89,32 L89,76 L54,96 L19,76 L19,32 Z"/>
+    <path android:strokeColor="#FF3B4E" android:strokeWidth="2.4"
+        android:pathData="M20,86 L34,94 M88,86 L74,94"/>
+</vector>

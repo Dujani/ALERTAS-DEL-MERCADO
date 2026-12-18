@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Símbolo completo sin recorte dentro de la zona segura adaptativa. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/icono_radar"
-    android:inset="14%" />
+<!-- OMEGA 300: marco hexagonal + símbolo completo sin recorte. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_omega_frame" />
+    <item>
+        <inset android:drawable="@drawable/icono_radar" android:inset="16%" />
+    </item>
+</layer-list>

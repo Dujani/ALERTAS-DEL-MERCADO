@@ -121,6 +121,16 @@ fun IconoAnimadoRadar(tamano: Int = 54) {
                     )
                 )
             }
+            // Marco OMEGA 300: hexágono luminoso y ticks HUD.
+            val rHex = size.minDimension / 2f * 0.98f
+            for (i in 0 until 6) {
+                val a1 = Math.toRadians((60.0 * i - 90.0))
+                val a2 = Math.toRadians((60.0 * (i + 1) - 90.0))
+                drawLine(MotorDiseno.cian.copy(alpha = 0.85f),
+                    Offset(centro.x + (rHex * cos(a1)).toFloat(), centro.y + (rHex * sin(a1)).toFloat()),
+                    Offset(centro.x + (rHex * cos(a2)).toFloat(), centro.y + (rHex * sin(a2)).toFloat()),
+                    strokeWidth = size.minDimension * 0.022f)
+            }
             // Anillo tenue de contorno para cerrar el símbolo.
             drawArc(
                 color.copy(alpha = 0.35f), angulo - 55f, 55f, false,

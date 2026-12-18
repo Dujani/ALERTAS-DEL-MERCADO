@@ -173,7 +173,13 @@ def main():
         referencia = os.path.join(ref_dir, f"{ref_nombre}.webp")
         if not os.path.exists(captura):
             resultados.append({"pantalla":seccion,"error":"sin captura"}); continue
-        resultados.append(comparar(captura, referencia, salida, seccion))
+        try:
+            resultados.append(comparar(captura, referencia, salida, seccion))
+        except Exception as e:
+            # Captura corrupta del emulador CI: se declara, no tumba
+            # la comparación de las demás pantallas.
+            resultados.append({"pantalla":seccion,
+                               "error":f"captura no válida: {e}"})
     os.makedirs(salida, exist_ok=True)
     with open(os.path.join(salida,"informe-visual.json"),"w") as f:
         json.dump(resultados,f,indent=2,ensure_ascii=False)

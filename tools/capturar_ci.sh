@@ -18,7 +18,7 @@ for s in "$@"; do
   fi
   sleep 4
   for intento in 1 2 3; do
-    if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ]; then
+    if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ] && head -c 8 "capturas/$s.png" | grep -q PNG; then
       break
     fi
     echo "reintento captura $s ($intento)"; sleep 3

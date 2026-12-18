@@ -82,7 +82,7 @@ jobs:
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
-      - name: Capturar pantallas 1 de 4
+      - name: Capturar INICIO
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -92,8 +92,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh INICIO ALERTAS NOTICIAS
-      - name: Capturar pantallas 2 de 4
+          script: bash tools/capturar_ci.sh INICIO
+      - name: Capturar ALERTAS
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -103,8 +103,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh INTERMERCADO RIESGOS IA
-      - name: Capturar pantallas 3 de 4
+          script: bash tools/capturar_ci.sh ALERTAS
+      - name: Capturar NOTICIAS
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -114,8 +114,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh VIGILANCIA OPORTUNIDADES EVALUACION
-      - name: Capturar pantallas 4 de 4
+          script: bash tools/capturar_ci.sh NOTICIAS
+      - name: Capturar INTERMERCADO
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -125,7 +125,84 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh CONSOLIDACION ESTADOS
+          script: bash tools/capturar_ci.sh INTERMERCADO
+      - name: Capturar RIESGOS
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh RIESGOS
+      - name: Capturar IA
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh IA
+      - name: Capturar VIGILANCIA
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh VIGILANCIA
+      - name: Capturar OPORTUNIDADES
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh OPORTUNIDADES
+      - name: Capturar EVALUACION
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh EVALUACION
+      - name: Capturar CONSOLIDACION
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh CONSOLIDACION
+      - name: Capturar ESTADOS
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh ESTADOS
       - name: Comparar contra referencias fase01-fase10
         run: |
           python3 -m pip install --upgrade pip

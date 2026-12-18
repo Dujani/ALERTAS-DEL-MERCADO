@@ -125,7 +125,8 @@ fun releaseMasReciente(entradas: List<EntradaAtom>): EntradaAtom? =
 fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? {
     val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
     val etiqueta = o.optString("tag").ifBlank {
-        o.optString("version").takeIf { it.isNotBlank() }?.let { if (it.startsWith("v")) it else "v$it" }
+        o.optString("version").takeIf { it.isNotBlank() }
+            ?.let { if (it.startsWith("v")) it else "v$it" } ?: ""
     }.ifBlank { entrada?.etiqueta ?: return null }
     val notas = o.optString("notes").ifBlank { o.optString("body") }.ifBlank { entrada?.notas ?: "" }
     val nombre = o.optString("name").ifBlank { entrada?.titulo ?: etiqueta }

@@ -282,12 +282,6 @@ private fun FilaChips(opciones: List<String>, elegida: String, alElegir: (String
 @Composable
 private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
     ChipEjemplo(texto, elegido, alPulsar = alPulsar)
-},
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Cian, selectedLabelColor = Fondo,
-            labelColor = TextoSuave
-        )
-    )
 }
 
 @Composable

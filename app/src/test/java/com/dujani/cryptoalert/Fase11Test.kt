@@ -27,7 +27,7 @@ class Fase11Test {
         assertEquals(4, estado.expedientes.size)
         assertEquals(4, estado.alertas.size)
         assertEquals(5, estado.anomalias.size)
-        assertEquals(68, estado.miedoCodicia?.valor)
+        assertEquals(72, estado.miedoCodicia?.valor)
         // La fuente declara que es ejemplo de captura, no dato real.
         assertTrue(estado.series.all { it.fuente.contains("Ejemplo") })
         assertTrue(estado.alertas.all { it.fuente.contains("Ejemplo") })

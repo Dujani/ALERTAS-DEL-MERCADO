@@ -45,7 +45,9 @@ fun corteBisel(anchoDp: Float, corteDp: Float = 13f): Float =
 
 /** clip-path del CSS: esquinas superior-derecha e inferior-izquierda cortadas. */
 fun formaBiselada(corte: Dp): Shape = GenericShape { size, _ ->
-    val c = corte.toPx().coerceAtMost(size.minDimension / 3f)
+    // Corte proporcional (≈13 dp en pantalla de 360 dp), sin Density.
+    val c = (size.width * corte.value / 360f)
+        .coerceAtMost(size.minDimension / 3f)
     moveTo(0f, 0f)
     lineTo(size.width - c, 0f)
     lineTo(size.width, c)

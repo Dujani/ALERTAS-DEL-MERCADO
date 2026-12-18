@@ -721,11 +721,11 @@ private fun GrafoCanvas(
     // (nodo de 13 px y acierto de 44 px: en un RedMagic denso eso es
     // un círculo de ~4 dp imposible de tocar). Ahora todo en dp.
     val densidad = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxWidth().height(340.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(430.dp)) {
         val anchoPx = constraints.maxWidth.toFloat()
         val altoPx = constraints.maxHeight.toFloat()
         val margenPx = with(densidad) { 42.dp.toPx() }
-        val radioNodoPx = with(densidad) { 27.dp.toPx() }
+        val radioNodoPx = with(densidad) { 23.dp.toPx() }
         val radioToquePx = with(densidad) { 30.dp.toPx() }
         val toleranciaAristaPx = with(densidad) { 20.dp.toPx() }
         val textoPx = with(densidad) { 12.sp.toPx() }
@@ -860,11 +860,11 @@ private fun GrafoCanvas(
                 val colN = if (elegido) Verde else if (esActivo) Cian else Ambar
                 val rN = when { etiquetas[id] == "BTC" || id == "btc" -> radioNodoPx * 1.65f; elegido -> radioNodoPx * 1.18f; else -> radioNodoPx }
                 drawCircle(MotorDiseno.negro.copy(alpha = 0.65f), rN * 1.05f, Offset(pos.x, pos.y + rN * 0.35f))
-                drawCircle(colN.copy(alpha = 0.20f), rN * 1.85f, pos)
-                drawCircle(colN.copy(alpha = 0.30f), rN * 1.45f, pos)
+                drawCircle(colN.copy(alpha = 0.10f), rN * 1.55f, pos)
+                drawCircle(colN.copy(alpha = 0.16f), rN * 1.28f, pos)
                 drawCircle(
                     androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(MotorDiseno.blanco, colN, MotorDiseno.cristalOscuro),
+                        listOf(colN.copy(alpha = 0.55f), MotorDiseno.cristalOscuro, MotorDiseno.negro),
                         center = Offset(pos.x - rN * 0.35f, pos.y - rN * 0.4f),
                         radius = rN * 1.5f
                     ), rN, pos
@@ -873,7 +873,7 @@ private fun GrafoCanvas(
                     style = androidx.compose.ui.graphics.drawscope.Stroke(2.4f))
                 drawCircle(MotorDiseno.blanco.copy(alpha = 0.5f), rN * 0.82f, pos,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(1.2f))
-                drawCircle(MotorDiseno.blanco.copy(alpha = 0.9f), rN * 0.20f,
+                drawCircle(MotorDiseno.blanco.copy(alpha = 0.75f), rN * 0.13f,
                     Offset(pos.x - rN * 0.38f, pos.y - rN * 0.42f))
                 drawCircle(color = Fondo, radius = radioNodoPx * 0.30f, center = pos)
                 drawCircle(colN, radius = radioNodoPx * 0.16f, center = pos)

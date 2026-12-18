@@ -78,14 +78,14 @@ jobs:
         run: |
           for i in 1 2 3; do
             yes | sdkmanager --licenses > /dev/null 2>&1 || true
-            if sdkmanager "system-images;android-35;google_apis;x86_64"; then break; fi
+            if sdkmanager "system-images;android-34;google_apis;x86_64"; then break; fi
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
       - name: Capturar pantallas 1 de 3
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -96,7 +96,7 @@ jobs:
       - name: Capturar pantallas 2 de 3
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -107,7 +107,7 @@ jobs:
       - name: Capturar pantallas 3 de 3
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6

@@ -63,14 +63,11 @@ fun PanelInicio(
     contenido: @Composable ColumnScope.() -> Unit
 ) {
     val forma = formaBiselada(11.dp)
+    // Sin blur Haze por panel en Inicio: 7 blurs en emulador sin GPU
+    // provocaban ANR en CI; el cristal lo dan AGSL + degradados y
+    // Haze sigue en PanelOmega del resto de pantallas.
     var m = modifier
-        .shadow(14.dp, forma, ambientColor = Color.Black, spotColor = acento.copy(alpha = .55f))
-        .hazeEffect(estadoHazeOmega) {
-            blurRadius = 16.dp
-            noiseFactor = 0.05f
-            backgroundColor = FondoPanel
-            tints = listOf(HazeTint(acento.copy(alpha = 0.05f)))
-        }
+        .shadow(10.dp, forma, ambientColor = Color.Black, spotColor = acento.copy(alpha = .45f))
         .clip(forma)
         .background(
             Brush.linearGradient(

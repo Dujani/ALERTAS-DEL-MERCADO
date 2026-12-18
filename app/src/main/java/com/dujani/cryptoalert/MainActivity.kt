@@ -1772,7 +1772,12 @@ fun App(
     ejemploInicial: Boolean = false
 ) {
     val estadoReal by vm.state.collectAsStateWithLifecycle()
-    val state = if (ejemploInicial) estadoEjemploCaptura(estadoReal) else estadoReal
+    // Maqueta CI cacheada: regenerarla en cada recomposicion (animaciones)
+    // saturaba el hilo principal y causaba ANR en el emulador CI.
+    val estadoEjemplo = remember(ejemploInicial, estadoReal.ajustes) {
+        if (ejemploInicial) estadoEjemploCaptura(estadoReal) else estadoReal
+    }
+    val state = if (ejemploInicial) estadoEjemplo else estadoReal
     var seccion by remember { mutableStateOf(Seccion.INICIO) }
     LaunchedEffect(alertaInicialId) {
         if (alertaInicialId != null) seccion = Seccion.ALERTAS

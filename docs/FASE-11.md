@@ -121,3 +121,35 @@ ZIP subido por Dujani el 2026-12-17: 18.089.132 bytes, SHA-256 `f1c6ad9052ab85de
 51. `laminas/fases05-07-lamina.webp` (523454 bytes)
 52. `laminas/fases08-10-lamina.webp` (468674 bytes)
 53. `laminas/futurista-actual.webp` (554330 bytes)
+
+## Medición final (CI run 50214279068, HEAD e5856d5)
+
+Build, backend y visual en verde. Capturas 1:1 en emulador efímero
+1080×2400 densidad 420, recorte por rectángulo medido de cada lámina,
+SSIM local ventana 11×11. 10 de 11 pantallas medidas; ESTADOS sin
+captura válida del emulador CI en esta corrida, declarado.
+
+| Pantalla | SSIM | PSNR dB | ΔE LAB medio | Clase |
+|---|---:|---:|---:|:---:|
+| INICIO | 0,4381 | 14,02 | 19,24 | E |
+| ALERTAS | 0,4291 | 13,89 | 18,32 | E |
+| NOTICIAS | 0,3500 | 12,36 | 18,89 | E |
+| INTERMERCADO | 0,3578 | 13,41 | 19,33 | E |
+| RIESGOS | 0,4129 | 13,41 | 17,44 | E |
+| IA | 0,4141 | 12,70 | 19,69 | E |
+| VIGILANCIA | 0,3877 | 13,62 | 18,51 | E |
+| OPORTUNIDADES | 0,3649 | 13,40 | 20,15 | E |
+| EVALUACION | 0,3516 | 12,66 | 19,95 | E |
+| CONSOLIDACION | 0,4101 | 12,76 | 19,42 | E |
+| ESTADOS | — | — | sin captura | — |
+
+Antes (fase 10, método anterior: recorte fijo con marco y SSIM
+global): SSIM 0,045–0,098, ΔE 17,2–22,48, clase E en 11/11. Los
+métodos difieren, así que la comparación numérica directa no es
+válida; lo comparable es la clase: sigue siendo E. No hay 1:1 ni
+100 %; la distribución se acercó a la lámina (barra de fase, títulos
+sobre el fondo y en una línea, activo de navegación por lámina,
+fixture de captura denso) y la diferencia restante es de contenido
+real frente a maqueta, fuente no identificada e iconos originales no
+disponibles. La comprobación en el RedMagic de Dujani es la prueba
+final.

@@ -231,3 +231,11 @@ central de la fase 6 se mantiene como diccionario único.
   diseño base del icono bajo el barrido animado. No se afirma clon
   perfecto sin medición; la captura de Dujani en su RedMagic es la
   prueba final y manda sobre cualquier cifra de CI.
+
+## Fase 11 — distribución reconstruida (2026-12-17)
+
+Fuente: ZIP de Dujani, 53 imágenes (13 láminas + 40 fase por fase),
+inventario en `docs/FASE-11.md`. Medición CI run `50214279068`:
+SSIM local 0,350–0,438, PSNR 12,36–14,02 dB, ΔE LAB medio
+17,44–20,15, clase E en 10/10 medidas (ESTADOS sin captura válida).
+No se afirma 1:1 ni 100 %.

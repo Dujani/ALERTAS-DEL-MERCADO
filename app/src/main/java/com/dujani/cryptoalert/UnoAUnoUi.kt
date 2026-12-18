@@ -34,7 +34,7 @@ import kotlin.math.sin
 // Dujani (plano, radar vacío, velocímetro simple) frente a la imagen OMEGA.
 
 @Composable
-fun PanelOmega(modifier: Modifier = Modifier, acento: Color = Cian, contenido: @Composable ColumnScope.() -> Unit) {
+fun PanelOmega(modifier: Modifier = Modifier, acento: Color = Cian, contenido: @Composable () -> Unit) {
     Box(modifier.relieve1000(acento, RoundedCornerShape(16.dp), 30)
         .clip(RoundedCornerShape(16.dp))
         .background(Brush.linearGradient(listOf(Color(0xFF0A2A44), Color(0xFF04101F), Color(0xFF020812))))

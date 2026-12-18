@@ -1623,7 +1623,7 @@ class MainActivity : ComponentActivity() {
  * muestra datos reales o aviso honesto.
  */
 fun estadoEjemploCaptura(base: UiState): UiState {
-    val ahora = 1_700_000_000_000L
+    val ahora = System.currentTimeMillis()
     val quotes = ACTIVOS.mapIndexed { idx, activo ->
         val precioBase = 100.0 * (idx + 1)
         val serie = (0 until 24).map { i ->
@@ -2177,7 +2177,6 @@ fun PantallaInicio(
         state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
     )
     val variaciones = activos.mapNotNull { state.quotes[it.id]?.variacion24h }
-    val puntuacion = puntuacionGlobal(variaciones)
     val positivos = variaciones.count { it >= 0 }
     LazyColumn(
         Modifier.fillMaxSize().padding(14.dp),
@@ -2228,35 +2227,6 @@ fun PantallaInicio(
                         "-${variaciones.size - positivos}", "BAJISTAS", Rojo,
                         Modifier.weight(1f)
                     )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "Termómetro propio de la app",
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                        Text(
-                            "No es el índice oficial de abajo. Fórmula: 50 + " +
-                                "media 24 h × 4, limitado a 0–100.",
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                    }
-                    if (puntuacion == null) {
-                        Text("—", color = Ambar, fontSize = 30.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                    } else {
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                "$puntuacion/100", color = Texto, fontSize = 30.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                etiquetaPuntuacion(puntuacion), color = Verde,
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
                 }
             }
         }

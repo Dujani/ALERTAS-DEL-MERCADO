@@ -76,7 +76,7 @@ fun BarraFaseReferencia(
             Spacer(Modifier.width(10.dp))
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                 Text(
-                    etiquetaFase, color = Texto, fontSize = 17.sp,
+                    etiquetaFase, color = Texto, fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold, maxLines = 1
                 )
                 Text(

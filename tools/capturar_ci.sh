@@ -7,6 +7,8 @@ adb shell wm size 1080x2400
 adb shell wm density 420
 adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+adb shell pm disable com.google.android.apps.nexuslauncher || true
 mkdir -p capturas
 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity --es seccion INICIO --ez ejemplo true
 sleep 8

@@ -26,3 +26,11 @@ de diseño, reconstruyéndolo desde cero 300 % futurista.
   `Fase12Test` actualizado a los tokens vigentes.
 - Medición visual en CI (capturas 1:1, SSIM/PSNR/DeltaE): ver
   informe de la corrida; clase honesta sin afirmar 1:1 ni 100 %.
+
+- Referencia visual adicional confirmada por Dujani el 2026-12-18:
+  4 imágenes 300 % futuristas (radar holográfico + índice
+  miedo/codicia, señal destacada IA, gráfico en vivo, oportunidades
+  IA, puntuación IA OMEGA, ballena holográfica, alertas y ballenas,
+  navegación hexagonal con centro elevado, marca «AI OMEGA 300%»).
+  Cabecera adaptada a esa marca conservando el icono animado a la
+  izquierda; cifras de las imágenes no se usan como datos.

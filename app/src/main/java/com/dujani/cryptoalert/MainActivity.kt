@@ -1796,12 +1796,13 @@ fun App(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Row {
+                            // Marca de las imágenes OMEGA 300 confirmadas.
                             Text(
-                                "Crypto Alert ", color = Texto,
+                                "AI OMEGA ", color = Texto,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                             Text(
-                                "AI", color = Verde,
+                                "300%", color = Verde,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                         }

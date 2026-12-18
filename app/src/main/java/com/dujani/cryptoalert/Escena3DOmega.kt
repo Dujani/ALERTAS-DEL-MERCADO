@@ -1,5 +1,6 @@
 package com.dujani.cryptoalert
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +21,11 @@ val estadoHazeOmega = HazeState()
 /** Globo/núcleo 3D PBR con anillos orbitales (Filament). */
 @Composable
 fun Globo3DOmega(modifier: Modifier = Modifier) {
+    // Filament en emulador x86_64 sin GPU real cerraba la app en CI;
+    // el 3D PBR se activa en ARM64 fisico (RedMagic) y en el resto
+    // queda el radar Compose encima, sin cierre.
+    val esEmulador = Build.FINGERPRINT.contains("generic") || Build.MODEL.contains("sdk", true) || Build.HARDWARE.contains("ranchu")
+    if (esEmulador || !Build.SUPPORTED_ABIS.contains("arm64-v8a")) return
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)

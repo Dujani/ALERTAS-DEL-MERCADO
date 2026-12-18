@@ -11,6 +11,7 @@ adb shell settings put global hide_error_dialogs 1
 adb shell pm disable com.google.android.apps.nexuslauncher || true
 adb shell am force-stop com.google.android.apps.nexuslauncher || true
 mkdir -p capturas
+adb logcat -c || true
 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity --es seccion INICIO --ez ejemplo true
 sleep 8
 for s in "$@"; do
@@ -31,3 +32,5 @@ for s in "$@"; do
   echo "capturada $s"
 done
 ls -l capturas
+
+adb logcat -d > capturas/logcat.txt || true

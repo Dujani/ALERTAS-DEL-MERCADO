@@ -20,3 +20,6 @@ Modo A VISUAL ONLY: solo capa visual; funciones/servicios/BD/API/lógica intacto
 | Dependencias compilación | Gradle/CI | build.gradle.kts, Compose BOM 2025.12.01 | Sin dependencias nuevas |
 | Termux | Solo clon/push/firma con clave | ~/CryptoAlertAI, ~/claves | Sin motores permanentes ni paquetes pesados |
 Compose/Skia nativo basta; no se instalan 100 motores ni SDK 3D.
+
+## Motor visual descargado o propio (2026-12-18)
+Evaluado Haze (glass/blur Compose, Apache-2.0, Maven Central): su 2.3.0 exige compileSdk 37.1 y el proyecto usa 36, incompatible sin migración mayor; no se descarga algo incompatible ni sin usar. En su lugar motor propio real implementado: shader AGSL RuntimeShader en MotorVisualOmega.kt conectado a PanelOmega (todas las pantallas), cristal/metal/fresnel/especular/retícula/glow dentro de la APK, respaldo relieve Compose en Android <13. Sin crecimiento por dependencia externa.

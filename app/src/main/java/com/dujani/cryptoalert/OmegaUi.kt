@@ -147,6 +147,7 @@ fun PanelOmega(
         .border(1.4.dp, Brush.linearGradient(listOf(acento, MotorDiseno.verde.copy(alpha=0.7f), acento.copy(alpha=0.4f))), forma)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
+        FondoShaderOmega(forma, acento)
         CapasRelieve1000(acento)
         // Línea luminosa superior (panel:before) y marca inferior
         Box(

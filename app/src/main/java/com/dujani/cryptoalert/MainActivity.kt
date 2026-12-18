@@ -2240,6 +2240,11 @@ fun PantallaInicio(
             )
         }
         item {
+            // Fase 12: ejemplo HTML/CSS/JS implementado en nativo con
+            // datos reales (paneles, radar, spark, velas y tabla).
+            CentroInteligenciaEjemplo(state, activos, abrirActivo)
+        }
+        item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonCristal("🐋 Ballenas", Modifier.weight(1f), Cian, abrirBallenas)
                 BotonNeon("Todo el mercado", Modifier.weight(1f)) {

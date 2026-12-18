@@ -39,7 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Motor de diseño único (fase 10, añadido de Dujani): fondo, tarjetas,
+// Motor de diseño único (fase 12: tokens exactos del ejemplo
+// HTML/CSS que Dujani ordenó implementar; antes fase 10): fondo, tarjetas,
 // botones, iconos, navegación, diálogos y flotante leen TODOS estos
 // valores. Ningún color suelto fuera de este archivo: la paleta medida
 // de píxeles (docs/CLONACION-DISENO.md y docs/MANIFIESTO-DISENO.md)
@@ -47,34 +48,34 @@ import androidx.compose.ui.unit.sp
 
 object MotorDiseno {
     // Paleta medida de las referencias
-    val fondo = Color(0xFF000511)
-    val fondoAlto = Color(0xFF000916)
-    val fondoBajo = Color(0xFF00030E)
-    val tarjeta = Color(0xFF081828)
-    val tarjeta2 = Color(0xFF082838)
-    val cristalClaro = Color(0xFF0A2438)
-    val cristalOscuro = Color(0xFF061423)
-    val cristalMedio = Color(0xFF0C2E44)
-    val cristalIcono = Color(0xFF0A2A42)
-    val cristalIcono2 = Color(0xFF06182A)
-    val cristalProfundo = Color(0xFF04101E)
-    val pistaBarra = Color(0xFF0A1E30)
-    val borde = Color(0xFF083848)
-    val bordeNeonMedio = Color(0xFF0E5A74)
-    val cian = Color(0xFF01BED7)
-    val verde = Color(0xFF29E77E)
-    val rojo = Color(0xFFD33B37)
-    val rojoRadar = Color(0xFFFF2D41)
-    val ambar = Color(0xFFF18715)
+    val fondo = Color(0xFF050A14)
+    val fondoAlto = Color(0xFF060D1A)
+    val fondoBajo = Color(0xFF050A14)
+    val tarjeta = Color(0xFF0A1526)
+    val tarjeta2 = Color(0xFF0D2034)
+    val cristalClaro = Color(0xFF0C1C30)
+    val cristalOscuro = Color(0xFF060F1C)
+    val cristalMedio = Color(0xFF0D2034)
+    val cristalIcono = Color(0xFF12334A)
+    val cristalIcono2 = Color(0xFF081727)
+    val cristalProfundo = Color(0xFF040B16)
+    val pistaBarra = Color(0xFF142A3C)
+    val borde = Color(0xFF27506D)
+    val bordeNeonMedio = Color(0xFF1ED8FF)
+    val cian = Color(0xFF1ED8FF)
+    val verde = Color(0xFF22E06B)
+    val rojo = Color(0xFFFF3B4E)
+    val rojoRadar = Color(0xFFFF3B4E)
+    val ambar = Color(0xFFFF9F1A)
     val naranjaAlto = Color(0xFFFB923C)
-    val violeta = Color(0xFFA78BFA)
+    val violeta = Color(0xFFA45BFF)
     val turquesa = Color(0xFF2DD4BF)
     val moradoActor = Color(0xFFB388FF)
     val coralActor = Color(0xFFFF8A65)
     val azulResplandor = Color(0xFF123A8A)
     val pistaApagada = Color(0xFF10283C)
-    val texto = Color(0xFFF8F8F8)
-    val textoSuave = Color(0xFF788898)
+    val texto = Color(0xFFFFFFFF)
+    val textoSuave = Color(0xFF8EA4BA)
     val textoSobreNeon = Color(0xFF001018)
     val textoMapa = Color(0xFFE6F2FF)
     val blanco = Color.White
@@ -83,7 +84,16 @@ object MotorDiseno {
     val tarjetaTranslucida = Color(0xAA081828)
     val campoTranslucido = Color(0x66081828)
     val flotante = Color(0xCC0A2036)
-    val navegacion = Color(0xFF030B16)
+    val navegacion = Color(0xFF040B16)
+    // Tokens del ejemplo (styles/tokens.css) sin equivalente previo
+    val cianSuave = Color(0xFF6FDCFF)
+    val azul = Color(0xFF3D8BFF)
+    val amarillo = Color(0xFFF5D90A)
+    val texto2 = Color(0xFFC7D6E6)
+    val chipFondo = Color(0xFF0D2034)
+    val chipBorde = Color(0xFF27506D)
+    val campoFondo = Color(0xFF071525)
+    val campoBorde = Color(0xFF2B526E)
 
     // Colores de marca por activo (icono circular de la referencia)
     val activoBtc = Color(0xFFF7931A)
@@ -98,9 +108,9 @@ object MotorDiseno {
     val activoIndice = Color(0xFF76B900)
 
     // Geometría (dp) y tipografía (sp) de la referencia
-    val radioTarjeta = 18.dp
-    val radioBoton = 16.dp
-    val radioChip = 50.dp
+    val radioTarjeta = 14.dp
+    val radioBoton = 12.dp
+    val radioChip = 9.dp
     val rellenoPantalla = 16.dp
     val rellenoTarjeta = 14.dp
     val separacion = 10.dp

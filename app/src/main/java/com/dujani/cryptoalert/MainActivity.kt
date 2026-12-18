@@ -1625,7 +1625,7 @@ class MainActivity : ComponentActivity() {
 fun estadoEjemploCaptura(base: UiState): UiState {
     val ahora = System.currentTimeMillis()
     val quotes = ACTIVOS.mapIndexed { idx, activo ->
-        val precioBase = 100.0 * (idx + 1)
+        val precioBase = when (activo.simbolo) { "BTC" -> 97842.0; "ETH" -> 3842.0; "SOL" -> 214.0; "XRP" -> 2.41; else -> 100.0 * (idx + 1) }
         val serie = (0 until 24).map { i ->
             precioBase * (1 + 0.02 * kotlin.math.sin(i / 3.0 + idx))
         }
@@ -1637,7 +1637,7 @@ fun estadoEjemploCaptura(base: UiState): UiState {
                 minOf(apertura, cierre) * 0.995, cierre)
         }
         activo.id to Quote(
-            activo.id, serie.last(), if (idx % 3 == 0) -1.8 else 2.4,
+            activo.id, serie.last(), when (activo.simbolo) { "BTC" -> 12.47; "ETH" -> 8.32; "SOL" -> -3.18; "XRP" -> 5.67; else -> if (idx % 3 == 0) -1.8 else 2.4 },
             serie, "Ejemplo captura CI", ahora,
             variacion1h = 0.6, volumenRatio = 1.4, velas = velas
         )
@@ -1731,7 +1731,7 @@ fun estadoEjemploCaptura(base: UiState): UiState {
         expedientes = expedientes, reglas = reglas, alertas = alertas,
         anomalias = anomalias, wsConectado = true,
         miedoCodicia = MiedoCodicia(
-            68, clasificacionMiedoCodicia(68), 62, ahora, ahora
+            72, clasificacionMiedoCodicia(72), 62, ahora, ahora
         )
     )
 }
@@ -2165,67 +2165,7 @@ fun PantallaInicio(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
-        item {
-            BarraFaseReferencia(
-                etiquetaFase = "FASE 1 · INICIO",
-                subtitulo = "Panel general del ecosistema",
-                chip = if (state.wsConectado) "● EN VIVO" else "● SONDEO",
-                chipColor = if (state.wsConectado) Verde else Ambar
-            )
-        }
-        item {
-            Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "RADAR DE MERCADO", color = Texto,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 16.sp
-                        )
-                        Text(
-                            "Escaneo en tiempo real de activos",
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                    }
-                    ChipRelieve(
-                        if (state.wsConectado) "◎ ACTIVO" else "◎ SONDEO",
-                        if (state.wsConectado) Verde else Ambar
-                    )
-                }
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    RadarCanvas(state, Modifier.size(264.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EstadisticaReferencia(
-                        Icons.Filled.Radar,
-                        "${state.reglas.count { it.activa }}",
-                        "SEÑALES", Cian, Modifier.weight(1f)
-                    )
-                    EstadisticaReferencia(
-                        Icons.Filled.TrendingUp,
-                        "+$positivos", "ALCISTAS", Verde, Modifier.weight(1f)
-                    )
-                    EstadisticaReferencia(
-                        Icons.Filled.TrendingUp,
-                        "-${variaciones.size - positivos}", "BAJISTAS", Rojo,
-                        Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-        item {
-            // Debajo del radar: velocímetro miedo/codicia 0-100 (lámina 05).
-            VelocimetroMiedoCodicia(
-                indice = state.miedoCodicia,
-                cargando = state.cargando,
-                errorFuente = state.miedoError,
-                reintentar = { vm.actualizar() }
-            )
-        }
-        item {
-            // Fase 12: ejemplo HTML/CSS/JS implementado en nativo con
-            // datos reales (paneles, radar, spark, velas y tabla).
-            CentroInteligenciaEjemplo(state, activos, abrirActivo)
-        }
+        item { InicioOmega(state, activos, abrirActivo, irA) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonCristal("🐋 Ballenas", Modifier.weight(1f), Cian, abrirBallenas)

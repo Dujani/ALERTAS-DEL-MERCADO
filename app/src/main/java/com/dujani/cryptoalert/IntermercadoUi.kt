@@ -219,6 +219,8 @@ fun PantallaIntermercado(
                 GrafoCanvas(
                     nodos = nodos,
                     etiquetas = simbolos,
+                    variaciones = variaciones,
+                    precios = state.quotes.mapValues { it.value.precio },
                     aristas = aristas,
                     nodoSel = nodoSel,
                     aristaSel = aristaSel,
@@ -707,6 +709,8 @@ fun PantallaIntermercado(
 private fun GrafoCanvas(
     nodos: List<String>,
     etiquetas: Map<String, String>,
+    variaciones: Map<String, Double> = emptyMap(),
+    precios: Map<String, Double> = emptyMap(),
     aristas: List<AristaGrafo>,
     nodoSel: String?,
     aristaSel: AristaGrafo?,
@@ -721,20 +725,29 @@ private fun GrafoCanvas(
         val anchoPx = constraints.maxWidth.toFloat()
         val altoPx = constraints.maxHeight.toFloat()
         val margenPx = with(densidad) { 42.dp.toPx() }
-        val radioNodoPx = with(densidad) { 15.dp.toPx() }
+        val radioNodoPx = with(densidad) { 27.dp.toPx() }
         val radioToquePx = with(densidad) { 30.dp.toPx() }
         val toleranciaAristaPx = with(densidad) { 20.dp.toPx() }
         val textoPx = with(densidad) { 12.sp.toPx() }
         val posiciones = remember(nodos, anchoPx, altoPx) {
+            // Tal cual la imagen OMEGA: BTC grande en el centro y los
+            // demás nodos en círculo alrededor, con diseño en círculos.
             val centro = Offset(anchoPx / 2, altoPx / 2)
-            val radio = minOf(anchoPx, altoPx) / 2 - margenPx
-            nodos.mapIndexed { i, id ->
-                val angulo = 2 * PI * i / nodos.size - PI / 2
-                id to Offset(
-                    centro.x + (radio * cos(angulo)).toFloat(),
-                    centro.y + (radio * sin(angulo)).toFloat()
-                )
-            }.toMap()
+            val central = nodos.firstOrNull { etiquetas[it] == "BTC" || it == "btc" }
+                ?: nodos.firstOrNull()
+            val resto = nodos.filter { it != central }
+            val rx = anchoPx / 2 - margenPx
+            val ry = altoPx / 2 - margenPx * 0.7f
+            buildMap {
+                if (central != null) put(central, centro)
+                resto.forEachIndexed { i, id ->
+                    val angulo = 2 * PI * i / resto.size.coerceAtLeast(1) - PI / 2
+                    put(id, Offset(
+                        centro.x + (rx * cos(angulo)).toFloat(),
+                        centro.y + (ry * sin(angulo)).toFloat()
+                    ))
+                }
+            }
         }
         val posicionesPar = remember(posiciones) {
             posiciones.mapValues { it.value.x to it.value.y }
@@ -757,6 +770,34 @@ private fun GrafoCanvas(
                 }
             }
         ) {
+            // Mapa mundial de puntos neón atrás, como la imagen:
+            // continentes aproximados con puntos luminosos.
+            val continentes = listOf(
+                Triple(0.16f, 0.30f, 0.13f), Triple(0.24f, 0.62f, 0.08f),
+                Triple(0.50f, 0.28f, 0.10f), Triple(0.53f, 0.55f, 0.11f),
+                Triple(0.72f, 0.32f, 0.16f), Triple(0.84f, 0.66f, 0.07f)
+            )
+            var semillaMapa = 41
+            for ((cx, cy, rr) in continentes) {
+                repeat(260) {
+                    semillaMapa = (semillaMapa * 1103515245 + 12345) and 0x7fffffff
+                    val u = (semillaMapa % 1000) / 1000f
+                    semillaMapa = (semillaMapa * 1103515245 + 12345) and 0x7fffffff
+                    val v = (semillaMapa % 1000) / 1000f
+                    val dx = (u - 0.5f) * 2f; val dy = (v - 0.5f) * 2f
+                    if (dx * dx + dy * dy * 1.8f < 1f) {
+                        drawCircle(
+                            if (it % 4 == 0) MotorDiseno.verde.copy(alpha = 0.5f)
+                            else MotorDiseno.cian.copy(alpha = 0.42f),
+                            radius = 1.9f,
+                            center = Offset(
+                                size.width * (cx + dx * rr),
+                                size.height * (cy + dy * rr * 0.8f)
+                            )
+                        )
+                    }
+                }
+            }
             // Fondo realista OMEGA: hexágonos, anillos orbitales y glow.
             val centroG = Offset(size.width / 2, size.height / 2)
             for (f in listOf(0.98f, 0.78f, 0.58f, 0.38f)) {
@@ -794,6 +835,22 @@ private fun GrafoCanvas(
                 drawLine(colA.copy(alpha = alfaA * 0.45f), a, b, strokeWidth = anchoA * 2.1f)
                 drawLine(colA.copy(alpha = alfaA), a, b, strokeWidth = anchoA)
                 drawLine(MotorDiseno.blanco.copy(alpha = alfaA * 0.55f), a, b, strokeWidth = anchoA * 0.35f)
+                // Signo y coeficiente sobre la línea, como la imagen.
+                val coef = Regex("r = ([+-]?[0-9]+[.,][0-9]+)").find(arista.evidencia)?.groupValues?.get(1)
+                if (coef != null) {
+                    val medio = Offset((a.x + b.x) / 2, (a.y + b.y) / 2)
+                    drawContext.canvas.nativeCanvas.drawText(
+                        coef, medio.x, medio.y - 6f,
+                        android.graphics.Paint().apply {
+                            color = if (coef.startsWith("-")) android.graphics.Color.rgb(255, 90, 110)
+                                else android.graphics.Color.rgb(80, 255, 170)
+                            textSize = textoPx * 0.85f
+                            textAlign = android.graphics.Paint.Align.CENTER
+                            isFakeBoldText = true
+                            setShadowLayer(6f, 0f, 0f, color)
+                        }
+                    )
+                }
             }
             for ((id, pos) in posiciones) {
                 val esActivo = id in etiquetas
@@ -801,7 +858,7 @@ private fun GrafoCanvas(
                 // Nodo esfera cristal/metal realista: sombra, glow,
                 // degradado radial, bisel, anillo y reflejo especular.
                 val colN = if (elegido) Verde else if (esActivo) Cian else Ambar
-                val rN = if (elegido) radioNodoPx * 1.3f else radioNodoPx
+                val rN = when { etiquetas[id] == "BTC" || id == "btc" -> radioNodoPx * 1.65f; elegido -> radioNodoPx * 1.18f; else -> radioNodoPx }
                 drawCircle(MotorDiseno.negro.copy(alpha = 0.65f), rN * 1.05f, Offset(pos.x, pos.y + rN * 0.35f))
                 drawCircle(colN.copy(alpha = 0.20f), rN * 1.85f, pos)
                 drawCircle(colN.copy(alpha = 0.30f), rN * 1.45f, pos)
@@ -820,15 +877,35 @@ private fun GrafoCanvas(
                     Offset(pos.x - rN * 0.38f, pos.y - rN * 0.42f))
                 drawCircle(color = Fondo, radius = radioNodoPx * 0.30f, center = pos)
                 drawCircle(colN, radius = radioNodoPx * 0.16f, center = pos)
+                val esCentral = (etiquetas[id] == "BTC" || id == "btc")
+                val pintura = android.graphics.Paint().apply {
+                    color = android.graphics.Color.rgb(240, 252, 255)
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                    setShadowLayer(7f, 0f, 0f, android.graphics.Color.rgb(30, 216, 255))
+                }
+                pintura.textSize = textoPx * if (esCentral) 1.35f else 0.95f
                 drawContext.canvas.nativeCanvas.drawText(
-                    etiquetas[id] ?: id, pos.x, pos.y - radioNodoPx - 6f,
-                    android.graphics.Paint().apply {
-                        color = android.graphics.Color.rgb(230, 242, 255) /* MotorDiseno.textoMapa */
-                        textSize = textoPx
-                        textAlign = android.graphics.Paint.Align.CENTER
-                        isFakeBoldText = elegido
-                    }
+                    etiquetas[id] ?: id, pos.x,
+                    pos.y - if (esCentral) rN * 0.28f else rN * 0.08f, pintura
                 )
+                val precioN = precios[id]
+                if (esCentral && precioN != null) {
+                    pintura.textSize = textoPx * 1.05f
+                    drawContext.canvas.nativeCanvas.drawText(
+                        "$" + "%,.0f".format(precioN), pos.x, pos.y + rN * 0.22f, pintura
+                    )
+                }
+                val varN = variaciones[id]
+                if (varN != null) {
+                    pintura.color = if (varN >= 0) android.graphics.Color.rgb(60, 255, 150)
+                        else android.graphics.Color.rgb(255, 90, 110)
+                    pintura.textSize = textoPx * 0.85f
+                    drawContext.canvas.nativeCanvas.drawText(
+                        (if (varN >= 0) "+" else "") + "%.2f%%".format(varN),
+                        pos.x, pos.y + rN * (if (esCentral) 0.58f else 0.42f), pintura
+                    )
+                }
             }
         }
     }

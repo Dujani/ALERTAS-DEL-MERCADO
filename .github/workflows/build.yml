@@ -225,6 +225,19 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
           script: bash tools/capturar_ci.sh ESTADOS
+      - name: Capturar BALLENAS
+        continue-on-error: true
+        timeout-minutes: 7
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh BALLENAS
       - name: Comparar contra referencias fase01-fase10
         if: always()
         run: |

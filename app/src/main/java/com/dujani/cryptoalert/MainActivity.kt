@@ -1755,14 +1755,15 @@ fun App(
     LaunchedEffect(expedienteInicialId) {
         if (expedienteInicialId != null) seccion = Seccion.NOTICIAS
     }
+    var verBallenas by remember { mutableStateOf(false) }
     LaunchedEffect(seccionInicial) {
+        if (seccionInicial == "BALLENAS") verBallenas = true
         Seccion.entries.firstOrNull { it.name == seccionInicial }
             ?.let { seccion = it }
     }
     var expedientePedido by remember { mutableStateOf<String?>(null) }
     var verTodas by remember { mutableStateOf(false) }
     var activoSel by remember { mutableStateOf<AssetDef?>(null) }
-    var verBallenas by remember { mutableStateOf(false) }
     var verMercadoCompleto by remember { mutableStateOf(false) }
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(seccion) {

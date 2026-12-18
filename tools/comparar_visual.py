@@ -158,7 +158,7 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
 def main():
     cap_dir, ref_dir, salida = sys.argv[1], sys.argv[2], sys.argv[3]
     mapa = {
-        "INICIO":"fase01-inicio","ALERTAS":"fase02-alertas",
+        "INICIO":"fase01-inicio","BALLENAS":"fase05-ballenas","ALERTAS":"fase02-alertas",
         "NOTICIAS":"fase03-noticias","INTERMERCADO":"fase04-intermercado",
         "RIESGOS":"fase05-anomalias","IA":"fase06-analisis-ia",
         "VIGILANCIA":"fase07-vigilancia-24-7",

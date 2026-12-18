@@ -82,7 +82,7 @@ jobs:
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
-      - name: Capturar pantallas en emulador
+      - name: Capturar pantallas 1 de 3
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -92,7 +92,29 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh
+          script: bash tools/capturar_ci.sh INICIO ALERTAS NOTICIAS INTERMERCADO
+      - name: Capturar pantallas 2 de 3
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh RIESGOS IA VIGILANCIA OPORTUNIDADES
+      - name: Capturar pantallas 3 de 3
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-boot-timeout: 900
+          script: bash tools/capturar_ci.sh EVALUACION CONSOLIDACION ESTADOS
       - name: Comparar contra referencias fase01-fase10
         run: |
           python3 -m pip install --upgrade pip

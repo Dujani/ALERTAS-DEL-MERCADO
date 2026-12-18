@@ -239,6 +239,7 @@ fun PantallaIntermercado(
                 ) {
                     nodos.forEach { id ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = nodoSel == id,
                             onClick = { nodoSel = id; aristaSel = null },
                             label = { Text(simbolos[id] ?: id, fontSize = 12.sp) },

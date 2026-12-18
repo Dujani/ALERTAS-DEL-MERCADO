@@ -221,7 +221,7 @@ fun TituloOmega(titulo: String, subtitulo: String = "") {
 fun ChipOmega(texto: String, color: Color = MotorDiseno.cian) {
     val forma = formaBiselada(7.dp)
     Row(
-        Modifier.height(28.dp).clip(forma)
+        Modifier.height(28.dp).relieve1000(color, forma, elevacion=14).clip(forma)
             .background(
                 Brush.linearGradient(
                     listOf(color.copy(alpha = 0.20f), MotorDiseno.tarjeta2)
@@ -251,6 +251,7 @@ fun FondoSeleccionOmega(color: Color = MotorDiseno.cian) {
     val forma = formaBiselada(10.dp)
     Box(
         Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 2.dp)
+            .relieve1000(color, forma, elevacion=18)
             .shadow(12.dp, forma, spotColor = color)
             .clip(forma)
             .background(

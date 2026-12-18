@@ -2413,6 +2413,7 @@ fun PantallaMercados(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                     selected = categoria == null, onClick = { categoria = null },
                     label = { Text("Todos") },
                     colors = FilterChipDefaults.filterChipColors(
@@ -2421,6 +2422,7 @@ fun PantallaMercados(
                 )
                 Categoria.entries.forEach { c ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = categoria == c, onClick = { categoria = c },
                         label = { Text(c.etiqueta) },
                         colors = FilterChipDefaults.filterChipColors(
@@ -2569,9 +2571,10 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                         val activo = nombre == "LOCAL"
                         Card(
                             modifier = Modifier.weight(1f)
-                                .border(1.dp, if (activo) Cian else Borde, RoundedCornerShape(16.dp)),
+                                .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, if (activo) Cian else Borde, RoundedCornerShape(16.dp)),
                             shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = Tarjeta)
+                            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2636,6 +2639,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             ) {
                 NivelAlerta.entries.forEach { nivel ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = ajustes.nivelMinimoNotificacion == nivel.minimo,
                         onClick = {
                             vm.guardarAjustes(
@@ -2693,6 +2697,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             ) {
                 listOf(15, 30, 60, 240, 1440).forEach { min ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = ajustes.enfriamientoDefectoMin == min,
                         onClick = {
                             vm.guardarAjustes(ajustes.copy(enfriamientoDefectoMin = min))
@@ -2735,6 +2740,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 listOf(0 to "Manual", 5 to "5 min", 15 to "15 min", 30 to "30 min", 60 to "60 min")
                     .forEach { (min, etiqueta) ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = ajustes.intervaloMin == min,
                             onClick = { vm.guardarAjustes(ajustes.copy(intervaloMin = min)) },
                             label = { Text(etiqueta) },
@@ -2756,6 +2762,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 listOf(0 to "Apagado", 3 to "3 s", 5 to "5 s", 10 to "10 s", 30 to "30 s")
                     .forEach { (seg, etiqueta) ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = ajustes.sondeoSegundos == seg,
                             onClick = { vm.guardarAjustes(ajustes.copy(sondeoSegundos = seg)) },
                             label = { Text(etiqueta) },
@@ -2826,9 +2833,10 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
                 fila.forEach { s ->
                     Card(
                         modifier = Modifier.weight(1f).clickable { irA(s) }
-                            .border(1.dp, Borde, RoundedCornerShape(16.dp)),
+                            .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, Borde, RoundedCornerShape(16.dp)),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Tarjeta)
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(Modifier.padding(12.dp)) {
                             Icon(s.icono, s.titulo, tint = if (s.fase <= 7) Verde else Cian)
@@ -3088,6 +3096,7 @@ fun PantallaDetalleActivo(
                 ) {
                     listOf("1H", "24H", "7D", "30D", "6M", "1A").forEach { r ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = rango == r,
                             onClick = { rango = r },
                             label = { Text(r) },
@@ -3128,6 +3137,7 @@ fun PantallaDetalleActivo(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                                 selected = verVelas,
                                 onClick = { verVelas = true },
                                 label = { Text("Velas") },
@@ -3138,6 +3148,7 @@ fun PantallaDetalleActivo(
                                 )
                             )
                             FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                                 selected = !verVelas,
                                 onClick = { verVelas = false },
                                 label = { Text("Línea") },

@@ -97,7 +97,7 @@ fun TituloSeccionEjemplo(titulo: String, subtitulo: String = "") {
 fun EnVivoEjemplo(texto: String = "EN VIVO", activo: Boolean = true) {
     val color = if (activo) MotorDiseno.verde else MotorDiseno.ambar
     Row(
-        Modifier.height(27.dp)
+        Modifier.height(27.dp).relieve1000(color, RoundedCornerShape(10.dp), elevacion=12)
             .clip(RoundedCornerShape(10.dp))
             .background(color.copy(alpha = 0.10f))
             .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
@@ -121,7 +121,7 @@ fun EnVivoEjemplo(texto: String = "EN VIVO", activo: Boolean = true) {
 fun TagEjemplo(texto: String, destacado: Boolean = false) {
     val borde = if (destacado) MotorDiseno.ambar else MotorDiseno.chipBorde
     Box(
-        Modifier.height(22.dp)
+        Modifier.height(22.dp).relieve1000(borde, RoundedCornerShape(6.dp), elevacion=10)
             .clip(RoundedCornerShape(6.dp))
             .background(
                 if (destacado) MotorDiseno.ambar.copy(alpha = 0.16f)
@@ -147,7 +147,7 @@ fun ChipEjemplo(
 ) {
     val forma = RoundedCornerShape(11.dp)
     Box(
-        Modifier.height(34.dp)
+        Modifier.height(34.dp).relieve1000(acento, forma, elevacion=16)
             .shadow(
                 if (elegido) 8.dp else 0.dp, forma,
                 ambientColor = acento, spotColor = acento
@@ -186,7 +186,7 @@ fun BotonIconoEjemplo(
     alPulsar: () -> Unit
 ) {
     Box(
-        Modifier.size(36.dp)
+        Modifier.size(36.dp).relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion=14)
             .clip(RoundedCornerShape(12.dp))
             .background(
                 Brush.verticalGradient(
@@ -211,9 +211,8 @@ fun BotonIconoEjemplo(
 @Composable
 fun NotaEjemplo(texto: String) {
     Row(
-        Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(10.dp), elevacion=18)
             .clip(RoundedCornerShape(10.dp))
-            .background(MotorDiseno.tarjeta.copy(alpha = 0.86f))
             .border(
                 1.dp, MotorDiseno.cian.copy(alpha = 0.34f),
                 RoundedCornerShape(10.dp)

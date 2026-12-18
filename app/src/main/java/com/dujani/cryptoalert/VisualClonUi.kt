@@ -369,7 +369,7 @@ fun BotonNeon(
     alTocar: () -> Unit
 ) {
     Box(
-        modifier.height(52.dp).glowCristal(16)
+        modifier.height(52.dp).relieve1000(colorB, RoundedCornerShape(MotorDiseno.radioBoton), elevacion=22).glowCristal(16)
             .clip(RoundedCornerShape(MotorDiseno.radioBoton))
             .background(Brush.linearGradient(listOf(colorA, colorB)))
             .border(
@@ -393,9 +393,8 @@ fun BotonCristal(
     alTocar: () -> Unit
 ) {
     Box(
-        modifier.height(52.dp).glowCristal(16)
+        modifier.height(52.dp).relieve1000(color, RoundedCornerShape(MotorDiseno.radioBoton), elevacion=22).glowCristal(16)
             .clip(RoundedCornerShape(MotorDiseno.radioBoton))
-            .background(gradienteCristal())
             .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(MotorDiseno.radioBoton))
             .clickable { alTocar() }
             .padding(horizontal = 14.dp),

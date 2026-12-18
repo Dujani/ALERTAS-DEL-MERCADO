@@ -569,6 +569,7 @@ fun PantallaBallenas(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                     selected = filtroActivo == null,
                     onClick = { filtroActivo = null },
                     label = { Text("Todo activo", fontSize = 12.sp) },
@@ -579,6 +580,7 @@ fun PantallaBallenas(
                 )
                 ACTIVOS.filter { it.categoria == Categoria.CRIPTO }.forEach { def ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = filtroActivo == def.id,
                         onClick = { filtroActivo = def.id },
                         label = { Text(def.simbolo, fontSize = 12.sp) },
@@ -595,6 +597,7 @@ fun PantallaBallenas(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                     selected = filtroTipo == null,
                     onClick = { filtroTipo = null },
                     label = { Text("Todo tipo", fontSize = 12.sp) },
@@ -960,6 +963,7 @@ fun PantallaMercadoCompleto(
                     "Criptomonedas", "Acciones", "Materias primas", "Divisas"
                 ).forEach { t ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = pestana == t,
                         onClick = { pestana = t; busqueda = ""; resultadosBusqueda = emptyList() },
                         label = { Text(t) },
@@ -1014,6 +1018,7 @@ fun PantallaMercadoCompleto(
                         "most_shorted_stocks" to "Más en corto"
                     ).forEach { (id, etiqueta) ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = listaTradicional == id,
                             onClick = { listaTradicional = id },
                             label = { Text(etiqueta, fontSize = 12.sp) },
@@ -1033,6 +1038,7 @@ fun PantallaMercadoCompleto(
             ) {
                 OrdenMercado.entries.forEach { o ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = orden == o,
                         onClick = { orden = o },
                         label = {

@@ -650,9 +650,10 @@ private fun PantallaReglasNoticias(
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth()
-                        .border(1.dp, Borde, RoundedCornerShape(16.dp)),
+                        .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, Borde, RoundedCornerShape(16.dp)),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Tarjeta)
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(Modifier.padding(14.dp)) {
                         Text("Nueva alerta", color = Texto, fontWeight = FontWeight.Bold)

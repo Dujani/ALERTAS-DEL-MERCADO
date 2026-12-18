@@ -343,6 +343,7 @@ fun PantallaAlertas(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PestanaAlertas.entries.forEach { p ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = pestana == p,
                         onClick = { pestana = p },
                         label = {
@@ -371,6 +372,7 @@ fun PantallaAlertas(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = filtroNivel == null,
                             onClick = { filtroNivel = null },
                             label = { Text("Todas") },
@@ -382,6 +384,7 @@ fun PantallaAlertas(
                         NivelAlerta.entries.reversed().forEach { nivel ->
                             val cuantas = state.alertas.count { it.nivel == nivel.name }
                             FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                                 selected = filtroNivel == nivel,
                                 onClick = { filtroNivel = nivel },
                                 label = { Text("${nivel.etiqueta} $cuantas") },
@@ -853,6 +856,7 @@ fun EditorRegla(
             ) {
                 ACTIVOS.forEach { activo ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = assetId == activo.id,
                         onClick = {
                             assetId = activo.id
@@ -899,6 +903,7 @@ fun EditorRegla(
                 TipoRegla.entries.forEach { t ->
                     val disponible = t != TipoRegla.VOLUMEN || volumenDisponible
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = tipo == t,
                         enabled = disponible,
                         onClick = {
@@ -934,6 +939,7 @@ fun EditorRegla(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Direccion.entries.forEach { d ->
                         FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = direccion == d,
                             onClick = {
                                 direccion = d
@@ -1015,6 +1021,7 @@ fun EditorRegla(
             ) {
                 listOf(15, 30, 60, 240, 1440).forEach { min ->
                     FilterChip(
+                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                         selected = enfriamiento == min,
                         onClick = { enfriamiento = min },
                         label = {

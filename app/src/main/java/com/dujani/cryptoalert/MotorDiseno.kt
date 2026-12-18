@@ -231,7 +231,7 @@ fun BotonMotor(
             .alpha(material.alfa)
             .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioBoton), elevacion = 18)
             .clip(RoundedCornerShape(MotorDiseno.radioBoton))
-            .background(material.fondo)
+            .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
             .border(1.2.dp, material.borde, RoundedCornerShape(MotorDiseno.radioBoton))
             .clickable(
                 interactionSource = interaccion, indication = null,
@@ -270,7 +270,7 @@ fun ChipMotor(
         Modifier.scale(material.escala).alpha(material.alfa)
             .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioChip), elevacion = 12)
             .clip(RoundedCornerShape(MotorDiseno.radioChip))
-            .background(material.fondo)
+            .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
             .border(1.dp, material.borde, RoundedCornerShape(MotorDiseno.radioChip))
             .clickable(
                 interactionSource = interaccion, indication = null,

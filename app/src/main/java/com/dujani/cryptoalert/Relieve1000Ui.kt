@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -93,6 +94,27 @@ fun Modifier.relieve1000(
             Brush.horizontalGradient(listOf(Color.Transparent, acento.copy(alpha = 0.8f), MotorDiseno.verde.copy(alpha = 0.6f), Color.Transparent)),
             Offset(18f, size.height - 2f), Offset(size.width - 18f, size.height - 2f), strokeWidth = 3f
         )
+        // Grosor lateral metálico y resplandor radial superior (fase 17).
+        drawRect(Brush.horizontalGradient(listOf(acento.copy(alpha=0.35f), Color.Transparent, MotorDiseno.negro.copy(alpha=0.45f))), size=Size(size.width, size.height))
+        drawRect(Brush.radialGradient(listOf(MotorDiseno.blanco.copy(alpha=0.20f), Color.Transparent), center=Offset(size.width*0.25f,0f), radius=size.width*0.7f))
+    }
+    // Capa de cristal SOBRE cualquier fondo posterior: bisel, banda
+    // diagonal, micro-retícula y glow inferior visibles siempre,
+    // también en chips/botones seleccionados (antes el fondo plano
+    // tapaba el relieve: causa de las partes simples de la fase 16).
+    .drawWithContent {
+        drawContent()
+        val banda = Path().apply {
+            moveTo(size.width*0.08f,0f); lineTo(size.width*0.42f,0f)
+            lineTo(size.width*0.20f,size.height); lineTo(0f,size.height); close()
+        }
+        drawPath(banda, Brush.linearGradient(listOf(MotorDiseno.blanco.copy(alpha=0.13f), Color.Transparent)))
+        drawLine(Brush.horizontalGradient(listOf(Color.Transparent, MotorDiseno.blanco.copy(alpha=0.85f), acento, Color.Transparent)), Offset(10f,2f), Offset(size.width-10f,2f), strokeWidth=3.5f)
+        drawLine(Brush.horizontalGradient(listOf(Color.Transparent, acento.copy(alpha=0.9f), MotorDiseno.verde.copy(alpha=0.7f), Color.Transparent)), Offset(14f,size.height-2.5f), Offset(size.width-14f,size.height-2.5f), strokeWidth=3.5f)
+        drawLine(acento.copy(alpha=0.45f), Offset(2f,12f), Offset(2f,size.height-12f), strokeWidth=2.5f)
+        drawLine(MotorDiseno.negro.copy(alpha=0.55f), Offset(size.width-2f,12f), Offset(size.width-2f,size.height-12f), strokeWidth=2.5f)
+        var gx=18f
+        while(gx<size.width-8f){ var gy=14f; while(gy<size.height-8f){ drawCircle(acento.copy(alpha=0.10f),1.1f,Offset(gx,gy)); gy+=22f }; gx+=22f }
     }
 
 /** Micro-hexágonos y destellos sobre la superficie, sin tapar datos. */

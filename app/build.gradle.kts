@@ -63,6 +63,10 @@ dependencies {
     // Sin google-services.json del proyecto de Dujani no hay push real.
     implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
     implementation("com.google.firebase:firebase-messaging")
+    // Motores visuales compatibles (fase 17): Haze cristal/blur y
+    // SceneView+Filament 3D PBR, Apache-2.0, compileSdk 36/Kotlin 2.2.
+    implementation("dev.chrisbanes.haze:haze:1.7.3")
+    implementation("io.github.sceneview:sceneview:3.6.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

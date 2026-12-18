@@ -5,15 +5,83 @@
   "ui": "Jetpack Compose",
   "mode": "A_VISUAL_ONLY",
   "date": "2026-12-18",
-  "engines_required_visual": ["Reference Image Analysis","Segmentation","Design Token Extraction","Pixel Geometry","Layout Reconstruction","Component Blueprint","Global Theme","Visual Composition","Typography Rendering","Material Surface","Lighting","Reflection","Responsive Geometry","Universal Adapter","Screenshot Comparison","Visual Regression","Calibration","Validation","Dependency Manifest"],
-  "engines_disabled_for_this_addition": ["financial","ai","data","api","auth","database"],
-  "dependencies_existing": [
-    {"name":"org.jetbrains.kotlin.android","version":"2.2.21"},
-    {"name":"androidx.compose:compose-bom","version":"2025.12.01"},
-    {"name":"compileSdk","version":"36"},
-    {"name":"targetSdk","version":"36"},
-    {"name":"minSdk","version":"29"}
+  "engines_required_visual": [
+    "Reference Image Analysis",
+    "Segmentation",
+    "Design Token Extraction",
+    "Pixel Geometry",
+    "Layout Reconstruction",
+    "Component Blueprint",
+    "Global Theme",
+    "Visual Composition",
+    "Typography Rendering",
+    "Material Surface",
+    "Lighting",
+    "Reflection",
+    "Responsive Geometry",
+    "Universal Adapter",
+    "Screenshot Comparison",
+    "Visual Regression",
+    "Calibration",
+    "Validation",
+    "Dependency Manifest"
   ],
-  "auto_installer": "Compose/Skia nativo basta para cristal/metal/relieve/glow; no se añaden dependencias ni SDK 3D innecesarios.",
-  "verification": "CI build+backend+visual, capturas y SSIM/PSNR/DeltaE en informe-visual"
+  "engines_disabled_for_this_addition": [
+    "financial",
+    "ai",
+    "data",
+    "api",
+    "auth",
+    "database"
+  ],
+  "dependencies_existing": [
+    {
+      "name": "org.jetbrains.kotlin.android",
+      "version": "2.2.21"
+    },
+    {
+      "name": "androidx.compose:compose-bom",
+      "version": "2025.12.01"
+    },
+    {
+      "name": "compileSdk",
+      "version": "36"
+    },
+    {
+      "name": "targetSdk",
+      "version": "36"
+    },
+    {
+      "name": "minSdk",
+      "version": "29"
+    }
+  ],
+  "auto_installer": "Motores compatibles descargados vía Gradle e implementados; Haze 2.3/SceneView 4.18 incompatibles con compileSdk36/Kotlin2.2, elegidas filas compatibles.",
+  "verification": "CI build+backend+visual, capturas y SSIM/PSNR/DeltaE en informe-visual",
+  "engines_downloaded": [
+    {
+      "name": "SceneView",
+      "version": "3.6.0",
+      "filament": "1.70.0",
+      "license": "Apache-2.0",
+      "source": "Maven Central io.github.sceneview:sceneview",
+      "used_in": "Escena3DOmega.kt globo/anillos radar Inicio",
+      "runs": "APK"
+    },
+    {
+      "name": "Haze",
+      "version": "1.7.3",
+      "license": "Apache-2.0",
+      "source": "Maven Central dev.chrisbanes.haze:haze",
+      "used_in": "PanelOmega cristal/blur, FondoOmega fuente",
+      "runs": "APK"
+    },
+    {
+      "name": "AGSL RuntimeShader",
+      "version": "Android 13+ API33",
+      "license": "Android platform",
+      "used_in": "MotorVisualOmega.kt PanelOmega",
+      "runs": "APK"
+    }
+  ]
 }

@@ -31,6 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 
 // Fase 14 OMEGA 300: interfaz reconstruida desde cero según
 // Crypto_Alert_AI_OMEGA_300.zip (styles/ultra-futurista.css, cascada
@@ -60,7 +63,7 @@ fun formaBiselada(corte: Dp): Shape = GenericShape { size, _ ->
 /** Fondo OMEGA: gradiente espacial, resplandores, retícula 36 y scanlines. */
 @Composable
 fun FondoOmega(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(MotorDiseno.fondo)) {
+    Box(modifier.fillMaxSize().hazeSource(estadoHazeOmega).background(MotorDiseno.fondo)) {
         Canvas(Modifier.fillMaxSize()) {
             // Resplandores ambientales (ambient-a/b del CSS)
             drawRect(
@@ -142,6 +145,12 @@ fun PanelOmega(
 ) {
     val forma = formaBiselada(MotorDiseno.cortePanel)
     var m = modifier.fillMaxWidth()
+        .hazeEffect(estadoHazeOmega) {
+            blurRadius = 18.dp
+            noiseFactor = 0.08f
+            backgroundColor = MotorDiseno.tarjeta
+            tint = HazeTint(acento.copy(alpha = 0.16f))
+        }
         .relieve1000(acento, forma, elevacion = 26)
         .clip(forma)
         .border(1.4.dp, Brush.linearGradient(listOf(acento, MotorDiseno.verde.copy(alpha=0.7f), acento.copy(alpha=0.4f))), forma)

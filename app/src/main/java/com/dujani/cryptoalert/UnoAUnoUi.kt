@@ -169,7 +169,9 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
 @Composable
 fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Modifier) {
     val barrido = anguloBarridoRadar()
-    Canvas(modifier) {
+    Box(modifier) {
+    Globo3DOmega(Modifier.fillMaxSize())
+    Canvas(Modifier.fillMaxSize()) {
         val c = Offset(size.width/2, size.height/2); val rMax = size.minDimension/2 - 4f
         // Mapa de puntos neón atrás.
         for (i in 0 until 90) {
@@ -200,6 +202,7 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
             drawCircle(Cian.copy(alpha=.6f), 11f, p, style = Stroke(1.5f))
         }
         drawCircle(Cian, 5f, c)
+    }
     }
 }
 

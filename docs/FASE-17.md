@@ -23,3 +23,9 @@ Compose/Skia nativo basta; no se instalan 100 motores ni SDK 3D.
 
 ## Motor visual descargado o propio (2026-12-18)
 Evaluado Haze (glass/blur Compose, Apache-2.0, Maven Central): su 2.3.0 exige compileSdk 37.1 y el proyecto usa 36, incompatible sin migración mayor; no se descarga algo incompatible ni sin usar. En su lugar motor propio real implementado: shader AGSL RuntimeShader en MotorVisualOmega.kt conectado a PanelOmega (todas las pantallas), cristal/metal/fresnel/especular/retícula/glow dentro de la APK, respaldo relieve Compose en Android <13. Sin crecimiento por dependencia externa.
+
+## Motores compatibles 3D (corrección 2026-12-18, no motor propio)
+- SceneView 3.6.0 + Filament 1.70.0 (Apache-2.0, Maven Central): fila compatible con Kotlin 2.2.21/compileSdk 36 (4.18 exige Kotlin 2.3, 4.81 compileSdk37). Implementado en Escena3DOmega.kt: globo PBR metálico + anillos orbitales en el radar de Inicio, rotando, dentro de la APK.
+- Haze 1.7.3 (Apache-2.0): cristal/blur en PanelOmega con fuente FondoOmega; 2.3 exige compileSdk 37.1, descartada esa versión.
+- AGSL RuntimeShader nativo Android 13+ como shader de superficie en PanelOmega, respaldo Compose.
+- Código nuestro solo adaptador/escena/tokens. Rajawali/Unity/Unreal descartados.

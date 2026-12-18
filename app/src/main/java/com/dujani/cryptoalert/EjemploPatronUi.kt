@@ -75,7 +75,7 @@ fun acentoBallena(v: VarianteBallena): Color = when (v) {
     VarianteBallena.NEUTRA -> MotorDiseno.cian
 }
 
-/** .card del ejemplo: radio 14, fondo tarjeta 86 %, borde cian 34 %, glow. */
+/** Fase 14 OMEGA 300: panel biselado en todas las pantallas. */
 @Composable
 fun TarjetaEjemplo(
     modifier: Modifier = Modifier,
@@ -83,52 +83,13 @@ fun TarjetaEjemplo(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    val forma = RoundedCornerShape(MotorDiseno.radioTarjeta)
-    var m = modifier.fillMaxWidth()
-        .shadow(10.dp, forma, ambientColor = acento, spotColor = acento)
-        .clip(forma)
-        .background(
-            Brush.linearGradient(
-                listOf(
-                    acento.copy(alpha = 0.14f),
-                    MotorDiseno.tarjeta.copy(alpha = 0.86f),
-                    MotorDiseno.cristalOscuro
-                )
-            )
-        )
-        .border(1.dp, acento.copy(alpha = 0.55f), forma)
-    if (alTocar != null) m = m.clickable { alTocar() }
-    Box(m) { Column(Modifier.padding(12.dp)) { contenido() } }
+    PanelOmega(modifier = modifier, acento = acento, alTocar = alTocar, contenido = contenido)
 }
 
-/** .h-title + .h-sub + .underline-cyan del ejemplo. */
+/** Fase 14 OMEGA 300: título HUD con degradado. */
 @Composable
 fun TituloSeccionEjemplo(titulo: String, subtitulo: String = "") {
-    Column {
-        Text(
-            titulo.uppercase(), color = MotorDiseno.texto,
-            fontWeight = FontWeight.Bold, fontSize = 24.sp,
-            letterSpacing = 0.5.sp, maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Box(
-            Modifier.width(72.dp).height(2.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(MotorDiseno.cian, MotorDiseno.transparente)
-                    )
-                )
-        )
-        if (subtitulo.isNotEmpty()) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                subtitulo.uppercase(), color = MotorDiseno.cian,
-                fontWeight = FontWeight.Medium, fontSize = 13.sp,
-                letterSpacing = 0.5.sp, maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+    TituloOmega(titulo, subtitulo)
 }
 
 /** .live del ejemplo: píldora verde con punto luminoso. */

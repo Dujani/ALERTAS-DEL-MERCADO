@@ -1780,7 +1780,7 @@ fun App(
     Scaffold(
         containerColor = Fondo,
         topBar = {
-            // Cabecera clonada: logo hexágono con velas, nombre en dos
+            // Fase 14 OMEGA 300: consola superior, icono animado a la izquierda,
             // tonos, subtítulo de sección, chip IA ACTIVA y campana.
             Box(
                 Modifier.fillMaxWidth()
@@ -1822,7 +1822,7 @@ fun App(
                             fontSize = 10.sp, color = Cian, maxLines = 1
                         )
                     }
-                    ChipRelieve("● IA ACTIVA", Verde)
+                    ChipRelieve("OMEGA 300", Verde)
                     Spacer(Modifier.width(8.dp))
                     if (state.cargando) CircularProgressIndicator(
                         modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
@@ -1837,7 +1837,7 @@ fun App(
             }
         },
         bottomBar = {
-            // Navegación clonada: cristal, borde neón superior y
+            // Fase 14 OMEGA 300: navegación de consola biselada y
             // selección hexagonal luminosa como la referencia.
             Box(
                 Modifier.fillMaxWidth()

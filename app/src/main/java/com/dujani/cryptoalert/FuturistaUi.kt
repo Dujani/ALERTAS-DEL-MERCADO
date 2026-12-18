@@ -85,10 +85,10 @@ fun animacionesPermitidas(): Boolean {
     }
 }
 
-/** Fondo profundo clonado de las referencias (ver VisualClonUi). */
+/** Fase 14 OMEGA 300: fondo espacial con retícula y scanlines. */
 @Composable
 fun FondoFuturista(modifier: Modifier = Modifier) {
-    FondoProfundoClon(modifier)
+    FondoOmega(modifier)
 }
 
 /** Borde luminoso degradado para tarjetas cristal. */

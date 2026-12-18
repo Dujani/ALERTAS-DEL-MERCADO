@@ -355,17 +355,8 @@ fun EncabezadoReferencia(
 /** Chip píldora con relieve y glow. */
 @Composable
 fun ChipRelieve(texto: String, color: Color) {
-    // Fase 13: .tag del ejemplo.
-    Box(
-        Modifier.height(22.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(color.copy(alpha = 0.14f))
-            .border(1.dp, color.copy(alpha = 0.65f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 9.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(texto, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
+    // Fase 14 OMEGA 300: chip HUD biselado.
+    ChipOmega(texto, color)
 }
 
 /** Botón principal degradado cian→verde con relieve, como la referencia. */
@@ -547,40 +538,6 @@ fun EstadisticaReferencia(
 /** Selección hexagonal luminosa de la navegación inferior. */
 @Composable
 fun FondoSeleccionHexagonal(color: Color = Cian) {
-    Canvas(Modifier.fillMaxSize()) {
-        val centro = Offset(size.width / 2, size.height / 2)
-        drawCircle(
-            Brush.radialGradient(
-                listOf(color.copy(alpha = 0.38f), MotorDiseno.transparente),
-                center = centro, radius = size.minDimension * 0.72f
-            ),
-            radius = size.minDimension * 0.72f, center = centro
-        )
-        val hex = Path()
-        val rx = size.width / 2 - 3f
-        val ry = size.height / 2 - 3f
-        val puntos = listOf(
-            Offset(centro.x - rx * 0.55f, centro.y - ry),
-            Offset(centro.x + rx * 0.55f, centro.y - ry),
-            Offset(centro.x + rx, centro.y),
-            Offset(centro.x + rx * 0.55f, centro.y + ry),
-            Offset(centro.x - rx * 0.55f, centro.y + ry),
-            Offset(centro.x - rx, centro.y)
-        )
-        puntos.forEachIndexed { i, p ->
-            if (i == 0) hex.moveTo(p.x, p.y) else hex.lineTo(p.x, p.y)
-        }
-        hex.close()
-        drawPath(
-            hex,
-            Brush.linearGradient(
-                listOf(Cian.copy(alpha = 0.30f), Verde.copy(alpha = 0.16f))
-            )
-        )
-        drawPath(hex, color.copy(alpha = 0.35f), style = Stroke(7f))
-        drawPath(
-            hex, Brush.linearGradient(listOf(Cian, Verde)),
-            style = Stroke(2.4f)
-        )
-    }
+    // Fase 14 OMEGA 300: selección de consola biselada.
+    FondoSeleccionOmega(color)
 }

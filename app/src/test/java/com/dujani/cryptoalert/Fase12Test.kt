@@ -5,26 +5,26 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// Fase 12: tokens exactos del ejemplo (styles/tokens.css) en el motor.
+// Tokens del motor: fase 12 ejemplo, sustituidos por OMEGA 300 en fase 14.
 class Fase12Test {
     @Test fun tokensDelEjemplo() {
-        assertEquals(Color(0xFF050A14), MotorDiseno.fondo)
-        assertEquals(Color(0xFF060D1A), MotorDiseno.fondoAlto)
-        assertEquals(Color(0xFF0A1526), MotorDiseno.tarjeta)
-        assertEquals(Color(0xFF0D2034), MotorDiseno.chipFondo)
-        assertEquals(Color(0xFF27506D), MotorDiseno.chipBorde)
-        assertEquals(Color(0xFF1ED8FF), MotorDiseno.cian)
-        assertEquals(Color(0xFF6FDCFF), MotorDiseno.cianSuave)
+        assertEquals(Color(0xFF01040B), MotorDiseno.fondo)
+        assertEquals(Color(0xFF020A14), MotorDiseno.fondoAlto)
+        assertEquals(Color(0xFF04101E), MotorDiseno.tarjeta)
+        assertEquals(Color(0xFF0B354B), MotorDiseno.chipFondo)
+        assertEquals(Color(0xFF2586A4), MotorDiseno.chipBorde)
+        assertEquals(Color(0xFF35EAFF), MotorDiseno.cian)
+        assertEquals(Color(0xFFC9FAFF), MotorDiseno.cianSuave)
         assertEquals(Color(0xFF3D8BFF), MotorDiseno.azul)
-        assertEquals(Color(0xFF22E06B), MotorDiseno.verde)
-        assertEquals(Color(0xFFFF3B4E), MotorDiseno.rojo)
-        assertEquals(Color(0xFFFF9F1A), MotorDiseno.ambar)
+        assertEquals(Color(0xFF35FF9D), MotorDiseno.verde)
+        assertEquals(Color(0xFFFF4267), MotorDiseno.rojo)
+        assertEquals(Color(0xFFFFB447), MotorDiseno.ambar)
         assertEquals(Color(0xFFF5D90A), MotorDiseno.amarillo)
-        assertEquals(Color(0xFFA45BFF), MotorDiseno.violeta)
-        assertEquals(Color(0xFFC7D6E6), MotorDiseno.texto2)
-        assertEquals(Color(0xFF8EA4BA), MotorDiseno.textoSuave)
-        assertEquals(14.dp, MotorDiseno.radioTarjeta)
-        assertEquals(9.dp, MotorDiseno.radioChip)
-        assertEquals(12.dp, MotorDiseno.radioBoton)
+        assertEquals(Color(0xFF8C74FF), MotorDiseno.violeta)
+        assertEquals(Color(0xFFC9FAFF), MotorDiseno.texto2)
+        assertEquals(Color(0xFF7392A8), MotorDiseno.textoSuave)
+        assertEquals(8.dp, MotorDiseno.radioTarjeta)
+        assertEquals(4.dp, MotorDiseno.radioChip)
+        assertEquals(5.dp, MotorDiseno.radioBoton)
     }
 }

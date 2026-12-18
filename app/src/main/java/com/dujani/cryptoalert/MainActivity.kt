@@ -1854,8 +1854,18 @@ fun App(
                         Seccion.INICIO, Seccion.RADAR,
                         Seccion.ALERTAS, Seccion.MERCADOS
                     )
+                    // Activo según la lámina de cada sección:
+                    // Intermercado marca Radar; Vigilancia y
+                    // Consolidación marcan Inicio; el resto,
+                    // Secciones.
+                    val activoNav = when (seccion) {
+                        Seccion.INTERMERCADO -> Seccion.RADAR
+                        Seccion.VIGILANCIA, Seccion.CONSOLIDACION ->
+                            Seccion.INICIO
+                        else -> seccion
+                    }
                     principales.forEach { s ->
-                        val elegido = !verTodas && seccion == s
+                        val elegido = !verTodas && activoNav == s
                         Box(
                             Modifier.weight(1f).height(62.dp)
                                 .clickable {
@@ -1900,7 +1910,7 @@ fun App(
                         }
                     }
                     val seccionesElegido = verTodas ||
-                        seccion !in principales
+                        activoNav !in principales
                     Box(
                         Modifier.weight(1f).height(62.dp)
                             .clickable { verTodas = true; activoSel = null },

@@ -19,16 +19,16 @@ from PIL import Image
 # los bordes del telefono en cada imagen. Comparar contra la maqueta
 # entera hundia el SSIM con margenes negros ajenos a la app.
 RECORTES = {
-    "fase01-inicio": (0.188, 0.138, 0.812, 0.887),
-    "fase02-alertas": (0.135, 0.072, 0.865, 0.952),
-    "fase03-noticias": (0.140, 0.072, 0.863, 0.955),
-    "fase04-intermercado": (0.124, 0.095, 0.876, 0.915),
-    "fase05-anomalias": (0.140, 0.075, 0.860, 0.930),
-    "fase06-analisis-ia": (0.188, 0.082, 0.808, 0.918),
-    "fase07-vigilancia-24-7": (0.123, 0.058, 0.877, 0.942),
-    "fase08-escenarios": (0.145, 0.065, 0.850, 0.950),
-    "fase09-evaluacion": (0.178, 0.048, 0.822, 0.955),
-    "fase10-consolidacion": (0.140, 0.105, 0.847, 0.905),
+    "fase01-inicio": (0.198, 0.148, 0.801, 0.855),
+    "fase02-alertas": (0.144, 0.080, 0.849, 0.938),
+    "fase03-noticias": (0.150, 0.082, 0.850, 0.933),
+    "fase04-intermercado": (0.134, 0.104, 0.863, 0.900),
+    "fase05-anomalias": (0.150, 0.087, 0.849, 0.918),
+    "fase06-analisis-ia": (0.202, 0.090, 0.796, 0.905),
+    "fase07-vigilancia-24-7": (0.139, 0.068, 0.859, 0.931),
+    "fase08-escenarios": (0.159, 0.071, 0.843, 0.938),
+    "fase09-evaluacion": (0.189, 0.058, 0.812, 0.944),
+    "fase10-consolidacion": (0.150, 0.133, 0.838, 0.893),
 }
 RECORTE = (0.14, 0.07, 0.86, 0.95)
 

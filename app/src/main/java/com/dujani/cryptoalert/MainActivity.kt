@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
@@ -1626,20 +1627,30 @@ fun estadoEjemploCaptura(base: UiState): UiState {
     val ahora = System.currentTimeMillis()
     val quotes = ACTIVOS.mapIndexed { idx, activo ->
         val precioBase = when (activo.simbolo) { "BTC" -> 97842.0; "ETH" -> 3842.0; "SOL" -> 214.0; "XRP" -> 2.41; else -> 100.0 * (idx + 1) }
-        val serie = (0 until 24).map { i ->
-            precioBase * (1 + 0.02 * kotlin.math.sin(i / 3.0 + idx))
+        // Fase 18: trayectoria de la maqueta terminando en el precio
+        // exacto de la referencia (BTC 97.842, ETH 3.842, SOL 214).
+        val deriva = when (activo.simbolo) {
+            "BTC" -> 0.982; "ETH" -> 0.955; "SOL" -> 1.035; "XRP" -> 0.960
+            else -> 0.99
         }
-        val velas = (0 until 12).map { i ->
-            val apertura = serie[i * 2]
-            val cierre = serie[i * 2 + 1]
-            Vela(ahora - (12 - i) * 3_600_000L, apertura,
-                maxOf(apertura, cierre) * 1.005,
-                minOf(apertura, cierre) * 0.995, cierre)
+        val serie = (0 until 36).map { i ->
+            val f = i / 35.0
+            val base = deriva + (1.0 - deriva) * f
+            val onda = 1 + 0.006 * kotlin.math.sin(i / 2.4 + idx) * (1 - f)
+            if (i == 35) precioBase else precioBase * base * onda
+        }
+        val velas = (0 until 35).map { i ->
+            val apertura = serie[i]
+            val cierre = serie[i + 1]
+            Vela(ahora - (35 - i) * 1_800_000L, apertura,
+                maxOf(apertura, cierre) * 1.0022,
+                minOf(apertura, cierre) * 0.9978, cierre)
         }
         activo.id to Quote(
-            activo.id, serie.last(), when (activo.simbolo) { "BTC" -> 12.47; "ETH" -> 8.32; "SOL" -> -3.18; "XRP" -> 5.67; else -> if (idx % 3 == 0) -1.8 else 2.4 },
+            activo.id, precioBase, when (activo.simbolo) { "BTC" -> 12.47; "ETH" -> 8.32; "SOL" -> -3.18; "XRP" -> 5.67; else -> if (idx % 3 == 0) -1.8 else 2.4 },
             serie, "Ejemplo captura CI", ahora,
-            variacion1h = 0.6, volumenRatio = 1.4, velas = velas
+            variacion1h = if (activo.simbolo == "BTC") 1.33 else 0.6,
+            volumenRatio = 1.186, velas = velas
         )
     }.toMap()
     val series = ACTIVOS.mapIndexed { idx, activo ->
@@ -1701,7 +1712,7 @@ fun estadoEjemploCaptura(base: UiState): UiState {
             precio = quotes[activo.id]?.precio ?: 0.0,
             valorObservado = 2.84, variacion1h = 0.6,
             variacion24h = if (i % 2 == 0) 2.84 else -1.92,
-            puntuacion = 92 - i * 14,
+            puntuacion = 94 - i * 14,
             nivel = listOf("Crítico", "Alto", "Moderado", "Bajo")[i],
             desglose = "Ejemplo captura CI",
             fuente = "Ejemplo captura CI", datoEn = ahora,
@@ -1731,7 +1742,7 @@ fun estadoEjemploCaptura(base: UiState): UiState {
         expedientes = expedientes, reglas = reglas, alertas = alertas,
         anomalias = anomalias, wsConectado = true,
         miedoCodicia = MiedoCodicia(
-            72, clasificacionMiedoCodicia(72), 62, ahora, ahora
+            72, clasificacionMiedoCodicia(72), 62, ahora - 12_000, ahora - 12_000
         )
     )
 }
@@ -1791,10 +1802,19 @@ fun App(
                     )
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             ) {
+                val esInicio18 = seccion == Seccion.INICIO && activoSel == null &&
+                    !verTodas && !verBallenas && !verMercadoCompleto
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoAnimadoRadar(48)
+                    Box(Modifier.clickable { vm.actualizar() }) {
+                        IconoAnimadoRadar(48)
+                    }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
+                        if (esInicio18) Text(
+                            "CRYPTO ALERT", color = Texto,
+                            fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                            letterSpacing = 2.sp, maxLines = 1
+                        )
                         Row {
                             // Marca de las imágenes OMEGA 300 confirmadas.
                             Text(
@@ -1813,8 +1833,9 @@ fun App(
                                 verBallenas -> "SEÑALES · BALLENAS · MERCADO"
                                 verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
                                 verTodas -> "TODAS LAS SECCIONES"
+                                esInicio18 -> "INTELIGENCIA • SEÑALES • OPORTUNIDADES"
                                 else -> seccion.subtitulo.uppercase()
-                            } + if (state.ultimaActualizacion > 0) {
+                            } + if (!esInicio18 && state.ultimaActualizacion > 0) {
                                 " · " + antigüedad(
                                     state.ultimaActualizacion,
                                     System.currentTimeMillis()
@@ -1823,16 +1844,57 @@ fun App(
                             fontSize = 10.sp, color = Cian, maxLines = 1
                         )
                     }
-                    ChipRelieve("OMEGA 300", Verde)
-                    Spacer(Modifier.width(8.dp))
-                    if (state.cargando) CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
-                    )
-                    Box(
-                        Modifier.size(44.dp).clickable { vm.actualizar() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        IconoHexagonoDetalle(Icons.Filled.Refresh, Cian, 44)
+                    if (esInicio18) {
+                        // Fase 18: campana y perfil hexagonales de la
+                        // referencia; actualizar tocando el icono aprobado.
+                        if (state.cargando) CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp), color = Cian, strokeWidth = 2.dp
+                        )
+                        Box(
+                            Modifier.size(46.dp).clickable {
+                                seccion = Seccion.ALERTAS; verTodas = false
+                            },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconoHexagonoDetalle(Icons.Filled.Notifications, Cian, 46)
+                            if (state.alertas.isNotEmpty()) Box(
+                                Modifier.align(Alignment.TopEnd).size(17.dp)
+                                    .clip(CircleShape).background(Rojo),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    "${state.alertas.size.coerceAtMost(9)}",
+                                    color = MotorDiseno.blanco, fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            Modifier.size(46.dp).clickable {
+                                seccion = Seccion.AJUSTES; verTodas = false
+                            },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconoHexagonoDetalle(Icons.Filled.Person, Cian, 46)
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).size(11.dp)
+                                    .clip(CircleShape).background(Verde)
+                                    .border(1.5.dp, Fondo, CircleShape)
+                            )
+                        }
+                    } else {
+                        ChipRelieve("OMEGA 300", Verde)
+                        Spacer(Modifier.width(8.dp))
+                        if (state.cargando) CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
+                        )
+                        Box(
+                            Modifier.size(44.dp).clickable { vm.actualizar() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconoHexagonoDetalle(Icons.Filled.Refresh, Cian, 44)
+                        }
                     }
                 }
             }
@@ -1875,7 +1937,9 @@ fun App(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            if (elegido) FondoSeleccionHexagonal()
+                            if (seccion == Seccion.INICIO && !verTodas) {
+                                FondoHexNav(elegido, s == Seccion.ALERTAS)
+                            } else if (elegido) FondoSeleccionHexagonal()
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     Icon(
@@ -1917,7 +1981,9 @@ fun App(
                             .clickable { verTodas = true; activoSel = null },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (seccionesElegido) FondoSeleccionHexagonal()
+                        if (seccion == Seccion.INICIO && !verTodas) {
+                            FondoHexNav(seccionesElegido)
+                        } else if (seccionesElegido) FondoSeleccionHexagonal()
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Filled.Menu, "Todas las secciones",

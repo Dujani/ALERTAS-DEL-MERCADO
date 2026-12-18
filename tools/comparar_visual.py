@@ -29,6 +29,7 @@ RECORTES = {
     "fase08-escenarios": (0.159, 0.071, 0.843, 0.938),
     "fase09-evaluacion": (0.189, 0.058, 0.812, 0.944),
     "fase10-consolidacion": (0.150, 0.133, 0.838, 0.893),
+    "fase18-inicio": (0.0, 0.0, 1.0, 1.0),
 }
 RECORTE = (0.14, 0.07, 0.86, 0.95)
 
@@ -158,7 +159,7 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
 def main():
     cap_dir, ref_dir, salida = sys.argv[1], sys.argv[2], sys.argv[3]
     mapa = {
-        "INICIO":"fase01-inicio","BALLENAS":"fase05-ballenas","ALERTAS":"fase02-alertas",
+        "INICIO":"fase18-inicio","BALLENAS":"fase05-ballenas","ALERTAS":"fase02-alertas",
         "NOTICIAS":"fase03-noticias","INTERMERCADO":"fase04-intermercado",
         "RIESGOS":"fase05-anomalias","IA":"fase06-analisis-ia",
         "VIGILANCIA":"fase07-vigilancia-24-7",

@@ -1,0 +1,19 @@
+{
+  "project": "crypto-alert-ai",
+  "platform": "Android",
+  "language": "Kotlin",
+  "ui": "Jetpack Compose",
+  "mode": "A_VISUAL_ONLY",
+  "date": "2026-12-18",
+  "engines_required_visual": ["Reference Image Analysis","Segmentation","Design Token Extraction","Pixel Geometry","Layout Reconstruction","Component Blueprint","Global Theme","Visual Composition","Typography Rendering","Material Surface","Lighting","Reflection","Responsive Geometry","Universal Adapter","Screenshot Comparison","Visual Regression","Calibration","Validation","Dependency Manifest"],
+  "engines_disabled_for_this_addition": ["financial","ai","data","api","auth","database"],
+  "dependencies_existing": [
+    {"name":"org.jetbrains.kotlin.android","version":"2.2.21"},
+    {"name":"androidx.compose:compose-bom","version":"2025.12.01"},
+    {"name":"compileSdk","version":"36"},
+    {"name":"targetSdk","version":"36"},
+    {"name":"minSdk","version":"29"}
+  ],
+  "auto_installer": "Compose/Skia nativo basta para cristal/metal/relieve/glow; no se añaden dependencias ni SDK 3D innecesarios.",
+  "verification": "CI build+backend+visual, capturas y SSIM/PSNR/DeltaE en informe-visual"
+}

@@ -4,3 +4,6 @@ Causa: el fondo plano posterior tapaba el relieve dibujado detrás.
 Corrección: relieve1000 con capa de cristal sobre cualquier fondo (bisel, banda diagonal, micro-retícula, glow, grosor lateral), aplicado a paneles, tarjetas Secciones/Noticias, chips FilterChip, ChipOmega, botones neón/cristal/motor, selección de navegación, nota/tag/en vivo e icono.
 Actualización tipo MicMask verificada: Atom+update.json sin caché, más reciente aunque se salten números, al abrir/cada 3 min/primer plano/cambio pantalla, diálogo+tarjeta, descarga 0-100 solo si acepta.
 Medición: capturas CI y SSIM/PSNR/DeltaE en informe-visual; sin afirmar 1:1 sin medición.
+
+## OMEGA 300 Universal Adapter (añadido 2026-12-18)
+Modo A VISUAL ONLY: solo capa visual; funciones/servicios/BD/API/lógica intactos. Selección inteligente de motores solo visuales REQUIRED, financieros/IA/datos/API/auth/BD DISABLED para este añadido. Manifest en docs/omega-dependency-manifest.json con versiones reales; Compose/Skia nativo basta, sin dependencias nuevas. Referencia: ZIP 53 imágenes SHA-256 f1c6ad90…66550e, formas/tamaños/texturas/colores/superficies/gráficas detalladas, nunca captura como fondo, datos reales en uso normal.

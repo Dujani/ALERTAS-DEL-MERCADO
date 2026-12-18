@@ -11,9 +11,9 @@ adb shell am start -W -n com.dujani.cryptoalert/.MainActivity --es seccion INICI
 sleep 8
 for s in "$@"; do
   if [ "$s" = "ESTADOS" ]; then
-    adb shell am start --activity-clear-task -n com.dujani.cryptoalert/.MainActivity --es seccion CONSOLIDACION --es pestana Diseno --ez ejemplo true
+    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion CONSOLIDACION --es pestana Diseno --ez ejemplo true
   else
-    adb shell am start --activity-clear-task -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
+    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
   fi
   sleep 4
   adb exec-out screencap -p > "capturas/$s.png"

@@ -1610,6 +1610,10 @@ class MainActivity : ComponentActivity() {
         alertaInicialId = intent.getLongExtra(EXTRA_ALERTA_ID, -1L).takeIf { it > 0 }
         expedienteInicialId = intent.getStringExtra(EXTRA_EXPEDIENTE_ID)
         seccionInicial = intent.getStringExtra(EXTRA_SECCION)
+            ?: intent.getStringExtra("seccion")
+        pestanaInicial = intent.getStringExtra("pestana")
+        ejemploInicial = intent.getBooleanExtra("ejemplo", false)
+        ModoCaptura.activo = ejemploInicial
     }
 }
 

@@ -86,7 +86,7 @@ fun PanelInicio(
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         FondoShaderOmega(forma, acento)
-        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .52f)))
+        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .64f)))
         // Borde interior fino y corchetes de esquina, como la referencia.
         Canvas(Modifier.fillMaxSize()) {
             val i = 5f; val l = 20f
@@ -116,7 +116,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
     val btc = activos.firstOrNull { it.simbolo == "BTC" } ?: activos.firstOrNull()
     val qBtc = btc?.let { state.quotes[it.id] }
     // Fila radar (57%) + índice (43%), alto fijo para caber en pantalla.
-    Row(Modifier.fillMaxWidth().height(172.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().height(158.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelInicio(Modifier.weight(1.34f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniRadarIcono()
@@ -153,10 +153,10 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 color = TextoSuave, fontSize = 8.5.sp, maxLines = 1
             )
             val serie = qBtc?.serie ?: emptyList()
-            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(20.dp))
+            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(16.dp))
         }
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
     // Señal destacada: niveles calculados de velas reales (ver FASE-18).
     val destacada = state.alertas.maxByOrNull { it.puntuacion }
     val confianza = destacada?.puntuacion ?: 0
@@ -192,12 +192,12 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         }
         Spacer(Modifier.height(7.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(118.dp)) {
+            Column(Modifier.width(124.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoMoneda("BTC", 30)
+                    IconoMoneda("BTC", 26)
                     Spacer(Modifier.width(7.dp))
                     Column {
-                        Text("${btc?.simbolo ?: "BTC"} / USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, maxLines = 1)
+                        Text("${btc?.simbolo ?: "BTC"} / USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 1)
                         Text(btc?.nombre ?: "Bitcoin", color = TextoSuave, fontSize = 10.sp, maxLines = 1)
                     }
                 }
@@ -232,7 +232,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                     NivelSenal("OBJETIVO", objetivo, VerdeRef, Modifier.weight(1f))
                     NivelSenal("STOP LOSS", stop, RojoRef, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 val fuerza = (confianza + 5).coerceAtMost(99)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("FUERZA DE SEÑAL", color = TextoSuave, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
@@ -248,9 +248,9 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             Spacer(Modifier.width(8.dp))
             AnilloPrecision(confianza)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Box(
-            Modifier.fillMaxWidth().height(34.dp).clip(formaBiselada(9.dp))
+            Modifier.fillMaxWidth().height(32.dp).clip(formaBiselada(9.dp))
                 .background(Brush.horizontalGradient(listOf(Color(0xFF04304A), Color(0xFF06351F), Color(0xFF0A4A24))))
                 .border(1.4.dp, Brush.horizontalGradient(listOf(CianRef, VerdeRef)), formaBiselada(9.dp))
                 .clickable { irA(Seccion.IA) },
@@ -259,7 +259,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             Text("VER ANÁLISIS COMPLETO  →  ✦", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
     // Gráfico en vivo con ejes, medias, amplitud y VOLUMEN/RSI/MACD.
     PanelInicio(Modifier.fillMaxWidth()) {
         var marco by remember { mutableStateOf("1H") }
@@ -307,7 +307,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                     color = TextoSuave, fontSize = 10.sp, maxLines = 1
                 )
             }
-            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(88.dp))
+            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(78.dp))
             Row(Modifier.fillMaxWidth().padding(end = 44.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 val fmt = SimpleDateFormat("HH:mm", Locale("es", "MX"))
                 val idx = listOf(0, velasMarco.size / 4, velasMarco.size / 2, velasMarco.size * 3 / 4)
@@ -343,7 +343,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             )
         }
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("OPORTUNIDADES IA  ⚡", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
         Spacer(Modifier.weight(1f))
@@ -364,7 +364,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             val v = q?.variacion24h ?: 0.0
             val acento = if (v >= 0) VerdeRef else RojoRef
             PanelInicio(
-                Modifier.fillMaxWidth().height(48.dp),
+                Modifier.fillMaxWidth().height(45.dp),
                 acento, alTocar = { abrirActivo(def) }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxHeight()) {
@@ -441,7 +441,7 @@ private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: M
             Text(titulo, color = TextoSuave, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(
                 valor?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato",
-                color = color, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+                color = color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
             )
         }
     }
@@ -608,8 +608,8 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
 /** Velocímetro de arco grueso degradado rojo→ámbar→verde con ticks. */
 @Composable
 fun IndiceOmega(valor: Int?) {
-    Box(Modifier.fillMaxWidth().height(88.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(122.dp)) {
+    Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(116.dp)) {
             val c = Offset(size.width / 2, size.height * .66f)
             val r = size.width / 2 - 12f
             val esquina = Offset(c.x - r, c.y - r); val arco = Size(r * 2, r * 2)
@@ -781,10 +781,10 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
             val ultimo = velas.last().cierre
             val frac = ((ultimo - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f)
             Text(
-                "$" + formatoPrecio(ultimo, 0),
+                "$" + String.format(Locale.US, "%.1fK", ultimo / 1000),
                 color = Color(0xFF02150A), fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
                 modifier = Modifier.align(Alignment.TopEnd)
-                    .offset(x = (-3).dp, y = (88 * .87f * (1 - frac) - 7).dp)
+                    .offset(x = (-3).dp, y = (78 * .87f * (1 - frac) - 7).dp)
             )
         }
     }

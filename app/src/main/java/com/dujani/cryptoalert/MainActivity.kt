@@ -1630,13 +1630,13 @@ fun estadoEjemploCaptura(base: UiState): UiState {
         // Fase 18: trayectoria de la maqueta terminando en el precio
         // exacto de la referencia (BTC 97.842, ETH 3.842, SOL 214).
         val deriva = when (activo.simbolo) {
-            "BTC" -> 0.982; "ETH" -> 0.955; "SOL" -> 1.035; "XRP" -> 0.960
+            "BTC" -> 0.976; "ETH" -> 0.955; "SOL" -> 1.035; "XRP" -> 0.960
             else -> 0.99
         }
         val serie = (0 until 36).map { i ->
             val f = i / 35.0
             val base = deriva + (1.0 - deriva) * f
-            val onda = 1 + 0.006 * kotlin.math.sin(i / 2.4 + idx) * (1 - f)
+            val onda = 1 + 0.011 * kotlin.math.sin(i / 2.4 + idx) * (1 - f)
             if (i == 35) precioBase else precioBase * base * onda
         }
         val velas = (0 until 35).map { i ->
@@ -1820,7 +1820,7 @@ fun App(
                     !verTodas && !verBallenas && !verMercadoCompleto
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.clickable { vm.actualizar() }) {
-                        IconoAnimadoRadar(48)
+                        IconoAnimadoRadar(if (esInicio18) 42 else 48)
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -1944,7 +1944,7 @@ fun App(
                     principales.forEach { s ->
                         val elegido = !verTodas && activoNav == s
                         Box(
-                            Modifier.weight(1f).height(62.dp)
+                            Modifier.weight(1f).height(if (seccion == Seccion.INICIO && !verTodas) 56.dp else 62.dp)
                                 .clickable {
                                     seccion = s; verTodas = false; activoSel = null
                                     verBallenas = false; verMercadoCompleto = false
@@ -1991,7 +1991,7 @@ fun App(
                     val seccionesElegido = verTodas ||
                         activoNav !in principales
                     Box(
-                        Modifier.weight(1f).height(62.dp)
+                        Modifier.weight(1f).height(if (seccion == Seccion.INICIO && !verTodas) 56.dp else 62.dp)
                             .clickable { verTodas = true; activoSel = null },
                         contentAlignment = Alignment.Center
                     ) {
@@ -2020,6 +2020,9 @@ fun App(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             FondoFuturista()
+            if (seccion == Seccion.INICIO && activoSel == null && !verTodas) {
+                Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
+            }
             Box(Modifier.fillMaxSize()) {
             val detalle = activoSel
             when {

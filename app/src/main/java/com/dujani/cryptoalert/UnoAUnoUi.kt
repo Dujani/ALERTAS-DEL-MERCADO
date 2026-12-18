@@ -77,8 +77,8 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("IA  SEÑAL DESTACADA IA", color = Cian, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Spacer(Modifier.width(8.dp))
-            ChipRelieve("● ALTA CONFIANZA ${destacada?.puntuacion ?: 0}%", Verde)
-            Spacer(Modifier.weight(1f)); Text("ACTIVA ●", color = Texto, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            ChipRelieve("● CONFIANZA ${destacada?.puntuacion ?: 0}%", Verde)
+            Spacer(Modifier.weight(1f)); Text("ACTIVA ●", color = Texto, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

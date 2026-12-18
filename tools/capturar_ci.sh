@@ -17,7 +17,13 @@ for s in "$@"; do
     adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
   fi
   sleep 4
-  adb exec-out screencap -p > "capturas/$s.png"
+  for intento in 1 2 3; do
+    if adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ]; then
+      break
+    fi
+    echo "reintento captura $s ($intento)"; sleep 3
+    adb wait-for-device || true
+  done
   echo "capturada $s"
 done
 ls -l capturas

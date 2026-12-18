@@ -1735,8 +1735,22 @@ fun estadoEjemploCaptura(base: UiState): UiState {
             velas = quotes[activo.id]?.velas ?: emptyList()
         )
     }
+    val serieSol = (0 until 36).map { i ->
+        val f = i / 35.0
+        if (i == 35) 214.0 else 214.0 * (1.035 - 0.035 * f) *
+            (1 + 0.006 * kotlin.math.sin(i / 2.4) * (1 - f))
+    }
+    val quotesConSol = quotes + ("sol" to Quote(
+        "sol", 214.0, -3.18, serieSol, "Ejemplo captura CI", ahora,
+        variacion1h = -0.4, volumenRatio = 1.1,
+        velas = (0 until 35).map { i ->
+            Vela(ahora - (35 - i) * 1_800_000L, serieSol[i],
+                maxOf(serieSol[i], serieSol[i + 1]) * 1.0022,
+                minOf(serieSol[i], serieSol[i + 1]) * 0.9978, serieSol[i + 1])
+        }
+    ))
     return base.copy(
-        quotes = quotes, cargando = false, cargandoPrecios = false,
+        quotes = quotesConSol, cargando = false, cargandoPrecios = false,
         cargandoNoticias = false, cargandoSeries = false,
         ultimaActualizacion = ahora, series = series,
         expedientes = expedientes, reglas = reglas, alertas = alertas,
@@ -2228,8 +2242,8 @@ fun PantallaInicio(
     val variaciones = activos.mapNotNull { state.quotes[it.id]?.variacion24h }
     val positivos = variaciones.count { it >= 0 }
     LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item { AvisoError(state) }
         item { InicioOmega(state, activos, abrirActivo, irA) }

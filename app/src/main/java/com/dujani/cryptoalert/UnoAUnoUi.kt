@@ -69,12 +69,12 @@ fun PanelInicio(
             blurRadius = 16.dp
             noiseFactor = 0.05f
             backgroundColor = FondoPanel
-            tints = listOf(HazeTint(acento.copy(alpha = 0.10f)))
+            tints = listOf(HazeTint(acento.copy(alpha = 0.05f)))
         }
         .clip(forma)
         .background(
             Brush.linearGradient(
-                listOf(Color(0xFF07263F), FondoPanel, Color(0xFF01050F)),
+                listOf(Color(0xFF04182B), FondoPanel, Color(0xFF01040C)),
                 start = Offset(0f, 0f), end = Offset(600f, 900f)
             )
         )
@@ -86,6 +86,7 @@ fun PanelInicio(
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         FondoShaderOmega(forma, acento)
+        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .52f)))
         // Borde interior fino y corchetes de esquina, como la referencia.
         Canvas(Modifier.fillMaxSize()) {
             val i = 5f; val l = 20f
@@ -115,7 +116,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
     val btc = activos.firstOrNull { it.simbolo == "BTC" } ?: activos.firstOrNull()
     val qBtc = btc?.let { state.quotes[it.id] }
     // Fila radar (57%) + índice (43%), alto fijo para caber en pantalla.
-    Row(Modifier.fillMaxWidth().height(212.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().height(172.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelInicio(Modifier.weight(1.34f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniRadarIcono()
@@ -131,7 +132,8 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 val eth = activos.firstOrNull { it.simbolo == "ETH" }
                 EtiquetaRadar("ETH", eth?.let { state.quotes[it.id] }, eth, CianRef, Modifier.align(Alignment.BottomStart))
                 val sol = activos.firstOrNull { it.simbolo == "SOL" }
-                EtiquetaRadar("SOL", sol?.let { state.quotes[it.id] }, sol, RojoRef, Modifier.align(Alignment.BottomEnd))
+                    ?: if (state.quotes.containsKey("sol")) AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Ejemplo captura CI", "SOL") else activos.firstOrNull { it.simbolo == "XRP" }
+                EtiquetaRadar(sol?.simbolo ?: "SOL", sol?.let { state.quotes[it.id] }, sol, RojoRef, Modifier.align(Alignment.BottomEnd))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("● COMPRA ▲", color = VerdeRef, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
@@ -151,7 +153,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 color = TextoSuave, fontSize = 8.5.sp, maxLines = 1
             )
             val serie = qBtc?.serie ?: emptyList()
-            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(26.dp))
+            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(20.dp))
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -190,12 +192,12 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         }
         Spacer(Modifier.height(7.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(128.dp)) {
+            Column(Modifier.width(118.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoMoneda("BTC", 34)
+                    IconoMoneda("BTC", 30)
                     Spacer(Modifier.width(7.dp))
                     Column {
-                        Text("${btc?.simbolo ?: "BTC"} / USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, maxLines = 1)
+                        Text("${btc?.simbolo ?: "BTC"} / USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, maxLines = 1)
                         Text(btc?.nombre ?: "Bitcoin", color = TextoSuave, fontSize = 10.sp, maxLines = 1)
                     }
                 }
@@ -203,7 +205,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 Text(
                     if (v == null) "sin dato" else formatoVariacion(v).replace(" %", "%") + if (v >= 0) " ▲" else " ▼",
                     color = if ((v ?: 0.0) >= 0) VerdeRef else RojoRef,
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+                    fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
                 )
                 Text("Precio actual", color = TextoSuave, fontSize = 9.5.sp)
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -248,7 +250,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         }
         Spacer(Modifier.height(8.dp))
         Box(
-            Modifier.fillMaxWidth().height(38.dp).clip(formaBiselada(9.dp))
+            Modifier.fillMaxWidth().height(34.dp).clip(formaBiselada(9.dp))
                 .background(Brush.horizontalGradient(listOf(Color(0xFF04304A), Color(0xFF06351F), Color(0xFF0A4A24))))
                 .border(1.4.dp, Brush.horizontalGradient(listOf(CianRef, VerdeRef)), formaBiselada(9.dp))
                 .clickable { irA(Seccion.IA) },
@@ -305,7 +307,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                     color = TextoSuave, fontSize = 10.sp, maxLines = 1
                 )
             }
-            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(118.dp))
+            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(88.dp))
             Row(Modifier.fillMaxWidth().padding(end = 44.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 val fmt = SimpleDateFormat("HH:mm", Locale("es", "MX"))
                 val idx = listOf(0, velasMarco.size / 4, velasMarco.size / 2, velasMarco.size * 3 / 4)
@@ -314,7 +316,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             }
         } else {
             Text("Sin velas reales todavía.", color = Ambar, fontSize = 12.sp)
-            Spacer(Modifier.height(96.dp))
+            Spacer(Modifier.height(70.dp))
         }
         Spacer(Modifier.height(6.dp))
         val rsiV = rsi(cierres)
@@ -350,14 +352,19 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             modifier = Modifier.clickable { irA(Seccion.OPORTUNIDADES) }.padding(6.dp)
         )
     }
-    activos.filter { it.simbolo in listOf("ETH", "SOL", "XRP") }
+    val defSol = if (state.quotes.containsKey("sol") && activos.none { it.simbolo == "SOL" })
+        listOf(AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Ejemplo captura CI", "SOL")) else emptyList()
+    val oportunidades = (activos.filter { it.simbolo in listOf("ETH", "SOL", "XRP") } + defSol)
         .sortedBy { listOf("ETH", "SOL", "XRP").indexOf(it.simbolo) }
-        .forEach { def ->
+        .ifEmpty { activos.take(3) }
+    val filasOp = if (oportunidades.size >= 3) oportunidades.take(3)
+        else (oportunidades + activos.filter { it !in oportunidades }).take(3)
+    filasOp.forEach { def ->
             val q = state.quotes[def.id]
             val v = q?.variacion24h ?: 0.0
             val acento = if (v >= 0) VerdeRef else RojoRef
             PanelInicio(
-                Modifier.fillMaxWidth().height(52.dp),
+                Modifier.fillMaxWidth().height(48.dp),
                 acento, alTocar = { abrirActivo(def) }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxHeight()) {
@@ -431,10 +438,10 @@ private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: M
             .padding(horizontal = 6.dp, vertical = 5.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(titulo, color = TextoSuave, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(titulo, color = TextoSuave, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(
                 valor?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato",
-                color = color, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+                color = color, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
             )
         }
     }
@@ -536,7 +543,7 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
             drawLine(CianRef.copy(alpha = .28f), Offset(c.x - rMax, c.y), Offset(c.x + rMax, c.y), 1f)
             drawLine(CianRef.copy(alpha = .28f), Offset(c.x, c.y - rMax), Offset(c.x, c.y + rMax), 1f)
             // Globo luminoso de respaldo (emulador): esfera con luz y meridianos.
-            val rg = rMax * .58f
+            val rg = rMax * .66f
             drawCircle(VerdeRef.copy(alpha = .14f), rg * 1.22f, c)
             drawCircle(
                 Brush.radialGradient(
@@ -601,8 +608,8 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
 /** Velocímetro de arco grueso degradado rojo→ámbar→verde con ticks. */
 @Composable
 fun IndiceOmega(valor: Int?) {
-    Box(Modifier.fillMaxWidth().height(104.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(138.dp)) {
+    Box(Modifier.fillMaxWidth().height(88.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(122.dp)) {
             val c = Offset(size.width / 2, size.height * .66f)
             val r = size.width / 2 - 12f
             val esquina = Offset(c.x - r, c.y - r); val arco = Size(r * 2, r * 2)
@@ -650,8 +657,8 @@ fun IndiceOmega(valor: Int?) {
 
 @Composable
 fun AnilloPrecision(pct: Int) {
-    Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(76.dp)) {
+    Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(68.dp)) {
             drawArc(Color(0xFF12314A), -90f, 360f, false, style = Stroke(11f, cap = StrokeCap.Round))
             drawArc(
                 Brush.sweepGradient(listOf(CianRef, VerdeRef, Color(0xFFB6FF2E))),
@@ -663,7 +670,7 @@ fun AnilloPrecision(pct: Int) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$pct%", color = Texto, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 21.sp)
+            Text("$pct%", color = Texto, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 21.sp)
             Text("PRECISIÓN IA", color = TextoSuave, fontSize = 6.5.sp, fontWeight = FontWeight.Bold, lineHeight = 8.sp)
         }
     }
@@ -777,7 +784,7 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
                 "$" + formatoPrecio(ultimo, 0),
                 color = Color(0xFF02150A), fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
                 modifier = Modifier.align(Alignment.TopEnd)
-                    .offset(x = (-3).dp, y = (118 * .87f * (1 - frac) - 7).dp)
+                    .offset(x = (-3).dp, y = (88 * .87f * (1 - frac) - 7).dp)
             )
         }
     }

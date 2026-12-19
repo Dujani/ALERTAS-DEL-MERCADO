@@ -68,7 +68,7 @@ class Fase19Test {
     }
 
     @Test fun motivoLegibleSinJerga() {
-        val m = MotorTraduccion.motivoLegible(
+        val m = motivoTraduccionLegible(
             RuntimeException("network connection failed")
         )
         assertTrue(m.contains("Sin conexión"))

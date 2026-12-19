@@ -61,8 +61,8 @@ object MotorTraduccion {
     private val traductores = ConcurrentHashMap<String, Translator>()
     private val modelosListos = ConcurrentHashMap.newKeySet<String>()
     private val cacheTextos = ConcurrentHashMap<String, String>()
-    @Volatile private var identificador =
-        LanguageIdentification.getClient()
+    // Perezoso: las pruebas unitarias JVM no deben tocar ML Kit.
+    private val identificador by lazy { LanguageIdentification.getClient() }
 
     /** Detecta el idioma de título+resumen; "und" si no está seguro. */
     fun detectarIdioma(texto: String): String = try {
@@ -143,15 +143,17 @@ object MotorTraduccion {
                     item.copy(
                         idiomaDetectado = origen,
                         estadoTraduccion = "SIN_TRADUCIR",
-                        motivoTraduccion = motivoLegible(e)
+                        motivoTraduccion = motivoTraduccionLegible(e)
                     )
                 }
             }
         }
     }
 
-    /** Motivo en español llano, sin jerga ni datos del usuario. */
-    fun motivoLegible(e: Exception): String {
+}
+
+/** Motivo en español llano, sin jerga ni datos del usuario. */
+fun motivoTraduccionLegible(e: Exception): String {
         val m = (e.message ?: e.javaClass.simpleName).take(140)
         return when {
             "network" in m.lowercase() || "connection" in m.lowercase() ||
@@ -164,5 +166,4 @@ object MotorTraduccion {
             else -> "La traducción automática falló ($m). " +
                 "Se muestra el original; reintenta."
         }
-    }
 }

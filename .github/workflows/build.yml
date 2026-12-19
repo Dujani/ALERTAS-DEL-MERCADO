@@ -62,6 +62,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        pantalla: [INICIO, ALERTAS, NOTICIAS, INTERMERCADO, RIESGOS, IA, VIGILANCIA, OPORTUNIDADES, EVALUACION, CONSOLIDACION, ESTADOS, BALLENAS]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -83,7 +88,7 @@ jobs:
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
-      - name: Capturar las 12 pantallas en un arranque
+      - name: Capturar pantalla
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -94,9 +99,27 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh INICIO ALERTAS NOTICIAS INTERMERCADO RIESGOS IA VIGILANCIA OPORTUNIDADES EVALUACION CONSOLIDACION ESTADOS BALLENAS
-      - name: Comparar contra referencias fase01-fase10
+          script: bash tools/capturar_ci.sh ${{ matrix.pantalla }}
+      - name: Subir captura
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captura-${{ matrix.pantalla }}
+          path: capturas
+          if-no-files-found: error
+
+  comparar:
+    runs-on: ubuntu-latest
+    needs: visual
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: captura-*
+          path: capturas
+          merge-multiple: true
+      - name: Comparar contra referencias fase01-fase10
         run: |
           python3 -m pip install --upgrade pip
           pip install pillow numpy

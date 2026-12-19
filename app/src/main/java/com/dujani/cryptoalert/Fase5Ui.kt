@@ -51,6 +51,9 @@ import java.util.TimeZone
 import kotlin.math.abs
 
 // ---------- Fase 5: pantallas clon de fase05-*.webp ----------
+// Fase 22: distribución interna según lámina (filas densas con
+// badge/mini-velas, TrioStats22, Subtarjetas22, Rejilla22,
+// BarraSegmentada22 y CabeceraTabla22); datos/callbacks intactos.
 // Etiquetas tal cual las imágenes aprobadas; valores reales medidos.
 
 @Composable
@@ -240,32 +243,62 @@ fun PantallaAnomalias(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjeta(Modifier.weight(1f)) {
-                    Text("Σ Puntuación Z", color = Texto, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Desviación respecto al comportamiento habitual.",
-                        color = TextoSuave, fontSize = 11.sp
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple("${mostrar.size}", "Anomalías sobre el umbral", Verde),
+                        Triple(
+                            "${mostrar.count { it.sinNoticia }}",
+                            "Sin noticia localizada", Ambar
+                        ),
+                        Triple(
+                            String.format(Locale.US, "%.1f", ajustes.umbralZAnomalia)
+                                .replace(".", ","),
+                            "Umbral |Z| mínimo", Cian
+                        )
                     )
-                }
-                Tarjeta(Modifier.weight(1f)) {
-                    Text("Volatilidad", color = Texto, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Expansión del rango y volumen reciente.",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                Tarjeta(Modifier.weight(1f)) {
-                    Text(
-                        "⚠ Movimiento sin noticia",
-                        color = Ambar, fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Sin noticia localizada en fuentes rastreadas.",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
+                )
             }
+            Spacer(Modifier.height(8.dp))
+            // Lámina: tres conceptos en rejilla de 3 columnas.
+            Rejilla22(
+                3,
+                listOf<@Composable () -> Unit>(
+                    {
+                        Subtarjeta22 {
+                            Column {
+                                IconoVolumen22("Σ", Cian, 30)
+                                Spacer(Modifier.height(5.dp))
+                                Text("Puntuación Z", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("Desviación respecto al comportamiento habitual.", color = TextoSuave, fontSize = 11.sp)
+                            }
+                        }
+                    },
+                    {
+                        Subtarjeta22 {
+                            Column {
+                                IconoVolumen22("≋", Verde, 30)
+                                Spacer(Modifier.height(5.dp))
+                                Text("Volatilidad", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("Expansión del rango y volumen reciente.", color = TextoSuave, fontSize = 11.sp)
+                            }
+                        }
+                    },
+                    {
+                        Subtarjeta22 {
+                            Column {
+                                IconoVolumen22("⚠", Ambar, 30)
+                                Spacer(Modifier.height(5.dp))
+                                Text("Movimiento sin noticia", color = Ambar, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("Sin noticia localizada en fuentes rastreadas.", color = TextoSuave, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                )
+            )
+        }
+        if (mostrar.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "PUNTUACIÓN Z")) }
         }
         if (mostrar.isEmpty()) {
             item {
@@ -286,78 +319,75 @@ fun PantallaAnomalias(
             }
         }
         items(mostrar, key = { it.assetId + it.simbolo }) { anomalia ->
-            Tarjeta(alTocar = {
+            val abrir = {
                 val def = (ACTIVOS + ajustes.seguidosExtraDefs())
                     .firstOrNull { it.id == anomalia.assetId }
                 if (def != null) abrirActivo(def)
-            }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoHexagono(
-                        anomalia.simbolo.take(2),
-                        if (anomalia.variacion24h >= 0) Verde else Rojo
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            anomalia.nombre, color = Texto,
-                            fontWeight = FontWeight.Bold, fontSize = 17.sp
-                        )
-                        Text(
-                            "${anomalia.simbolo} / USDT",
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                        Text(
-                            "$" + formatoPrecio(anomalia.precio, 2),
-                            color = Texto, fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            formatoVariacion(anomalia.variacion24h) +
-                                if (anomalia.variacion24h >= 0) " ▲" else " ▼",
-                            color = if (anomalia.variacion24h >= 0) Verde else Rojo,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Column(Modifier.width(120.dp)) {
-                        Text("Volatilidad", color = TextoSuave, fontSize = 11.sp)
-                        Text(
-                            anomalia.volatilidadDeltaPct?.let {
-                                formatoVariacion(it)
-                            } ?: "sin serie",
-                            color = Cian, fontWeight = FontWeight.Bold
-                        )
-                        if (anomalia.volumenRatio != null) {
-                            Text(
-                                "Volumen " + String.format(
-                                    Locale.US, "%.2f×", anomalia.volumenRatio
-                                ),
-                                color = TextoSuave, fontSize = 11.sp
-                            )
-                        }
-                        if (anomalia.sinNoticia) {
-                            Text(
-                                "⚠ Movimiento sin noticia localizada",
-                                color = Ambar, fontSize = 11.sp
-                            )
-                        }
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            "PUNTUACIÓN Z", color = TextoSuave, fontSize = 9.sp
-                        )
-                        Text(
-                            fmtZ(anomalia.zRendimiento),
-                            color = Verde, fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        )
-                        if (anomalia.velas.isNotEmpty()) {
-                            MiniVelas(
-                                anomalia.velas.takeLast(24),
-                                Modifier.size(width = 90.dp, height = 44.dp)
-                            )
-                        }
+            }
+            Tarjeta(alTocar = abrir) {
+                // Lámina: icono|nombre|precio+badge|mini-velas en una fila.
+                FilaDensa22(
+                    simbolo = anomalia.simbolo.take(2),
+                    nombre = anomalia.nombre,
+                    subtitulo = "${anomalia.simbolo} / USDT",
+                    valor = "$" + formatoPrecio(anomalia.precio, 2),
+                    badge = formatoVariacion(anomalia.variacion24h) +
+                        if (anomalia.variacion24h >= 0) " ▲" else " ▼",
+                    badgePositivo = anomalia.variacion24h >= 0,
+                    color = if (anomalia.variacion24h >= 0) Verde else Rojo,
+                    alTocar = abrir
+                ) {
+                    if (anomalia.velas.isNotEmpty()) {
+                        MiniVelas(anomalia.velas.takeLast(24))
                     }
                 }
+                Spacer(Modifier.height(6.dp))
+                Subtarjetas22(
+                    izquierda = {
+                        Column {
+                            Text("Volatilidad", color = TextoSuave, fontSize = 11.sp)
+                            Text(
+                                anomalia.volatilidadDeltaPct?.let {
+                                    formatoVariacion(it)
+                                } ?: "sin serie",
+                                color = Cian, fontWeight = FontWeight.Bold
+                            )
+                            BarraSegmentada22(
+                                ((anomalia.volatilidadDeltaPct ?: 0.0) / 200.0)
+                                    .toFloat().coerceIn(0f, 1f),
+                                Cian
+                            )
+                            if (anomalia.volumenRatio != null) {
+                                Text(
+                                    "Volumen " + String.format(
+                                        Locale.US, "%.2f×", anomalia.volumenRatio
+                                    ),
+                                    color = TextoSuave, fontSize = 11.sp
+                                )
+                            }
+                            if (anomalia.sinNoticia) {
+                                Text(
+                                    "⚠ Movimiento sin noticia localizada",
+                                    color = Ambar, fontSize = 11.sp
+                                )
+                            }
+                        }
+                    },
+                    derecha = {
+                        Column {
+                            Text("PUNTUACIÓN Z", color = TextoSuave, fontSize = 9.sp)
+                            Text(
+                                fmtZ(anomalia.zRendimiento),
+                                color = Verde, fontWeight = FontWeight.Bold,
+                                fontSize = 22.sp
+                            )
+                            BarraSegmentada22(
+                                (anomalia.zAbs / 5.0).toFloat().coerceIn(0f, 1f),
+                                Verde
+                            )
+                        }
+                    }
+                )
                 Spacer(Modifier.height(6.dp))
                 Text(anomalia.explicacion, color = TextoSuave, fontSize = 12.sp)
                 Text(
@@ -374,20 +404,18 @@ fun PantallaAnomalias(
                     fontWeight = FontWeight.Bold, fontSize = 13.sp
                 )
             }
+            item { CabeceraTabla22(listOf("ACTIVO", "Z", "24H", "CUÁNDO")) }
             items(state.anomaliasHistorial.take(20), key = { it.id }) { h ->
                 Tarjeta {
-                    Row {
-                        Text(
-                            "${h.simbolo} · Z ${fmtZ(h.zRendimiento)} · " +
-                                formatoVariacion(h.variacion24h),
-                            color = Texto, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            antigüedad(h.detectadaEn, System.currentTimeMillis()),
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                    }
+                    FilaDensa22(
+                        simbolo = h.simbolo.take(2),
+                        nombre = h.simbolo,
+                        subtitulo = antigüedad(h.detectadaEn, System.currentTimeMillis()),
+                        valor = "Z ${fmtZ(h.zRendimiento)}",
+                        badge = formatoVariacion(h.variacion24h),
+                        badgePositivo = h.variacion24h >= 0,
+                        color = if (h.variacion24h >= 0) Verde else Rojo
+                    )
                     Text(h.explicacion, color = TextoSuave, fontSize = 12.sp)
                 }
             }
@@ -448,45 +476,27 @@ fun PantallaFlujos(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjeta(Modifier.weight(1f)) {
-                    Text("LIQUIDEZ TOTAL", color = Cian, fontSize = 11.sp)
-                    Text(
-                        prof?.let { fmtUsdM(it.liquidezTotal) } ?: "—",
-                        color = Texto, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+            // Lámina: LIQUIDEZ TOTAL | ENTRADAS | SALIDAS en un trío.
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            prof?.let { fmtUsdM(it.liquidezTotal) } ?: "—",
+                            "LIQUIDEZ TOTAL · libro ±2 % · ${prof?.niveles ?: 0} niveles",
+                            Cian
+                        ),
+                        Triple(
+                            stable?.let { fmtUsdM(it.cambioDiaUsd) } ?: "—",
+                            "ENTRADAS · stablecoins 24 h (emisión neta)",
+                            Verde
+                        ),
+                        Triple(
+                            stable?.let { fmtUsdM(-minOf(it.cambioDiaUsd, 0.0)) } ?: "—",
+                            "SALIDAS · quema neta 24 h si es negativa",
+                            Rojo
+                        )
                     )
-                    Text(
-                        "Libro ±2 % · ${prof?.niveles ?: 0} niveles",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                Tarjeta(Modifier.weight(1f)) {
-                    Text("ENTRADAS", color = Verde, fontSize = 11.sp)
-                    Text(
-                        stable?.let { fmtUsdM(it.cambioDiaUsd) } ?: "—",
-                        color = Verde, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
-                    )
-                    Text(
-                        "Stablecoins 24 h (emisión neta)",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                Tarjeta(Modifier.weight(1f)) {
-                    Text("SALIDAS", color = Rojo, fontSize = 11.sp)
-                    Text(
-                        stable?.let {
-                            fmtUsdM(-minOf(it.cambioDiaUsd, 0.0))
-                        } ?: "—",
-                        color = Rojo, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
-                    )
-                    Text(
-                        "Quema neta 24 h si es negativa",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
+                )
             }
         }
         item {
@@ -502,7 +512,7 @@ fun PantallaFlujos(
                         color = TextoSuave, fontSize = 11.sp
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                CabeceraTabla22(listOf("PERIODO", "FLUJO", "NETO"))
                 // Barras reales: cambio de stablecoins día/semana/mes y
                 // desequilibrio del libro; sin serie inventada.
                 val barras = listOf(
@@ -566,8 +576,10 @@ fun PantallaFlujos(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjeta(Modifier.weight(1f)) {
+            // Lámina: Profundidad del libro | Spread lado a lado.
+            Subtarjetas22(
+                izquierda = {
+                Column {
                     Row {
                         Text(
                             "Profundidad del libro", color = Texto,
@@ -601,6 +613,8 @@ fun PantallaFlujos(
                                     "(${String.format(Locale.US, "%.0f", 100 - pctCompras)} %)",
                                 color = Rojo, fontSize = 12.sp
                             )
+                            BarraSegmentada22((pctCompras / 100.0).toFloat(), Verde, 10)
+                            BarraSegmentada22(((100 - pctCompras) / 100.0).toFloat(), Rojo, 10)
                         }
                         Text(
                             "Desequilibrio compras/ventas ±2 %: " +
@@ -609,7 +623,9 @@ fun PantallaFlujos(
                         )
                     }
                 }
-                Tarjeta(Modifier.weight(1f)) {
+                },
+                derecha = {
+                Column {
                     Row {
                         Text(
                             "Spread", color = Texto,
@@ -649,11 +665,13 @@ fun PantallaFlujos(
                         )
                     }
                 }
-            }
+                }
+            )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjeta(Modifier.weight(1f)) {
+            Subtarjetas22(
+                izquierda = {
+                Column {
                     Text(
                         "Stablecoins en circulación", color = Texto,
                         fontWeight = FontWeight.Bold
@@ -664,13 +682,10 @@ fun PantallaFlujos(
                         fontSize = 22.sp
                     )
                     stable?.principales?.forEach { (simbolo, valor) ->
-                        Row {
-                            Text(
-                                simbolo, color = TextoSuave, fontSize = 12.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(fmtUsdM(valor), color = Texto, fontSize = 12.sp)
-                        }
+                        FilaDensa22(
+                            simbolo = simbolo.take(2), nombre = simbolo,
+                            valor = fmtUsdM(valor), color = Cian
+                        )
                     }
                     Text(
                         "Fuente: DefiLlama. Emisión neta = liquidez " +
@@ -678,7 +693,9 @@ fun PantallaFlujos(
                         color = TextoSuave, fontSize = 11.sp
                     )
                 }
-                Tarjeta(Modifier.weight(1f)) {
+                },
+                derecha = {
+                Column {
                     Text(
                         "⚠ Métrica no disponible", color = Ambar,
                         fontWeight = FontWeight.Bold
@@ -688,7 +705,7 @@ fun PantallaFlujos(
                             "flujos ETF",
                         color = Texto, fontSize = 13.sp
                     )
-                    LeyendaProximamente()
+                    Proximamente21("Flujos ETF y por billeteras: sin fuente gratuita verificada")
                     Text(
                         "No disponible: sin fuente gratuita verificada " +
                             "para este feed. Se mostrará cuando exista " +
@@ -697,7 +714,8 @@ fun PantallaFlujos(
                     )
                     Chip("Sin datos por ahora", Ambar)
                 }
-            }
+                }
+            )
         }
         if (!flujos?.interesAbierto.isNullOrEmpty()) {
             item {
@@ -711,45 +729,48 @@ fun PantallaFlujos(
                             "pública de Kraken.",
                         color = TextoSuave, fontSize = 11.sp
                     )
-                    Spacer(Modifier.height(6.dp))
+                    CabeceraTabla22(listOf("ACTIVO", "INTERÉS ABIERTO", "FUNDING"))
                     flujos!!.interesAbierto.take(8).forEach { oi ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                oi.simbolo, color = Texto,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.width(70.dp)
-                            )
-                            Text(
-                                fmtUsdM(oi.interesAbiertoUsd),
-                                color = Cian, modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                oi.fundingRate?.let {
-                                    "funding " + String.format(
-                                        Locale.US, "%+.4f %%", it * 100
-                                    )
-                                } ?: "funding —",
-                                color = TextoSuave, fontSize = 11.sp
-                            )
-                        }
+                        FilaDensa22(
+                            simbolo = oi.simbolo.take(2),
+                            nombre = oi.simbolo,
+                            subtitulo = oi.fundingRate?.let {
+                                "funding " + String.format(
+                                    Locale.US, "%+.4f %%", it * 100
+                                )
+                            } ?: "funding —",
+                            valor = fmtUsdM(oi.interesAbiertoUsd),
+                            badge = oi.fundingRate?.let {
+                                String.format(Locale.US, "%+.3f %%", it * 100)
+                            } ?: "",
+                            badgePositivo = (oi.fundingRate ?: 0.0) >= 0,
+                            color = Cian
+                        )
                     }
                 }
             }
         }
         item {
-            Button(
-                onClick = abrirBallenas,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Cian, contentColor = Fondo
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
-                Text(
-                    "🐋 Ballenas · compras, ventas y transferencias grandes",
-                    fontWeight = FontWeight.Bold
+            // Accesos en rejilla 2 col según espec22("FLUJOS").
+            Rejilla22(
+                espec22("FLUJOS").columnasRejilla,
+                listOf<@Composable () -> Unit>(
+                    {
+                        AccesoRejilla22(
+                            "🐋", "Ballenas · compras, ventas y transferencias grandes",
+                            Verde, alTocar = abrirBallenas
+                        )
+                    },
+                    {
+                        AccesoRejilla22(
+                            "ETF", "Flujos ETF", Ambar,
+                            disponible = false,
+                            motivo = "Sin fuente gratuita verificada",
+                            alTocar = {}
+                        )
+                    }
                 )
-            }
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 "Datos reales de Kraken y DefiLlama · No es asesoramiento " +
@@ -818,6 +839,32 @@ fun PantallaCalendarioMacro(
                 }
             }
         }
+        item {
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple("${mostrar.size}", "Eventos en el filtro", Cian),
+                        Triple(
+                            "${mostrar.count { it.impacto == ImpactoMacro.ALTO }}",
+                            "Impacto alto", Rojo
+                        ),
+                        Triple(
+                            proximo?.organismo ?: "—",
+                            "Próximo organismo", Verde
+                        )
+                    )
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            // Banxico/BLS/INEGI: nombre + PRÓXIMAMENTE rojo debajo, pulsable.
+            Tarjeta(alTocar = {}) {
+                NombreConEstado21(
+                    "Banxico · BLS · INEGI", disponible = false,
+                    motivo = "No ofrecen calendario legible por máquina " +
+                        "(verificado 2026-12-17); no se inventan sus fechas."
+                )
+            }
+        }
         if (proximo != null) {
             item {
                 Tarjeta {
@@ -842,26 +889,30 @@ fun PantallaCalendarioMacro(
                     )
                     val restoSeg = ((proximo.instanteEn - ahora) / 1000)
                         .coerceAtLeast(0)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            "%02d".format(restoSeg / 86_400) to "DÍAS",
-                            "%02d".format((restoSeg % 86_400) / 3600) to "HORAS",
-                            "%02d".format((restoSeg % 3600) / 60) to "MIN",
-                            "%02d".format(restoSeg % 60) to "SEG"
-                        ).forEach { (valor, etiqueta) ->
-                            Tarjeta(Modifier.weight(1f)) {
-                                Text(
-                                    valor, color = Cian,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 26.sp
-                                )
-                                Text(
-                                    etiqueta, color = TextoSuave,
-                                    fontSize = 10.sp
-                                )
+                    // Cuenta atrás en rejilla de 4 sub-tarjetas.
+                    val bloquesCuenta: List<@Composable () -> Unit> = listOf(
+                        "%02d".format(restoSeg / 86_400) to "DÍAS",
+                        "%02d".format((restoSeg % 86_400) / 3600) to "HORAS",
+                        "%02d".format((restoSeg % 3600) / 60) to "MIN",
+                        "%02d".format(restoSeg % 60) to "SEG"
+                    ).map { (valor, etiqueta) ->
+                        {
+                            Subtarjeta22 {
+                                Column {
+                                    Text(
+                                        valor, color = Cian,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 26.sp
+                                    )
+                                    Text(
+                                        etiqueta, color = TextoSuave,
+                                        fontSize = 10.sp
+                                    )
+                                }
                             }
                         }
                     }
+                    Rejilla22(4, bloquesCuenta)
                     Spacer(Modifier.height(8.dp))
                     Row {
                         Column(Modifier.weight(1f)) {
@@ -966,6 +1017,9 @@ fun PantallaCalendarioMacro(
                 }
             }
         }
+        if (mostrar.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("EVENTO", "HORA DE MÉXICO", "IMPACTO")) }
+        }
         items(mostrar, key = { it.id }) { evento ->
             val relacionados = expedientesDelEvento(evento, state.expedientes)
             Tarjeta(alTocar = {
@@ -973,49 +1027,31 @@ fun PantallaCalendarioMacro(
                     Intent(Intent.ACTION_VIEW, Uri.parse(evento.enlace))
                 )
             }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoHexagono(evento.organismo.take(2), Cian)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            evento.tituloTraducido.ifBlank { evento.titulo },
-                            color = Texto, fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            evento.detalleTraducido.ifBlank { evento.detalle },
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                        if (evento.tituloTraducido.isNotBlank()) {
-                            Text(
-                                marcaTraduccion(evento.idiomaDetectado),
-                                color = Cian, fontSize = 11.sp
-                            )
-                        }
-                        Text(
-                            "Hora de México · ${fechaMexico(evento.instanteEn)}",
-                            color = Cian, fontSize = 12.sp
-                        )
-                        Text(
-                            "· " + cuentaAtras(evento.instanteEn, ahora),
-                            color = TextoSuave, fontSize = 11.sp
+                FilaDensa22(
+                    simbolo = evento.organismo.take(2),
+                    nombre = evento.tituloTraducido.ifBlank { evento.titulo },
+                    subtitulo = evento.detalleTraducido.ifBlank { evento.detalle },
+                    valor = fechaMexico(evento.instanteEn),
+                    badge = evento.impacto.etiqueta,
+                    badgePositivo = evento.impacto != ImpactoMacro.ALTO,
+                    color = if (evento.impacto == ImpactoMacro.ALTO) Rojo else Ambar,
+                    alTocar = {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(evento.enlace))
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Chip(
-                            cuentaAtras(evento.instanteEn, ahora), Cian
-                        )
-                        Text(
-                            "IMPACTO", color = TextoSuave, fontSize = 9.sp
-                        )
-                        Text(
-                            evento.impacto.etiqueta,
-                            color = if (evento.impacto == ImpactoMacro.ALTO) {
-                                Rojo
-                            } else Ambar,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                )
+                if (evento.tituloTraducido.isNotBlank()) {
+                    Text(
+                        marcaTraduccion(evento.idiomaDetectado),
+                        color = Cian, fontSize = 11.sp
+                    )
                 }
+                Text(
+                    "Hora de México · ${fechaMexico(evento.instanteEn)} · " +
+                        cuentaAtras(evento.instanteEn, ahora),
+                    color = Cian, fontSize = 12.sp
+                )
                 Text(
                     "Fuente: ${evento.fuente} · toca para abrir el " +
                         "calendario oficial",

@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -241,6 +242,17 @@ fun PantallaNoticias(
                     "${state.news.map { it.fuente }.distinct().size} fuentes",
                 color = TextoSuave, fontSize = 12.sp
             )
+            // Fase 22: trío con divisores como la lámina, cifras reales.
+            TrioStats22(
+                listOf(
+                    Triple("${visibles.size}", "EXPEDIENTES", Cian),
+                    Triple("${state.news.size}", "TITULARES", Verde),
+                    Triple(
+                        "${state.news.map { it.fuente }.distinct().size}",
+                        "FUENTES", Ambar
+                    )
+                )
+            )
         }
         if (visibles.isEmpty()) {
             item {
@@ -315,41 +327,134 @@ fun reaccionDeExpediente(state: UiState, e: Expediente): Double? {
 private fun TarjetaExpediente(
     expediente: Expediente, state: UiState, alPulsar: () -> Unit
 ) {
-    // .stmt del ejemplo: variante por actor, datos reales del expediente.
+    // Fase 22 (lámina fase03): icono con volumen a la izquierda,
+    // actor + estado arriba, titular, fila fuente/hora, chips de
+    // activos abajo y mini-gráfico real a la derecha. Todos los
+    // datos anteriores (quién declara, primaria, traducción,
+    // reacción medida) se conservan.
     val reaccion = reaccionDeExpediente(state, expediente)
     val simbolo = expediente.activos.firstOrNull()?.let { id ->
         ACTIVOS.firstOrNull { it.id == id }?.simbolo
     } ?: ""
-    TarjetaDeclaracionEjemplo(
-        rol = expediente.clasificacion.actor.etiqueta,
-        impacto = expediente.estado.etiqueta,
-        cita = expediente.titulo,
-        fuente = listOfNotNull(
-            expediente.clasificacion.quien?.let { "Declara: $it" },
-            expediente.fuentes.joinToString(" · "),
-            if (expediente.hayPrimaria) "fuente primaria oficial" else null,
-            if (expediente.ultimaPublicacionEn > 0) {
-                antigüedad(
-                    expediente.ultimaPublicacionEn, System.currentTimeMillis()
+    val velas = expediente.activos.firstOrNull()
+        ?.let { state.quotes[it]?.velas }
+    val colorEstadoExp = colorEstado(expediente.estado)
+    val fuenteHora = listOfNotNull(
+        expediente.clasificacion.quien?.let { "Declara: $it" },
+        expediente.fuentes.joinToString(" · ").ifBlank { null },
+        if (expediente.hayPrimaria) "fuente primaria oficial" else null,
+        if (expediente.ultimaPublicacionEn > 0) {
+            antigüedad(
+                expediente.ultimaPublicacionEn, System.currentTimeMillis()
+            )
+        } else null,
+        // Fase 19: indicador obligatorio si el titular va traducido.
+        expediente.items.firstOrNull { it.estaTraducido }
+            ?.let { marcaTraduccion(it.idiomaDetectado) },
+        if (expediente.items.any {
+                it.estadoTraduccion == "SIN_TRADUCIR"
+            }) "sin traducir · ver motivo en el expediente" else null
+    ).joinToString(" · ")
+    val tags = (expediente.activos.map { id ->
+        ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
+    } + expediente.categorias).take(3)
+    Tarjeta21(
+        Modifier.fillMaxWidth(), acento = colorEstadoExp, alTocar = alPulsar
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            IconoVolumen22(
+                simbolo.ifBlank {
+                    expediente.clasificacion.actor.etiqueta.take(2)
+                },
+                colorActor(expediente.clasificacion.actor),
+                espec22("NOTICIAS").iconoDp + 10
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        expediente.clasificacion.actor.etiqueta.uppercase(),
+                        color = Cian, fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.6.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Badge22(
+                        "● " + expediente.estado.etiqueta.uppercase(),
+                        expediente.estado == EstadoVerificacion.CONFIRMADA ||
+                            expediente.estado == EstadoVerificacion.PARCIAL
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    expediente.titulo, color = Texto, fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold, lineHeight = 19.sp,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis
                 )
-            } else null,
-            // Fase 19: indicador obligatorio si el titular va traducido.
-            expediente.items.firstOrNull { it.estaTraducido }
-                ?.let { marcaTraduccion(it.idiomaDetectado) },
-            if (expediente.items.any {
-                    it.estadoTraduccion == "SIN_TRADUCIR"
-                }) "sin traducir · ver motivo en el expediente" else null
-        ).joinToString(" · "),
-        tags = (expediente.activos.map { id ->
-            ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
-        } + expediente.categorias).take(3),
-        reaccion = reaccion?.let {
-            "coincidió con ${formatoVariacion(it)}" +
-                if (simbolo.isNotEmpty()) " en $simbolo" else ""
-        } ?: "",
-        variante = varianteDeclaracion(expediente.clasificacion.actor),
-        alTocar = alPulsar
-    )
+                if (fuenteHora.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "◷ $fuenteHora", color = TextoSuave,
+                        fontSize = 12.sp, lineHeight = 15.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (tags.isNotEmpty()) {
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        tags.forEachIndexed { i, tag ->
+                            Chip21(
+                                tag,
+                                if (i == 0) Ambar else Cian,
+                                elegido = i == 0
+                            )
+                        }
+                    }
+                }
+                if (reaccion != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Badge22(formatoVariacion(reaccion), reaccion >= 0)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "coincidió con esa reacción" +
+                                if (simbolo.isNotEmpty()) " en $simbolo" else "",
+                            color = TextoSuave, fontSize = 11.5.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${expediente.fuentes.size} " +
+                        (if (expediente.fuentes.size == 1) "fuente" else "fuentes") +
+                        " · Ver expediente ›",
+                    color = Cian, fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (velas != null && velas.size >= 2) {
+                Spacer(Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    MiniVelas(velas)
+                    if (simbolo.isNotEmpty()) {
+                        Text(
+                            simbolo, color = TextoSuave, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -404,60 +509,134 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                         "Tono léxico ${expediente.tono.lowercase()} (orientativo, no es un hecho).",
                     color = TextoSuave, fontSize = 13.sp
                 )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Chip(
-                        expediente.clasificacion.actor.etiqueta.uppercase(),
-                        colorActor(expediente.clasificacion.actor)
-                    )
-                    Chip(
-                        expediente.clasificacion.acontecimiento.etiqueta.uppercase(),
-                        Cian
-                    )
-                    expediente.clasificacion.clases.forEach { Chip(it, Verde) }
-                }
-                expediente.clasificacion.quien?.let { quien ->
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Quién declara: $quien" +
-                            if (expediente.hayPrimaria) {
-                                " · fuente primaria oficial"
-                            } else " · según las fuentes del expediente",
-                        color = Texto, fontSize = 13.sp
-                    )
-                }
-                if (expediente.entidades.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Entidades detectadas (diccionario local): " +
-                            expediente.entidades.joinToString(),
-                        color = TextoSuave, fontSize = 12.sp
-                    )
-                }
+                Spacer(Modifier.height(10.dp))
+                // Fase 22: clasificación y entidades en dos
+                // sub-tarjetas lado a lado, como la lámina.
+                Subtarjetas22(
+                    izquierda = {
+                        Column {
+                            Text(
+                                "CLASIFICACIÓN", color = TextoSuave,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Chip(
+                                    expediente.clasificacion.actor.etiqueta.uppercase(),
+                                    colorActor(expediente.clasificacion.actor)
+                                )
+                                Chip(
+                                    expediente.clasificacion.acontecimiento.etiqueta.uppercase(),
+                                    Cian
+                                )
+                                expediente.clasificacion.clases.forEach {
+                                    Chip(it, Verde)
+                                }
+                            }
+                            expediente.clasificacion.quien?.let { quien ->
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    "Quién declara: $quien" +
+                                        if (expediente.hayPrimaria) {
+                                            " · fuente primaria oficial"
+                                        } else " · según las fuentes del expediente",
+                                    color = Texto, fontSize = 13.sp
+                                )
+                            }
+                        }
+                    },
+                    derecha = {
+                        Column {
+                            Text(
+                                "ENTIDADES Y ACTIVOS", color = TextoSuave,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            if (activosTexto.isNotEmpty()) {
+                                Row(
+                                    Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    activosTexto.forEach { Chip21(it, Ambar) }
+                                }
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            Text(
+                                if (expediente.entidades.isNotEmpty()) {
+                                    "Entidades detectadas (diccionario local): " +
+                                        expediente.entidades.joinToString()
+                                } else {
+                                    "Sin entidades detectadas con el diccionario local."
+                                },
+                                color = TextoSuave, fontSize = 12.sp
+                            )
+                        }
+                    }
+                )
             }
         }
         item {
-            Tarjeta {
-                Text("Por qué este estado", color = Texto, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text(expediente.motivoEstado, color = TextoSuave, fontSize = 13.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(expediente.estado.descripcion, color = TextoSuave, fontSize = 12.sp)
-                if (expediente.transiciones.size > 1) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("Cómo evolucionó el estado", color = Texto, fontWeight = FontWeight.SemiBold)
-                    expediente.transiciones.forEach { (cuando, estado) ->
+            // Fase 22: evidencias del estado | evolución, lado a lado.
+            Subtarjetas22(
+                izquierda = {
+                    Column {
                         Text(
-                            "• ${estado.etiqueta}" +
-                                if (cuando > 0) " · ${formatoHora(cuando)}" else "",
-                            color = colorEstado(estado), fontSize = 12.sp
+                            "POR QUÉ ESTE ESTADO", color = Texto,
+                            fontWeight = FontWeight.Bold, fontSize = 12.sp
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            expediente.motivoEstado,
+                            color = TextoSuave, fontSize = 13.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            expediente.estado.descripcion,
+                            color = TextoSuave, fontSize = 12.sp
+                        )
+                    }
+                },
+                derecha = {
+                    Column {
+                        Text(
+                            "EVOLUCIÓN DEL ESTADO", color = Texto,
+                            fontWeight = FontWeight.Bold, fontSize = 12.sp
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        if (expediente.transiciones.size > 1) {
+                            expediente.transiciones.forEach { (cuando, estado) ->
+                                Text(
+                                    "• ${estado.etiqueta}" +
+                                        if (cuando > 0) {
+                                            " · ${formatoHora(cuando)}"
+                                        } else "",
+                                    color = colorEstado(estado), fontSize = 12.sp
+                                )
+                            }
+                        } else {
+                            Text(
+                                "Estado actual: ${expediente.estado.etiqueta}. " +
+                                    "Sin cambios de estado registrados todavía.",
+                                color = color, fontSize = 12.sp
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        BarraSegmentada22(
+                            when (expediente.estado) {
+                                EstadoVerificacion.CONFIRMADA -> 1f
+                                EstadoVerificacion.PARCIAL -> 0.66f
+                                EstadoVerificacion.EN_DESARROLLO -> 0.4f
+                                EstadoVerificacion.NO_VERIFICADA -> 0.15f
+                                EstadoVerificacion.DESMENTIDA -> 0.05f
+                            },
+                            color
                         )
                     }
                 }
-            }
+            )
         }
         if (expediente.contradicciones.isNotEmpty()) {
             item {
@@ -490,14 +669,32 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.enlace)))
                 } catch (_: Exception) { /* sin navegador */ }
             }) {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Chip(item.fuente, Cian)
-                    Chip(item.idioma, TextoSuave)
-                    if (item.primaria) Chip("OFICIAL", Verde)
-                    if (esRepublicada(item)) Chip("REPUBLICADA", Ambar)
+                // Fase 22: fila densa fuente/hora con icono volumen.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoVolumen22(
+                        item.fuente.take(2).uppercase(),
+                        if (item.primaria) Verde else Cian, 32
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Row(
+                        Modifier.weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Chip(item.fuente, Cian)
+                        Chip(item.idioma, TextoSuave)
+                        if (item.primaria) Chip("OFICIAL", Verde)
+                        if (esRepublicada(item)) Chip("REPUBLICADA", Ambar)
+                    }
+                    if (item.publicadoEn > 0) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            antigüedad(
+                                item.publicadoEn, System.currentTimeMillis()
+                            ),
+                            color = TextoSuave, fontSize = 11.sp, maxLines = 1
+                        )
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 // Fase 19: español por defecto; original a un toque,
@@ -652,6 +849,16 @@ private fun PantallaReglasNoticias(
         items(state.reglasNoticias, key = { it.id }) { regla ->
             Tarjeta {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoVolumen22(
+                        if (regla.esActivo) {
+                            ACTIVOS.firstOrNull { it.id == regla.texto }
+                                ?.simbolo ?: regla.texto.uppercase()
+                        } else {
+                            regla.texto.take(2).uppercase()
+                        },
+                        if (regla.activa) Verde else TextoSuave, 36
+                    )
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             regla.descripcion(), color = Texto,
@@ -665,6 +872,10 @@ private fun PantallaReglasNoticias(
                                     " · aún sin avisar"
                                 },
                             color = TextoSuave, fontSize = 12.sp
+                        )
+                        Badge22(
+                            if (regla.activa) "ACTIVA" else "PAUSADA",
+                            regla.activa
                         )
                     }
                     Switch(

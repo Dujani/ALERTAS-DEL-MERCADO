@@ -54,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
@@ -188,7 +189,14 @@ fun PantallaIntermercado(
                         color = Ambar, fontSize = 12.sp
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                // Fase 22: trío con divisores, cifras reales del grafo.
+                TrioStats22(
+                    listOf(
+                        Triple("${nodos.size}", "NODOS", Cian),
+                        Triple("${aristas.size}", "RELACIONES", Verde),
+                        Triple("${series.size}/12", "SERIES DIARIAS", Ambar)
+                    )
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(7, 30, 90).forEach { v ->
                         ChipVentana("$v días", ventana == v) { ventana = v }
@@ -254,29 +262,34 @@ fun PantallaIntermercado(
                 }
                 Spacer(Modifier.height(6.dp))
                 aristas.sortedByDescending { it.intensidad }.take(8).forEach { arista ->
-                    Row(
+                    // Fase 22: fila densa de relación con intensidad real.
+                    Box(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (aristaSel == arista) Tarjeta2 else MotorDiseno.transparente
+                                if (aristaSel == arista) Tarjeta2
+                                else MotorDiseno.transparente
                             )
-                            .clickable { aristaSel = arista; nodoSel = null }
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 6.dp)
                     ) {
-                        Box(
-                            Modifier.size(10.dp).clip(RoundedCornerShape(3.dp))
-                                .background(colorArista(arista.tipo))
+                        FilaDensa22(
+                            simbolo = simbolos[arista.desde] ?: arista.desde,
+                            nombre = "${simbolos[arista.desde] ?: arista.desde} ↔ " +
+                                (simbolos[arista.hasta] ?: arista.hasta),
+                            subtitulo = arista.tipo.etiqueta +
+                                " · Ver detalle ›",
+                            valor = "${(arista.intensidad * 100).toInt()} %",
+                            badge = "intensidad",
+                            badgePositivo = true,
+                            color = colorArista(arista.tipo),
+                            alTocar = { aristaSel = arista; nodoSel = null },
+                            miniGrafico = {
+                                BarraSegmentada22(
+                                    arista.intensidad.toFloat(),
+                                    colorArista(arista.tipo), segmentos = 6
+                                )
+                            }
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "${simbolos[arista.desde] ?: arista.desde} ↔ " +
-                                "${simbolos[arista.hasta] ?: arista.hasta} · " +
-                                arista.tipo.etiqueta,
-                            color = Texto, fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text("Ver detalle ›", color = Cian, fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -329,24 +342,22 @@ fun PantallaIntermercado(
                     }
                     relaciones.take(10).forEach { arista ->
                         val otro = if (arista.desde == id) arista.hasta else arista.desde
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                aristaSel = arista; nodoSel = null
-                            }.padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                Modifier.size(9.dp).clip(RoundedCornerShape(3.dp))
-                                    .background(colorArista(arista.tipo))
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                "${simbolos[otro] ?: otro} · ${arista.tipo.etiqueta}",
-                                color = Texto, fontSize = 12.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text("›", color = Cian, fontSize = 14.sp)
-                        }
+                        FilaDensa22(
+                            simbolo = simbolos[otro] ?: otro,
+                            nombre = simbolos[otro] ?: otro,
+                            subtitulo = arista.tipo.etiqueta + " · Ver detalle ›",
+                            valor = "${(arista.intensidad * 100).toInt()} %",
+                            badge = "intensidad",
+                            badgePositivo = true,
+                            color = colorArista(arista.tipo),
+                            alTocar = { aristaSel = arista; nodoSel = null },
+                            miniGrafico = {
+                                BarraSegmentada22(
+                                    arista.intensidad.toFloat(),
+                                    colorArista(arista.tipo), segmentos = 6
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -362,14 +373,45 @@ fun PantallaIntermercado(
                     )
                     Spacer(Modifier.height(4.dp))
                     Chip(arista.tipo.etiqueta, colorArista(arista.tipo))
-                    Spacer(Modifier.height(6.dp))
-                    Text(arista.evidencia, color = Texto, fontSize = 13.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Confianza: ${arista.confianza}\n" +
-                            "Vigencia: ${arista.vigencia}\n" +
-                            "Actualizada ${antigüedad(arista.actualizadaEn, ahora)}",
-                        color = TextoSuave, fontSize = 12.sp
+                    Spacer(Modifier.height(8.dp))
+                    // Fase 22: evidencia | confianza lado a lado.
+                    Subtarjetas22(
+                        izquierda = {
+                            Column {
+                                Text(
+                                    "EVIDENCIA", color = TextoSuave,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    arista.evidencia, color = Texto,
+                                    fontSize = 13.sp
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                BarraSegmentada22(
+                                    arista.intensidad.toFloat(),
+                                    colorArista(arista.tipo), segmentos = 10
+                                )
+                            }
+                        },
+                        derecha = {
+                            Column {
+                                Text(
+                                    "CONFIANZA Y VIGENCIA",
+                                    color = TextoSuave, fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "Confianza: ${arista.confianza}\n" +
+                                        "Vigencia: ${arista.vigencia}\n" +
+                                        "Actualizada " +
+                                        antigüedad(arista.actualizadaEn, ahora),
+                                    color = TextoSuave, fontSize = 12.sp
+                                )
+                            }
+                        }
                     )
                     val exps = state.expedientes.filter { it.id in arista.expedienteIds }
                     exps.take(4).forEach { exp ->
@@ -399,7 +441,16 @@ fun PantallaIntermercado(
                         "${muestrasMinimas(ventana)} rendimientos alineados).",
                     color = TextoSuave, fontSize = 11.sp
                 )
-                Spacer(Modifier.height(8.dp))
+                TrioStats22(
+                    listOf(
+                        Triple("${correlaciones.size}", "PARES CON r", Cian),
+                        Triple("$ventana", "DÍAS DE VENTANA", Verde),
+                        Triple(
+                            "${muestrasMinimas(ventana)}",
+                            "MUESTRAS MÍNIMAS", Ambar
+                        )
+                    )
+                )
                 if (correlaciones.isEmpty()) {
                     Text(
                         "Todavía no hay pares con muestras suficientes en " +
@@ -440,37 +491,33 @@ fun PantallaIntermercado(
                         color = TextoSuave, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.height(6.dp))
+                    CabeceraTabla22(
+                        listOf("PAR", "r", "Δ ANTERIOR", "|r|")
+                    )
                     val positivas = correlaciones.filter { it.coeficiente > 0 }
                         .sortedByDescending { it.coeficiente }.take(4)
                     val negativas = correlaciones.filter { it.coeficiente < 0 }
                         .sortedBy { it.coeficiente }.take(4)
                     (positivas + negativas).forEach { par ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "${simbolos[par.a]} ↔ ${simbolos[par.b]}",
-                                color = Texto, fontSize = 13.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                formatoCoef(par.coeficiente),
-                                color = colorCoef(par.coeficiente),
-                                fontWeight = FontWeight.Bold, fontSize = 13.sp
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                par.cambio?.let { "Δ ${formatoCoef(it)}" } ?: "Δ —",
-                                color = TextoSuave, fontSize = 11.sp
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "n=${par.muestras}",
-                                color = TextoSuave, fontSize = 11.sp
-                            )
-                        }
+                        // Fase 22: fila densa con barra segmentada de |r|.
+                        FilaDensa22(
+                            simbolo = simbolos[par.a] ?: par.a,
+                            nombre = "${simbolos[par.a]} ↔ ${simbolos[par.b]}",
+                            subtitulo = "${par.fuerza} · n=${par.muestras} " +
+                                "rendimientos alineados",
+                            valor = formatoCoef(par.coeficiente),
+                            badge = par.cambio?.let {
+                                "Δ ${formatoCoef(it)}"
+                            } ?: "Δ —",
+                            badgePositivo = (par.cambio ?: 0.0) >= 0,
+                            color = colorCoef(par.coeficiente),
+                            miniGrafico = {
+                                BarraSegmentada22(
+                                    abs(par.coeficiente).toFloat(),
+                                    colorCoef(par.coeficiente), segmentos = 6
+                                )
+                            }
+                        )
                     }
                     Text(
                         "Δ = cambio frente a la ventana anterior de igual " +
@@ -516,19 +563,69 @@ fun PantallaIntermercado(
                         color = TextoSuave, fontSize = 12.sp
                     )
                 }
-                divergencias.forEach { d ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "${simbolos[d.a]} ${formatoVariacion(d.variacionA)} ↔ " +
-                                "${simbolos[d.b]} ${formatoVariacion(d.variacionB)}",
-                            color = Texto, fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Chip("r30 ${formatoCoef(d.coeficiente30)}", Ambar)
-                    }
+                if (divergencias.isNotEmpty()) {
+                    // Fase 22: rejilla de 2 columnas según la lámina.
+                    val bloquesDiv: List<@Composable () -> Unit> =
+                        divergencias.map { d ->
+                            {
+                                Subtarjeta22 {
+                                    Column {
+                                        Row(
+                                            verticalAlignment =
+                                                Alignment.CenterVertically
+                                        ) {
+                                            IconoVolumen22(
+                                                simbolos[d.a] ?: d.a, Ambar,
+                                                espec22("INTERMERCADO").iconoDp
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Column(Modifier.weight(1f)) {
+                                                Text(
+                                                    "${simbolos[d.a]} ↔ " +
+                                                        "${simbolos[d.b]}",
+                                                    color = Texto,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 13.sp,
+                                                    maxLines = 1,
+                                                    overflow =
+                                                        TextOverflow.Ellipsis
+                                                )
+                                                Badge22(
+                                                    "r30 " +
+                                                        formatoCoef(d.coeficiente30),
+                                                    d.coeficiente30 >= 0
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            "${simbolos[d.a]} " +
+                                                formatoVariacion(d.variacionA),
+                                            color = if (d.variacionA >= 0) {
+                                                Verde
+                                            } else Rojo,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            "${simbolos[d.b]} " +
+                                                formatoVariacion(d.variacionB),
+                                            color = if (d.variacionB >= 0) {
+                                                Verde
+                                            } else Rojo,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(Modifier.height(6.dp))
+                                        BarraSegmentada22(
+                                            abs(d.coeficiente30).toFloat(),
+                                            Ambar, segmentos = 10
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    Rejilla22(espec22("INTERMERCADO").columnasRejilla, bloquesDiv)
                 }
             }
         }
@@ -557,20 +654,43 @@ fun PantallaIntermercado(
                 }
                 expedientesConActivos.forEach { exp ->
                     val elegido = expedienteContagio?.id == exp.id
+                    // Fila densa con el titular íntegro (sin truncar).
                     Row(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (elegido) Tarjeta2 else MotorDiseno.transparente)
+                            .background(
+                                if (elegido) Tarjeta2
+                                else MotorDiseno.transparente
+                            )
                             .clickable { expedienteSel = exp.id }
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Text(
-                            exp.titulo, color = if (elegido) Texto else TextoSuave,
-                            fontSize = 12.sp, modifier = Modifier.weight(1f)
+                        IconoVolumen22(
+                            exp.activos.firstOrNull()
+                                ?.let { simbolos[it] ?: it } ?: "EXP",
+                            if (elegido) Verde else Cian, 34
                         )
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                exp.titulo,
+                                color = if (elegido) Texto else TextoSuave,
+                                fontSize = 12.sp
+                            )
+                            Text(
+                                exp.activos.joinToString {
+                                    simbolos[it] ?: it
+                                } + if (elegido) " · elegido" else "",
+                                color = TextoSuave, fontSize = 11.sp
+                            )
+                        }
                         Spacer(Modifier.width(6.dp))
-                        Chip(exp.estado.etiqueta, Cian)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Chip(exp.estado.etiqueta, Cian)
+                            Spacer(Modifier.height(4.dp))
+                            Badge22("${exp.fuentes.size} fuentes", elegido)
+                        }
                     }
                 }
                 val exp = expedienteContagio
@@ -591,27 +711,45 @@ fun PantallaIntermercado(
                     }
                     cadena.take(6).forEach { eslabon ->
                         Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier.size(9.dp).clip(RoundedCornerShape(3.dp))
-                                    .background(colorArista(eslabon.arista.tipo))
+                        Row(verticalAlignment = Alignment.Top) {
+                            IconoVolumen22(
+                                simbolos[eslabon.assetId] ?: eslabon.assetId,
+                                colorArista(eslabon.arista.tipo), 34
                             )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                "${simbolos[eslabon.viaActivo]} → " +
-                                    simbolos[eslabon.assetId],
-                                color = Texto, fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp
-                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment =
+                                        Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "${simbolos[eslabon.viaActivo]} → " +
+                                            simbolos[eslabon.assetId],
+                                        color = Texto,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Badge22(
+                                        eslabon.arista.tipo.etiqueta, true
+                                    )
+                                }
+                                Text(
+                                    eslabon.hipotesis,
+                                    color = TextoSuave, fontSize = 12.sp
+                                )
+                                Text(
+                                    "Evidencia: ${eslabon.arista.evidencia}",
+                                    color = TextoSuave, fontSize = 11.sp
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                BarraSegmentada22(
+                                    eslabon.arista.intensidad.toFloat(),
+                                    colorArista(eslabon.arista.tipo),
+                                    segmentos = 10
+                                )
+                            }
                         }
-                        Text(
-                            eslabon.hipotesis,
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                        Text(
-                            "Evidencia: ${eslabon.arista.evidencia}",
-                            color = TextoSuave, fontSize = 11.sp
-                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -674,7 +812,20 @@ fun PantallaIntermercado(
                 val rupturasAhora = rupturasCorrelacion(
                     correlaciones30, state.ajustes.rupturaUmbral
                 )
-                Spacer(Modifier.height(8.dp))
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            "${rupturasAhora.size}", "PARES SOBRE UMBRAL",
+                            if (rupturasAhora.isEmpty()) Verde else Ambar
+                        ),
+                        Triple(
+                            "Δ " + formatoCoef(state.ajustes.rupturaUmbral)
+                                .removePrefix("+"),
+                            "UMBRAL ELEGIDO", Cian
+                        ),
+                        Triple("24 h", "ENFRIAMIENTO POR PAR", Texto)
+                    )
+                )
                 Text(
                     if (rupturasAhora.isEmpty()) {
                         "Ahora mismo ningún par supera ese cambio."

@@ -2,6 +2,14 @@
 # Capturas en el emulador efimero de GitHub Actions. Nunca el telefono.
 # Uso: capturar_ci.sh PANTALLA... (ESTADOS = consolidacion/diseno)
 set -e
+# Fase 22: probar que el destino ADB es emulador qemu antes de
+# instalar/capturar. Sin marcador qemu se aborta: podria ser un
+# telefono fisico (nunca emulator-5554 ni el RedMagic).
+QEMU=$(adb shell getprop ro.kernel.qemu | tr -d '\r')
+MODELO=$(adb shell getprop ro.product.model | tr -d '\r')
+HUELLA=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
+echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA"
+if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell wm size 1080x2400
 adb shell wm density 420

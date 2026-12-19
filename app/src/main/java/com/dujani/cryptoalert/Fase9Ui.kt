@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import java.util.Locale
 
 // ---------- Fase 9 UI: clon de fase09-*.webp ----------
+// Fase 22: TrioStats22, Subtarjetas22, filas densas con badge,
+// CabeceraTabla22 y BarraSegmentada22 según lámina.
 // Evaluación (Precisión medida, EN VIVO, aciertos/fallos, Alertas
 // evaluadas, Periodo últimos 90 días, Precisión 7/30/90 días,
 // Precisión en el tiempo, Por tipo de alerta, Medido con resultados
@@ -204,6 +206,16 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                 (resumen.precisionPct ?: 0.0).toInt(), Verde, 104
                             )
                         }
+                        TrioStats22(
+                            listOf(
+                                Triple("${resumen.aciertos}", "Aciertos", Verde),
+                                Triple("${resumen.fallos}", "Fallos", Rojo),
+                                Triple("${resumen.total}", "Evaluados", Cian)
+                            )
+                        )
+                        BarraSegmentada22(
+                            ((resumen.precisionPct ?: 0.0) / 100.0).toFloat(), Verde
+                        )
                         if (resumen.cerrados == 0) {
                             Text(
                                 "Aún no hay casos cerrados con precio real posterior: " +
@@ -215,17 +227,17 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9 {
+                    Subtarjetas22(
+                        izquierda = {
+                            Column {
                                 Text("Alertas evaluadas", color = TextoSuave, fontSize = 12.sp)
                                 Text("${resumen.total}", color = Texto, fontSize = 30.sp,
                                     fontWeight = FontWeight.ExtraBold)
                                 Text("Todas las señales", color = Verde, fontSize = 12.sp)
                             }
-                        }
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9 {
+                        },
+                        derecha = {
+                            Column {
                                 Text("Periodo:", color = TextoSuave, fontSize = 12.sp)
                                 Text("últimos 90 días", color = Texto, fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold)
@@ -235,7 +247,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                 )
                             }
                         }
-                    }
+                    )
                 }
                 item {
                     Tarjeta9 {
@@ -257,6 +269,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                            BarraSegmentada22(
+                                ((r.precisionPct ?: 0.0) / 100.0).toFloat(), Verde
+                            )
                         }
                     }
                 }
@@ -285,6 +300,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     Tarjeta9 {
                         Text("Por tipo de alerta", color = Texto,
                             fontWeight = FontWeight.Bold)
+                        CabeceraTabla22(listOf("TIPO", "CASOS", "PRECISIÓN"))
                         precisionPorTipo(casos).forEach { pt ->
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -303,6 +319,10 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                 Text(pct9(pt.resumen.precisionPct), color = Texto,
                                     fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
+                            BarraSegmentada22(
+                                ((pt.resumen.precisionPct ?: 0.0) / 100.0).toFloat(),
+                                Cian
+                            )
                         }
                         if (casos.isEmpty()) {
                             Text("Sin casos todavía.", color = TextoSuave, fontSize = 12.sp)
@@ -332,26 +352,29 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     )
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            Triple("Aciertos", resumen.aciertos, Verde),
-                            Triple("Fallos", resumen.fallos, Rojo),
-                            Triple("Sin resultado", resumen.sinResultado, Cian)
-                        ).forEach { (titulo, n, color) ->
-                            Box(Modifier.weight(1f)) {
-                                Tarjeta9(color) {
-                                    Text(titulo, color = Texto, fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold)
-                                    Text("$n", color = color, fontSize = 32.sp,
-                                        fontWeight = FontWeight.ExtraBold)
-                                    Text(
-                                        if (resumen.total == 0) "—"
-                                        else pct9(n * 100.0 / resumen.total),
-                                        color = TextoSuave, fontSize = 12.sp
-                                    )
-                                }
-                            }
-                        }
+                    Tarjeta9 {
+                        TrioStats22(
+                            listOf(
+                                Triple(
+                                    "${resumen.aciertos}",
+                                    "Aciertos · " + if (resumen.total == 0) "—"
+                                    else pct9(resumen.aciertos * 100.0 / resumen.total),
+                                    Verde
+                                ),
+                                Triple(
+                                    "${resumen.fallos}",
+                                    "Fallos · " + if (resumen.total == 0) "—"
+                                    else pct9(resumen.fallos * 100.0 / resumen.total),
+                                    Rojo
+                                ),
+                                Triple(
+                                    "${resumen.sinResultado}",
+                                    "Sin resultado · " + if (resumen.total == 0) "—"
+                                    else pct9(resumen.sinResultado * 100.0 / resumen.total),
+                                    Cian
+                                )
+                            )
+                        )
                     }
                 }
                 item {
@@ -417,6 +440,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                         }
                     }
                 }
+                if (casos.isNotEmpty()) {
+                    item { CabeceraTabla22(listOf("ACTIVO", "VARIACIÓN", "RESULTADO")) }
+                }
                 items(casos.take(30)) { c ->
                     val (etiqueta, color) = when (c.resultado) {
                         ResultadoCaso.ACIERTO -> "✓ Acierto" to Verde
@@ -424,34 +450,25 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                         ResultadoCaso.SIN_RESULTADO -> "? Sin resultado" to Cian
                     }
                     Tarjeta9(color) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconoActivoCircular(c.simbolo, 44)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text("${c.simbolo} · ${c.tipo}", color = Texto,
-                                    fontWeight = FontWeight.Bold)
-                                Text(
-                                    "${c.origen} ${c.sesgo.lowercase()} · confianza " +
-                                        "${c.confianza} % · horizonte ${c.horizonte}",
-                                    color = TextoSuave, fontSize = 11.sp
-                                )
-                                Text(
-                                    "Precio ${c.precioInicial} → " +
-                                        (c.precioPosterior?.toString() ?: "sin dato") +
-                                        " · fuente ${c.fuente}",
-                                    color = TextoSuave, fontSize = 11.sp
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                ChipRelieve(etiqueta, color)
-                                Text(
-                                    c.variacionPct?.let {
-                                        String.format(Locale.US, "%+.2f %%", it)
-                                    } ?: "—",
-                                    color = color, fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
+                        FilaDensa22(
+                            simbolo = c.simbolo.take(2),
+                            nombre = "${c.simbolo} · ${c.tipo}",
+                            subtitulo = "${c.origen} ${c.sesgo.lowercase()} · confianza " +
+                                "${c.confianza} % · horizonte ${c.horizonte}",
+                            valor = c.variacionPct?.let {
+                                String.format(Locale.US, "%+.2f %%", it)
+                            } ?: "—",
+                            badge = etiqueta,
+                            badgePositivo = c.resultado == ResultadoCaso.ACIERTO,
+                            color = color
+                        )
+                        Text(
+                            "Precio ${c.precioInicial} → " +
+                                (c.precioPosterior?.toString() ?: "sin dato") +
+                                " · fuente ${c.fuente}",
+                            color = TextoSuave, fontSize = 11.sp
+                        )
+                        BarraSegmentada22(c.confianza / 100f, color)
                     }
                 }
                 item {
@@ -499,9 +516,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9(Verde) {
+                    Subtarjetas22(
+                        izquierda = {
+                            Column {
                                 Text("Error de calibración", color = TextoSuave,
                                     fontSize = 12.sp)
                                 Text(pct9(errorCal), color = Verde, fontSize = 34.sp,
@@ -515,9 +532,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                     color = TextoSuave, fontSize = 11.sp
                                 )
                             }
-                        }
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9 {
+                        },
+                        derecha = {
+                            Column {
                                 IconoHexagonoDetalle(Icons.Filled.Shield, Cian, 44)
                                 Text("Fiable", color = Texto,
                                     fontWeight = FontWeight.Bold)
@@ -530,7 +547,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                 )
                             }
                         }
-                    }
+                    )
                 }
                 item {
                     Tarjeta9 {
@@ -540,21 +557,20 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                 modifier = Modifier.weight(1f))
                             ChipRelieve("Predicho → Real", Cian)
                         }
+                        CabeceraTabla22(listOf("TRAMO PREDICHO", "REAL", "N"))
                         tramos.forEach { t ->
-                            Spacer(Modifier.height(9.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ChipRelieve("${t.desde}–${t.hasta} % predicho", Cian)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    "→ ${pct9(t.realPct)} real · n=${t.n}",
-                                    color = Texto, fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Box(Modifier.width(90.dp)) {
-                                    BarraNeon(((t.realPct ?: 0.0) / 100.0).toFloat())
-                                }
-                            }
+                            FilaDensa22(
+                                simbolo = "${t.desde}",
+                                nombre = "${t.desde}–${t.hasta} % predicho",
+                                subtitulo = "n=${t.n}",
+                                valor = pct9(t.realPct),
+                                badge = "→ ${pct9(t.realPct)} real",
+                                badgePositivo = (t.realPct ?: 0.0) >= t.desde,
+                                color = Cian
+                            )
+                            BarraSegmentada22(
+                                ((t.realPct ?: 0.0) / 100.0).toFloat(), Verde
+                            )
                         }
                     }
                 }
@@ -597,46 +613,29 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     }
                     val mejoras = ajustes.filter { it.estado == "APLICADO" }
                         .mapNotNull { mejoraMedidaAjuste(casos, it.decididoEn) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9(Verde) {
-                                Text("Mejora medida", color = TextoSuave, fontSize = 12.sp)
-                                Text(
+                    Tarjeta9 {
+                        TrioStats22(
+                            listOf(
+                                Triple(
                                     if (mejoras.isEmpty()) "—"
-                                    else String.format(
-                                        Locale.US, "%+.1f %%", mejoras.average()
-                                    ),
-                                    color = Verde, fontSize = 26.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                                Text(
-                                    if (mejoras.isEmpty())
+                                    else String.format(Locale.US, "%+.1f %%", mejoras.average()),
+                                    "Mejora medida · " + if (mejoras.isEmpty())
                                         "sin muestra antes/después suficiente"
                                     else "antes frente a después, n real",
-                                    color = TextoSuave, fontSize = 11.sp
+                                    Verde
+                                ),
+                                Triple(
+                                    "$aplicados",
+                                    "Ajustes aplicados · declarados y reversibles",
+                                    Texto
+                                ),
+                                Triple(
+                                    "$descartados",
+                                    "Ajustes descartados · no aportaron mejora",
+                                    Rojo
                                 )
-                            }
-                        }
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9 {
-                                Text("Ajustes aplicados", color = TextoSuave,
-                                    fontSize = 12.sp)
-                                Text("$aplicados", color = Texto, fontSize = 26.sp,
-                                    fontWeight = FontWeight.ExtraBold)
-                                Text("declarados y reversibles",
-                                    color = TextoSuave, fontSize = 11.sp)
-                            }
-                        }
-                        Box(Modifier.weight(1f)) {
-                            Tarjeta9(Rojo) {
-                                Text("Ajustes descartados", color = TextoSuave,
-                                    fontSize = 12.sp)
-                                Text("$descartados", color = Texto, fontSize = 26.sp,
-                                    fontWeight = FontWeight.ExtraBold)
-                                Text("no aportaron mejora",
-                                    color = TextoSuave, fontSize = 11.sp)
-                            }
-                        }
+                            )
+                        )
                     }
                 }
                 item {
@@ -674,6 +673,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                         }
                     }
                 }
+                item { CabeceraTabla22(listOf("AJUSTE", "ESTADO", "ACCIÓN")) }
                 items(
                     if (!mejoraContinua) emptyList()
                     else propuestas.filter { p ->

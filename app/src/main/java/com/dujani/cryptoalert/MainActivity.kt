@@ -55,8 +55,6 @@ import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -2583,11 +2581,21 @@ fun PantallaRadar(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     RadarCanvas(state, Modifier.size(250.dp))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Text("● Sube", color = Verde, fontSize = 12.sp)
-                    Text("● Baja", color = Rojo, fontSize = 12.sp)
-                    Text("${conDatos.size} activos con dato", color = TextoSuave, fontSize = 12.sp)
-                }
+                // Fase 22: trío de estadísticas bajo el radar, como la
+                // lámina, con conteos reales de la variación 24 h.
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            "${conDatos.count { it.second.variacion24h >= 0 }}",
+                            "● Sube", Verde
+                        ),
+                        Triple(
+                            "${conDatos.count { it.second.variacion24h < 0 }}",
+                            "● Baja", Rojo
+                        ),
+                        Triple("${conDatos.size}", "activos con dato", Cian)
+                    )
+                )
             }
         }
         item {
@@ -2602,31 +2610,46 @@ fun PantallaRadar(
         if (conDatos.isEmpty()) {
             item { Tarjeta { Text("Sin datos todavía. Actualiza con el botón ↻.", color = Ambar) } }
         }
-        items(conDatos) { (def, q) ->
-            val intensidad = (abs(q.variacion24h) / 8.0).coerceIn(0.08, 1.0).toFloat()
-            val color = if (q.variacion24h >= 0) Verde else Rojo
-            Tarjeta(alTocar = { abrirActivo(def) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${def.simbolo} · ${def.nombre} ›", color = Texto, fontWeight = FontWeight.SemiBold)
-                        Text("${formatoPrecio(q.precio, def.decimales)} ${def.unidad} · ${q.fuente}",
-                            color = TextoSuave, fontSize = 12.sp)
+        if (conDatos.isNotEmpty()) {
+            item {
+                // Fase 22: filas densas icono|nombre|precio+badge|
+                // mini-velas dentro de una sola tarjeta, con la barra
+                // segmentada de nivel (intensidad de la variación 24 h,
+                // misma escala /8 de antes) bajo cada fila.
+                Tarjeta {
+                    CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO"))
+                    conDatos.forEach { (def, q) ->
+                        val intensidad = (abs(q.variacion24h) / 8.0)
+                            .coerceIn(0.08, 1.0).toFloat()
+                        val color = if (q.variacion24h >= 0) Verde else Rojo
+                        Column {
+                            FilaDensa22(
+                                simbolo = def.simbolo,
+                                nombre = "${def.simbolo} · ${def.nombre} ›",
+                                subtitulo = q.fuente,
+                                valor = "${formatoPrecio(q.precio, def.decimales)} ${def.unidad}",
+                                badge = formatoVariacion(q.variacion24h),
+                                badgePositivo = q.variacion24h >= 0,
+                                color = color,
+                                alTocar = { abrirActivo(def) },
+                                miniGrafico = {
+                                    if (q.velas.size >= 2) MiniVelas(q.velas)
+                                }
+                            )
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .padding(start = 42.dp, top = 2.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                BarraSegmentada22(intensidad, color)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "nivel 24 h", color = TextoSuave,
+                                    fontSize = 10.5.sp
+                                )
+                            }
+                        }
                     }
-                    if (q.velas.size >= 2) {
-                        MiniVelas(q.velas)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Box(
-                        Modifier.width(64.dp).height(12.dp).clip(RoundedCornerShape(6.dp))
-                            .background(Tarjeta2)
-                    ) {
-                        Box(
-                            Modifier.fillMaxWidth(intensidad).height(12.dp)
-                                .background(color.copy(alpha = 0.35f + 0.65f * intensidad))
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(formatoVariacion(q.variacion24h), color = color, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -2698,13 +2721,59 @@ fun PantallaMercados(
                 }
             }
         }
-        items(visibles) { def ->
-            FilaActivo(
-                def, state.quotes[def.id],
-                cargando = state.cargandoPrecios,
-                fuenteFallo = fuenteFallo(state, def),
-                alTocar = { abrirActivo(def) }
-            )
+        if (visibles.isNotEmpty()) {
+            item {
+                // Fase 22: tabla de la lámina en una sola tarjeta:
+                // cabecera ACTIVO|PRECIO|24H|GRÁFICO y filas densas
+                // con el mini-gráfico real (mini-velas o sparkline de
+                // la serie, como antes en FilaActivo, que sigue en
+                // Inicio sin tocar). Mismos datos y mismo toque.
+                Tarjeta {
+                    CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO"))
+                    visibles.forEach { def ->
+                        val q = state.quotes[def.id]
+                        val estado = when {
+                            q != null -> q.fuente + " · " + antigüedad(
+                                q.datoEn, System.currentTimeMillis()
+                            )
+                            state.cargandoPrecios -> "Cargando precio…"
+                            fuenteFallo(state, def) ->
+                                "La fuente no respondió · toca ↻ para reintentar"
+                            else -> "Sin dato todavía · toca ↻ para actualizar"
+                        }
+                        val volumen = q?.volumenRatio?.let { ratio ->
+                            " · vol ×" + String.format(
+                                java.util.Locale.US, "%.2f", ratio
+                            )
+                        } ?: ""
+                        FilaDensa22(
+                            simbolo = def.simbolo,
+                            nombre = def.simbolo,
+                            subtitulo = def.nombre + " · " + estado + volumen,
+                            valor = if (q != null) {
+                                (if (def.unidad == "USD") "$" else "") +
+                                    formatoPrecio(q.precio, def.decimales)
+                            } else "",
+                            badge = if (q != null) {
+                                formatoVariacion(q.variacion24h) +
+                                    (if (q.variacion24h >= 0) " ▲" else " ▼")
+                            } else "",
+                            badgePositivo = (q?.variacion24h ?: 0.0) >= 0,
+                            color = if ((q?.variacion24h ?: 0.0) >= 0) Verde else Rojo,
+                            alTocar = { abrirActivo(def) },
+                            miniGrafico = {
+                                if (q != null) {
+                                    if (q.velas.size >= 2) {
+                                        MiniVelas(q.velas)
+                                    } else {
+                                        Sparkline(q.serie, q.variacion24h >= 0)
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -2735,22 +2804,91 @@ fun PantallaFuentes(state: UiState) {
                 }
             }
         }
-        items(state.estados) { e ->
-            Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PuntoEstado21(if (e.ok) Verde else Rojo)
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(e.nombre, color = Texto, fontWeight = FontWeight.SemiBold)
-                        Text(e.detalle, color = TextoSuave, fontSize = 12.sp)
-                        Text(
-                            "Cobertura: ${e.cobertura}" +
-                                if (e.latenciaMs > 0) " · latencia ${e.latenciaMs} ms" else "" +
-                                " · comprobado ${antigüedad(e.comprobadoEn, System.currentTimeMillis())}",
-                            color = TextoSuave, fontSize = 12.sp
+        if (state.estados.isNotEmpty()) {
+            item {
+                // Fase 22: una sola tarjeta con trío de resumen medido,
+                // cabecera de tabla y filas densas punto de estado|
+                // icono|nombre+detalle+cobertura|latencia+badge, como
+                // la lámina de fuentes. Mismos datos medidos.
+                val conLatencia = state.estados.filter { it.latenciaMs > 0 }
+                Tarjeta {
+                    TrioStats22(
+                        listOf(
+                            Triple(
+                                "${state.estados.count { it.ok }}",
+                                "fuentes activas", Verde
+                            ),
+                            Triple(
+                                "${state.estados.count { !it.ok }}",
+                                "con error", Rojo
+                            ),
+                            Triple(
+                                if (conLatencia.isEmpty()) "—" else
+                                    "${conLatencia.sumOf { it.latenciaMs } / conLatencia.size} ms",
+                                "latencia media", Cian
+                            )
                         )
+                    )
+                    CabeceraTabla22(listOf("FUENTE", "ESTADO", "LATENCIA"))
+                    state.estados.forEach { e ->
+                        val colorEstado = if (e.ok) Verde else Rojo
+                        Column {
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                PuntoEstado21(colorEstado)
+                                Spacer(Modifier.width(8.dp))
+                                IconoVolumen22(
+                                    e.nombre.take(2).uppercase(), colorEstado, 32
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        e.nombre, color = Texto,
+                                        fontWeight = FontWeight.Bold, fontSize = 14.sp
+                                    )
+                                    Text(e.detalle, color = TextoSuave, fontSize = 12.sp)
+                                    Text(
+                                        "Cobertura: ${e.cobertura}" +
+                                            (if (e.latenciaMs > 0) {
+                                                " · latencia ${e.latenciaMs} ms"
+                                            } else "") +
+                                            " · comprobado " + antigüedad(
+                                                e.comprobadoEn,
+                                                System.currentTimeMillis()
+                                            ),
+                                        color = TextoSuave, fontSize = 12.sp
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Column(horizontalAlignment = Alignment.End) {
+                                    if (e.latenciaMs > 0) {
+                                        Text(
+                                            "${e.latenciaMs} ms", color = Texto,
+                                            fontWeight = FontWeight.Bold, fontSize = 13.5.sp
+                                        )
+                                        Spacer(Modifier.height(3.dp))
+                                    }
+                                    Badge22(
+                                        if (e.ok) "ACTIVO" else "ERROR", e.ok
+                                    )
+                                }
+                            }
+                            Box(
+                                Modifier.fillMaxWidth().height(1.dp)
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(
+                                                Color.Transparent,
+                                                Cian.copy(alpha = 0.28f),
+                                                Color.Transparent
+                                            )
+                                        )
+                                    )
+                            )
+                        }
                     }
-                    Chip(if (e.ok) "ACTIVO" else "ERROR", if (e.ok) Verde else Rojo)
                 }
             }
         }
@@ -2818,33 +2956,42 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 "NUBE" to "Casa / Rentado · fases 6–7",
                 "AUTOMÁTICO" to "Elige y muestra el motivo · fase 6"
             )
-            modos.chunked(2).forEach { fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    fila.forEach { (nombre, desc) ->
+            // Fase 22: rejilla de 2 columnas de la lámina de ajustes;
+            // los modos sin capacidad real llevan PRÓXIMAMENTE rojo
+            // debajo del nombre (antes solo lo decía el texto ámbar).
+            Rejilla22(
+                espec22("AJUSTES").columnasRejilla,
+                modos.map { (nombre, desc) ->
+                    {
                         val activo = nombre == "LOCAL"
-                        Card(
-                            modifier = Modifier.weight(1f)
-                                .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, if (activo) Cian else Borde, RoundedCornerShape(16.dp)),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        Tarjeta21(
+                            Modifier.fillMaxWidth(),
+                            acento = if (activo) Cian else Borde
                         ) {
-                            Column(Modifier.padding(12.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(nombre, color = if (activo) Cian else TextoSuave,
-                                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    if (activo) {
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("●", color = Verde, fontSize = 12.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconoVolumen22(
+                                    nombre.take(2), if (activo) Verde else Cian, 30
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Column {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(nombre, color = if (activo) Cian else TextoSuave,
+                                            fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                        if (activo) {
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("●", color = Verde, fontSize = 12.sp)
+                                        }
                                     }
+                                    if (!activo) Proximamente21()
                                 }
-                                Text(desc, color = TextoSuave, fontSize = 12.sp)
                             }
+                            Spacer(Modifier.height(6.dp))
+                            Text(desc, color = TextoSuave, fontSize = 12.sp)
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-            }
+            )
+            Spacer(Modifier.height(10.dp))
             Text(
                 "Online, Nube y Automático se muestran como llegarán, pero no funcionan todavía: " +
                     "no se finge ninguna conexión.",
@@ -2860,24 +3007,64 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 color = TextoSuave, fontSize = 12.sp
             )
         }
-        items(ACTIVOS) { def ->
+        item {
+            // Fase 22: filas densas icono|nombre|interruptor dentro de
+            // una sola tarjeta, como la lámina; mismo Switch y mismo
+            // guardado de ajustes que antes.
             Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${def.simbolo} · ${def.nombre}", color = Texto, fontWeight = FontWeight.SemiBold)
-                        Text(def.categoria.etiqueta + " · " + def.fuente, color = TextoSuave, fontSize = 12.sp)
-                    }
-                    Switch(
-                        checked = def.id in ajustes.activosActivos,
-                        onCheckedChange = { encendido ->
-                            val nuevos = if (encendido) ajustes.activosActivos + def.id
-                                else ajustes.activosActivos - def.id
-                            vm.guardarAjustes(ajustes.copy(activosActivos = nuevos))
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Fondo, checkedTrackColor = Verde
+                CabeceraTabla22(listOf("ACTIVO", "SEGUIR"))
+                ACTIVOS.forEach { def ->
+                    val seguido = def.id in ajustes.activosActivos
+                    Column {
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconoVolumen22(
+                                def.simbolo, if (seguido) Verde else Cian, 32
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    "${def.simbolo} · ${def.nombre}", color = Texto,
+                                    fontWeight = FontWeight.Bold, fontSize = 14.sp
+                                )
+                                Text(
+                                    def.categoria.etiqueta + " · " + def.fuente,
+                                    color = TextoSuave, fontSize = 12.sp
+                                )
+                            }
+                            Switch(
+                                checked = seguido,
+                                onCheckedChange = { encendido ->
+                                    val nuevos = if (encendido) {
+                                        ajustes.activosActivos + def.id
+                                    } else {
+                                        ajustes.activosActivos - def.id
+                                    }
+                                    vm.guardarAjustes(
+                                        ajustes.copy(activosActivos = nuevos)
+                                    )
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Fondo,
+                                    checkedTrackColor = Verde
+                                )
+                            )
+                        }
+                        Box(
+                            Modifier.fillMaxWidth().height(1.dp)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(
+                                            Color.Transparent,
+                                            Cian.copy(alpha = 0.28f),
+                                            Color.Transparent
+                                        )
+                                    )
+                                )
                         )
-                    )
+                    }
                 }
             }
         }
@@ -2886,36 +3073,41 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Spacer(Modifier.height(6.dp))
             Text("Nivel mínimo que notifica", color = Texto, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                NivelAlerta.entries.forEach { nivel ->
-                    FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                        selected = ajustes.nivelMinimoNotificacion == nivel.minimo,
-                        onClick = {
-                            vm.guardarAjustes(
-                                ajustes.copy(nivelMinimoNotificacion = nivel.minimo)
+            Rejilla22(
+                2,
+                NivelAlerta.entries.map { nivel ->
+                    {
+                        FilterChip(
+                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
+                            selected = ajustes.nivelMinimoNotificacion == nivel.minimo,
+                            onClick = {
+                                vm.guardarAjustes(
+                                    ajustes.copy(nivelMinimoNotificacion = nivel.minimo)
+                                )
+                            },
+                            label = { Text("${nivel.etiqueta} ${nivel.minimo}+") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                labelColor = TextoSuave
                             )
-                        },
-                        label = { Text("${nivel.etiqueta} ${nivel.minimo}+") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
-                            labelColor = TextoSuave
                         )
-                    )
+                    }
                 }
-            }
+            )
             Text(
                 "Las alertas por debajo de ese nivel se guardan en la app sin avisar.",
                 color = TextoSuave, fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconoVolumen22("♪", Cian, 32)
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Sonido de alertas", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("Sonido de alertas", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("Tono de notificación del sistema por nivel", color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(
@@ -2926,10 +3118,25 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                         )
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.fillMaxWidth().height(1.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.Transparent, Cian.copy(alpha = 0.28f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconoVolumen22("≋", Cian, 32)
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Vibración de alertas", color = Texto, fontWeight = FontWeight.SemiBold)
+                        Text("Vibración de alertas", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("Patrón de vibración al notificar", color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(
@@ -2944,33 +3151,33 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             Spacer(Modifier.height(10.dp))
             Text("Enfriamiento por defecto de reglas nuevas", color = Texto, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(15, 30, 60, 240, 1440).forEach { min ->
-                    FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                        selected = ajustes.enfriamientoDefectoMin == min,
-                        onClick = {
-                            vm.guardarAjustes(ajustes.copy(enfriamientoDefectoMin = min))
-                        },
-                        label = {
-                            Text(
-                                when {
-                                    min < 60 -> "$min min"
-                                    min < 1440 -> "${min / 60} h"
-                                    else -> "24 h"
-                                }
+            Rejilla22(
+                2,
+                listOf(15, 30, 60, 240, 1440).map { min ->
+                    {
+                        FilterChip(
+                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
+                            selected = ajustes.enfriamientoDefectoMin == min,
+                            onClick = {
+                                vm.guardarAjustes(ajustes.copy(enfriamientoDefectoMin = min))
+                            },
+                            label = {
+                                Text(
+                                    when {
+                                        min < 60 -> "$min min"
+                                        min < 1440 -> "${min / 60} h"
+                                        else -> "24 h"
+                                    }
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                labelColor = TextoSuave
                             )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
-                            labelColor = TextoSuave
                         )
-                    )
+                    }
                 }
-            }
+            )
             Spacer(Modifier.height(8.dp))
             Tarjeta {
                 Text("Vigilancia en segundo plano", color = Texto, fontWeight = FontWeight.SemiBold)
@@ -2986,14 +3193,15 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         item {
             Text("INTERVALO DE ACTUALIZACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(0 to "Manual", 5 to "5 min", 15 to "15 min", 30 to "30 min", 60 to "60 min")
-                    .forEach { (min, etiqueta) ->
+            Rejilla22(
+                2,
+                listOf(
+                    0 to "Manual", 5 to "5 min", 15 to "15 min",
+                    30 to "30 min", 60 to "60 min"
+                ).map { (min, etiqueta) ->
+                    {
                         FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
+                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = ajustes.intervaloMin == min,
                             onClick = { vm.guardarAjustes(ajustes.copy(intervaloMin = min)) },
                             label = { Text(etiqueta) },
@@ -3003,19 +3211,21 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                             )
                         )
                     }
-            }
+                }
+            )
             Spacer(Modifier.height(8.dp))
             Spacer(Modifier.height(10.dp))
             Text("PRECIO EN TIEMPO REAL (DETALLE ABIERTO)", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(0 to "Apagado", 3 to "3 s", 5 to "5 s", 10 to "10 s", 30 to "30 s")
-                    .forEach { (seg, etiqueta) ->
+            Rejilla22(
+                2,
+                listOf(
+                    0 to "Apagado", 3 to "3 s", 5 to "5 s",
+                    10 to "10 s", 30 to "30 s"
+                ).map { (seg, etiqueta) ->
+                    {
                         FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
+                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = ajustes.sondeoSegundos == seg,
                             onClick = { vm.guardarAjustes(ajustes.copy(sondeoSegundos = seg)) },
                             label = { Text(etiqueta) },
@@ -3025,7 +3235,8 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                             )
                         )
                     }
-            }
+                }
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 "Las 5 cripto iniciales van por WebSocket público de Kraken " +
@@ -3082,27 +3293,57 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
                 color = TextoSuave, fontSize = 12.sp
             )
         }
-        items(Seccion.entries.chunked(2)) { fila ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                fila.forEach { s ->
-                    Tarjeta21(
-                        modifier = Modifier.weight(1f),
-                        acento = if (s.fase <= 7) Verde else Cian,
-                        alTocar = { irA(s) }
-                    ) {
+        item {
+            // Fase 22: rejilla de 3 columnas de accesos con icono con
+            // volumen, como la lámina; las secciones sin capacidad
+            // real (fase > 7, mismo criterio de antes) llevan
+            // PRÓXIMAMENTE rojo debajo del nombre con su fase, y
+            // todas siguen pulsables con el mismo irA. Debajo de cada
+            // acceso se conserva su icono y su estado de fase.
+            Rejilla22(
+                espec22("SECCIONES").columnasRejilla,
+                Seccion.entries.map { s ->
+                    {
                         Column {
-                            Icon(s.icono, s.titulo, tint = if (s.fase <= 7) Verde else Cian)
-                            Spacer(Modifier.height(6.dp))
-                            Text(s.titulo, color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text(
-                                if (s.fase <= 7) "Funciona en fase ${s.fase}" else "Llega en fase ${s.fase}",
-                                color = if (s.fase <= 7) Verde else Ambar, fontSize = 12.sp
+                            AccesoRejilla22(
+                                simbolo = s.titulo.split(" ")
+                                    .filter { it.isNotBlank() }
+                                    .map { it.first() }
+                                    .joinToString("").take(2).uppercase(),
+                                nombre = s.titulo,
+                                color = if (s.fase <= 7) Verde else Cian,
+                                disponible = s.fase <= 7,
+                                motivo = if (s.fase <= 7) "" else {
+                                    "Llega en fase ${s.fase}"
+                                },
+                                alTocar = { irA(s) }
                             )
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    s.icono, s.titulo,
+                                    tint = if (s.fase <= 7) Verde else Cian,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    if (s.fase <= 7) {
+                                        "Funciona en fase ${s.fase}"
+                                    } else {
+                                        "Llega en fase ${s.fase}"
+                                    },
+                                    color = if (s.fase <= 7) Verde else Ambar,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
                     }
                 }
-                if (fila.size == 1) Spacer(Modifier.weight(1f))
-            }
+            )
         }
     }
 }
@@ -3279,10 +3520,29 @@ fun PantallaDetalleActivo(
         }
         item {
             Tarjeta {
-                Text(
-                    "${def.simbolo} · ${def.nombre}",
-                    color = Texto, fontWeight = FontWeight.Bold, fontSize = 18.sp
-                )
+                // Fase 22: cabecera del activo como la lámina: icono con
+                // volumen | nombre+categoría, precio con badge 24 h y
+                // trío de estadísticas reales (1 h, rango elegido y
+                // volumen frente a su media; «—» si la fuente no lo da).
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoVolumen22(
+                        def.simbolo,
+                        if ((quote?.variacion24h ?: 0.0) >= 0) Verde else Rojo,
+                        44
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "${def.simbolo} · ${def.nombre}",
+                            color = Texto, fontWeight = FontWeight.Bold, fontSize = 18.sp
+                        )
+                        Text(
+                            def.categoria.etiqueta + " · " + def.fuente,
+                            color = TextoSuave, fontSize = 12.sp
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 if (quote == null) {
                     Text(
                         if (state.cargandoPrecios) "Cargando precio…"
@@ -3290,31 +3550,40 @@ fun PantallaDetalleActivo(
                         color = Ambar, fontSize = 14.sp
                     )
                 } else {
-                    Text(
-                        "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}",
-                        color = Texto, fontWeight = FontWeight.Bold, fontSize = 34.sp
-                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "24 h ${formatoVariacion(quote.variacion24h)}",
-                            color = if (quote.variacion24h >= 0) Verde else Rojo,
-                            fontWeight = FontWeight.Bold, fontSize = 14.sp
+                            "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}",
+                            color = Texto, fontWeight = FontWeight.Bold, fontSize = 34.sp
                         )
-                        quote.variacion1h?.let {
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                "1 h ${formatoVariacion(it)}",
-                                color = if (it >= 0) Verde else Rojo, fontSize = 13.sp
-                            )
-                        }
-                        variacionRango?.let {
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                "$rango ${formatoVariacion(it)}",
-                                color = if (it >= 0) Verde else Rojo, fontSize = 13.sp
-                            )
-                        }
+                        Spacer(Modifier.width(10.dp))
+                        Badge22(
+                            "24 h ${formatoVariacion(quote.variacion24h)}",
+                            quote.variacion24h >= 0
+                        )
                     }
+                    TrioStats22(
+                        listOf(
+                            Triple(
+                                quote.variacion1h?.let { formatoVariacion(it) } ?: "—",
+                                "variación 1 h",
+                                if ((quote.variacion1h ?: 0.0) >= 0) Verde else Rojo
+                            ),
+                            Triple(
+                                variacionRango?.let { formatoVariacion(it) } ?: "—",
+                                "variación $rango",
+                                if ((variacionRango ?: 0.0) >= 0) Verde else Rojo
+                            ),
+                            Triple(
+                                quote.volumenRatio?.let { ratio ->
+                                    "×" + String.format(
+                                        java.util.Locale.US, "%.2f", ratio
+                                    )
+                                } ?: "—",
+                                "volumen × media",
+                                if ((quote.volumenRatio ?: 0.0) >= 1.5) Ambar else Cian
+                            )
+                        )
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Fuente: ${quote.fuente} · dato de " +
@@ -3339,24 +3608,27 @@ fun PantallaDetalleActivo(
         item { TituloCuerpo21("Gráfico", "Velas y línea con serie real") }
         item {
             Tarjeta {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf("1H", "24H", "7D", "30D", "6M", "1A").forEach { r ->
-                        FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                            selected = rango == r,
-                            onClick = { rango = r },
-                            label = { Text(r) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian,
-                                selectedLabelColor = Fondo,
-                                labelColor = TextoSuave
+                // Fase 22: rangos en rejilla de 3 columnas (2 filas),
+                // sin scroll lateral; mismo estado rango de antes.
+                Rejilla22(
+                    3,
+                    listOf("1H", "24H", "7D", "30D", "6M", "1A").map { r ->
+                        {
+                            FilterChip(
+                                modifier = Modifier.fillMaxWidth()
+                                    .relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
+                                selected = rango == r,
+                                onClick = { rango = r },
+                                label = { Text(r) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Cian,
+                                    selectedLabelColor = Fondo,
+                                    labelColor = TextoSuave
+                                )
                             )
-                        )
+                        }
                     }
-                }
+                )
                 Spacer(Modifier.height(10.dp))
                 when {
                     cargandoSerie && puntos.isEmpty() -> Row(
@@ -3451,6 +3723,58 @@ fun PantallaDetalleActivo(
                     }
                 }
             }
+        }
+        item {
+            // Fase 22: sub-tarjetas Evidencia | Evolución de la lámina,
+            // solo con datos reales ya cargados en esta pantalla.
+            Subtarjetas22(
+                izquierda = {
+                    Column {
+                        Text(
+                            "EVIDENCIA", color = Cian, fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        FilaDato21("Fuente", quote?.fuente ?: def.fuente)
+                        FilaDato21("Categoría", def.categoria.etiqueta)
+                        FilaDato21("Unidad", def.unidad)
+                        FilaDato21(
+                            "Dato",
+                            quote?.let {
+                                antigüedad(it.datoEn, System.currentTimeMillis())
+                            } ?: "sin dato"
+                        )
+                    }
+                },
+                derecha = {
+                    Column {
+                        Text(
+                            "EVOLUCIÓN · $rango", color = Cian, fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        FilaDato21(
+                            "Variación",
+                            variacionRango?.let { formatoVariacion(it) } ?: "—",
+                            if ((variacionRango ?: 0.0) >= 0) Verde else Rojo
+                        )
+                        FilaDato21(
+                            "Mínimo",
+                            if (puntos.isEmpty()) "—" else formatoPrecio(
+                                puntos.minOf { it.precio }, def.decimales
+                            )
+                        )
+                        FilaDato21(
+                            "Máximo",
+                            if (puntos.isEmpty()) "—" else formatoPrecio(
+                                puntos.maxOf { it.precio }, def.decimales
+                            )
+                        )
+                        FilaDato21(
+                            if (verVelas) "Velas" else "Puntos",
+                            if (verVelas) "${velas.size}" else "${puntos.size}"
+                        )
+                    }
+                }
+            )
         }
         item {
             Button(

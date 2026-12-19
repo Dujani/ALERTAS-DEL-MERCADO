@@ -61,6 +61,9 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 // ---------- Fase 6: pantallas clon de fase06-*.webp ----------
+// Fase 22: filas densas con badge/mini-velas, TrioStats22,
+// Subtarjetas22 (A favor|En contra, Riesgos|Invalidación),
+// Rejilla22 de modos y BarraSegmentada22 de niveles.
 // Etiquetas tal cual las imágenes aprobadas; valores reales medidos.
 
 @Composable
@@ -215,25 +218,22 @@ private fun VistaAnalisisIA(
                 CircularProgressIndicator(color = Cian, modifier = Modifier.size(20.dp))
             }
         }
+        if (resultados.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("ACTIVO", "CATEGORÍA", "GRÁFICO")) }
+        }
         items(resultados.take(8)) { item ->
-            Tarjeta(alTocar = {
+            val elegir = {
                 defSel = item.aDef()
                 resultados = emptyList()
                 busqueda = ""
-            }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoHexagono(item.simbolo)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "${item.simbolo} · ${item.nombre}",
-                            color = Texto, fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "${item.categoria.etiqueta} · ${item.fuente}",
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                    }
+            }
+            Tarjeta(alTocar = elegir) {
+                FilaDensa22(
+                    simbolo = item.simbolo.take(2),
+                    nombre = "${item.simbolo} · ${item.nombre}",
+                    subtitulo = "${item.categoria.etiqueta} · ${item.fuente}",
+                    color = Cian, alTocar = elegir
+                ) {
                     MiniVelas(
                         item.serie.zipWithNext { a, b ->
                             Vela(0L, a, maxOf(a, b), minOf(a, b), b)
@@ -301,6 +301,24 @@ private fun VistaAnalisisIA(
                         EtiquetaFase6("VOLUMEN", Verde)
                     }
                     GraficoVelas(quote.velas.takeLast(60))
+                    TrioStats22(
+                        listOf(
+                            Triple(
+                                formatoPrecio(quote.precio, defSel.decimales),
+                                "Precio · ${quote.fuente}", Texto
+                            ),
+                            Triple(
+                                formatoVariacion(quote.variacion24h),
+                                "Variación 24 h",
+                                if (quote.variacion24h >= 0) Verde else Rojo
+                            ),
+                            Triple(
+                                analisis?.takeIf { it.assetId == defSel.id }
+                                    ?.let { "${it.confianza}%" } ?: "—",
+                                "Confianza IA", Cian
+                            )
+                        )
+                    )
                 } else {
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -340,39 +358,26 @@ private fun VistaAnalisisIA(
                             color = Cian, fontSize = 13.sp
                         )
                     }
+                    CabeceraTabla22(listOf("EVIDENCIA", "FUENTE", "SENTIDO"))
                     analisis.evidencias.take(6).forEach { e ->
-                        Spacer(Modifier.height(6.dp))
-                        Row {
-                            Text(
-                                when (e.aFavor) {
-                                    true -> "✓"; false -> "✕"; null -> "•"
-                                },
-                                color = when (e.aFavor) {
-                                    true -> Verde; false -> Rojo; null -> Cian
-                                },
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(e.titulo, color = Texto, fontSize = 14.sp)
-                                Text(
-                                    "${e.fuente} · " + antigüedad(
-                                        e.horaEn, System.currentTimeMillis()
-                                    ),
-                                    color = TextoSuave, fontSize = 11.sp
-                                )
+                        FilaDensa22(
+                            simbolo = when (e.aFavor) {
+                                true -> "✓"; false -> "✕"; null -> "•"
+                            },
+                            nombre = e.titulo,
+                            subtitulo = "${e.fuente} · " + antigüedad(
+                                e.horaEn, System.currentTimeMillis()
+                            ),
+                            badge = when (e.aFavor) {
+                                true -> "A favor"
+                                false -> "En contra"
+                                null -> "Contexto"
+                            },
+                            badgePositivo = e.aFavor != false,
+                            color = when (e.aFavor) {
+                                true -> Verde; false -> Rojo; null -> Cian
                             }
-                            EtiquetaFase6(
-                                when (e.aFavor) {
-                                    true -> "A favor"
-                                    false -> "En contra"
-                                    null -> "Contexto"
-                                },
-                                when (e.aFavor) {
-                                    true -> Verde; false -> Rojo; null -> Cian
-                                }
-                            )
-                        }
+                        )
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -399,27 +404,41 @@ private fun VistaAnalisisIA(
                         color = Verde, trackColor = Tarjeta2,
                         strokeCap = StrokeCap.Round
                     )
+                    BarraSegmentada22(analisis.confianza / 100f, Verde)
                     Row(Modifier.fillMaxWidth()) {
                         Text("0%", color = TextoSuave, fontSize = 11.sp)
                         Spacer(Modifier.weight(1f))
                         Text("100%", color = TextoSuave, fontSize = 11.sp)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text(
-                        "⚠ Riesgos", color = Ambar,
-                        fontWeight = FontWeight.Bold, fontSize = 16.sp
-                    )
-                    analisis.riesgos.forEach {
-                        Text("• $it", color = TextoSuave, fontSize = 13.sp)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "Invalidación", color = Rojo,
-                        fontWeight = FontWeight.Bold, fontSize = 16.sp
-                    )
-                    Text(
-                        analisis.invalidacion,
-                        color = TextoSuave, fontSize = 13.sp
+                    Subtarjetas22(
+                        izquierda = {
+                            Column {
+                                Text(
+                                    "⚠ Riesgos", color = Ambar,
+                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
+                                )
+                                BarraSegmentada22(
+                                    (analisis.riesgos.size / 5f).coerceIn(0f, 1f),
+                                    Ambar, 10
+                                )
+                                analisis.riesgos.forEach {
+                                    Text("• $it", color = TextoSuave, fontSize = 13.sp)
+                                }
+                            }
+                        },
+                        derecha = {
+                            Column {
+                                Text(
+                                    "Invalidación", color = Rojo,
+                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
+                                )
+                                Text(
+                                    analisis.invalidacion,
+                                    color = TextoSuave, fontSize = 13.sp
+                                )
+                            }
+                        }
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { irA("Evidencias") }) {
@@ -487,28 +506,20 @@ private fun VistaAnalisisIA(
                     color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp
                 )
             }
+            item { CabeceraTabla22(listOf("ACTIVO", "CONFIANZA", "MODO")) }
             items(state.iaHistorial.take(10)) { a ->
                 Tarjeta {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "${a.simbolo} · ${a.sesgo}",
-                                color = Texto, fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "${a.modoUsado} · ${a.proveedor} · confianza " +
-                                    "${a.confianza} % · " + antigüedad(
-                                        a.generadoEn,
-                                        System.currentTimeMillis()
-                                    ),
-                                color = TextoSuave, fontSize = 12.sp
-                            )
-                        }
-                        EtiquetaFase6(
-                            a.modoUsado,
-                            if (a.modoUsado == "Local") Cian else Verde
-                        )
-                    }
+                    FilaDensa22(
+                        simbolo = a.simbolo.take(2),
+                        nombre = "${a.simbolo} · ${a.sesgo}",
+                        subtitulo = "${a.modoUsado} · ${a.proveedor} · " +
+                            antigüedad(a.generadoEn, System.currentTimeMillis()),
+                        valor = "${a.confianza} %",
+                        badge = a.modoUsado,
+                        badgePositivo = a.modoUsado != "Local",
+                        color = if (a.modoUsado == "Local") Cian else Verde
+                    )
+                    BarraSegmentada22(a.confianza / 100f, Cian)
                 }
             }
         }
@@ -670,7 +681,10 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                 EtiquetaFase6("4 MODOS DISPONIBLES", Cian)
             }
         }
-        items(modos) { tarjeta ->
+        item {
+            // Lámina: modos en rejilla de 2 columnas (espec22 IA).
+            val bloquesModos: List<@Composable () -> Unit> = modos.map { tarjeta ->
+                {
             val activo = modoSel == tarjeta.modo
             Tarjeta(alTocar = {
                 vm.guardarAjustes(ajustes.copy(modoIA = tarjeta.modo.name))
@@ -760,6 +774,9 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                     ) { Text("Guardar servidor") }
                 }
             }
+                }
+            }
+            Rejilla22(espec22("IA").columnasRejilla, bloquesModos)
         }
         item {
             Tarjeta {
@@ -932,6 +949,27 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                         color = TextoSuave, fontSize = 12.sp
                     )
                 }
+                Subtarjetas22(
+                    izquierda = {
+                        Column {
+                            Text("Cifrado", color = TextoSuave, fontSize = 11.sp)
+                            Text("AES-256-GCM", color = Verde, fontWeight = FontWeight.Bold)
+                            BarraSegmentada22(1f, Verde, 10)
+                        }
+                    },
+                    derecha = {
+                        Column {
+                            Text("Ubicación", color = TextoSuave, fontSize = 11.sp)
+                            Text("Solo en tu móvil", color = Cian, fontWeight = FontWeight.Bold)
+                            Text(
+                                if (state.iaHayClave) "Clave activa" else "Sin clave",
+                                color = if (state.iaHayClave) Verde else Ambar,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(
                     "Nunca se comparte ni se envía a servidores externos, " +
                         "salvo en la cabecera de autenticación hacia el " +
@@ -1032,6 +1070,14 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                     modifier = Modifier.fillMaxWidth().height(8.dp),
                     color = Verde, trackColor = Tarjeta2,
                     strokeCap = StrokeCap.Round
+                )
+                BarraSegmentada22(porcentaje / 100f, if (porcentaje >= 80) Ambar else Verde)
+                TrioStats22(
+                    listOf(
+                        Triple(fmtUsd(gasto), "Gasto usado USD", Texto),
+                        Triple(fmtUsd(ajustes.limiteGastoIAUsd), "Límite USD/mes", Cian),
+                        Triple("$porcentaje%", "Del límite", if (porcentaje >= 80) Ambar else Verde)
+                    )
                 )
                 Row(Modifier.fillMaxWidth()) {
                     Text(
@@ -1138,56 +1184,40 @@ private fun VistaEvidenciasIA(
         }
         item {
             Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            analisis.simbolo, color = Texto,
-                            fontWeight = FontWeight.Bold, fontSize = 22.sp
-                        )
-                        Text(
-                            analisis.nombre,
-                            color = TextoSuave, fontSize = 13.sp
-                        )
-                    }
-                    MiniVelas(
-                        state.quotes[analisis.assetId]?.velas.orEmpty()
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            formatoPrecio(analisis.precio, 2),
-                            color = Texto, fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp
-                        )
-                        Text(
-                            formatoVariacion(analisis.variacion24h),
-                            color = if (analisis.variacion24h >= 0) {
-                                Verde
-                            } else {
-                                Rojo
-                            },
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "Actualizado " + antigüedad(
-                                analisis.generadoEn,
-                                System.currentTimeMillis()
-                            ),
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                    }
+                FilaDensa22(
+                    simbolo = analisis.simbolo.take(2),
+                    nombre = analisis.simbolo,
+                    subtitulo = analisis.nombre + " · Actualizado " +
+                        antigüedad(analisis.generadoEn, System.currentTimeMillis()),
+                    valor = formatoPrecio(analisis.precio, 2),
+                    badge = formatoVariacion(analisis.variacion24h),
+                    badgePositivo = analisis.variacion24h >= 0,
+                    color = if (analisis.variacion24h >= 0) Verde else Rojo
+                ) {
+                    MiniVelas(state.quotes[analisis.assetId]?.velas.orEmpty())
                 }
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            "${analisis.evidencias.count { it.aFavor == true }}",
+                            "A favor", Verde
+                        ),
+                        Triple(
+                            "${analisis.evidencias.count { it.aFavor == false }}",
+                            "En contra", Rojo
+                        ),
+                        Triple("${analisis.confianza}%", "Confianza calibrada", Cian)
+                    )
+                )
             }
         }
         item {
             val aFavor = analisis.evidencias.filter { it.aFavor == true }
             val enContra = analisis.evidencias.filter { it.aFavor == false }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Tarjeta {
+            Subtarjetas22(
+                izquierda = {
+                Column {
+                    Column {
                         Text(
                             "✓ A favor", color = Verde,
                             fontWeight = FontWeight.Bold, fontSize = 17.sp
@@ -1228,8 +1258,10 @@ private fun VistaEvidenciasIA(
                         }
                     }
                 }
-                Column(Modifier.weight(1f)) {
-                    Tarjeta {
+                },
+                derecha = {
+                Column {
+                    Column {
                         Text(
                             "✕ En contra", color = Rojo,
                             fontWeight = FontWeight.Bold, fontSize = 17.sp
@@ -1270,7 +1302,8 @@ private fun VistaEvidenciasIA(
                         }
                     }
                 }
-            }
+                }
+            )
             val contextoEvidencias =
                 analisis.evidencias.filter { it.aFavor == null }
             if (contextoEvidencias.isNotEmpty()) {
@@ -1281,18 +1314,14 @@ private fun VistaEvidenciasIA(
                         fontWeight = FontWeight.Bold, fontSize = 16.sp
                     )
                     contextoEvidencias.forEach { e ->
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "• ${e.titulo}", color = Texto,
-                            fontSize = 13.sp, fontWeight = FontWeight.Bold
-                        )
-                        Text(e.detalle, color = TextoSuave, fontSize = 12.sp)
-                        Text(
-                            "${e.fuente} · " + antigüedad(
+                        FilaDensa22(
+                            simbolo = "•", nombre = e.titulo,
+                            subtitulo = "${e.fuente} · " + antigüedad(
                                 e.horaEn, System.currentTimeMillis()
                             ),
-                            color = Cian, fontSize = 11.sp
+                            badge = "Contexto", badgePositivo = true, color = Cian
                         )
+                        Text(e.detalle, color = TextoSuave, fontSize = 12.sp)
                     }
                 }
             }
@@ -1391,6 +1420,9 @@ private fun VistaEvidenciasIA(
                         Ambar
                     )
                 }
+                BarraSegmentada22(
+                    (analisis.riesgos.size / 5f).coerceIn(0f, 1f), Ambar
+                )
                 analisis.riesgos.forEach {
                     Spacer(Modifier.height(6.dp))
                     Text("• $it", color = TextoSuave, fontSize = 13.sp)
@@ -1417,23 +1449,21 @@ private fun VistaEvidenciasIA(
                     "Escenarios (estimación, sin certeza)",
                     color = Texto, fontWeight = FontWeight.Bold
                 )
+                CabeceraTabla22(listOf("ESCENARIO", "PROBABILIDAD", "NIVEL"))
                 analisis.escenarios.forEach { e ->
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            e.nombre, color = Texto, fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            "${e.probabilidadPct}%",
-                            color = when {
-                                e.nombre.contains("alcista") -> Verde
-                                e.nombre.contains("bajista") -> Rojo
-                                else -> Cian
-                            },
-                            fontWeight = FontWeight.Bold
-                        )
+                    val colorEsc = when {
+                        e.nombre.contains("alcista") -> Verde
+                        e.nombre.contains("bajista") -> Rojo
+                        else -> Cian
                     }
+                    FilaDensa22(
+                        simbolo = e.nombre.take(2), nombre = e.nombre,
+                        valor = "${e.probabilidadPct}%",
+                        badge = "${e.probabilidadPct}%",
+                        badgePositivo = !e.nombre.contains("bajista"),
+                        color = colorEsc
+                    )
+                    BarraSegmentada22(e.probabilidadPct / 100f, colorEsc)
                     Text(e.descripcion, color = TextoSuave, fontSize = 12.sp)
                 }
                 if (analisis.textoRemoto != null) {

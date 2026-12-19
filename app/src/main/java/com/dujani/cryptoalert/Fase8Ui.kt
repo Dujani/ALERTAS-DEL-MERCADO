@@ -53,6 +53,9 @@ import java.util.Locale
 import kotlin.math.abs
 
 // ---------- Fase 8 UI: clon de fase08-*.webp ----------
+// Fase 22: filas densas badge/mini-velas, TrioStats22,
+// Subtarjetas22 Evidencias|Invalidación, Rejilla22 de 3 col
+// en Simulador/Informes y BarraSegmentada22 de niveles.
 // Escenarios (ALCISTA/NEUTRAL/BAJISTA con PROBABILIDAD estimada,
 // Evidencias, Invalidación y Objetivo), Oportunidades y Riesgos con
 // SCORE/RIESGO y mini-velas, Simulador (Parámetros, Capital, Riesgo
@@ -151,6 +154,7 @@ private fun TarjetaEscenario(e: EscenarioF8) {
             }
             Spacer(Modifier.height(10.dp))
             BarraNeon(e.probabilidadPct / 100f, color, 10)
+            BarraSegmentada22(e.probabilidadPct / 100f, color)
             Row(Modifier.fillMaxWidth()) {
                 Text("${e.probabilidadPct}%", color = color, fontSize = 12.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -160,23 +164,27 @@ private fun TarjetaEscenario(e: EscenarioF8) {
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text("✓ Evidencias", color = Texto, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold)
-                    e.evidencias.forEach {
-                        Text("✓ $it", color = TextoSuave, fontSize = 11.sp)
+            // Lámina: Evidencias | Invalidación en sub-tarjetas.
+            Subtarjetas22(
+                izquierda = {
+                    Column {
+                        Text("✓ Evidencias", color = Texto, fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold)
+                        e.evidencias.forEach {
+                            Text("✓ $it", color = TextoSuave, fontSize = 11.sp)
+                        }
+                    }
+                },
+                derecha = {
+                    Column {
+                        Text("⊘ Invalidación", color = Texto, fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold)
+                        Text(e.invalidacion, color = TextoSuave, fontSize = 11.sp)
+                        Spacer(Modifier.height(6.dp))
+                        ChipRelieve("↗ ${e.rangoTexto}", color)
                     }
                 }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("⊘ Invalidación", color = Texto, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold)
-                    Text(e.invalidacion, color = TextoSuave, fontSize = 11.sp)
-                    Spacer(Modifier.height(6.dp))
-                    ChipRelieve("↗ ${e.rangoTexto}", color)
-                }
-            }
+            )
         }
     }
 }
@@ -189,37 +197,48 @@ private fun FilaPuntuacion(
     val color = if (esRiesgo) Rojo else Verde
     var verDesglose by remember(p.def.id, esRiesgo) { mutableStateOf(false) }
     Tarjeta(alTocar = { verDesglose = !verDesglose }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AnilloPuntuacion(puntos, color, 64)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(p.def.simbolo, color = Texto, fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text(
-                    "${formatoPrecio(p.quote.precio, p.def.decimales)} ${p.def.unidad}",
-                    color = Texto, fontSize = 15.sp, fontWeight = FontWeight.Bold
-                )
-                Text(
-                    formatoVariacion(p.quote.variacion24h) + " 24 h · ${p.quote.fuente}",
-                    color = if (p.quote.variacion24h >= 0) Verde else Rojo,
-                    fontSize = 11.sp
-                )
-                ChipRelieve(if (esRiesgo) "BAJISTA" else "ALCISTA", color)
-            }
-            Column(Modifier.weight(1f)) {
-                p.quote.volumenRatio?.let {
-                    Text("Volumen ${String.format(Locale.US, "%.1f", it)}× media",
-                        color = TextoSuave, fontSize = 11.sp)
-                }
-                p.rsi?.let {
-                    Text("RSI ${it.toInt()}", color = TextoSuave, fontSize = 11.sp)
-                }
-                Text(p.cobertura, color = TextoSuave, fontSize = 10.sp)
-            }
+        // Lámina: icono|activo|precio+badge 24h|mini-velas.
+        FilaDensa22(
+            simbolo = p.def.simbolo.take(2),
+            nombre = p.def.simbolo,
+            subtitulo = "${formatoPrecio(p.quote.precio, p.def.decimales)} ${p.def.unidad} · ${p.quote.fuente}",
+            valor = formatoPrecio(p.quote.precio, p.def.decimales),
+            badge = formatoVariacion(p.quote.variacion24h) + " 24 h",
+            badgePositivo = p.quote.variacion24h >= 0,
+            color = color,
+            alTocar = { verDesglose = !verDesglose }
+        ) {
             if (p.quote.velas.isNotEmpty()) {
-                MiniVelas(p.quote.velas, Modifier.width(74.dp).height(46.dp))
+                MiniVelas(p.quote.velas)
             }
         }
+        Subtarjetas22(
+            izquierda = {
+                Column {
+                    Text(
+                        if (esRiesgo) "RIESGO" else "SCORE",
+                        color = TextoSuave, fontSize = 10.sp
+                    )
+                    Text("$puntos/100", color = color, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    BarraSegmentada22(puntos / 100f, color, 10)
+                    ChipRelieve(if (esRiesgo) "BAJISTA" else "ALCISTA", color)
+                }
+            },
+            derecha = {
+                Column {
+                    p.quote.volumenRatio?.let {
+                        Text("Volumen ${String.format(Locale.US, "%.1f", it)}× media",
+                            color = TextoSuave, fontSize = 11.sp)
+                    }
+                    p.rsi?.let {
+                        Text("RSI ${it.toInt()}", color = TextoSuave, fontSize = 11.sp)
+                        BarraSegmentada22((it / 100.0).toFloat(), Cian, 10)
+                    }
+                    Text(p.cobertura, color = TextoSuave, fontSize = 10.sp)
+                }
+            }
+        )
         if (verDesglose) {
             Spacer(Modifier.height(8.dp))
             Text("Desglose ${if (esRiesgo) "RIESGO" else "SCORE"} $puntos/100",
@@ -377,6 +396,17 @@ fun PantallaOportunidades(
         val riesgos = puntos.filter { it.riesgo >= 55 }
             .sortedByDescending { it.riesgo }.take(6)
         item {
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple("${oportunidades.size}", "Oportunidades ≥55", Verde),
+                        Triple("${riesgos.size}", "Riesgos ≥55", Rojo),
+                        Triple("${puntos.size}", "Activos analizados", Cian)
+                    )
+                )
+            }
+        }
+        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(Icons.Filled.TrendingUp, Verde, 46)
                 Spacer(Modifier.width(10.dp))
@@ -392,6 +422,9 @@ fun PantallaOportunidades(
         if (oportunidades.isEmpty()) item {
             Tarjeta { Text("Ningún activo seguido supera 55/100 de oportunidad ahora. Sin rellenar con ejemplos.",
                 color = TextoSuave, fontSize = 12.sp) }
+        }
+        if (oportunidades.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO")) }
         }
         items(oportunidades) { p -> FilaPuntuacion(p, false, abrirActivo) }
         item {
@@ -410,6 +443,9 @@ fun PantallaOportunidades(
         if (riesgos.isEmpty()) item {
             Tarjeta { Text("Ningún activo seguido supera 55/100 de riesgo ahora.",
                 color = TextoSuave, fontSize = 12.sp) }
+        }
+        if (riesgos.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO")) }
         }
         items(riesgos) { p -> FilaPuntuacion(p, true, abrirActivo) }
         item {
@@ -472,6 +508,16 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
             Tarjeta {
                 Text("Parámetros", color = Texto, fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold)
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            formatoPrecio(capital.toDouble(), 0),
+                            "Capital USD", Cian
+                        ),
+                        Triple(riesgo.etiqueta, "Riesgo", Verde),
+                        Triple("${horizonte.toInt()}", "Horizonte (meses)", Texto)
+                    )
+                )
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth()) {
                     Text("Capital", color = Texto, modifier = Modifier.weight(1f))
@@ -494,30 +540,21 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text("Riesgo", color = Texto, fontWeight = FontWeight.Bold)
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    RiesgoSimulador.entries.forEach { r ->
-                        val activo = r == riesgo
-                        Box(
-                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    if (activo) Cian.copy(alpha = 0.22f)
-                                    else MotorDiseno.transparente
-                                )
-                                .border(1.dp, if (activo) Cian else Borde,
-                                    RoundedCornerShape(12.dp))
-                                .clickable { riesgo = r }
-                                .padding(vertical = 9.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(r.etiqueta,
-                                color = if (activo) Cian else TextoSuave,
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                // Riesgo en rejilla de 3 columnas (espec22 SIMULADOR).
+                val bloquesRiesgo: List<@Composable () -> Unit> =
+                    RiesgoSimulador.entries.map { r ->
+                        {
+                            val activo = r == riesgo
+                            AccesoRejilla22(
+                                simbolo = r.etiqueta.take(2),
+                                nombre = r.etiqueta,
+                                color = if (activo) Verde else Cian,
+                                alTocar = { riesgo = r }
+                            )
                         }
                     }
-                }
+                Rejilla22(espec22("SIMULADOR").columnasRejilla, bloquesRiesgo)
+                BarraSegmentada22(riesgo.exposicion.toFloat(), Verde)
                 Text(
                     "Nivel actual: ${riesgo.etiqueta} · exposición " +
                         "${(riesgo.exposicion * 100).toInt()} % al activo, resto en efectivo",
@@ -631,41 +668,43 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                         color = TextoSuave, fontSize = 11.sp
                     )
                     Spacer(Modifier.height(10.dp))
-                    listOf(
+                    // Resultado por escenario en rejilla de 3 columnas.
+                    val escenariosSim = listOf(
                         Triple("Alcista", "Mercado favorable (percentil 75)", r.retornoAlcistaPct to r.valorAlcista),
                         Triple("Neutral", "Mercado lateral (mediana)", r.retornoNeutralPct to r.valorNeutral),
                         Triple("Bajista", "Corrección del mercado (percentil 25)", r.retornoBajistaPct to r.valorBajista)
-                    ).forEach { (nombre, detalle, valores) ->
-                        val color = when (nombre) {
-                            "Alcista" -> Verde; "Bajista" -> Rojo; else -> Cian
-                        }
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconoHexagonoDetalle(
-                                when (nombre) {
-                                    "Alcista" -> Icons.Filled.TrendingUp
-                                    "Bajista" -> Icons.Filled.TrendingDown
-                                    else -> Icons.Filled.CandlestickChart
-                                }, color, 44
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(nombre, color = Texto, fontWeight = FontWeight.Bold)
-                                Text(detalle, color = TextoSuave, fontSize = 11.sp)
+                    )
+                    val bloquesEscenario: List<@Composable () -> Unit> =
+                        escenariosSim.map { (nombre, detalle, valores) ->
+                            {
+                                val color = when (nombre) {
+                                    "Alcista" -> Verde; "Bajista" -> Rojo; else -> Cian
+                                }
+                                Subtarjeta22 {
+                                    Column {
+                                        IconoVolumen22(nombre.take(2), color, 34)
+                                        Spacer(Modifier.height(5.dp))
+                                        Text(nombre, color = Texto, fontWeight = FontWeight.Bold)
+                                        Text(detalle, color = TextoSuave, fontSize = 11.sp)
+                                        Text(
+                                            (if (valores.first >= 0) "+" else "") +
+                                                formatoPrecio(r.capital * valores.first / 100.0, 0) + " USD",
+                                            color = color, fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Badge22(
+                                            formatoVariacion(valores.first),
+                                            valores.first >= 0
+                                        )
+                                        BarraSegmentada22(
+                                            (abs(valores.first) / 100.0).toFloat()
+                                                .coerceIn(0f, 1f),
+                                            color, 8
+                                        )
+                                    }
+                                }
                             }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    (if (valores.first >= 0) "+" else "") +
-                                        formatoPrecio(r.capital * valores.first / 100.0, 0) + " USD",
-                                    color = color, fontWeight = FontWeight.ExtraBold
-                                )
-                                Text(formatoVariacion(valores.first),
-                                    color = color, fontSize = 11.sp)
-                            }
                         }
-                    }
+                    Rejilla22(espec22("SIMULADOR").columnasRejilla, bloquesEscenario)
                     Spacer(Modifier.height(8.dp))
                     Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -764,30 +803,32 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
             Triple("SEMANAL", "Resumen semanal", "Rendimiento, riesgos y escenarios clave"),
             Triple("IA", "Informe de volatilidad", "Análisis con indicadores locales y rangos")
         )
-        items(tiposInforme) { (chip, titulo, detalle) ->
-            Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoHexagonoDetalle(
-                        if (chip == "IA") Icons.Filled.Psychology
-                        else Icons.Filled.CandlestickChart,
-                        if (chip == "DIARIO") Verde else Cian, 50
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        ChipRelieve(chip, if (chip == "DIARIO") Verde else Cian)
-                        Text(titulo, color = Texto, fontWeight = FontWeight.Bold)
-                        Text(detalle, color = TextoSuave, fontSize = 11.sp)
-                        Text("Texto exportable · se guarda en memoria",
-                            color = TextoSuave, fontSize = 10.sp)
+        item {
+            // Informes en rejilla de 3 columnas (espec22 INFORMES).
+            val bloquesInforme: List<@Composable () -> Unit> =
+                tiposInforme.map { (chip, titulo, detalle) ->
+                    {
+                        Tarjeta {
+                            Column {
+                                IconoVolumen22(
+                                    chip.take(2),
+                                    if (chip == "DIARIO") Verde else Cian, 38
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                ChipRelieve(chip, if (chip == "DIARIO") Verde else Cian)
+                                Text(titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(detalle, color = TextoSuave, fontSize = 11.sp)
+                                Text("Texto exportable · se guarda en memoria",
+                                    color = TextoSuave, fontSize = 10.sp)
+                                Spacer(Modifier.height(8.dp))
+                                BotonNeon("Ver informe", Modifier.fillMaxWidth()) {
+                                    generarInforme(chip.lowercase())
+                                }
+                            }
+                        }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BotonNeon("Ver informe", Modifier.weight(1f)) {
-                        generarInforme(chip.lowercase())
-                    }
-                }
-            }
+            Rejilla22(espec22("INFORMES").columnasRejilla, bloquesInforme)
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -810,6 +851,26 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
                 }
             }
         }
+        item {
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple("${state.memoriaFase8.size}", "Guardados", Cian),
+                        Triple(
+                            "${state.memoriaFase8.count { it.tipo == "ESCENARIO" }}",
+                            "Escenarios", Verde
+                        ),
+                        Triple(
+                            "${state.memoriaFase8.count { it.tipo == "INFORME" }}",
+                            "Informes", Texto
+                        )
+                    )
+                )
+            }
+        }
+        if (state.memoriaFase8.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("ESCENARIO / INFORME", "FECHA", "ESTADO")) }
+        }
         items(state.memoriaFase8.take(30)) { m ->
             val estado = if (m.tipo == "ESCENARIO") {
                 estadoEscenarioGuardado(
@@ -824,25 +885,23 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
                 else -> TextoSuave
             }
             Tarjeta(alTocar = { textoVisible = m.titulo to m.detalle }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (m.simbolo.isNotBlank()) {
-                        IconoActivoCircular(m.simbolo, 44)
-                        Spacer(Modifier.width(10.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(m.titulo, color = Texto, fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp)
-                        Text(
-                            horaMexico8(m.creadoEn) +
-                                if (m.probabilidad > 0) " · Prob. estimada ${m.probabilidad}%" else "",
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                        if (m.precio > 0) Text(
-                            "Precio al guardar: ${formatoPrecio(m.precio, 4)}",
-                            color = TextoSuave, fontSize = 11.sp
-                        )
-                    }
-                    ChipRelieve(estado, colorEstado)
+                FilaDensa22(
+                    simbolo = m.simbolo.ifBlank { m.tipo }.take(2),
+                    nombre = m.titulo,
+                    subtitulo = horaMexico8(m.creadoEn) +
+                        if (m.probabilidad > 0) " · Prob. estimada ${m.probabilidad}%" else "",
+                    valor = if (m.precio > 0) formatoPrecio(m.precio, 4) else "",
+                    badge = estado,
+                    badgePositivo = estado != "NO SE CUMPLIÓ",
+                    color = colorEstado,
+                    alTocar = { textoVisible = m.titulo to m.detalle }
+                )
+                if (m.precio > 0) Text(
+                    "Precio al guardar: ${formatoPrecio(m.precio, 4)}",
+                    color = TextoSuave, fontSize = 11.sp
+                )
+                if (m.probabilidad > 0) {
+                    BarraSegmentada22(m.probabilidad / 100f, colorEstado)
                 }
             }
         }
@@ -867,11 +926,14 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
                     color = TextoSuave, fontSize = 12.sp
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipRelieve("Histórico", Cian)
-                    ChipRelieve("Patrones", Cian)
-                    ChipRelieve("Escenarios", Verde)
-                }
+                Rejilla22(
+                    3,
+                    listOf<@Composable () -> Unit>(
+                        { ChipRelieve("Histórico", Cian) },
+                        { ChipRelieve("Patrones", Cian) },
+                        { ChipRelieve("Escenarios", Verde) }
+                    )
+                )
                 Spacer(Modifier.height(10.dp))
                 BotonNeon("✦ Iniciar investigación", Modifier.fillMaxWidth()) {
                     if (def != null) {

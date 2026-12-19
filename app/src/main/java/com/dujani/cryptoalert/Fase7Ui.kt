@@ -71,6 +71,9 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+// Fase 22: TrioStats22, filas densas con badge/mini-velas,
+// Subtarjetas22, Rejilla22 y BarraSegmentada22 según lámina;
+// servidor/FCM sin conectar = PRÓXIMAMENTE rojo bajo el nombre.
 private fun horaMexico(ms: Long): String {
     if (ms <= 0) return "sin dato"
     val f = SimpleDateFormat("HH:mm:ss", Locale("es", "MX"))
@@ -297,24 +300,25 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth()) {
-                EstadisticaReferencia(
-                    Icons.Filled.Shield,
-                    (servidor?.reglasServidor ?: state.reglas.count { it.activa })
-                        .toString(), "Reglas vigiladas", Cian,
-                    Modifier.weight(1f)
+            TrioStats22(
+                listOf(
+                    Triple(
+                        (servidor?.reglasServidor ?: state.reglas.count { it.activa }).toString(),
+                        "Reglas vigiladas", Cian
+                    ),
+                    Triple(
+                        (servidor?.seguidosServidor
+                            ?: state.ajustes.seguidosExtra.size).toString(),
+                        "Activos seguidos", Verde
+                    ),
+                    Triple(
+                        state.alertasServidor.size.toString(),
+                        "Alertas servidor", Ambar
+                    )
                 )
-                EstadisticaReferencia(
-                    Icons.Filled.Sync,
-                    (servidor?.seguidosServidor
-                        ?: state.ajustes.seguidosExtra.size).toString(),
-                    "Activos seguidos", Verde, Modifier.weight(1f)
-                )
-                EstadisticaReferencia(
-                    Icons.Filled.NotificationsActive,
-                    state.alertasServidor.size.toString(),
-                    "Alertas servidor", Ambar, Modifier.weight(1f)
-                )
+            )
+            if (servidor == null) {
+                Proximamente21("Falta tu servidor Casa/Rentado encendido con el backend")
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -356,29 +360,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
             }
         }
     }
-    items(conVelas.size) { i ->
-        val q = conVelas[i]
-        val def = ACTIVOS.firstOrNull { it.id == q.assetId }
-        Tarjeta {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivoCircular(def?.simbolo ?: q.assetId.uppercase(), 44)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("${def?.simbolo ?: q.assetId.uppercase()}/USDT", color = Texto,
-                        fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(def?.nombre ?: q.fuente, color = TextoSuave, fontSize = 12.sp)
+    if (conVelas.isNotEmpty()) {
+        item {
+            Tarjeta {
+                CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO"))
+                conVelas.forEach { q ->
+                    val def = ACTIVOS.firstOrNull { it.id == q.assetId }
+                    FilaDensa22(
+                        simbolo = (def?.simbolo ?: q.assetId.uppercase()).take(2),
+                        nombre = "${def?.simbolo ?: q.assetId.uppercase()}/USDT",
+                        subtitulo = def?.nombre ?: q.fuente,
+                        valor = "$" + formatoPrecio(q.precio, def?.decimales ?: 2),
+                        badge = formatoVariacion(q.variacion24h),
+                        badgePositivo = q.variacion24h >= 0,
+                        color = if (q.variacion24h >= 0) Verde else Rojo
+                    ) {
+                        MiniVelas(q.velas)
+                    }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("$" + formatoPrecio(q.precio, def?.decimales ?: 2),
-                        color = Texto, fontWeight = FontWeight.Bold)
-                    Text(
-                        formatoVariacion(q.variacion24h),
-                        color = if (q.variacion24h >= 0) Verde else Rojo,
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                MiniVelas(q.velas, Modifier.size(width = 64.dp, height = 34.dp))
             }
         }
     }
@@ -410,21 +409,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
             else -> Verde
         }
         Tarjeta {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivoCircular(a.simbolo.ifBlank { "?" }, 44)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(a.titulo, color = Texto,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(a.detalle, color = TextoSuave, fontSize = 12.sp)
-                    Text(
-                        horaMexico(a.creadaEn) + " · " +
-                            antigüedad(a.creadaEn, System.currentTimeMillis()),
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                AnilloPuntuacion(a.puntuacion, color, 52)
-            }
+            FilaDensa22(
+                simbolo = a.simbolo.ifBlank { "?" }.take(2),
+                nombre = a.titulo,
+                subtitulo = a.detalle,
+                valor = "${a.puntuacion}",
+                badge = a.nivel,
+                badgePositivo = color == Verde,
+                color = color
+            )
+            Text(
+                horaMexico(a.creadaEn) + " · " +
+                    antigüedad(a.creadaEn, System.currentTimeMillis()),
+                color = TextoSuave, fontSize = 11.sp
+            )
+            BarraSegmentada22((a.puntuacion / 100f).coerceIn(0f, 1f), color)
             Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth(),
@@ -453,6 +452,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
         Tarjeta {
             Text("MOTOR DE ESCANEO", color = Cian, fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold)
+            if (servidor == null) {
+                Proximamente21("Sin servidor Casa/Rentado conectado")
+            }
             Spacer(Modifier.height(8.dp))
             if (servidor == null) {
                 Text(
@@ -463,23 +465,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
                     color = TextoSuave, fontSize = 13.sp
                 )
             } else {
-                Row(Modifier.fillMaxWidth()) {
-                    EstadisticaReferencia(
-                        Icons.Filled.Speed, "${servidor.latenciaMs} ms",
-                        "Latencia", Cian, Modifier.weight(1f)
+                TrioStats22(
+                    listOf(
+                        Triple("${servidor.latenciaMs} ms", "Latencia", Cian),
+                        Triple(servidor.version, "Versión", Verde),
+                        Triple(
+                            if (servidor.baseDatosOk) "OK" else "ERROR",
+                            "Base de datos",
+                            if (servidor.baseDatosOk) Verde else Rojo
+                        )
                     )
-                    EstadisticaReferencia(
-                        Icons.Filled.Dns, servidor.version, "Versión",
-                        Verde, Modifier.weight(1f)
-                    )
-                    EstadisticaReferencia(
-                        Icons.Filled.Dns,
-                        if (servidor.baseDatosOk) "OK" else "ERROR",
-                        "Base de datos",
-                        if (servidor.baseDatosOk) Verde else Rojo,
-                        Modifier.weight(1f)
-                    )
-                }
+                )
+                BarraSegmentada22(
+                    (servidor.latenciaMs / 3000f).coerceIn(0.02f, 1f), Cian
+                )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "Comprobado: ${horaMexico(servidor.comprobadoEn)} · " +
@@ -516,24 +515,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
     items(tareas.size) { i ->
         val t = tareas[i]
         Tarjeta {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoHexagonoDetalle(
-                    Icons.Filled.Dns,
-                    if (t.ok) Verde else Rojo, 44
-                )
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(t.nombre, color = Texto,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(t.detalle, color = TextoSuave, fontSize = 12.sp)
-                    Text(
-                        "Última: " + horaMexico(t.ultimaEn) +
-                            " · ${t.latenciaMs} ms",
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                BotonCristal("EJECUTAR") { vm.ejecutarTareaServidor(t.nombre) }
-            }
+            FilaDensa22(
+                simbolo = t.nombre.take(2),
+                nombre = t.nombre,
+                subtitulo = t.detalle,
+                valor = "${t.latenciaMs} ms",
+                badge = if (t.ok) "OK" else "ERROR",
+                badgePositivo = t.ok,
+                color = if (t.ok) Verde else Rojo,
+                alTocar = { vm.ejecutarTareaServidor(t.nombre) }
+            )
+            Text(
+                "Última: " + horaMexico(t.ultimaEn) + " · ${t.latenciaMs} ms",
+                color = TextoSuave, fontSize = 11.sp
+            )
+            BarraSegmentada22((t.latenciaMs / 3000f).coerceIn(0.02f, 1f),
+                if (t.ok) Verde else Rojo)
+            BotonCristal("EJECUTAR") { vm.ejecutarTareaServidor(t.nombre) }
         }
     }
 }
@@ -549,42 +547,27 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
     Tarjeta {
         Text("TU SERVIDOR CASA / RENTADO", color = Cian, fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold)
+        if (state.servidor == null) {
+            Proximamente21("Servidor/FCM por conectar: configúralo aquí, no se finge vigilancia")
+        }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(
-                "CASA" to Icons.Filled.Home,
-                "RENTADO" to Icons.Filled.Cloud
-            ).forEach { (tipo, icono) ->
-                val sel = state.ajustes.tipoServidor == tipo
-                Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .background(
-                            if (sel) Verde.copy(alpha = 0.18f)
-                            else MotorDiseno.tarjetaTranslucida
-                        )
-                        .border(
-                            1.2.dp, if (sel) Verde else Borde,
-                            RoundedCornerShape(14.dp)
-                        )
-                        .clickable {
-                            vm.guardarAjustes(
-                                state.ajustes.copy(tipoServidor = tipo)
-                            )
-                        }
-                        .padding(vertical = 11.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(icono, null,
-                            tint = if (sel) Verde else TextoSuave,
-                            modifier = Modifier.size(19.dp))
-                        Spacer(Modifier.width(7.dp))
-                        Text(tipo, color = if (sel) Verde else TextoSuave,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+        // Casa | Rentado en rejilla de 2 columnas.
+        val bloquesTipo: List<@Composable () -> Unit> = listOf(
+            "CASA" to Icons.Filled.Home,
+            "RENTADO" to Icons.Filled.Cloud
+        ).map { (tipo, icono) ->
+            {
+                val selTipo = state.ajustes.tipoServidor == tipo
+                AccesoRejilla22(
+                    simbolo = tipo.take(2), nombre = tipo,
+                    color = if (selTipo) Verde else Cian,
+                    alTocar = {
+                        vm.guardarAjustes(state.ajustes.copy(tipoServidor = tipo))
                     }
-                }
+                )
             }
         }
+        Rejilla22(2, bloquesTipo)
         Spacer(Modifier.height(12.dp))
         CampoClon(
             url, { url = it }, "URL de tu servidor",
@@ -723,6 +706,9 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                         color = if (state.fcmTokenRegistrado) Verde else Ambar,
                         fontSize = 16.sp, fontWeight = FontWeight.ExtraBold
                     )
+                    if (!state.fcmTokenRegistrado) {
+                        Proximamente21("Falta tu proyecto Firebase (google-services.json) y tu servidor")
+                    }
                     Text(
                         if (state.fcmTokenRegistrado) {
                             "Token registrado en este teléfono; se envía " +
@@ -734,6 +720,24 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                     )
                 }
             }
+            TrioStats22(
+                listOf(
+                    Triple(
+                        if (state.fcmTokenRegistrado) "SÍ" else "NO",
+                        "Token FCM registrado",
+                        if (state.fcmTokenRegistrado) Verde else Ambar
+                    ),
+                    Triple(
+                        if (state.servidor != null) "SÍ" else "NO",
+                        "Servidor conectado",
+                        if (state.servidor != null) Verde else Ambar
+                    ),
+                    Triple(
+                        state.alertasServidor.size.toString(),
+                        "Alertas del servidor", Cian
+                    )
+                )
+            )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 BotonNeon("COMPROBAR TOKEN FCM", Modifier.weight(1f)) {
@@ -827,7 +831,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                 Triple("ALTA", "Alta", Ambar),
                 Triple("MEDIA", "Media", Cian),
                 Triple("BAJA", "Baja", Verde)
-            ).forEach { (clave, nombre, color) ->
+            ).forEachIndexed { indice, (clave, nombre, color) ->
                 FilaInterruptor(
                     Icons.Filled.Speed, color, "Prioridad $nombre",
                     if (clave in activas) "Se notifica por push"
@@ -840,6 +844,10 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                     )
                     vm.guardarAjustes(a); guardarPushPrefs(context, a)
                 }
+                // Nivel de prioridad: crítica llena, baja un cuarto.
+                BarraSegmentada22(
+                    if (clave in activas) 1f - indice * 0.25f else 0f, color
+                )
             }
         }
         Tarjeta {
@@ -892,25 +900,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaDiagnostico(
             else -> TextoSuave to Icons.Filled.Cloud
         }
         Tarjeta {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoHexagonoDetalle(icono, color, 46)
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(d.nombre, color = Texto,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(d.detalle, color = TextoSuave, fontSize = 12.sp)
-                    Text(
-                        "Comprobado " + horaMexico(d.comprobadoEn) +
-                            (if (d.latenciaMs > 0) " · ${d.latenciaMs} ms"
-                            else ""),
-                        color = TextoSuave, fontSize = 11.sp
-                    )
-                }
-                ChipRelieve(d.estado, color)
-            }
+            FilaDensa22(
+                simbolo = d.nombre.take(2),
+                nombre = d.nombre,
+                subtitulo = d.detalle,
+                valor = if (d.latenciaMs > 0) "${d.latenciaMs} ms" else "",
+                badge = d.estado,
+                badgePositivo = d.estado == "OPERATIVA",
+                color = color
+            )
+            Text(
+                "Comprobado " + horaMexico(d.comprobadoEn) +
+                    (if (d.latenciaMs > 0) " · ${d.latenciaMs} ms" else ""),
+                color = TextoSuave, fontSize = 11.sp
+            )
             if (d.latenciaMs > 0) {
                 Spacer(Modifier.height(8.dp))
-                BarraNeon(
+                BarraSegmentada22(
                     (d.latenciaMs / 3000f).coerceIn(0.02f, 1f), color
                 )
             }
@@ -971,28 +977,24 @@ private fun TarjetaDiagnostico(state: UiState, vm: CryptoViewModel) {
                 AnilloPuntuacion(salud ?: 0, Verde, 62)
             }
             Spacer(Modifier.height(11.dp))
-            Row(Modifier.fillMaxWidth()) {
-                EstadisticaReferencia(
-                    Icons.Filled.CheckCircle,
-                    state.diagnosticos.count {
-                        it.estado == "OPERATIVA"
-                    }.toString(), "Operativas", Verde,
-                    Modifier.weight(1f)
+            TrioStats22(
+                listOf(
+                    Triple(
+                        state.diagnosticos.count { it.estado == "OPERATIVA" }.toString(),
+                        "Operativas", Verde
+                    ),
+                    Triple(
+                        state.diagnosticos.count { it.estado == "DEGRADADA" }.toString(),
+                        "Degradadas", Ambar
+                    ),
+                    Triple(
+                        state.diagnosticos.count { it.estado == "CON ERRORES" }.toString(),
+                        "Con errores", Rojo
+                    )
                 )
-                EstadisticaReferencia(
-                    Icons.Filled.Warning,
-                    state.diagnosticos.count {
-                        it.estado == "DEGRADADA"
-                    }.toString(), "Degradadas", Ambar,
-                    Modifier.weight(1f)
-                )
-                EstadisticaReferencia(
-                    Icons.Filled.Error,
-                    state.diagnosticos.count {
-                        it.estado == "CON ERRORES"
-                    }.toString(), "Con errores", Rojo,
-                    Modifier.weight(1f)
-                )
+            )
+            if (salud != null) {
+                BarraSegmentada22(salud / 100f, if (salud >= 80) Verde else Ambar)
             }
             Spacer(Modifier.height(11.dp))
             BotonNeon(
@@ -1005,8 +1007,11 @@ private fun TarjetaDiagnostico(state: UiState, vm: CryptoViewModel) {
             Text("REPARACIONES", color = Cian, fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(9.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                BotonCristal("NOTIFICACIONES") {
+            // Reparaciones en rejilla de 3 accesos.
+            Rejilla22(
+                3,
+                listOf<@Composable () -> Unit>(
+                    { BotonCristal("NOTIFICACIONES") {
                     if (Build.VERSION.SDK_INT >= 33) {
                         lanzadorPermiso.launch(
                             Manifest.permission.POST_NOTIFICATIONS
@@ -1021,7 +1026,8 @@ private fun TarjetaDiagnostico(state: UiState, vm: CryptoViewModel) {
                         )
                     }
                 }
-                BotonCristal("BATERÍA") {
+                    },
+                    { BotonCristal("BATERÍA") {
                     val pm = context.getSystemService(
                         Context.POWER_SERVICE
                     ) as PowerManager
@@ -1042,15 +1048,17 @@ private fun TarjetaDiagnostico(state: UiState, vm: CryptoViewModel) {
                         )
                     }
                 }
-                BotonCristal("AJUSTES APP") {
+                    },
+                    { BotonCristal("AJUSTES APP") {
                     context.startActivity(
                         Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:${context.packageName}")
                         )
                     )
-                }
-            }
+                    } }
+                )
+            )
             Text(
                 "Cada botón abre el ajuste real de Android. La app no " +
                     "puede concederse permisos a sí misma.",

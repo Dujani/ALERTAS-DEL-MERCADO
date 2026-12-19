@@ -3,6 +3,11 @@
 # Captura por tramo hasta imagen sin cambio o 7 tramos; si una
 # captura falla, espera dispositivo, relanza y reintenta una vez.
 set -u
+QEMU=$(adb shell getprop ro.kernel.qemu | tr -d '\r')
+MODELO=$(adb shell getprop ro.product.model | tr -d '\r')
+HUELLA=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
+echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA"
+if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb shell wm size 720x1600
 adb shell wm density 280

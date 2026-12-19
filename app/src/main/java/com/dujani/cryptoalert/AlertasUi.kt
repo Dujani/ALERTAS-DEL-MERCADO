@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -210,24 +211,18 @@ fun PantallaAlertas(
                     Triple(NivelAlerta.ALTO, MotorDiseno.ambar, "Señal relevante"),
                     Triple(NivelAlerta.CRITICO, Rojo, "Acción inmediata")
                 ).forEach { (nivel, color, detalle) ->
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(color.copy(alpha = 0.07f))
-                            .border(0.7.dp, color.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("●", color = color, fontSize = 13.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            nivel.etiqueta, color = color,
-                            fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(detalle, color = TextoSuave, fontSize = 12.sp)
-                    }
-                    Spacer(Modifier.height(5.dp))
+                    // Fase 22: fila densa de nivel con su recuento real.
+                    val cuantas = state.alertas.count { it.nivel == nivel.name }
+                    FilaDensa22(
+                        simbolo = nivel.etiqueta.take(2).uppercase(),
+                        nombre = nivel.etiqueta,
+                        subtitulo = detalle,
+                        valor = "$cuantas",
+                        badge = if (cuantas == 1) "alerta" else "alertas",
+                        badgePositivo = nivel != NivelAlerta.CRITICO &&
+                            nivel != NivelAlerta.ALTO,
+                        color = color
+                    )
                 }
             }
         }
@@ -257,6 +252,20 @@ fun PantallaAlertas(
                                 118
                             )
                         }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            BarraSegmentada22(
+                                puntuacionActual / 100f,
+                                colorNivel(
+                                    NivelAlerta.entries.lastOrNull {
+                                        puntuacionActual >= it.minimo
+                                    } ?: NivelAlerta.INFORMATIVO
+                                )
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             "ACTUAL · Mide la fuerza y probabilidad de la señal según IA.",
                             color = TextoSuave, fontSize = 11.sp
@@ -453,10 +462,17 @@ fun PantallaAlertas(
                     val def = ACTIVOS.firstOrNull { it.id == regla.assetId }
                     Tarjeta {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconoVolumen22(
+                                def?.simbolo ?: regla.assetId.uppercase(),
+                                if (regla.activa) Verde else TextoSuave,
+                                espec22("ALERTAS").iconoDp
+                            )
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     if (def != null) regla.descripcion(def) else regla.assetId,
-                                    color = Texto, fontWeight = FontWeight.SemiBold
+                                    color = Texto, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     "Enfriamiento ${regla.enfriamientoMin} min" +
@@ -464,6 +480,10 @@ fun PantallaAlertas(
                                             " · última vez ${formatoHora(it)}"
                                         } ?: " · nunca disparada"),
                                     color = TextoSuave, fontSize = 12.sp
+                                )
+                                Badge22(
+                                    if (regla.activa) "ACTIVA" else "PAUSADA",
+                                    regla.activa
                                 )
                             }
                             Switch(
@@ -517,15 +537,16 @@ fun PantallaAlertas(
                     )
                 }
                 items(state.evaluaciones) { evaluacion ->
-                    Tarjeta {
-                        Text(
-                            "${formatoHora(evaluacion.evaluadaEn)} · ${evaluacion.origen}",
-                            color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 13.sp
-                        )
-                        Text(
-                            "${evaluacion.detalle} · reglas ${evaluacion.reglasEvaluadas} · " +
-                                "disparadas ${evaluacion.disparadas}",
-                            color = TextoSuave, fontSize = 12.sp
+                    Tarjeta21(Modifier.fillMaxWidth(), acento = Cian) {
+                        FilaDensa22(
+                            simbolo = evaluacion.origen.take(2).uppercase(),
+                            nombre = "${formatoHora(evaluacion.evaluadaEn)} · " +
+                                evaluacion.origen,
+                            subtitulo = evaluacion.detalle,
+                            valor = "${evaluacion.disparadas}",
+                            badge = "de ${evaluacion.reglasEvaluadas} reglas",
+                            badgePositivo = evaluacion.disparadas == 0,
+                            color = if (evaluacion.disparadas > 0) Ambar else Cian
                         )
                     }
                 }
@@ -564,30 +585,38 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
         )
         Column(Modifier.padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivoCircular(def?.simbolo ?: alerta.assetId.uppercase(), 46)
+                IconoVolumen22(
+                    def?.simbolo ?: alerta.assetId.uppercase(), color,
+                    espec22("ALERTAS").iconoDp + 6
+                )
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         (def?.simbolo ?: alerta.assetId.uppercase()) + "/USDT",
                         color = Texto, fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Text(def?.nombre ?: alerta.assetId, color = TextoSuave, fontSize = 12.sp)
+                    Text(
+                        def?.nombre ?: alerta.assetId,
+                        color = TextoSuave, fontSize = 12.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "$" + formatoPrecio(alerta.precio, def?.decimales ?: 2),
                             color = Texto, fontWeight = FontWeight.ExtraBold,
-                            fontSize = 17.sp
+                            fontSize = 16.sp, maxLines = 1
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
+                        Spacer(Modifier.width(6.dp))
+                        Badge22(
                             formatoVariacion(alerta.variacion24h) +
                                 if (alerta.variacion24h >= 0) " ▲" else " ▼",
-                            color = if (alerta.variacion24h >= 0) Verde else Rojo,
-                            fontWeight = FontWeight.Bold, fontSize = 13.sp
+                            alerta.variacion24h >= 0
                         )
                     }
                 }
+                // Lámina: nivel sobre el mini-gráfico, medidor a la derecha.
                 Column(horizontalAlignment = Alignment.End) {
                     ChipRelieve(nivel.etiqueta.uppercase(), color)
                     Spacer(Modifier.height(4.dp))
@@ -596,7 +625,13 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                AnilloPuntuacion(alerta.puntuacion, color, 70)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    AnilloPuntuacion(alerta.puntuacion, color, 64)
+                    Spacer(Modifier.height(4.dp))
+                    BarraSegmentada22(
+                        alerta.puntuacion / 100f, color, segmentos = 8
+                    )
+                }
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -708,6 +743,31 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                         )
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            formatoPrecio(alerta.precio, def?.decimales ?: 2),
+                            "PRECIO AL DISPARARSE", Texto
+                        ),
+                        Triple(
+                            formatoVariacion(alerta.variacion24h), "24 H",
+                            if (alerta.variacion24h >= 0) Verde else Rojo
+                        ),
+                        Triple(
+                            alerta.variacion1h?.let { formatoVariacion(it) }
+                                ?: "sin dato",
+                            "1 H",
+                            if ((alerta.variacion1h ?: 0.0) >= 0) Verde else Rojo
+                        )
+                    )
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    BarraSegmentada22(alerta.puntuacion / 100f, colorNivel(nivel))
+                }
             }
         }
         item {
@@ -723,11 +783,79 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 BarraComponente("Frescura del dato", desglose.frescura, 15.0, MotorDiseno.violeta)
                 Spacer(Modifier.height(12.dp))
-                Text("EVIDENCIAS", color = TextoSuave, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
-                desglose.notas.forEach { nota ->
-                    Text("• $nota", color = TextoSuave, fontSize = 12.sp)
+                // Fase 22: Evidencias | Evolución lado a lado.
+                val registradosDet = seguimientos.filter {
+                    it.estado.startsWith("REGISTRADA")
                 }
+                val ultimoDet = registradosDet.maxByOrNull {
+                    it.minutosObjetivo
+                }
+                Subtarjetas22(
+                    izquierda = {
+                        Column {
+                            Text(
+                                "EVIDENCIAS", color = TextoSuave,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            if (desglose.notas.isEmpty()) {
+                                Text(
+                                    "Sin notas de evidencia en el desglose.",
+                                    color = TextoSuave, fontSize = 12.sp
+                                )
+                            }
+                            desglose.notas.forEach { nota ->
+                                Text(
+                                    "• $nota", color = TextoSuave,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    },
+                    derecha = {
+                        Column {
+                            Text(
+                                "EVOLUCIÓN", color = TextoSuave,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "${registradosDet.size}/${seguimientos.size} " +
+                                    "comprobaciones registradas",
+                                color = Texto, fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (ultimoDet != null) {
+                                Spacer(Modifier.height(4.dp))
+                                Badge22(
+                                    etiquetaObjetivo(ultimoDet.minutosObjetivo) +
+                                        " " + (ultimoDet.variacionDesdeAlerta
+                                            ?.let { formatoVariacion(it) }
+                                            ?: "sin dato"),
+                                    (ultimoDet.variacionDesdeAlerta ?: 0.0) >= 0
+                                )
+                            }
+                            val pendientes = seguimientos.count {
+                                it.estado == "PENDIENTE"
+                            }
+                            val sinDato = seguimientos.count {
+                                it.estado == "SIN_DATO"
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Pendientes: $pendientes · Sin dato: $sinDato",
+                                color = TextoSuave, fontSize = 12.sp
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            BarraSegmentada22(
+                                if (seguimientos.isEmpty()) 0f
+                                else registradosDet.size.toFloat() /
+                                    seguimientos.size,
+                                Cian, segmentos = 10
+                            )
+                        }
+                    }
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(FORMULA_PUNTUACION, color = TextoSuave, fontSize = 12.sp)
             }
@@ -752,43 +880,39 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         items(seguimientos) { seg ->
-            Tarjeta {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            etiquetaObjetivo(seg.minutosObjetivo),
-                            color = Texto, fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "Programada ${formatoHora(seg.programadaPara)}" +
-                                (seg.comprobadaEn?.let { " · comprobada ${formatoHora(it)}" } ?: ""),
-                            color = TextoSuave, fontSize = 12.sp
-                        )
+            Tarjeta21(Modifier.fillMaxWidth(), acento = Cian) {
+                val variacionSeg = seg.variacionDesdeAlerta
+                FilaDensa22(
+                    simbolo = etiquetaObjetivo(seg.minutosObjetivo)
+                        .replace(" ", ""),
+                    nombre = etiquetaObjetivo(seg.minutosObjetivo),
+                    subtitulo = "Programada ${formatoHora(seg.programadaPara)}" +
+                        (seg.comprobadaEn?.let {
+                            " · comprobada ${formatoHora(it)}"
+                        } ?: ""),
+                    valor = when (seg.estado) {
+                        "PENDIENTE" -> "Pendiente"
+                        "SIN_DATO" -> "Sin dato"
+                        else -> variacionSeg?.let { formatoVariacion(it) }
+                            ?: "—"
+                    },
+                    badge = when (seg.estado) {
+                        "PENDIENTE" -> "esperando precio"
+                        "SIN_DATO" -> "sin precio real"
+                        else -> (seg.precio?.let {
+                            formatoPrecio(it, def?.decimales ?: 2)
+                        } ?: "") +
+                            if (seg.estado == "REGISTRADA_TARDE") " · tarde"
+                            else ""
+                    },
+                    badgePositivo = (variacionSeg ?: 0.0) >= 0 &&
+                        seg.estado != "SIN_DATO",
+                    color = when (seg.estado) {
+                        "PENDIENTE" -> Ambar
+                        "SIN_DATO" -> Rojo
+                        else -> if ((variacionSeg ?: 0.0) >= 0) Verde else Rojo
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        when (seg.estado) {
-                            "PENDIENTE" -> Text("Pendiente", color = Ambar, fontSize = 12.sp)
-                            "SIN_DATO" -> Text("Sin dato", color = Rojo, fontSize = 12.sp)
-                            else -> {
-                                Text(
-                                    seg.variacionDesdeAlerta?.let { formatoVariacion(it) }
-                                        ?: "—",
-                                    color = if ((seg.variacionDesdeAlerta ?: 0.0) >= 0) {
-                                        Verde
-                                    } else Rojo,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    (seg.precio?.let {
-                                        formatoPrecio(it, def?.decimales ?: 2)
-                                    } ?: "") +
-                                        if (seg.estado == "REGISTRADA_TARDE") " · tarde" else "",
-                                    color = TextoSuave, fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-                }
+                )
             }
         }
     }
@@ -886,6 +1010,25 @@ fun EditorRegla(
                         } ?: " · sin volumen verificable") +
                         " · ${quote.fuente}",
                     color = TextoSuave, fontSize = 12.sp
+                )
+                // Fase 22: trío del activo elegido con datos reales.
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            formatoPrecio(quote.precio, def.decimales),
+                            "PRECIO ${def.unidad}", Texto
+                        ),
+                        Triple(
+                            formatoVariacion(quote.variacion24h), "24 H",
+                            if (quote.variacion24h >= 0) Verde else Rojo
+                        ),
+                        Triple(
+                            quote.volumenRatio?.let {
+                                String.format(Locale.US, "%.2f×", it)
+                            } ?: "sin dato",
+                            "VOLUMEN / MEDIA", Cian
+                        )
+                    )
                 )
             } else {
                 Spacer(Modifier.height(6.dp))

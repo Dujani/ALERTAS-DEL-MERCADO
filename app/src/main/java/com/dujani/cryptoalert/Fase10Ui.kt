@@ -74,6 +74,8 @@ import java.security.MessageDigest
 import java.util.Locale
 
 // ---------- Fase 10 UI: clon de fase10-*.webp ----------
+// Fase 22: TrioStats22, Rejilla22, Subtarjetas22, filas densas
+// con badge, CabeceraTabla22 y BarraSegmentada22 según lámina.
 // Consolidación (FASE 10 · CONSOLIDACIÓN, SISTEMA ACTIVO, Versión
 // final lista para usar, VERSIÓN FINAL, ESTADO GENERAL, LISTO PARA
 // USAR, Lista de verificación, PUNTUACIÓN DE SALUD DEL SISTEMA,
@@ -177,16 +179,33 @@ private fun PestanaConsolidacion(state: UiState) {
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f)) {
+            Tarjeta10 {
+                TrioStats22(
+                    listOf(
+                        Triple(version, "VERSIÓN FINAL · compilación $codigo", Cian),
+                        Triple("$salud/100", "Salud del sistema", Verde),
+                        Triple(
+                            "${chequeos.count { it.ok }}/${chequeos.size}",
+                            "Chequeos OK", Texto
+                        )
+                    )
+                )
+            }
+        }
+        item {
+            // Versión | Estado | Listo en rejilla según espec22.
+            Rejilla22(
+                espec22("CONSOLIDACION").columnasRejilla,
+                listOf<@Composable () -> Unit>(
+                    {
                     Tarjeta10(Verde) {
                         Text("VERSIÓN FINAL", color = TextoSuave, fontSize = 11.sp)
                         Text(version, color = Texto, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text("Compilación $codigo", color = Cian, fontSize = 12.sp)
                         Chip("✓ ESTABLE", Verde)
                     }
-                }
-                Box(Modifier.weight(1f)) {
+                    },
+                    {
                     Tarjeta10 {
                         Text("ESTADO GENERAL", color = TextoSuave, fontSize = 11.sp)
                         Icon(Icons.Filled.CheckCircle, null, tint = Verde, modifier = Modifier.size(38.dp))
@@ -194,16 +213,17 @@ private fun PestanaConsolidacion(state: UiState) {
                             color = Verde, fontWeight = FontWeight.ExtraBold)
                         Text("Medido en este teléfono", color = TextoSuave, fontSize = 11.sp)
                     }
-                }
-                Box(Modifier.weight(1f)) {
+                    },
+                    {
                     Tarjeta10 {
                         Text("LISTO PARA USAR", color = TextoSuave, fontSize = 11.sp)
                         Icon(Icons.Filled.Shield, null, tint = Cian, modifier = Modifier.size(38.dp))
                         Text("APROBADO", color = Texto, fontWeight = FontWeight.ExtraBold)
                         Text("Sin pendientes críticos en código", color = TextoSuave, fontSize = 11.sp)
                     }
-                }
-            }
+                    }
+                )
+            )
         }
         item {
             Tarjeta10 {
@@ -212,20 +232,17 @@ private fun PestanaConsolidacion(state: UiState) {
                     Spacer(Modifier.weight(1f))
                     Chip("${chequeos.count { it.ok }} / ${chequeos.size} COMPLETADA", Verde)
                 }
+                CabeceraTabla22(listOf("CHEQUEO", "DETALLE", "ESTADO"))
                 chequeos.forEach { c ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Filled.CheckCircle, null,
-                            tint = if (c.ok) Verde else Ambar, modifier = Modifier.size(20.dp))
-                        Column(Modifier.padding(start = 10.dp)) {
-                            Text(c.nombre, color = Texto, fontSize = 14.sp)
-                            Text(c.descripcion, color = TextoSuave, fontSize = 11.sp)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Text(c.detalle, color = if (c.ok) Verde else Ambar, fontSize = 12.sp)
-                    }
+                    FilaDensa22(
+                        simbolo = if (c.ok) "✓" else "!",
+                        nombre = c.nombre,
+                        subtitulo = c.descripcion,
+                        valor = c.detalle,
+                        badge = if (c.ok) "OK" else "REVISAR",
+                        badgePositivo = c.ok,
+                        color = if (c.ok) Verde else Ambar
+                    )
                 }
             }
         }
@@ -237,6 +254,7 @@ private fun PestanaConsolidacion(state: UiState) {
                     progress = { salud / 100f }, color = Verde,
                     trackColor = Tarjeta2, modifier = Modifier.fillMaxWidth().height(8.dp)
                 )
+                BarraSegmentada22(salud / 100f, Verde)
                 Text(
                     "Calculada de la lista de verificación medida arriba, no de ejemplo.",
                     color = TextoSuave, fontSize = 11.sp
@@ -284,6 +302,26 @@ private fun PestanaSeguridad(state: UiState) {
         }
         item {
             Tarjeta10 {
+                TrioStats22(
+                    listOf(
+                        Triple(
+                            "${chequeos.count { it.ok }}/${chequeos.size}",
+                            "Chequeos OK", Verde
+                        ),
+                        Triple(
+                            bateria?.let { "$it %" } ?: "—",
+                            "Batería medida", Cian
+                        ),
+                        Triple(
+                            "${puntuacionSalud(chequeos)}/100",
+                            "Salud del sistema", Texto
+                        )
+                    )
+                )
+            }
+        }
+        item {
+            Tarjeta10 {
                 Row {
                     Text("CONEXIÓN CIFRADA", color = Texto, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f)); Chip("● ACTIVA", Verde)
@@ -304,12 +342,17 @@ private fun PestanaSeguridad(state: UiState) {
                 Text("Solo lo necesario para funcionar: internet, estado de red, " +
                     "notificaciones e instalar actualizaciones que tú aceptes.",
                     color = TextoSuave, fontSize = 12.sp)
+                CabeceraTabla22(listOf("PERMISO / CHEQUEO", "DETALLE", "ESTADO"))
                 chequeos.forEach { c ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                        Text(c.nombre, color = Texto, fontSize = 13.sp)
-                        Spacer(Modifier.weight(1f))
-                        Text(c.detalle, color = if (c.ok) Verde else Ambar, fontSize = 12.sp)
-                    }
+                    FilaDensa22(
+                        simbolo = if (c.ok) "✓" else "!",
+                        nombre = c.nombre,
+                        subtitulo = c.descripcion,
+                        valor = c.detalle,
+                        badge = if (c.ok) "OK" else "REVISAR",
+                        badgePositivo = c.ok,
+                        color = if (c.ok) Verde else Ambar
+                    )
                 }
                 Text("Sin acceso a contactos, cámara ni ubicación.",
                     color = TextoSuave, fontSize = 12.sp)
@@ -325,6 +368,7 @@ private fun PestanaSeguridad(state: UiState) {
                     bateria?.let { "$it %  Nivel actual medido" } ?: "Nivel no disponible",
                     color = Verde, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold
                 )
+                BarraSegmentada22((bateria ?: 0) / 100f, Verde)
                 Text("El icono animado solo anima en primer plano; el sondeo se pausa " +
                     "en segundo plano y WorkManager respeta los límites de Android.",
                     color = TextoSuave, fontSize = 12.sp)
@@ -356,28 +400,30 @@ private fun PestanaManual() {
                 modifier = Modifier.fillMaxWidth(), singleLine = true
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Todos", "Básicos", "Avanzado", "FAQ").forEach {
-                    Chip10(it, nivel == it) { nivel = it }
+            Rejilla22(
+                4,
+                listOf("Todos", "Básicos", "Avanzado", "FAQ").map { filtro ->
+                    val bloque: @Composable () -> Unit = {
+                        Chip10(filtro, nivel == filtro) { nivel = filtro }
+                    }
+                    bloque
                 }
-            }
+            )
         }
         items(temas) { tema ->
             Tarjeta10 {
-                Row(
-                    Modifier.fillMaxWidth().clickable {
+                FilaDensa22(
+                    simbolo = tema.titulo.take(2),
+                    nombre = tema.titulo,
+                    subtitulo = tema.descripcion,
+                    valor = "${tema.pasos.size}",
+                    badge = "${tema.pasos.size} temas",
+                    badgePositivo = true,
+                    color = Cian,
+                    alTocar = {
                         abierto = if (abierto == tema.titulo) null else tema.titulo
-                    },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Filled.MenuBook, null, tint = Cian, modifier = Modifier.size(26.dp))
-                    Column(Modifier.padding(start = 10.dp)) {
-                        Text(tema.titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(tema.descripcion, color = TextoSuave, fontSize = 12.sp)
                     }
-                    Spacer(Modifier.weight(1f))
-                    Chip("${tema.pasos.size} temas", Cian)
-                }
+                )
                 if (abierto == tema.titulo) {
                     tema.pasos.forEachIndexed { i, paso ->
                         Text("${i + 1}. $paso", color = Texto, fontSize = 13.sp,
@@ -576,6 +622,7 @@ fun AvisoActualizacion(seccion: String) {
                         progress = { progreso / 100f }, color = Verde, trackColor = Tarjeta2,
                         modifier = Modifier.fillMaxWidth().height(8.dp)
                     )
+                    BarraSegmentada22(progreso / 100f, Verde)
                 }
                 mensaje?.let { Text(it, color = TextoSuave, fontSize = 12.sp) }
                 Spacer(Modifier.height(8.dp))
@@ -622,17 +669,18 @@ private fun PestanaActualizacion() {
                 "tus alertas siempre activas.", color = TextoSuave, fontSize = 13.sp)
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f)) {
-                    Tarjeta10 {
+            // Versión actual | versión nueva en sub-tarjetas.
+            Subtarjetas22(
+                izquierda = {
+                    Column {
                         Text("VERSIÓN ACTUAL", color = TextoSuave, fontSize = 11.sp)
                         Text(version, color = Texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         Chip("● Instalada", TextoSuave)
                         Text("Compilación $codigo", color = TextoSuave, fontSize = 12.sp)
                     }
-                }
-                Box(Modifier.weight(1f)) {
-                    Tarjeta10(Verde) {
+                },
+                derecha = {
+                    Column {
                         Text("VERSIÓN NUEVA", color = Verde, fontSize = 11.sp)
                         when (val r = resultado) {
                             is ResultadoActualizacion.Nueva -> {
@@ -655,7 +703,7 @@ private fun PestanaActualizacion() {
                         }
                     }
                 }
-            }
+            )
         }
         val nueva = (resultado as? ResultadoActualizacion.Nueva)?.release
         if (nueva != null) {
@@ -678,6 +726,9 @@ private fun PestanaActualizacion() {
                         progress = { (if (progreso < 0) 0 else progreso) / 100f },
                         color = Verde, trackColor = Tarjeta2,
                         modifier = Modifier.fillMaxWidth().height(8.dp)
+                    )
+                    BarraSegmentada22(
+                        (if (progreso < 0) 0 else progreso) / 100f, Verde
                     )
                     Text("0%                                                                 100%",
                         color = TextoSuave, fontSize = 11.sp)

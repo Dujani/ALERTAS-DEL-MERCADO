@@ -686,6 +686,7 @@ fun PantallaFlujos(
                             "flujos ETF",
                         color = Texto, fontSize = 13.sp
                     )
+                    LeyendaProximamente()
                     Text(
                         "No disponible: sin fuente gratuita verificada " +
                             "para este feed. Se mostrará cuando exista " +

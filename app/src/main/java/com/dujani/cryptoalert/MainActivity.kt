@@ -3068,6 +3068,7 @@ fun PantallaFase(seccion: Seccion, irInicio: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Text(seccion.titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 Spacer(Modifier.height(6.dp))
+                LeyendaProximamente()
                 Chip("LLEGA EN LA FASE ${seccion.fase}", Ambar)
                 Spacer(Modifier.height(10.dp))
                 Text(seccion.descripcion, color = TextoSuave, fontSize = 14.sp)

@@ -180,6 +180,18 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
                 icono = Icons.Filled.Shield
             )
         }
+        if (state.servidor == null) {
+            item {
+                BannerProximamente(
+                    "Vigilancia 24/7 real y push",
+                    "PENDIENTE DE FUNCIÓN POR CONECTAR: falta tu " +
+                        "servidor Casa/Rentado encendido con el backend " +
+                        "y tu proyecto Firebase (google-services.json) " +
+                        "para push real. Las pestañas de abajo abren y " +
+                        "se pueden configurar; no se finge vigilancia."
+                )
+            }
+        }
         item {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),

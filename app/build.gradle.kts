@@ -37,6 +37,13 @@ android {
         checkReleaseBuilds = false
     }
     packaging {
+        // Fase 19: ML Kit trae nativos de 4 ABI; la app es ARM64
+        // (RedMagic) + x86_64 solo para el emulador CI.
+        jniLibs {
+            excludes += listOf(
+                "lib/armeabi-v7a/**", "lib/x86/**"
+            )
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }

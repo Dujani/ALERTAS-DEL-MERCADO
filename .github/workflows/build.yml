@@ -257,9 +257,18 @@ jobs:
 
   scroll:
     # Fase 19: desplazamiento automatizado de TODAS las pantallas en
-    # el emulador efímero de CI (nunca el teléfono ni emulator-5554).
+    # el emulador efímero de CI (nunca el teléfono ni emulator-5554),
+    # en dos mitades paralelas para no agotar el tiempo del job.
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - grupo: a
+            pantallas: "INICIO RADAR NOTICIAS ALERTAS OPORTUNIDADES RIESGOS INTERMERCADO IA MERCADOS FLUJOS CALENDARIO"
+          - grupo: b
+            pantallas: "SIMULADOR HISTORIAL EVALUACION INFORMES FUENTES VIGILANCIA CONSOLIDACION AJUSTES BALLENAS TODO_MERCADO SECCIONES"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -286,7 +295,7 @@ jobs:
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
       - name: Scroll de todas las pantallas
-        timeout-minutes: 25
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -296,11 +305,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/scroll_ci.sh
+          script: bash tools/scroll_ci.sh ${{ matrix.pantallas }}
       - name: Subir capturas de scroll
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: scroll-fase19
+          name: scroll-fase19-${{ matrix.grupo }}
           path: capturas-scroll
           if-no-files-found: error

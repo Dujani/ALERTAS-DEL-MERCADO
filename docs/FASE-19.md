@@ -122,3 +122,29 @@ imagen se usa como fondo/captura: todo es Compose con datos reales.
   pantalla; no todas tienen ruta directa por extra en CI.
 - El globo 3D SceneView/Filament solo es físico en ARM64 (RedMagic);
   en el emulador x86_64 va el respaldo Compose declarado.
+
+## 5. PRÓXIMAMENTE (sin función real, pulsable, sin fingir)
+Leyenda roja bajo el nombre + banner con motivo arriba en su pantalla:
+1. Flujo por billeteras (Exchange Inflow/Outflow) y flujos ETF
+   (Flujos): falta fuente gratuita verificada o proveedor de pago
+   aprobado por Dujani. Prioridad media; alternativa actual: libro
+   Kraken, stablecoins DefiLlama y ballenas on-chain reales.
+2. Vigilancia 24/7 real (Vigilancia): falta servidor Casa/Rentado
+   encendido con el backend de `backend/`. Sin él, WorkManager cada
+   15 min con la app instalada (declarado, no 24/7).
+3. Push FCM real (Vigilancia → Notificaciones push): falta el
+   proyecto Firebase de Dujani (`google-services.json`).
+4. Calendario Banxico/BLS/INEGI: sin fuente legible por máquina
+   verificada (403/JS); Fed/BCE/BEA sí son reales.
+Todo lo demás del menú (19 secciones + Ballenas + Todo el mercado +
+Secciones) abre pantalla real con datos reales o aviso honesto; sin
+leyenda PRÓXIMAMENTE. Al conectar cada función se retira su leyenda.
+
+## 6. Scroll CI: primera corrida y corrección
+Run 50429673971: build/backend/visual verdes; scroll falló por
+tiempo (25 min): las animaciones impiden huella idéntica y varias
+pantallas llegaron al límite de 15 tramos; el emulador dejó de
+capturar en INTERMERCADO. Índice real: INICIO 4 final, RADAR 1
+final, NOTICIAS 5 final, ALERTAS/OPORTUNIDADES/RIESGOS límite,
+resto captura fallida tras la caída del emulador. Corrección v2:
+7 tramos, dos mitades paralelas, relanzar ante captura fallida.

@@ -4,8 +4,8 @@
 # captura falla, espera dispositivo, relanza y reintenta una vez.
 set -u
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
-adb shell wm size 1080x2400
-adb shell wm density 420
+adb shell wm size 720x1600
+adb shell wm density 280
 adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
@@ -13,7 +13,7 @@ adb shell pm disable com.google.android.apps.nexuslauncher || true
 mkdir -p capturas-scroll
 INDICE=capturas-scroll/indice-scroll.txt
 : > "$INDICE"
-MAX_TRAMOS=7
+MAX_TRAMOS=5
 capturar() {
   for intento in 1 2; do
     if timeout 20 adb exec-out screencap -p > "$1" \
@@ -42,15 +42,8 @@ for s in "$@"; do
       rm -f "$archivo"; motivo="final alcanzado (imagen sin cambio)"; break
     fi
     anterior="$huella"; tramos=$((i + 1))
-    adb shell input swipe 300 1600 300 900 500
+    adb shell input swipe 200 1050 200 600 450
     sleep 1
-    if ! adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; then
-      echo "$s SALIO_A_LAUNCHER tras tramo $i (posible cierre)" >> "$INDICE"
-      adb shell am start -n com.dujani.cryptoalert/.MainActivity \
-        --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
-      sleep 4
-      anterior=""
-    fi
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"
 done

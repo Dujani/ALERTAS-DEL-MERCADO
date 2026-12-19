@@ -266,9 +266,13 @@ jobs:
       matrix:
         include:
           - grupo: a
-            pantallas: "INICIO RADAR NOTICIAS ALERTAS OPORTUNIDADES RIESGOS INTERMERCADO IA MERCADOS FLUJOS CALENDARIO"
+            pantallas: "INICIO RADAR NOTICIAS ALERTAS OPORTUNIDADES RIESGOS"
           - grupo: b
-            pantallas: "SIMULADOR HISTORIAL EVALUACION INFORMES FUENTES VIGILANCIA CONSOLIDACION AJUSTES BALLENAS TODO_MERCADO SECCIONES"
+            pantallas: "INTERMERCADO IA MERCADOS FLUJOS CALENDARIO SIMULADOR"
+          - grupo: c
+            pantallas: "HISTORIAL EVALUACION INFORMES FUENTES VIGILANCIA CONSOLIDACION"
+          - grupo: d
+            pantallas: "AJUSTES BALLENAS TODO_MERCADO SECCIONES"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

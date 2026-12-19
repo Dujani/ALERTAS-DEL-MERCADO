@@ -71,7 +71,7 @@ fun PanelInicio(
         .clip(forma)
         .background(
             Brush.linearGradient(
-                listOf(Color(0xFF04182B), FondoPanel, Color(0xFF01040C)),
+                listOf(Color(0xFF06263F), Color(0xFF031426), Color(0xFF01050F)),
                 start = Offset(0f, 0f), end = Offset(600f, 900f)
             )
         )
@@ -83,7 +83,7 @@ fun PanelInicio(
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         FondoShaderOmega(forma, acento)
-        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .64f)))
+        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .48f)))
         // Borde interior fino y corchetes de esquina, como la referencia.
         Canvas(Modifier.fillMaxSize()) {
             val i = 5f; val l = 20f
@@ -113,7 +113,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
     val btc = activos.firstOrNull { it.simbolo == "BTC" } ?: activos.firstOrNull()
     val qBtc = btc?.let { state.quotes[it.id] }
     // Fila radar (57%) + índice (43%), alto fijo para caber en pantalla.
-    Row(Modifier.fillMaxWidth().height(170.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().height(162.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelInicio(Modifier.weight(1.34f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniRadarIcono()
@@ -361,7 +361,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             val v = q?.variacion24h ?: 0.0
             val acento = if (v >= 0) VerdeRef else RojoRef
             PanelInicio(
-                Modifier.fillMaxWidth().height(45.dp),
+                Modifier.fillMaxWidth().height(42.dp),
                 acento, alTocar = { abrirActivo(def) }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxHeight()) {

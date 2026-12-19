@@ -32,7 +32,7 @@ for s in "$@"; do
   sleep 1
   adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
     --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
-  sleep 3
+  sleep 5
   anterior=""; motivo="limite $MAX_TRAMOS tramos (animaciones impiden huella estable)"; tramos=0
   for i in $(seq 0 $MAX_TRAMOS); do
     archivo=$(printf "capturas-scroll/%s-%02d.png" "$s" "$i")
@@ -44,7 +44,7 @@ for s in "$@"; do
       rm -f "$archivo"; motivo="final alcanzado (imagen sin cambio)"; break
     fi
     anterior="$huella"; tramos=$((i + 1))
-    adb shell input swipe 200 1050 200 600 450
+    adb shell input swipe 360 1250 360 450 350
     sleep 1
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"

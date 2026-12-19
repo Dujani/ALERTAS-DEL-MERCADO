@@ -330,24 +330,58 @@ fun HeroFase20(clave: String, state: UiState, irA: (Seccion) -> Unit) {
 @Composable
 private fun HeroRadar(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef, Quote>>, irA: (Seccion) -> Unit) {
     Column {
-        // Mapa de puntos luminosos con arcos, como la lámina Radar.
-        Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+        // Fase 23 (captura Dujani): globo con volumen, no puntos y
+        // líneas planos: esfera con luz, meridianos, órbitas
+        // inclinadas, barrido y nodos con resplandor por variación real.
+        Canvas(Modifier.fillMaxWidth().height(190.dp)) {
             val cx = size.width / 2; val cy = size.height / 2
-            for (r in 1..3) drawCircle(Cian.copy(alpha = 0.16f), size.height * 0.16f * r, Offset(cx, cy), style = Stroke(1.2f))
-            drawLine(Cian.copy(alpha = 0.25f), Offset(0f, cy), Offset(size.width, cy), 1f)
-            drawLine(Cian.copy(alpha = 0.25f), Offset(cx, 0f), Offset(cx, size.height), 1f)
-            val puntos = listOf(
-                0.16f to 0.38f, 0.30f to 0.62f, 0.44f to 0.30f, 0.55f to 0.55f,
-                0.66f to 0.34f, 0.78f to 0.60f, 0.88f to 0.42f, 0.38f to 0.78f, 0.70f to 0.80f
-            )
+            val r = size.height * 0.42f
+            // Halo y anillos de radar con profundidad.
+            drawCircle(Brush.radialGradient(listOf(Cian.copy(alpha = 0.22f), Color.Transparent), Offset(cx, cy), r * 1.7f), r * 1.7f, Offset(cx, cy))
+            for (i in 1..3) drawCircle(Cian.copy(alpha = 0.14f), r * (0.55f + i * 0.28f), Offset(cx, cy), style = Stroke(1.2f))
+            // Esfera: degradado radial desplazado = luz y volumen.
+            drawCircle(Brush.radialGradient(
+                listOf(Color(0xFF7DEFFC), Color(0xFF0E7FA8), Color(0xFF04263D), Color(0xFF010812)),
+                Offset(cx - r * 0.35f, cy - r * 0.4f), r * 1.25f), r, Offset(cx, cy))
+            // Meridianos y paralelos del globo.
+            for (k in -2..2) {
+                val rx = r * kotlin.math.abs(kotlin.math.cos(k * 0.62f)).coerceAtLeast(0.16f)
+                drawOval(Cian.copy(alpha = 0.4f), Offset(cx - rx, cy - r), Size(rx * 2, r * 2), style = Stroke(1.1f))
+                val ry = r * kotlin.math.abs(kotlin.math.cos(k * 0.62f)).coerceAtLeast(0.16f)
+                drawOval(Verde.copy(alpha = 0.28f), Offset(cx - r, cy - ry), Size(r * 2, ry * 2), style = Stroke(1f))
+            }
+            drawCircle(Cian.copy(alpha = 0.85f), r, Offset(cx, cy), style = Stroke(1.8f))
+            // Órbitas inclinadas con nodos.
+            for ((giro, col) in listOf(-18f to Verde, 24f to Cian)) {
+                val rad = Math.toRadians(giro.toDouble())
+                var ant: Offset? = null
+                for (s in 0..48) {
+                    val a = s / 48f * 2 * Math.PI
+                    val ex = kotlin.math.cos(a).toFloat() * r * 1.45f
+                    val ey = kotlin.math.sin(a).toFloat() * r * 0.42f
+                    val px = cx + (ex * kotlin.math.cos(rad) - ey * kotlin.math.sin(rad)).toFloat()
+                    val py = cy + (ex * kotlin.math.sin(rad) + ey * kotlin.math.cos(rad)).toFloat()
+                    val pt = Offset(px, py)
+                    if (ant != null) drawLine(col.copy(alpha = 0.55f), ant!!, pt, 1.6f)
+                    ant = pt
+                }
+            }
+            // Barrido luminoso.
+            drawArc(Verde.copy(alpha = 0.13f), -125f, 55f, true,
+                Offset(cx - r * 1.25f, cy - r * 1.25f), Size(r * 2.5f, r * 2.5f))
+            // Nodos reales sobre el globo/orbitas con resplandor.
+            val puntos = listOf(0.30f to 0.34f, 0.44f to 0.62f, 0.58f to 0.30f, 0.70f to 0.58f,
+                0.18f to 0.55f, 0.84f to 0.40f, 0.50f to 0.80f, 0.66f to 0.78f, 0.36f to 0.20f)
             puntos.forEachIndexed { i, (fx, fy) ->
                 val v = ordenados.getOrNull(i)?.second?.variacion24h ?: 0.0
                 val c = when { v >= 2 -> Verde; v <= -2 -> Rojo; v >= 0 -> Ambar; else -> Color(0xFFFB923C) }
-                drawCircle(c.copy(alpha = 0.25f), 13f, Offset(size.width * fx, size.height * fy))
-                drawCircle(c, 5f, Offset(size.width * fx, size.height * fy))
-                drawLine(c.copy(alpha = 0.35f), Offset(cx, cy), Offset(size.width * fx, size.height * fy), 1.2f)
+                val pt = Offset(size.width * fx, size.height * fy)
+                drawCircle(c.copy(alpha = 0.28f), 15f, pt)
+                drawCircle(c, 5.5f, pt)
+                drawCircle(Color.White.copy(alpha = 0.9f), 1.8f, pt)
             }
-            drawCircle(Cian, 6f, Offset(cx, cy))
+            drawCircle(Cian, 5f, Offset(cx, cy))
+            drawCircle(Color.White, 2f, Offset(cx, cy))
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -619,37 +653,33 @@ private fun HeroIa(state: UiState, irA: (Seccion) -> Unit) {
 
 @Composable
 private fun HeroMercados(state: UiState, ordenados: List<Pair<AssetDef, Quote>>, irA: (Seccion) -> Unit) {
+    // Fase 23 (captura Dujani): sin chips ni tabla duplicados; la
+    // única tabla con buscador/categorías es la del cuerpo. Aquí solo
+    // resumen global real y accesos.
+    val media = if (ordenados.isEmpty()) 0.0 else ordenados.map { it.second.variacion24h }.average()
+    val suben = ordenados.count { it.second.variacion24h >= 0 }
     Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Chip20("Todos", Cian, relleno = true) { }
-            Chip20("Cripto", TextoSuave) { }
-            Chip20("Metales", Ambar) { }
-            Chip20("Índices", TextoSuave) { }
-            Chip20("Divisas", TextoSuave) { }
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth()) {
-            Text("ACTIVO", color = TextoSuave, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.2f))
-            Text("PRECIO", color = TextoSuave, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(70.dp))
-            Text("24H", color = TextoSuave, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
-        }
-        val lista = ACTIVOS.take(4)
-        if (state.quotes.isEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text("Cargando precios reales…", color = TextoSuave, fontSize = 13.sp)
-        } else lista.forEach { def ->
-            FilaActivo20(def, state.quotes[def.id]) { irA(Seccion.MERCADOS) }
-        }
-        val media = if (ordenados.isEmpty()) 0.0 else ordenados.map { it.second.variacion24h }.average()
-        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Índice global (media de tus activos)", color = TextoSuave, fontSize = 11.5.sp)
-                Text(fmtVar(media), color = if (media >= 0) Verde else Rojo,
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(if (ordenados.isEmpty()) "sin dato" else fmtVar(media),
+                    color = if (media >= 0) Verde else Rojo,
+                    fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                Text("$suben de ${ordenados.size} activos en verde · 24 h",
+                    color = TextoSuave, fontSize = 11.sp)
             }
-            Chip20("Flujos ›", Cian) { irA(Seccion.FLUJOS) }
+            Column(horizontalAlignment = Alignment.End) {
+                Chip20("Flujos ›", Cian) { irA(Seccion.FLUJOS) }
+                Spacer(Modifier.height(7.dp))
+                Chip20("Ballenas ›", Ambar) { irA(Seccion.FLUJOS) }
+            }
+        }
+        if (ordenados.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            val lider = ordenados.first()
+            Text("Mayor movimiento: ${lider.first.simbolo} ${fmtVar(lider.second.variacion24h)} · ${lider.second.fuente}",
+                color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -35,7 +35,7 @@ jobs:
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: CryptoAlertAI-fase21-apk
+          name: CryptoAlertAI-fase23-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -54,21 +54,22 @@ jobs:
           python -m pytest tests -q
 
   visual:
-    # Comparación visual en emulador de CI. Nunca el teléfono de Dujani
-    # ni emulator-5554: emulador efímero de GitHub Actions.
+    # Fase 23: UN solo arranque de emulador para las 12 pantallas
+    # (antes 12 arranques secuenciales con timeout 7 min y
+    # continue-on-error: screencap moria a mitad y dejaba PNG
+    # vacios = capturas invalidas). APK del job build, sin recompilar.
+    # Nunca el telefono de Dujani ni emulator-5554.
     runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          name: CryptoAlertAI-fase23-apk
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Compilar APK
-        run: bash tools/gradle_reintento.sh assembleDebug --stacktrace
       - name: Habilitar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -82,9 +83,8 @@ jobs:
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
-      - name: Capturar INICIO
-        continue-on-error: true
-        timeout-minutes: 7
+      - name: Capturar las 12 pantallas en un arranque
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -94,150 +94,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh INICIO
-      - name: Capturar ALERTAS
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh ALERTAS
-      - name: Capturar NOTICIAS
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh NOTICIAS
-      - name: Capturar INTERMERCADO
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh INTERMERCADO
-      - name: Capturar RIESGOS
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh RIESGOS
-      - name: Capturar IA
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh IA
-      - name: Capturar VIGILANCIA
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh VIGILANCIA
-      - name: Capturar OPORTUNIDADES
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh OPORTUNIDADES
-      - name: Capturar EVALUACION
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh EVALUACION
-      - name: Capturar CONSOLIDACION
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh CONSOLIDACION
-      - name: Capturar ESTADOS
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh ESTADOS
-      - name: Capturar BALLENAS
-        continue-on-error: true
-        timeout-minutes: 7
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
-          emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh BALLENAS
+          script: bash tools/capturar_ci.sh INICIO ALERTAS NOTICIAS INTERMERCADO RIESGOS IA VIGILANCIA OPORTUNIDADES EVALUACION CONSOLIDACION ESTADOS BALLENAS
       - name: Comparar contra referencias fase01-fase10
         if: always()
         run: |
@@ -256,10 +113,11 @@ jobs:
           if-no-files-found: error
 
   scroll:
-    # Fase 19: desplazamiento automatizado de TODAS las pantallas en
-    # el emulador efímero de CI (nunca el teléfono ni emulator-5554),
-    # en dos mitades paralelas para no agotar el tiempo del job.
+    # Fase 23: APK del job build (sin recompilar en cada matriz),
+    # sin uiautomator dump y con timeouts: causa de los timeouts
+    # de scroll de las fases 20-22.
     runs-on: ubuntu-latest
+    needs: build
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -268,16 +126,12 @@ jobs:
         pantalla: [INICIO, RADAR, NOTICIAS, ALERTAS, OPORTUNIDADES, RIESGOS, INTERMERCADO, IA, MERCADOS, FLUJOS, CALENDARIO, SIMULADOR, HISTORIAL, EVALUACION, INFORMES, FUENTES, VIGILANCIA, CONSOLIDACION, AJUSTES, BALLENAS, TODO_MERCADO, SECCIONES]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          name: CryptoAlertAI-fase23-apk
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Compilar APK
-        run: bash tools/gradle_reintento.sh assembleDebug --stacktrace
       - name: Habilitar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -291,8 +145,8 @@ jobs:
             echo "Reintento $i de imagen del sistema"; sleep 10
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
-      - name: Scroll de todas las pantallas
-        timeout-minutes: 18
+      - name: Scroll de la pantalla
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -307,6 +161,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: scroll-fase21-${{ matrix.pantalla }}
+          name: scroll-fase23-${{ matrix.pantalla }}
           path: capturas-scroll
           if-no-files-found: error

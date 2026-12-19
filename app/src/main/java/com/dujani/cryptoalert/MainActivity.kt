@@ -1604,7 +1604,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { st -> st.copy(
                 reglasNoticias = dao.reglasNoticias().map { it.aRegla() },
                 reglas = dao.reglas().map { it.aRegla() },
-                alertas = dao.alertas(),
+                alertas = deduplicarAlertas(dao.alertas()),
                 seguimientos = dao.seguimientos(),
                 evaluaciones = dao.evaluaciones()
             ) }
@@ -1962,8 +1962,7 @@ fun App(
                     )
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             ) {
-                val esInicio18 = seccion == Seccion.INICIO && activoSel == null &&
-                    !verTodas && !verBallenas && !verMercadoCompleto
+                val esInicio18 = true // Fase 23: cabecera unificada en todas las pantallas (capturas Dujani)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.clickable { vm.actualizar() }) {
                         IconoAnimadoRadar(if (esInicio18) 42 else 48)
@@ -1993,9 +1992,9 @@ fun App(
                                 verBallenas -> "SEÑALES · BALLENAS · MERCADO"
                                 verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
                                 verTodas -> "TODAS LAS SECCIONES"
-                                esInicio18 -> "INTELIGENCIA • SEÑALES • OPORTUNIDADES"
+                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "INTELIGENCIA • SEÑALES • OPORTUNIDADES"
                                 else -> seccion.subtitulo.uppercase()
-                            } + if (!esInicio18 && state.ultimaActualizacion > 0) {
+                            } + if (seccion != Seccion.INICIO && state.ultimaActualizacion > 0) {
                                 " · " + antigüedad(
                                     state.ultimaActualizacion,
                                     System.currentTimeMillis()
@@ -2090,16 +2089,14 @@ fun App(
                     principales.forEach { s ->
                         val elegido = !verTodas && activoNav == s
                         Box(
-                            Modifier.weight(1f).height(if (seccion == Seccion.INICIO && !verTodas) 56.dp else 62.dp)
+                            Modifier.weight(1f).height(56.dp)
                                 .clickable {
                                     seccion = s; verTodas = false; activoSel = null
                                     verBallenas = false; verMercadoCompleto = false
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            if (seccion == Seccion.INICIO && !verTodas) {
-                                FondoHexNav(elegido, s == Seccion.ALERTAS)
-                            } else if (elegido) FondoSeleccionHexagonal()
+                            FondoHexNav(elegido, s == Seccion.ALERTAS)
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     Icon(
@@ -2137,13 +2134,11 @@ fun App(
                     val seccionesElegido = verTodas ||
                         activoNav !in principales
                     Box(
-                        Modifier.weight(1f).height(if (seccion == Seccion.INICIO && !verTodas) 56.dp else 62.dp)
+                        Modifier.weight(1f).height(56.dp)
                             .clickable { verTodas = true; activoSel = null },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (seccion == Seccion.INICIO && !verTodas) {
-                            FondoHexNav(seccionesElegido)
-                        } else if (seccionesElegido) FondoSeleccionHexagonal()
+                        FondoHexNav(seccionesElegido)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Filled.Menu, "Todas las secciones",
@@ -2420,6 +2415,46 @@ fun FilaActivo(
 private fun fuenteFallo(state: UiState, def: AssetDef): Boolean =
     state.estados.any { it.nombre == def.fuente && !it.ok }
 
+/** Fase 23: indicador compacto 2 columnas (icono, símbolo, precio,
+ * variación y mini-velas) para la captura de Inicio de Dujani. */
+@Composable
+fun IndicadorCompacto23(def: AssetDef, q: Quote?, modifier: Modifier = Modifier, alTocar: () -> Unit) {
+    Tarjeta(modifier = modifier, alTocar = alTocar) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivoCircular(def.simbolo, 36)
+            Spacer(Modifier.width(7.dp))
+            Column(Modifier.weight(1f)) {
+                Text(def.simbolo, color = Texto, fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp, maxLines = 1)
+                Text(def.nombre, color = TextoSuave, fontSize = 10.sp, maxLines = 1)
+            }
+            Text("›", color = Cian, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(4.dp))
+        if (q == null) {
+            Text("sin dato todavía", color = Ambar, fontSize = 11.sp, maxLines = 1)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text((if (def.unidad == "USD") "$" else "") +
+                        formatoPrecio(q.precio, def.decimales),
+                        color = Texto, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp, maxLines = 1)
+                    Text(formatoVariacion(q.variacion24h) +
+                        if (q.variacion24h >= 0) " ▲" else " ▼",
+                        color = if (q.variacion24h >= 0) Verde else Rojo,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                if (q.velas.size >= 2) MiniVelas(q.velas)
+                else Sparkline(q.serie, q.variacion24h >= 0)
+            }
+            Text(q.fuente + " · " + antigüedad(q.datoEn, System.currentTimeMillis()) +
+                (q.volumenRatio?.let { " · vol ×" + String.format(java.util.Locale.US, "%.2f", it) } ?: ""),
+                color = TextoSuave, fontSize = 9.5.sp, maxLines = 1)
+        }
+    }
+}
+
 @Composable
 fun PantallaInicio(
     state: UiState, vm: CryptoViewModel, irA: (Seccion) -> Unit,
@@ -2465,13 +2500,18 @@ fun PantallaInicio(
                 )
             }
         }
-        items(activos) { def ->
-            FilaActivo(
-                def, state.quotes[def.id],
-                cargando = state.cargandoPrecios,
-                fuenteFallo = fuenteFallo(state, def),
-                alTocar = { abrirActivo(def) }
-            )
+        // Fase 23 (captura Dujani): indicadores en rejilla compacta
+        // de 2 columnas, no tarjetas grandes repetidas una por activo.
+        items(activos.chunked(2)) { pareja ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pareja.forEach { def ->
+                    IndicadorCompacto23(
+                        def, state.quotes[def.id],
+                        Modifier.weight(1f)
+                    ) { abrirActivo(def) }
+                }
+                if (pareja.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
         item {
             // Fase 19: botones OMEGA con relieve (antes planos).
@@ -2568,36 +2608,8 @@ fun PantallaRadar(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
-        item { TituloCuerpo21("Resumen", "Todo el mercado sin excepción") }
-        item {
-            Tarjeta {
-                Text("Radar de activos", color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(
-                    "Cada punto es un activo tuyo: distancia al centro = tamaño de su variación 24 h, " +
-                        "verde sube y rojo baja. Sin regiones inventadas: solo dato real.",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    RadarCanvas(state, Modifier.size(250.dp))
-                }
-                // Fase 22: trío de estadísticas bajo el radar, como la
-                // lámina, con conteos reales de la variación 24 h.
-                TrioStats22(
-                    listOf(
-                        Triple(
-                            "${conDatos.count { it.second.variacion24h >= 0 }}",
-                            "● Sube", Verde
-                        ),
-                        Triple(
-                            "${conDatos.count { it.second.variacion24h < 0 }}",
-                            "● Baja", Rojo
-                        ),
-                        Triple("${conDatos.size}", "activos con dato", Cian)
-                    )
-                )
-            }
-        }
+        // Fase 23: sin segundo radar duplicado; el panel principal
+        // (globo con volumen) es el único radar, abajo la tabla real.
         item {
             Boton21(
                 "🐋 Ballenas y grandes movimientos",

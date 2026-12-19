@@ -1,65 +1,64 @@
 #!/bin/bash
-# Fase 19 v2: scroll emulador CI por lista de pantallas (argumento).
-# Captura por tramo hasta imagen sin cambio o 7 tramos; si una
-# captura falla, espera dispositivo, relanza y reintenta una vez.
+# Fase 23: scroll CI sin uiautomator dump (se colgaba y agotaba el
+# timeout de 12/18 min), animaciones a 0, timeouts en todo adb,
+# foco verificado antes de capturar y PNG validado. El APK viene
+# del job build (artefacto), no se recompila en cada matriz.
 set -u
+APK="${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+[ -f "$APK" ] || APK="app-debug.apk"
 QEMU=$(timeout 15 adb shell getprop ro.kernel.qemu | tr -d '\r')
 MODELO=$(timeout 15 adb shell getprop ro.product.model | tr -d '\r')
 HUELLA=$(timeout 15 adb shell getprop ro.build.fingerprint | tr -d '\r')
-echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA"
+echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA apk=$APK"
 if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
-timeout 120 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
+timeout 180 adb install -r "$APK" || exit 1
 timeout 15 adb shell wm size 720x1600
 timeout 15 adb shell wm density 280
 timeout 15 adb shell settings put system font_scale 1.0
+timeout 15 adb shell settings put global window_animation_scale 0
+timeout 15 adb shell settings put global transition_animation_scale 0
+timeout 15 adb shell settings put global animator_duration_scale 0
 timeout 15 adb shell settings put secure immersive_mode_confirmations confirmed
 timeout 15 adb shell settings put global hide_error_dialogs 1
 timeout 15 adb shell settings put global anr_show_background 0
-timeout 15 adb shell pm disable com.google.android.apps.nexuslauncher || true
-timeout 15 adb shell am force-stop com.google.android.apps.nexuslauncher || true
 mkdir -p capturas-scroll
-# ADB Visual Inspection (skill2): solo emulador efímero de CI.
-# Nunca emulator-5554 ni el RedMagic de Dujani.
-adb devices > capturas-scroll/adb-dispositivos.txt || true
-timeout 15 adb shell getprop ro.kernel.qemu >> capturas-scroll/adb-dispositivos.txt || true
+timeout 15 adb devices > capturas-scroll/adb-dispositivos.txt || true
 INDICE=capturas-scroll/indice-scroll.txt
 : > "$INDICE"
 MAX_TRAMOS=4
+png_valido() { [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 15000 ] && head -c 8 "$1" | grep -q PNG; }
+foco_app() { timeout 15 adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; }
+lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
-  for intento in 1 2; do
-    if timeout 20 adb exec-out screencap -p > "$1" \
-       && [ -s "$1" ] && head -c 8 "$1" | grep -q PNG; then
-      return 0
+  for intento in 1 2 3; do
+    if foco_app && timeout 25 adb exec-out screencap -p > "$1.tmp" && png_valido "$1.tmp"; then
+      mv "$1.tmp" "$1"; return 0
     fi
-    timeout 20 adb wait-for-device || true
-    timeout 15 adb shell am start -n com.dujani.cryptoalert/.MainActivity \
-      --es seccion "$2" --ez ejemplo true > /dev/null 2>&1
-    sleep 4
+    echo "captura invalida $1 intento $intento; relanzando $2"
+    timeout 15 adb wait-for-device || true
+    lanzar "$2"; sleep 5
   done
-  return 1
+  rm -f "$1.tmp"; return 1
 }
+fallos=""
 for s in "$@"; do
-  timeout 15 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
-    --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
-  sleep 5
-  timeout 15 adb shell am force-stop com.google.android.apps.nexuslauncher || true
-  timeout 20 adb shell uiautomator dump /sdcard/jerarquia.xml > /dev/null 2>&1 || true
-  timeout 20 adb exec-out cat /sdcard/jerarquia.xml > "capturas-scroll/$s-jerarquia.xml" 2>/dev/null || true
-  anterior=""; motivo="limite $MAX_TRAMOS tramos (animaciones impiden huella estable)"; tramos=0
+  lanzar "$s"; sleep 5
+  anterior=""; motivo="limite $MAX_TRAMOS tramos"; tramos=0
   for i in $(seq 0 $MAX_TRAMOS); do
     archivo=$(printf "capturas-scroll/%s-%02d.png" "$s" "$i")
     if ! capturar "$archivo" "$s"; then
-      motivo="captura fallida tramo $i tras relanzar"; rm -f "$archivo"; break
+      motivo="captura fallida tramo $i tras relanzar"; fallos="$fallos $s"; break
     fi
     huella=$(md5sum "$archivo" | cut -d' ' -f1)
     if [ "$huella" = "$anterior" ]; then
       rm -f "$archivo"; motivo="final alcanzado (imagen sin cambio)"; break
     fi
     anterior="$huella"; tramos=$((i + 1))
-    timeout 15 adb shell input swipe 360 1250 360 450 350
+    timeout 15 adb shell input swipe 360 1250 360 450 300
     sleep 1
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"
 done
-adb logcat -d > capturas-scroll/logcat.txt || true
+timeout 30 adb logcat -d > capturas-scroll/logcat.txt || true
 cat "$INDICE"
+if [ -n "$fallos" ]; then echo "Scroll con fallos:$fallos"; exit 1; fi

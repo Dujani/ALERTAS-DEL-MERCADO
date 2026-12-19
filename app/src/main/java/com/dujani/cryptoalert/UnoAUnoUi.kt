@@ -113,7 +113,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
     val btc = activos.firstOrNull { it.simbolo == "BTC" } ?: activos.firstOrNull()
     val qBtc = btc?.let { state.quotes[it.id] }
     // Fila radar (57%) + índice (43%), alto fijo para caber en pantalla.
-    Row(Modifier.fillMaxWidth().height(162.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().height(184.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelInicio(Modifier.weight(1.34f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniRadarIcono()
@@ -647,7 +647,6 @@ fun IndiceOmega(valor: Int?) {
                 (valor?.let { clasificacionMiedoCodicia(it) } ?: "SIN DATO").uppercase(),
                 color = VerdeRef, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 14.sp
             )
-            Text("NEUTRAL", color = TextoSuave, fontSize = 8.sp, fontWeight = FontWeight.Bold, lineHeight = 10.sp)
         }
     }
 }
@@ -766,7 +765,7 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
                     .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                for (g in 4 downTo 0) {
+                for (g in 3 downTo 1) {
                     val v = lo + (hi - lo) * g / 4
                     Text(
                         if (v >= 1000) "$" + (v / 1000).toInt() + "K" else "$" + v.toInt(),

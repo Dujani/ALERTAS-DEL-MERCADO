@@ -272,3 +272,15 @@ fun registrarSeguimiento(
 /** Clave de agrupación de notificaciones relacionadas de una misma evaluación. */
 fun claveGrupoNotificacion(assetId: String, ahoraMs: Long): String =
     "cryptoalert-$assetId-${ahoraMs / 900_000L}"
+
+/** Fase 23: huella de una alerta disparada. Tres tarjetas idénticas
+ * S&P 500 en la captura de Dujani eran la misma alerta repetida
+ * (misma regla/activo/descripción/precio/dato): se muestra una. */
+fun huellaAlerta(a: AlertaEntity): String =
+    listOf(a.reglaId.toString(), a.assetId, a.descripcion,
+        a.precio.toString(), a.valorObservado.toString(),
+        a.datoEn.toString()).joinToString("|")
+
+/** Conserva la más reciente de cada huella, orden intacto. */
+fun deduplicarAlertas(alertas: List<AlertaEntity>): List<AlertaEntity> =
+    alertas.distinctBy { huellaAlerta(it) }

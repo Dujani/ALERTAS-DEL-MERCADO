@@ -1,5 +1,6 @@
 package com.dujani.cryptoalert
 
+import kotlinx.coroutines.sync.withLock
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -166,6 +167,9 @@ object Notificaciones {
 }
 
 object MotorAlertas {
+    // Fase 23: evaluaciones concurrentes (periódica/manual/seguimiento)
+    // leían el mismo enfriamiento y duplicaban la misma alerta.
+    private val candado = kotlinx.coroutines.sync.Mutex()
 
     /**
      * Evalúa las reglas activas solo con cotizaciones recién obtenidas en
@@ -173,6 +177,12 @@ object MotorAlertas {
      * seguimiento programado y notificación si alcanza el nivel mínimo).
      */
     suspend fun evaluar(
+        context: Context,
+        cotizacionesFrescas: List<Quote>,
+        origen: String
+    ): List<AlertaEntity> = candado.withLock { evaluarInterno(context, cotizacionesFrescas, origen) }
+
+    private suspend fun evaluarInterno(
         context: Context,
         cotizacionesFrescas: List<Quote>,
         origen: String
@@ -201,6 +211,11 @@ object MotorAlertas {
                 datoEn = quote.datoEn, disparadaEn = ahora,
                 notificada = desglose.total >= ajustes.nivelMinimoNotificacion
             )
+            // Fase 23: no guardar dos veces la misma huella (misma
+            // regla/activo/precio/dato), aunque la regla se repita.
+            val huella = huellaAlerta(alerta)
+            if (dao.alertas().any { huellaAlerta(it) == huella } ||
+                disparadas.any { huellaAlerta(it) == huella }) continue
             val alertaId = dao.insertarAlerta(alerta)
             val guardada = alerta.copy(id = alertaId)
             dao.marcarReglaDisparada(regla.id, ahora)

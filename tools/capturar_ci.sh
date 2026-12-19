@@ -1,51 +1,67 @@
 #!/bin/bash
-# Capturas en el emulador efimero de GitHub Actions. Nunca el telefono.
-# Uso: capturar_ci.sh PANTALLA... (ESTADOS = consolidacion/diseno)
-set -e
-# Fase 22: probar que el destino ADB es emulador qemu antes de
-# instalar/capturar. Sin marcador qemu se aborta: podria ser un
-# telefono fisico (nunca emulator-5554 ni el RedMagic).
-QEMU=$(adb shell getprop ro.kernel.qemu | tr -d '\r')
-MODELO=$(adb shell getprop ro.product.model | tr -d '\r')
-HUELLA=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
-echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA"
+# Fase 23: capturas en UN solo arranque de emulador CI (antes: 12
+# arranques secuenciales con timeout de 7 min; screencap fallaba,
+# dejaba PNG vacio y se daba por capturado -> capturas invalidas
+# RIESGOS/IA/VIGILANCIA/OPORTUNIDADES/EVALUACION/CONSOLIDACION).
+# Ahora: timeouts en todo adb, foco verificado, PNG validado
+# (cabecera + tamano), reintentos con relanzamiento y salida != 0
+# si alguna pantalla no se captura valida. Nunca el telefono.
+set -u
+APK="${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+[ -f "$APK" ] || APK="app-debug.apk"
+QEMU=$(timeout 15 adb shell getprop ro.kernel.qemu | tr -d '\r')
+MODELO=$(timeout 15 adb shell getprop ro.product.model | tr -d '\r')
+HUELLA=$(timeout 15 adb shell getprop ro.build.fingerprint | tr -d '\r')
+echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA apk=$APK"
 if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell wm size 1080x2400
-adb shell wm density 420
-adb shell settings put system font_scale 1.0
-adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell settings put global hide_error_dialogs 1
-adb shell pm disable com.google.android.apps.nexuslauncher || true
-adb shell am force-stop com.google.android.apps.nexuslauncher || true
+timeout 180 adb install -r "$APK" || exit 1
+timeout 15 adb shell wm size 1080x2400
+timeout 15 adb shell wm density 420
+timeout 15 adb shell settings put system font_scale 1.0
+timeout 15 adb shell settings put global window_animation_scale 0
+timeout 15 adb shell settings put global transition_animation_scale 0
+timeout 15 adb shell settings put global animator_duration_scale 0
+timeout 15 adb shell settings put secure immersive_mode_confirmations confirmed
+timeout 15 adb shell settings put global hide_error_dialogs 1
+timeout 15 adb shell settings put global anr_show_background 0
 mkdir -p capturas
-adb logcat -c || true
-adb shell am start -W -n com.dujani.cryptoalert/.MainActivity --es seccion INICIO --ez ejemplo true
-sleep 8
-for s in "$@"; do
-  if [ "$s" = "ESTADOS" ]; then
-    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion CONSOLIDACION --es pestana Diseno --ez ejemplo true
+timeout 15 adb logcat -c || true
+lanzar() {
+  local seccion="$1" pestana="${2:-}"
+  if [ -n "$pestana" ]; then
+    timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
+      --es seccion "$seccion" --es pestana "$pestana" --ez ejemplo true >/dev/null 2>&1
   else
-    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true
+    timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
+      --es seccion "$seccion" --ez ejemplo true >/dev/null 2>&1
   fi
-  sleep 4
-  # Fase 18: si el emulador quedo en el launcher, relanzar la app y
-  # esperar; una captura del launcher no mide la pantalla.
-  if ! adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; then
-    echo "foco fuera de la app en $s; relanzando"
-    adb shell am start -n com.dujani.cryptoalert/.MainActivity --es seccion "$s" --ez ejemplo true || true
+}
+foco_app() {
+  timeout 15 adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"
+}
+png_valido() {
+  [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 20000 ] && head -c 8 "$1" | grep -q PNG
+}
+fallos=""
+for s in "$@"; do
+  seccion="$s"; pestana=""
+  if [ "$s" = "ESTADOS" ]; then seccion="CONSOLIDACION"; pestana="Diseno"; fi
+  ok=0
+  for intento in 1 2 3; do
+    lanzar "$seccion" "$pestana"
     sleep 6
-  fi
-  adb shell am force-stop com.google.android.apps.nexuslauncher || true
-  for intento in 1 2 3 4 5; do
-    if timeout 30 adb exec-out screencap -p > "capturas/$s.png" && [ -s "capturas/$s.png" ] && head -c 8 "capturas/$s.png" | grep -q PNG; then
-      break
+    if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; sleep 3; continue; fi
+    if timeout 25 adb exec-out screencap -p > "capturas/$s.png.tmp" && png_valido "capturas/$s.png.tmp"; then
+      mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi
-    echo "reintento captura $s ($intento)"; sleep 3
-    timeout 10 adb wait-for-device || true
+    echo "screencap invalido en $s (intento $intento)"
+    timeout 15 adb wait-for-device || true
+    sleep 3
   done
-  echo "capturada $s"
+  rm -f "capturas/$s.png.tmp"
+  if [ "$ok" = 1 ]; then echo "capturada $s $(stat -c%s "capturas/$s.png") bytes";
+  else echo "FALLO captura $s"; fallos="$fallos $s"; fi
 done
+timeout 30 adb logcat -d > capturas/logcat.txt || true
 ls -l capturas
-
-adb logcat -d > capturas/logcat.txt || true
+if [ -n "$fallos" ]; then echo "Capturas invalidas:$fallos"; exit 1; fi

@@ -15,8 +15,8 @@ HUELLA=$(timeout 15 adb shell getprop ro.build.fingerprint | tr -d '\r')
 echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA apk=$APK"
 if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
 timeout 180 adb install -r "$APK" || exit 1
-timeout 15 adb shell wm size 720x1600
-timeout 15 adb shell wm density 280
+timeout 15 adb shell wm size 1080x2400
+timeout 15 adb shell wm density 420
 timeout 15 adb shell settings put system font_scale 1.0
 timeout 15 adb shell settings put global window_animation_scale 0
 timeout 15 adb shell settings put global transition_animation_scale 0
@@ -29,10 +29,10 @@ timeout 15 adb logcat -c || true
 lanzar() {
   local seccion="$1" pestana="${2:-}"
   if [ -n "$pestana" ]; then
-    timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
+    timeout 20 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
       --es seccion "$seccion" --es pestana "$pestana" --ez ejemplo true >/dev/null 2>&1
   else
-    timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
+    timeout 20 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
       --es seccion "$seccion" --ez ejemplo true >/dev/null 2>&1
   fi
 }

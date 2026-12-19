@@ -229,3 +229,15 @@ VALIDATED_WITH_DOCUMENTED_LIMITATIONS, no VISUAL_VALIDATED.
 | IMG-0051 | `laminas/fases05-07-lamina.webp` | 523454 |
 | IMG-0052 | `laminas/fases08-10-lamina.webp` | 468674 |
 | IMG-0053 | `laminas/futurista-actual.webp` | 554330 |
+
+## 8. Skill2 omega-300-visual-fidelity + ADB Visual Inspection
+Modalidad elegida por Dujani: Teléfono+GitHub (CI compila/captura,
+firma en Termux, él instala y valida en su RedMagic). ADB solo en
+el emulador efímero de GitHub Actions: identificar emulador
+(`adb-dispositivos.txt`), instalar APK de prueba, navegar por extra
+de sección, scroll con screencap por tramo, jerarquía uiautomator
+por pantalla (`<pantalla>-jerarquia.xml`), comparación píxel por
+píxel con SSIM/PSNR/% píxeles distintos/mapa de calor, corrección y
+recaptura en CI. Nunca `emulator-5554` ni el RedMagic. Scripts de
+la skill inspeccionados, no ejecutados sin alcance; veredicto
+VALIDATED_WITH_DOCUMENTED_LIMITATIONS (clase E, sin 1:1).

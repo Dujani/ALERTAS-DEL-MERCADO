@@ -11,6 +11,10 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put global anr_show_background 0
 mkdir -p capturas-scroll
+# ADB Visual Inspection (skill2): solo emulador efímero de CI.
+# Nunca emulator-5554 ni el RedMagic de Dujani.
+adb devices > capturas-scroll/adb-dispositivos.txt || true
+adb shell getprop ro.kernel.qemu >> capturas-scroll/adb-dispositivos.txt || true
 INDICE=capturas-scroll/indice-scroll.txt
 : > "$INDICE"
 MAX_TRAMOS=5
@@ -31,6 +35,8 @@ for s in "$@"; do
   adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
     --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
   sleep 7
+  timeout 20 adb shell uiautomator dump /sdcard/jerarquia.xml > /dev/null 2>&1 || true
+  timeout 20 adb exec-out cat /sdcard/jerarquia.xml > "capturas-scroll/$s-jerarquia.xml" 2>/dev/null || true
   anterior=""; motivo="limite $MAX_TRAMOS tramos (animaciones impiden huella estable)"; tramos=0
   for i in $(seq 0 $MAX_TRAMOS); do
     archivo=$(printf "capturas-scroll/%s-%02d.png" "$s" "$i")

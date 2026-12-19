@@ -2176,7 +2176,7 @@ fun App(
             // Fase 20: cabecera y panel principal reconstruidos de
             // cada pantalla restante (Inicio fase 18 intacta); el
             // cuerpo funcional completo sigue debajo.
-            if (detalle == null && seccion != Seccion.INICIO) {
+            if (detalle == null && (verBallenas || verMercadoCompleto || verTodas || seccion != Seccion.INICIO)) {
                 HeroFase20(
                     clave = when {
                         verBallenas -> "BALLENAS"

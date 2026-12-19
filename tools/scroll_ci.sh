@@ -28,6 +28,8 @@ capturar() {
   return 1
 }
 for s in "$@"; do
+  adb shell am force-stop com.dujani.cryptoalert || true
+  sleep 1
   adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
     --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
   sleep 3

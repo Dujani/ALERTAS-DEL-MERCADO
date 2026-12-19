@@ -67,6 +67,6 @@ for s in "$@"; do
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"
 done
-timeout 30 adb logcat -d -t 2000 > capturas-scroll/logcat.txt || true
+timeout 30 adb shell logcat -d -t 2000 > capturas-scroll/logcat.txt || true
 cat "$INDICE"
 if [ -n "$fallos" ]; then echo "Scroll con fallos:$fallos"; exit 1; fi

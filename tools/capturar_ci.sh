@@ -56,7 +56,7 @@ for s in "$@"; do
   for intento in 1 2 3; do
     lanzar "$seccion" "$pestana"
     sleep 6
-    if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb logcat -d -t 800 > "capturas/logcat-$s.txt" || true; timeout 15 adb shell am force-stop com.dujani.cryptoalert || true; sleep 3; continue; fi
+    if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.cryptoalert || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.cryptoalert || true; sleep 3; continue; fi
     if timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "capturas/$s.png.tmp" >/dev/null && png_valido "capturas/$s.png.tmp"; then
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi
@@ -68,6 +68,6 @@ for s in "$@"; do
   if [ "$ok" = 1 ]; then echo "capturada $s $(stat -c%s "capturas/$s.png") bytes";
   else echo "FALLO captura $s"; fallos="$fallos $s"; fi
 done
-timeout 30 adb logcat -d -t 2000 > capturas/logcat.txt || true
+timeout 30 adb shell logcat -d -t 2000 > capturas/logcat.txt || true
 ls -l capturas
 if [ -n "$fallos" ]; then echo "Capturas invalidas:$fallos"; exit 1; fi

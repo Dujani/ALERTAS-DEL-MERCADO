@@ -15,11 +15,11 @@ class Fase24Test {
 
     @Test
     fun correlacionSeriesOpuestasEsNegativa() {
-        val a = (1..30).map { 100.0 + it * 2.0 }
-        val b = (1..30).map { 200.0 - it * 1.5 }
-        // Rendimientos constantes opuestos: sin varianza útil o negativa.
+        // Rendimientos opuestos con varianza: correlación negativa.
+        val a = (1..30).map { 100.0 + it * 2.0 + (it % 4) * 3.0 }
+        val b = (1..30).map { 300.0 - it * 2.0 - (it % 4) * 3.0 }
         val c = correlacion24(a, b)
-        assertTrue(c == null || c < 0.0)
+        assertTrue(c != null && c < 0.0)
     }
 
     @Test

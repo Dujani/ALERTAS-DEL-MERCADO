@@ -82,3 +82,42 @@ continuidad, sin declararlas completas.
   no logra lanzar (ver informe visual de la corrida).
 - Comprobación de Dujani en su RedMagic instalando encima de la
   fase 23: su captura manda.
+
+## Ballenas integral (imagen FASE 5 · BALLENAS, cinco puntos)
+- Dos motores: Monitoreo total (fuentes públicas reales +
+  conectores con clave) e Inteligencia AI (clasificación 23,
+  confianza con evidencias, deduplicación entre fuentes, alertas
+  con enfriamiento ya existentes).
+- Modelo unificado `MovimientoUnificado` y deduplicación por
+  hash/huella: el mismo movimiento de dos fuentes = una tarjeta
+  con ambas fuentes.
+- Clasificación 23 categorías; sin dirección conocida con fuente
+  no se afirma fría/caliente/exchange/ETF/smart money.
+- Panel de 8 proveedores (Arkham, Whale Alert, Lookonchain,
+  Nansen, CoinGlass, CryptoQuant, Santiment, DexCheck): clave del
+  usuario cifrada AES-256-GCM + Android Keystore, enmascarada,
+  nunca en código/APK/repositorio/logs. Sin clave o sin API
+  oficial verificada: PRÓXIMAMENTE rojo con motivo, pulsable.
+  Sin scraping contra TOS ni endpoints inventados.
+- Wallets observadas desde movimientos reales e interpretación
+  prudente de la imagen.
+
+### Proveedores verificados en fuentes oficiales (2026-12-19)
+Pago presentado antes de prometer cobertura; ninguno se consulta
+sin clave del usuario guardada cifrada.
+- Arkham: API oficial `API-Key`, trial 100.000 créditos,
+  suscripción custom desde $100/mes. Scraping prohibido.
+- Whale Alert: API oficial `api_key`, sin plan gratuito, trial
+  7 días, Alerts API $29.95/mes personal (100 alertas/h, ≥$100k).
+- Lookonchain: sin API pública oficial verificada; no scraping.
+- Nansen: API oficial `apikey`, Free 100 créditos + refill 10/día,
+  Pro $49/mes anual o $69 mensual. Scraping prohibido.
+- CoinGlass: API oficial `CG-API-KEY`, sin tier gratuito,
+  Hobbyist $35/mes; whale-transfer ≥$10M desde Startup $95/mes.
+- CryptoQuant: API oficial Bearer, Basic gratis solo market
+  data; on-chain desde Professional $109/mes ($99 anual).
+- Santiment: GraphQL oficial `Apikey`, Free 1.000 llamadas/mes
+  con lag 30 días en métricas restringidas; Pro $49/mes.
+- DexCheck: docs oficiales de 2025-10-22 (Free 20.000/mes,
+  Startup $49/mes) pero operatividad actual no verificada:
+  confirmar antes de pagar; no se construye sobre él aún.

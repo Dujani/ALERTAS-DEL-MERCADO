@@ -453,24 +453,14 @@ fun PantallaBallenas(
                     it.tipo == TipoMovimiento.HACIA_EXCHANGE ||
                     it.tipo == TipoMovimiento.DESDE_EXCHANGE
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EstadisticaReferencia(
-                    Icons.Filled.TrendingUp, "${compras.size}",
-                    "COMPRAS · " + formatoUsdGrande(
-                        compras.sumOf { it.valorUsd ?: 0.0 }
-                    ), Verde, Modifier.weight(1f)
-                )
-                EstadisticaReferencia(
-                    Icons.Filled.TrendingUp, "${ventas.size}",
-                    "VENTAS · " + formatoUsdGrande(
-                        ventas.sumOf { it.valorUsd ?: 0.0 }
-                    ), Rojo, Modifier.weight(1f)
-                )
-                EstadisticaReferencia(
-                    Icons.Filled.SwapHoriz, "${transferencias.size}",
-                    "TRANSFERENCIAS · " + formatoUsdGrande(
-                        transferencias.sumOf { it.valorUsd ?: 0.0 }
-                    ), Cian, Modifier.weight(1f)
+            // Fase 22: trío de estadísticas con divisores (lámina Ballenas).
+            Tarjeta {
+                TrioStats22(
+                    listOf(
+                        Triple("${compras.size}", "COMPRAS · " + formatoUsdGrande(compras.sumOf { it.valorUsd ?: 0.0 }), Verde),
+                        Triple("${ventas.size}", "VENTAS · " + formatoUsdGrande(ventas.sumOf { it.valorUsd ?: 0.0 }), Rojo),
+                        Triple("${transferencias.size}", "TRANSFERENCIAS · " + formatoUsdGrande(transferencias.sumOf { it.valorUsd ?: 0.0 }), Cian)
+                    )
                 )
             }
         }
@@ -543,6 +533,8 @@ fun PantallaBallenas(
                                         .background(Verde.copy(alpha = 0.8f))
                                 )
                             }
+                            Spacer(Modifier.width(8.dp))
+                            BarraSegmentada22(fraccion, if (d.ratio >= 1) Verde else Rojo)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 String.format("%.2f×", d.ratio),
@@ -654,9 +646,23 @@ fun PantallaBallenas(
                 }
             }
         }
+        if (movimientos.isNotEmpty()) {
+            item { CabeceraTabla22(listOf("MOVIMIENTO", "IMPORTE", "TIPO")) }
+        }
         items(movimientos, key = { it.id }) { m ->
             // .wcard del ejemplo con datos reales del movimiento.
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilaDensa22(
+                    simbolo = m.simbolo,
+                    nombre = m.tipo.etiqueta,
+                    subtitulo = m.fuente,
+                    valor = formatoUsdGrande(m.valorUsd),
+                    badge = m.simbolo,
+                    badgePositivo = m.tipo == TipoMovimiento.COMPRA_GRANDE ||
+                        m.tipo == TipoMovimiento.DESDE_EXCHANGE,
+                    color = acentoBallena(varianteBallena(m.tipo)),
+                    alTocar = { ACTIVOS.firstOrNull { it.id == m.assetId }?.let(abrirActivo) }
+                )
                 TarjetaBallenaEjemplo(
                     titulo = when (m.tipo) {
                         TipoMovimiento.COMPRA_GRANDE -> "Compra masiva"
@@ -777,12 +783,12 @@ fun PantallaBallenas(
             Tarjeta(alTocar = {
                 ACTIVOS.firstOrNull { it.id == m.assetId }?.let(abrirActivo)
             }) {
-                Text(
-                    "${m.simbolo} · Volumen inusual " +
-                        String.format("%.1f×", m.cantidad),
-                    color = Ambar, fontWeight = FontWeight.Bold
+                FilaDensa22(
+                    simbolo = m.simbolo, nombre = "Volumen inusual",
+                    subtitulo = m.detalle,
+                    valor = String.format("%.1f×", m.cantidad),
+                    badge = m.simbolo, badgePositivo = true, color = Ambar
                 )
-                Text(m.detalle, color = TextoSuave, fontSize = 12.sp)
                 Text(m.interpretacion, color = Texto, fontSize = 12.sp)
             }
         }

@@ -42,8 +42,15 @@ for s in "$@"; do
       rm -f "$archivo"; motivo="final alcanzado (imagen sin cambio)"; break
     fi
     anterior="$huella"; tramos=$((i + 1))
-    adb shell input swipe 540 1750 540 650 300
+    adb shell input swipe 300 1600 300 900 500
     sleep 1
+    if ! adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; then
+      echo "$s SALIO_A_LAUNCHER tras tramo $i (posible cierre)" >> "$INDICE"
+      adb shell am start -n com.dujani.cryptoalert/.MainActivity \
+        --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
+      sleep 4
+      anterior=""
+    fi
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"
 done

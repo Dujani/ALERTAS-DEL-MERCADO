@@ -15,8 +15,8 @@ HUELLA=$(timeout 15 adb shell getprop ro.build.fingerprint | tr -d '\r')
 echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA apk=$APK"
 if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
 timeout 180 adb install -r "$APK" || exit 1
-timeout 15 adb shell wm size 1080x2400
-timeout 15 adb shell wm density 420
+timeout 15 adb shell wm size 720x1600
+timeout 15 adb shell wm density 280
 timeout 15 adb shell settings put system font_scale 1.0
 timeout 15 adb shell settings put global window_animation_scale 0
 timeout 15 adb shell settings put global transition_animation_scale 0

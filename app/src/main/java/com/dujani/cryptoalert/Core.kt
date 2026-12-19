@@ -55,8 +55,27 @@ data class NewsItem(
     /** Fuente primaria oficial (banco central, regulador…), fase 3. */
     val primaria: Boolean = false,
     /** Primera vez que la app vio este ítem; detecta republicadas. */
-    val primeraVistaEn: Long = 0L
-)
+    val primeraVistaEn: Long = 0L,
+    // Fase 19: traducción automática al español. titulo/resumen son
+    // SIEMPRE el original de la fuente (fuente/enlace/fecha intactos);
+    // lo traducido vive aparte y la UI decide qué mostrar.
+    val tituloTraducido: String = "",
+    val resumenTraducido: String = "",
+    /** Código ML Kit detectado (es/en/…), "" sin procesar, "und" dudoso. */
+    val idiomaDetectado: String = "",
+    /** SIN_PROCESAR / ESPANOL / TRADUCIDO / SIN_TRADUCIR. */
+    val estadoTraduccion: String = "SIN_PROCESAR",
+    /** Motivo visible si quedó sin traducir. */
+    val motivoTraduccion: String = ""
+) {
+    val tituloMostrado: String
+        get() = if (estadoTraduccion == "TRADUCIDO" && tituloTraducido.isNotBlank())
+            tituloTraducido else titulo
+    val resumenMostrado: String
+        get() = if (estadoTraduccion == "TRADUCIDO" && resumenTraducido.isNotBlank())
+            resumenTraducido else resumen
+    val estaTraducido: Boolean get() = estadoTraduccion == "TRADUCIDO"
+}
 
 data class ProviderStatus(
     val nombre: String, val ok: Boolean, val latenciaMs: Long,

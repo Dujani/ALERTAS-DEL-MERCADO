@@ -395,6 +395,11 @@ fun BotonCristal(
     Box(
         modifier.height(52.dp).relieve1000(color, RoundedCornerShape(MotorDiseno.radioBoton), elevacion=22).glowCristal(16)
             .clip(RoundedCornerShape(MotorDiseno.radioBoton))
+            // Fase 19: relleno cristal propio; sin él se veía la capa
+            // metálica desplazada como barra oscura tras el texto.
+            .background(Brush.linearGradient(listOf(
+                MotorDiseno.cristalClaro, MotorDiseno.tarjeta2,
+                MotorDiseno.cristalOscuro)))
             .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(MotorDiseno.radioBoton))
             .clickable { alTocar() }
             .padding(horizontal = 14.dp),

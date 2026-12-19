@@ -84,7 +84,7 @@ fun PantallaNoticias(
     }
     val detalle = state.expedientes.firstOrNull { it.id == detalleId }
     if (detalle != null) {
-        DetalleExpediente(detalle) { detalleId = null }
+        DetalleExpediente(detalle, vm) { detalleId = null }
         return
     }
     if (verReglas) {
@@ -114,7 +114,7 @@ fun PantallaNoticias(
             (estadoFiltro == null || e.estado == estadoFiltro) &&
             (activoFiltro == null || activoFiltro in e.activos) &&
             (busqueda.isBlank() || e.items.any {
-                sinAcentos(busqueda.trim()) in sinAcentos(it.titulo + " " + it.resumen)
+                sinAcentos(busqueda.trim()) in sinAcentos(it.titulo + " " + it.resumen + " " + it.tituloTraducido + " " + it.resumenTraducido)
             })
     }
     val visibles = if (ordenReaccion) {
@@ -331,7 +331,13 @@ private fun TarjetaExpediente(
                 antigüedad(
                     expediente.ultimaPublicacionEn, System.currentTimeMillis()
                 )
-            } else null
+            } else null,
+            // Fase 19: indicador obligatorio si el titular va traducido.
+            if (expediente.items.any { it.estaTraducido })
+                INDICADOR_TRADUCIDO else null,
+            if (expediente.items.any {
+                    it.estadoTraduccion == "SIN_TRADUCIR"
+                }) "sin traducir · ver motivo en el expediente" else null
         ).joinToString(" · "),
         tags = (expediente.activos.map { id ->
             ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
@@ -346,7 +352,7 @@ private fun TarjetaExpediente(
 }
 
 @Composable
-private fun DetalleExpediente(expediente: Expediente, volver: () -> Unit) {
+private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volver: () -> Unit) {
     val context = LocalContext.current
     val color = colorEstado(expediente.estado)
     LazyColumn(
@@ -492,13 +498,51 @@ private fun DetalleExpediente(expediente: Expediente, volver: () -> Unit) {
                     if (esRepublicada(item)) Chip("REPUBLICADA", Ambar)
                 }
                 Spacer(Modifier.height(6.dp))
+                // Fase 19: español por defecto; original a un toque,
+                // con fuente/enlace/fecha siempre visibles.
+                var verOriginal by remember(item.enlace) {
+                    mutableStateOf(false)
+                }
                 Text(
-                    item.titulo, color = Texto,
+                    if (verOriginal) item.titulo else item.tituloMostrado,
+                    color = Texto,
                     fontWeight = FontWeight.SemiBold, fontSize = 14.sp
                 )
-                if (item.resumen.isNotEmpty()) {
+                val resumenVisible =
+                    if (verOriginal) item.resumen else item.resumenMostrado
+                if (resumenVisible.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(item.resumen, color = TextoSuave, fontSize = 13.sp, maxLines = 4)
+                    Text(resumenVisible, color = TextoSuave, fontSize = 13.sp, maxLines = 4)
+                }
+                when {
+                    item.estaTraducido -> Text(
+                        if (verOriginal)
+                            "Original (${item.idiomaDetectado.uppercase()}) · ver traducción"
+                        else INDICADOR_TRADUCIDO,
+                        color = Cian, fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clickable { verOriginal = !verOriginal }
+                            .padding(vertical = 6.dp)
+                    )
+                    item.estadoTraduccion == "SIN_TRADUCIR" -> {
+                        Text(
+                            "Sin traducir: ${item.motivoTraduccion}",
+                            color = Ambar, fontSize = 12.sp
+                        )
+                        Text(
+                            "Reintentar traducción",
+                            color = Cian, fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clickable { vm.reintentarTraduccion(item.enlace) }
+                                .padding(vertical = 6.dp)
+                        )
+                    }
+                    item.estadoTraduccion == "SIN_PROCESAR" -> Text(
+                        "Traduciendo al español en segundo plano…",
+                        color = TextoSuave, fontSize = 12.sp
+                    )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(

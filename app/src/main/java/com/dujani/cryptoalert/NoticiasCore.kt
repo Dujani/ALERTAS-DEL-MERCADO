@@ -415,7 +415,7 @@ private fun construirExpediente(items: List<NewsItem>, ahoraMs: Long): Expedient
     return Expediente(
         id = normalizarTitulo(representante.titulo).take(90)
             .ifEmpty { representante.enlace },
-        titulo = representante.titulo,
+        titulo = representante.tituloMostrado,
         items = ordenados,
         estado = estado,
         motivoEstado = motivo,

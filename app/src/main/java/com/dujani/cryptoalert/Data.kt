@@ -90,16 +90,24 @@ data class MiedoCodiciaEntity(
 data class NewsEntity(
     @PrimaryKey val enlace: String, val titulo: String, val fuente: String,
     val idioma: String, val categoria: String, val publicadoEn: Long, val resumen: String,
-    val primaria: Boolean = false, val primeraVistaEn: Long = 0L
+    val primaria: Boolean = false, val primeraVistaEn: Long = 0L,
+    // Fase 19: caché de traducción (original intacto en titulo/resumen).
+    val tituloTraducido: String = "", val resumenTraducido: String = "",
+    val idiomaDetectado: String = "",
+    val estadoTraduccion: String = "SIN_PROCESAR",
+    val motivoTraduccion: String = ""
 ) {
     fun aNews() = NewsItem(
         titulo, enlace, fuente, idioma, categoria, publicadoEn, resumen,
-        primaria, primeraVistaEn
+        primaria, primeraVistaEn, tituloTraducido, resumenTraducido,
+        idiomaDetectado, estadoTraduccion, motivoTraduccion
     )
     companion object {
         fun de(n: NewsItem) = NewsEntity(
             n.enlace, n.titulo, n.fuente, n.idioma, n.categoria, n.publicadoEn,
-            n.resumen, n.primaria, n.primeraVistaEn
+            n.resumen, n.primaria, n.primeraVistaEn, n.tituloTraducido,
+            n.resumenTraducido, n.idiomaDetectado, n.estadoTraduccion,
+            n.motivoTraduccion
         )
     }
 }
@@ -535,7 +543,7 @@ interface CryptoDao {
         AlertaServidorEntity::class, MemoriaFase8Entity::class,
         AjusteAprendizajeEntity::class
     ],
-    version = 10, exportSchema = false
+    version = 11, exportSchema = false
 )
 abstract class CryptoDb : RoomDatabase() {
     abstract fun dao(): CryptoDao
@@ -710,12 +718,23 @@ abstract class CryptoDb : RoomDatabase() {
             }
         }
 
+        private val MIGRACION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Fase 19: caché de traducción junto al original.
+                db.execSQL("ALTER TABLE `news` ADD COLUMN `tituloTraducido` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `news` ADD COLUMN `resumenTraducido` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `news` ADD COLUMN `idiomaDetectado` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `news` ADD COLUMN `estadoTraduccion` TEXT NOT NULL DEFAULT 'SIN_PROCESAR'")
+                db.execSQL("ALTER TABLE `news` ADD COLUMN `motivoTraduccion` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun get(context: Context): CryptoDb = instancia ?: synchronized(this) {
             instancia ?: Room.databaseBuilder(
                 context.applicationContext, CryptoDb::class.java, "cryptoalert.db"
             ).addMigrations(
                 MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6,
-                MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9, MIGRACION_9_10
+                MIGRACION_6_7, MIGRACION_7_8, MIGRACION_8_9, MIGRACION_9_10, MIGRACION_10_11
             ).build().also { instancia = it }
         }
     }

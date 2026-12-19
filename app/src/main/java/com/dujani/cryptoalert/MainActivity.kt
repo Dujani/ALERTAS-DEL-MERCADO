@@ -396,6 +396,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update {
                     it.copy(news = n, expedientes = expedientes, cargando = false)
                 }
+                traducirPendientes()
             }
         } catch (_: Exception) { /* sin caché todavía */ }
     }
@@ -476,9 +477,27 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 if (r.news.isNotEmpty()) {
                     val conocidas = dao.news().associateBy { it.enlace }
                     val fusionadas = r.news.map { n ->
+                        val previa = conocidas[n.enlace]
                         n.copy(
-                            primeraVistaEn = conocidas[n.enlace]?.primeraVistaEn
-                                ?.takeIf { it > 0 } ?: ahora
+                            primeraVistaEn = previa?.primeraVistaEn
+                                ?.takeIf { it > 0 } ?: ahora,
+                            // Caché fase 19: si el titular no cambió,
+                            // la traducción guardada se conserva.
+                            tituloTraducido = if (previa?.titulo == n.titulo)
+                                previa.tituloTraducido else "",
+                            resumenTraducido = if (previa?.titulo == n.titulo)
+                                previa.resumenTraducido else "",
+                            idiomaDetectado = if (previa?.titulo == n.titulo)
+                                previa.idiomaDetectado else "",
+                            estadoTraduccion = when {
+                                previa?.titulo != n.titulo -> "SIN_PROCESAR"
+                                // Reintento en cada actualización.
+                                previa.estadoTraduccion == "SIN_TRADUCIR" ->
+                                    "SIN_PROCESAR"
+                                else -> previa.estadoTraduccion
+                            },
+                            motivoTraduccion = if (previa?.titulo == n.titulo)
+                                previa.motivoTraduccion else ""
                         )
                     }
                     dao.guardarNews(fusionadas.map { NewsEntity.de(it) })
@@ -506,6 +525,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     )
                 }
+                traducirPendientes()
                 // Motores en segundo plano, ya con la pantalla pintada.
                 launch(Dispatchers.Default) {
                     try {
@@ -533,6 +553,65 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 actualizando = false
             }
         }
+    }
+
+    // Fase 19: traducción automática en segundo plano. No bloquea la
+    // pantalla: pinta el original y sustituye por el español en cuanto
+    // ML Kit termina cada lote; la caché queda en Room.
+    private var traduciendo = false
+
+    fun traducirPendientes() {
+        if (ModoCaptura.activo || traduciendo) return
+        if (_state.value.news.none { it.estadoTraduccion == "SIN_PROCESAR" }) return
+        traduciendo = true
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                var lote = 0
+                while (true) {
+                    // Solo SIN_PROCESAR: un SIN_TRADUCIR no se
+                    // reintenta en bucle; espera al reintento manual
+                    // o a la próxima actualización de noticias.
+                    val pendientes = _state.value.news
+                        .filter { it.estadoTraduccion == "SIN_PROCESAR" }
+                    if (pendientes.isEmpty()) break
+                    // Recientes primero; el resto sigue en el mismo pase.
+                    val item = pendientes.first()
+                    val traducido = MotorTraduccion.traducir(item)
+                    try {
+                        dao.guardarNews(listOf(NewsEntity.de(traducido)))
+                    } catch (_: Exception) { }
+                    val news = _state.value.news.map {
+                        if (it.enlace == traducido.enlace) traducido else it
+                    }
+                    lote++
+                    if (lote % 8 == 0 || pendientes.size == 1) {
+                        val expedientes = withContext(Dispatchers.Default) {
+                            agruparExpedientes(news, System.currentTimeMillis())
+                        }
+                        _state.update {
+                            it.copy(news = news, expedientes = expedientes)
+                        }
+                    } else {
+                        _state.update { it.copy(news = news) }
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                traduciendo = false
+            }
+        }
+    }
+
+    /** Reintento manual de un titular que quedó sin traducir. */
+    fun reintentarTraduccion(enlace: String) {
+        _state.update { st ->
+            st.copy(news = st.news.map {
+                if (it.enlace == enlace)
+                    it.copy(estadoTraduccion = "SIN_PROCESAR", motivoTraduccion = "")
+                else it
+            })
+        }
+        traducirPendientes()
     }
 
     /** Series históricas solo cuando Intermercado las necesita. */
@@ -1681,12 +1760,26 @@ fun estadoEjemploCaptura(base: UiState): UiState {
             id = "ejemplo-$i", titulo = titulo,
             items = listOf(
                 NewsItem(
-                    titulo, "https://ejemplo.invalid/$i",
+                    // Fase 19: ejemplo CI de traducción (i=1) y de
+                    // fallo honesto (i=2); en uso real, ML Kit.
+                    if (i == 1) "Whale moves 12,400 BTC to exchange"
+                    else titulo,
+                    "https://ejemplo.invalid/$i",
                     if (i == 0) "SEC" else "Ejemplo captura CI",
-                    "ES", "Cripto", ahora - (i + 1) * 3_600_000L,
+                    if (i == 1 || i == 2) "EN" else "ES",
+                    "Cripto", ahora - (i + 1) * 3_600_000L,
                     "Resumen de ejemplo solo para la captura de " +
                         "comparación visual en CI.",
-                    primaria = i == 0, primeraVistaEn = ahora
+                    primaria = i == 0, primeraVistaEn = ahora,
+                    tituloTraducido = if (i == 1) titulo else "",
+                    resumenTraducido = if (i == 1)
+                        "Resumen traducido de ejemplo solo para CI." else "",
+                    idiomaDetectado = if (i == 1 || i == 2) "en" else "es",
+                    estadoTraduccion = when (i) {
+                        1 -> "TRADUCIDO"; 2 -> "SIN_TRADUCIR"; else -> "ESPANOL"
+                    },
+                    motivoTraduccion = if (i == 2)
+                        "Ejemplo CI: modelo aún no descargado." else ""
                 )
             ),
             estado = estado, motivoEstado = "Ejemplo captura CI",
@@ -1796,6 +1889,15 @@ fun App(
     var activoSel by remember { mutableStateOf<AssetDef?>(null) }
     var verMercadoCompleto by remember { mutableStateOf(false) }
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
+    // Fase 19 scroll CI: subsecciones alcanzables por extra.
+    LaunchedEffect(seccionInicial) {
+        when (seccionInicial) {
+            "SECCIONES" -> verTodas = true
+            "TODO_MERCADO" -> verMercadoCompleto = true
+            "BALLENAS" -> verBallenas = true
+            else -> { verTodas = false; verMercadoCompleto = false }
+        }
+    }
     LaunchedEffect(seccion) {
         if (seccion == Seccion.INTERMERCADO ||
             seccion == Seccion.RIESGOS ||
@@ -2176,7 +2278,7 @@ fun FilaActivo(
     // a la derecha y mini-velas, como fase01-inicio.
     Tarjeta(alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivoCircular(def.simbolo, 48)
+            IconoActivoCircular(def.simbolo, 54)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -2218,6 +2320,25 @@ fun FilaActivo(
                         color = if (quote.variacion24h >= 0) Verde else Rojo,
                         fontWeight = FontWeight.Bold, fontSize = 13.sp
                     )
+                    // Fase 19: icono de volumen solo con ratio real
+                    // de la fuente (sin volumen real no se inventa).
+                    quote.volumenRatio?.let { ratio ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Filled.BarChart, "Volumen",
+                                tint = if (ratio >= 1.5) Ambar else TextoSuave,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                "vol ×" + String.format(
+                                    java.util.Locale.US, "%.2f", ratio
+                                ),
+                                color = if (ratio >= 1.5) Ambar else TextoSuave,
+                                fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
                 if (quote.velas.size >= 2) {
@@ -2291,28 +2412,19 @@ fun PantallaInicio(
             )
         }
         item {
+            // Fase 19: botones OMEGA con relieve (antes planos).
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = { irA(Seccion.RADAR) },
-                    modifier = Modifier.weight(1f).height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Cian, contentColor = Fondo),
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Ver radar →", fontWeight = FontWeight.Bold) }
-                Button(
-                    onClick = { irA(Seccion.ALERTAS) },
-                    modifier = Modifier.weight(1f).height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Verde, contentColor = Fondo),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(
-                        "Alertas (${state.reglas.count { it.activa }} reglas) →",
-                        fontWeight = FontWeight.Bold
-                    )
+                BotonNeon("Ver radar →", Modifier.weight(1f), Cian, Cian) {
+                    irA(Seccion.RADAR)
                 }
+                BotonNeon(
+                    "Alertas (${state.reglas.count { it.activa }} reglas) →",
+                    Modifier.weight(1f), Verde, Verde
+                ) { irA(Seccion.ALERTAS) }
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Fase 7 (0.7.0): backend 24/7, push y autodiagnóstico, " +
+                "Fase 19 (1.1.5): noticias traducidas al español automáticamente, " +
                     "todo el mercado sin preferencia. Toca cualquier activo para ver su gráfico. " +
                     "Con la app cerrada revisa cada 15 minutos " +
                     "con conexión; el 24/7 real exige tu servidor y Firebase (Secciones → Vigilancia 24/7).",

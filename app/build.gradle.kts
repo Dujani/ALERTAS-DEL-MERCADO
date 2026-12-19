@@ -13,8 +13,8 @@ android {
         applicationId = "com.dujani.cryptoalert"
         minSdk = 29
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.1.4-fase18"
+        versionCode = 22
+        versionName = "1.1.5-fase19"
     }
 
     buildTypes {
@@ -67,6 +67,13 @@ dependencies {
     // SceneView+Filament 3D PBR, Apache-2.0, compileSdk 36/Kotlin 2.2.
     implementation("dev.chrisbanes.haze:haze:1.7.0")
     implementation("io.github.sceneview:sceneview:4.18.0")
+    // Fase 19: traducción automática en el dispositivo (gratuita,
+    // modelos ML Kit descargados una vez; sin enviar titulares a
+    // ningún servidor de traducción). Versiones verificadas en el
+    // Maven de Google el 2026-12-18: translate 17.0.3 (última) y
+    // language-id 17.0.6 (última).
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.google.mlkit:language-id:17.0.6")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

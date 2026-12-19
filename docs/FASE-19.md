@@ -13,8 +13,15 @@ desde `fase18-inicio`. Sin instalar nada, sin release, `main` intacto.
   si la detección duda manda el idioma declarado del RSS.
 - Titulares, resúmenes, declaraciones y expedientes se muestran en
   español; el original, la fuente, el enlace y la fecha se conservan
-  siempre. Indicador: «Traducido automáticamente · ver original»
-  (tocarlo muestra el original y viceversa).
+  siempre. Marca con el idioma detectado: «Traducido del inglés ·
+  ver original» (tocarla muestra el original y viceversa). Las
+  noticias cargan primero en su idioma y se traducen en segundo
+  plano sin esperar al motor. Cifras, porcentajes y tickers se
+  protegen con marcadores antes de traducir y se restauran; si la
+  traducción los altera, se muestra el original. Caché por huella
+  SHA-256 del texto original; «Vaciar caché de traducción» en
+  Ajustes. El calendario macro (Fed/BCE/BEA) también se traduce
+  con la misma marca, sin tocar fuente, hora ni enlace.
 - Fallo: se muestra el original marcado «Sin traducir» con el motivo
   en español llano y botón «Reintentar traducción»; también reintenta
   solo en la próxima actualización de noticias.
@@ -45,7 +52,9 @@ desde `fase18-inicio`. Sin instalar nada, sin release, `main` intacto.
   del enum + BALLENAS + TODO_MERCADO + SECCIONES, desplaza ~70% por
   tramo y captura cada tramo hasta que la imagen deja de cambiar
   (final real) o 14 tramos, con `indice-scroll.txt` (pantalla,
-  tramos, motivo de parada). Artefacto `scroll-fase19`.
+  tramos, motivo de parada). Una pantalla por emulador CI en
+  paralelo (22 jobs), con force-stop antes de abrir cada una para
+  que el extra de sección mande. Artefactos `scroll-fase19-<pantalla>`.
 - Las capturas se revisan tramo a tramo: 3D/futurista OMEGA en todo
   el recorrido o lista de dónde se ve plano/genérico.
 
@@ -148,3 +157,75 @@ capturar en INTERMERCADO. Índice real: INICIO 4 final, RADAR 1
 final, NOTICIAS 5 final, ALERTAS/OPORTUNIDADES/RIESGOS límite,
 resto captura fallida tras la caída del emulador. Corrección v2:
 7 tramos, dos mitades paralelas, relanzar ante captura fallida.
+
+
+## 7. Skill OMEGA 300 aplicada como guía (2026-12-18 21:59 CST)
+Dujani subió `ai_53_uzzd.zip` (mismo paquete de 53 imágenes:
+53 webp) y la skill
+`omega-300-universal-apk-engine-ecosystem/SKILL.md`. Se leyó solo el
+SKILL.md (sin ejecutar scripts) y se aplica como guía dentro del
+alcance ya autorizado: inventario con ID, trazabilidad
+IMAGEN → PANTALLA → COMPONENTE → FUNCIÓN → ESTADO → PRUEBA,
+estados FUNCTIONAL / PARTIALLY_FUNCTIONAL / PENDING_AUDIT, leyenda
+PRÓXIMAMENTE roja en lo pendiente y ninguna declaración de 100 %
+sin métrica. La tabla de la sección 4 es el mapeo imagen → pantalla;
+el estado por pantalla y la evidencia de scroll van en el informe
+de entrega. Fidelidad medida: clase E (SSIM 0,28–0,37 en la última
+comparación CI), sin 1:1: estado visual
+VALIDATED_WITH_DOCUMENTED_LIMITATIONS, no VISUAL_VALIDATED.
+
+| ID | Imagen | Bytes |
+|---|---|---:|
+| IMG-0001 | `fase-por-fase/fase01-fuentes-ajustes.webp` | 304088 |
+| IMG-0002 | `fase-por-fase/fase01-inicio.webp` | 262180 |
+| IMG-0003 | `fase-por-fase/fase01-mercados.webp` | 281426 |
+| IMG-0004 | `fase-por-fase/fase01-radar.webp` | 309144 |
+| IMG-0005 | `fase-por-fase/fase02-alertas.webp` | 332832 |
+| IMG-0006 | `fase-por-fase/fase02-detalle-alerta.webp` | 311526 |
+| IMG-0007 | `fase-por-fase/fase02-reglas.webp` | 289758 |
+| IMG-0008 | `fase-por-fase/fase02-seguimiento.webp` | 302038 |
+| IMG-0009 | `fase-por-fase/fase03-contradicciones.webp` | 339340 |
+| IMG-0010 | `fase-por-fase/fase03-declaraciones.webp` | 389546 |
+| IMG-0011 | `fase-por-fase/fase03-expediente.webp` | 382778 |
+| IMG-0012 | `fase-por-fase/fase03-noticias.webp` | 347814 |
+| IMG-0013 | `fase-por-fase/fase04-cadena-contagio.webp` | 345166 |
+| IMG-0014 | `fase-por-fase/fase04-divergencias.webp` | 316554 |
+| IMG-0015 | `fase-por-fase/fase04-intermercado.webp` | 329188 |
+| IMG-0016 | `fase-por-fase/fase04-matriz-correlaciones.webp` | 316442 |
+| IMG-0017 | `fase-por-fase/fase05-anomalias.webp` | 357912 |
+| IMG-0018 | `fase-por-fase/fase05-ballenas.webp` | 331420 |
+| IMG-0019 | `fase-por-fase/fase05-calendario-macro.webp` | 327958 |
+| IMG-0020 | `fase-por-fase/fase05-flujos-liquidez.webp` | 317612 |
+| IMG-0021 | `fase-por-fase/fase06-analisis-ia.webp` | 301970 |
+| IMG-0022 | `fase-por-fase/fase06-clave-limite-gasto.webp` | 281502 |
+| IMG-0023 | `fase-por-fase/fase06-evidencias-confianza-riesgos.webp` | 373644 |
+| IMG-0024 | `fase-por-fase/fase06-modos-ia.webp` | 356176 |
+| IMG-0025 | `fase-por-fase/fase07-autodiagnostico-fuentes.webp` | 377472 |
+| IMG-0026 | `fase-por-fase/fase07-backend.webp` | 340476 |
+| IMG-0027 | `fase-por-fase/fase07-notificaciones-push.webp` | 350268 |
+| IMG-0028 | `fase-por-fase/fase07-vigilancia-24-7.webp` | 334258 |
+| IMG-0029 | `fase-por-fase/fase08-escenarios.webp` | 320760 |
+| IMG-0030 | `fase-por-fase/fase08-informes-memoria.webp` | 320174 |
+| IMG-0031 | `fase-por-fase/fase08-oportunidades-riesgos.webp` | 358448 |
+| IMG-0032 | `fase-por-fase/fase08-simulador.webp` | 320216 |
+| IMG-0033 | `fase-por-fase/fase09-aciertos-fallos.webp` | 341574 |
+| IMG-0034 | `fase-por-fase/fase09-aprendizaje-medido.webp` | 351640 |
+| IMG-0035 | `fase-por-fase/fase09-calibracion-confianza.webp` | 288048 |
+| IMG-0036 | `fase-por-fase/fase09-evaluacion.webp` | 296192 |
+| IMG-0037 | `fase-por-fase/fase10-actualizacion-repositorio.webp` | 314550 |
+| IMG-0038 | `fase-por-fase/fase10-consolidacion.webp` | 313702 |
+| IMG-0039 | `fase-por-fase/fase10-manual.webp` | 304982 |
+| IMG-0040 | `fase-por-fase/fase10-seguridad-rendimiento.webp` | 302252 |
+| IMG-0041 | `laminas/01-inicio-radar-noticias-alertas.webp` | 439966 |
+| IMG-0042 | `laminas/02-oportunidades-riesgos-intermercado-ia.webp` | 405230 |
+| IMG-0043 | `laminas/03-mercados-flujos-calendario-simulador.webp` | 463718 |
+| IMG-0044 | `laminas/04-historial-informes-fuentes-ajustes.webp` | 374764 |
+| IMG-0045 | `laminas/fase01-futurista.webp` | 514526 |
+| IMG-0046 | `laminas/fase01-lamina.webp` | 432866 |
+| IMG-0047 | `laminas/fase02-futurista.webp` | 478224 |
+| IMG-0048 | `laminas/fase02-lamina.webp` | 398928 |
+| IMG-0049 | `laminas/fase03-lamina.webp` | 443338 |
+| IMG-0050 | `laminas/fase04-lamina.webp` | 443870 |
+| IMG-0051 | `laminas/fases05-07-lamina.webp` | 523454 |
+| IMG-0052 | `laminas/fases08-10-lamina.webp` | 468674 |
+| IMG-0053 | `laminas/futurista-actual.webp` | 554330 |

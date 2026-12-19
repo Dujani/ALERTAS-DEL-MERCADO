@@ -355,8 +355,8 @@ fun EncabezadoReferencia(
 /** Chip píldora con relieve y glow. */
 @Composable
 fun ChipRelieve(texto: String, color: Color) {
-    // Fase 14 OMEGA 300: chip HUD biselado.
-    ChipOmega(texto, color)
+    // Fase 21: chip del cuerpo reconstruido.
+    Chip21(texto, color)
 }
 
 /** Botón principal degradado cian→verde con relieve, como la referencia. */
@@ -368,20 +368,8 @@ fun BotonNeon(
     colorB: Color = Verde,
     alTocar: () -> Unit
 ) {
-    Box(
-        modifier.height(52.dp).relieve1000(colorB, RoundedCornerShape(MotorDiseno.radioBoton), elevacion=22).glowCristal(16)
-            .clip(RoundedCornerShape(MotorDiseno.radioBoton))
-            .background(Brush.linearGradient(listOf(colorA, colorB)))
-            .border(
-                1.dp, MotorDiseno.blanco.copy(alpha = 0.35f),
-                RoundedCornerShape(MotorDiseno.radioBoton)
-            )
-            .clickable { alTocar() }
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(texto, color = Fondo, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-    }
+    // Fase 21: botón principal del cuerpo reconstruido.
+    Boton21(texto, modifier, principal = true, color = colorA, alTocar = alTocar)
 }
 
 /** Botón secundario cristal con borde neón y relieve. */
@@ -392,21 +380,8 @@ fun BotonCristal(
     color: Color = Cian,
     alTocar: () -> Unit
 ) {
-    Box(
-        modifier.height(52.dp).relieve1000(color, RoundedCornerShape(MotorDiseno.radioBoton), elevacion=22).glowCristal(16)
-            .clip(RoundedCornerShape(MotorDiseno.radioBoton))
-            // Fase 19: relleno cristal propio; sin él se veía la capa
-            // metálica desplazada como barra oscura tras el texto.
-            .background(Brush.linearGradient(listOf(
-                MotorDiseno.cristalClaro, MotorDiseno.tarjeta2,
-                MotorDiseno.cristalOscuro)))
-            .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(MotorDiseno.radioBoton))
-            .clickable { alTocar() }
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(texto, color = color, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    }
+    // Fase 21: botón cristal del cuerpo reconstruido.
+    Boton21(texto, modifier, principal = false, color = color, alTocar = alTocar)
 }
 
 /** Color de marca aproximado por activo para el icono circular. */

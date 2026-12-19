@@ -416,6 +416,7 @@ fun PantallaBallenas(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Movimientos grandes", "Dato público real, sin inventar destino") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -930,6 +931,7 @@ fun PantallaMercadoCompleto(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Universo completo", "Busca y sigue cualquier activo") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

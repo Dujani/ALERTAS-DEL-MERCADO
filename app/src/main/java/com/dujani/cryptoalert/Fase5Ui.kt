@@ -142,6 +142,7 @@ fun PantallaAnomalias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Anomalías", "Desviación Z de todo el mercado") }
         item {
             EncabezadoFase5(
                 "FASE 5", "ANOMALÍAS", "",
@@ -417,6 +418,7 @@ fun PantallaFlujos(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Flujos de capital", "Liquidez y libro real") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -787,6 +789,7 @@ fun PantallaCalendarioMacro(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Próximos eventos", "Calendario macro oficial") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

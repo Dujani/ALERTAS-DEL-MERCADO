@@ -181,6 +181,7 @@ fun PantallaAlertas(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Reglas y alertas", "Precio, variación y volumen reales") }
         item {
             EncabezadoReferencia(
                 etiquetaFase = "FASE 2 · ALERTAS",
@@ -666,6 +667,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Detalle de alerta", "Puntuación y evidencias") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = alVolver) {
@@ -832,6 +834,7 @@ fun EditorRegla(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Seguimiento", "Reacción medida tras la alerta") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = alCancelar) {

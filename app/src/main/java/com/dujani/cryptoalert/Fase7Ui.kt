@@ -166,6 +166,7 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item { TituloCuerpo21("Estado y backend", "Vigilancia 24/7 y autodiagnóstico") }
         item {
             EncabezadoReferencia(
                 etiquetaFase = "FASE 7",

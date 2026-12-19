@@ -127,6 +127,7 @@ fun PantallaNoticias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Titulares", "Verificados, traducidos al español") }
         item { AvisoError(state) }
         item {
             EncabezadoReferencia(
@@ -359,6 +360,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Expediente", "Evidencias y contraste de fuentes") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = volver) {
@@ -604,6 +606,7 @@ private fun PantallaReglasNoticias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Reglas de noticias", "Alertas por acontecimiento") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = volver) {

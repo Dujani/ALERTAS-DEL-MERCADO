@@ -83,13 +83,14 @@ fun TarjetaEjemplo(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    PanelOmega(modifier = modifier, acento = acento, alTocar = alTocar, contenido = contenido)
+    Tarjeta21(modifier = modifier, acento = acento, alTocar = alTocar, contenido = contenido)
 }
 
 /** Fase 14 OMEGA 300: título HUD con degradado. */
 @Composable
 fun TituloSeccionEjemplo(titulo: String, subtitulo: String = "") {
-    TituloOmega(titulo, subtitulo)
+    // Fase 21: título de sección del cuerpo reconstruido.
+    TituloCuerpo21(titulo, subtitulo)
 }
 
 /** .live del ejemplo: píldora verde con punto luminoso. */

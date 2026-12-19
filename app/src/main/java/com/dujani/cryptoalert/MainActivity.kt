@@ -2278,8 +2278,9 @@ fun Tarjeta(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    // Fase 13: .card del ejemplo en todas las pantallas.
-    TarjetaEjemplo(modifier = modifier, alTocar = alTocar, contenido = contenido)
+    // Fase 21: cuerpo reconstruido; la tarjeta anterior del
+    // ejemplo queda sustituida en las 21 pantallas y subpantallas.
+    Tarjeta21(modifier = modifier, alTocar = alTocar, contenido = contenido)
 }
 
 @Composable
@@ -2569,6 +2570,7 @@ fun PantallaRadar(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
+        item { TituloCuerpo21("Resumen", "Todo el mercado sin excepción") }
         item {
             Tarjeta {
                 Text("Radar de activos", color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -2589,22 +2591,13 @@ fun PantallaRadar(
             }
         }
         item {
-            Button(
-                onClick = abrirBallenas,
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Tarjeta2, contentColor = Cian
-                ),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    "🐋 Ballenas y grandes movimientos",
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Boton21(
+                "🐋 Ballenas y grandes movimientos",
+                Modifier.fillMaxWidth(), principal = false
+            ) { abrirBallenas() }
         }
         item {
-            Text("MAPA DE CALOR · VARIACIÓN 24 H", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            TituloCuerpo21("Activos en el radar", "Mapa de calor · variación 24 h")
         }
         if (conDatos.isEmpty()) {
             item { Tarjeta { Text("Sin datos todavía. Actualiza con el botón ↻.", color = Ambar) } }
@@ -2665,6 +2658,7 @@ fun PantallaMercados(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
+        item { TituloCuerpo21("Categorías", "Busca y filtra tus activos seguidos") }
         item {
             OutlinedTextField(
                 value = busqueda, onValueChange = { busqueda = it },
@@ -2676,23 +2670,9 @@ fun PantallaMercados(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                    selected = categoria == null, onClick = { categoria = null },
-                    label = { Text("Todos") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Cian, selectedLabelColor = Fondo, labelColor = TextoSuave
-                    )
-                )
+                Chip21("Todos", elegido = categoria == null) { categoria = null }
                 Categoria.entries.forEach { c ->
-                    FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                        selected = categoria == c, onClick = { categoria = c },
-                        label = { Text(c.etiqueta) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo, labelColor = TextoSuave
-                        )
-                    )
+                    Chip21(c.etiqueta, elegido = categoria == c) { categoria = c }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -2702,19 +2682,10 @@ fun PantallaMercados(
                 color = TextoSuave, fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = abrirMercadoCompleto,
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Verde, contentColor = Fondo
-                ),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    "TODO EL MERCADO · buscar y seguir cualquiera",
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Boton21(
+                "TODO EL MERCADO · buscar y seguir cualquiera",
+                Modifier.fillMaxWidth()
+            ) { abrirMercadoCompleto() }
         }
         if (visibles.isEmpty()) {
             item {
@@ -2745,6 +2716,7 @@ fun PantallaFuentes(state: UiState) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
+        item { TituloCuerpo21("Proveedores", "Salud medida de cada fuente real") }
         item {
             Text(
                 "Estado medido en la última actualización de esta sesión. " +
@@ -2766,7 +2738,7 @@ fun PantallaFuentes(state: UiState) {
         items(state.estados) { e ->
             Tarjeta {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (e.ok) "●" else "●", color = if (e.ok) Verde else Rojo, fontSize = 18.sp)
+                    PuntoEstado21(if (e.ok) Verde else Rojo)
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(e.nombre, color = Texto, fontWeight = FontWeight.SemiBold)
@@ -2782,6 +2754,7 @@ fun PantallaFuentes(state: UiState) {
                 }
             }
         }
+        item { TituloCuerpo21("Atribución y límites", "Cobertura real y fuentes descartadas") }
         item {
             Tarjeta {
                 Text("Atribución y límites", color = Texto, fontWeight = FontWeight.Bold)
@@ -2820,6 +2793,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Traducción", "Noticias en español en el teléfono") }
         item {
             Tarjeta {
                 Text("Traducción automática de noticias", color = Texto,
@@ -3100,6 +3074,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { TituloCuerpo21("Todas las secciones", "Accesos principales y lista completa") }
         item {
             Text(
                 "Las secciones de la especificación. Las de las fases 1 a 7 ya funcionan con datos reales; " +
@@ -3110,14 +3085,12 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
         items(Seccion.entries.chunked(2)) { fila ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 fila.forEach { s ->
-                    Card(
-                        modifier = Modifier.weight(1f).clickable { irA(s) }
-                            .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, Borde, RoundedCornerShape(16.dp)),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    Tarjeta21(
+                        modifier = Modifier.weight(1f),
+                        acento = if (s.fase <= 7) Verde else Cian,
+                        alTocar = { irA(s) }
                     ) {
-                        Column(Modifier.padding(12.dp)) {
+                        Column {
                             Icon(s.icono, s.titulo, tint = if (s.fase <= 7) Verde else Cian)
                             Spacer(Modifier.height(6.dp))
                             Text(s.titulo, color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -3159,12 +3132,7 @@ fun PantallaFase(seccion: Seccion, irInicio: () -> Unit) {
             }
         }
         item {
-            Button(
-                onClick = irInicio,
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Cian, contentColor = Fondo),
-                shape = RoundedCornerShape(14.dp)
-            ) { Text("Volver a Inicio", fontWeight = FontWeight.Bold) }
+            Boton21("Volver a Inicio", Modifier.fillMaxWidth()) { irInicio() }
         }
     }
 }
@@ -3368,6 +3336,7 @@ fun PantallaDetalleActivo(
                 }
             }
         }
+        item { TituloCuerpo21("Gráfico", "Velas y línea con serie real") }
         item {
             Tarjeta {
                 Row(

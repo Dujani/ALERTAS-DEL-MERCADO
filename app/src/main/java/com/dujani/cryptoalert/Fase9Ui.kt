@@ -139,6 +139,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item { TituloCuerpo21("Evaluación", "Precisión medida con resultados reales") }
         item {
             EncabezadoReferencia(
                 "FASE 9 · EVALUACIÓN", "FASE 9 · ", "EVALUACIÓN",

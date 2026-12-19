@@ -27,7 +27,7 @@ INDICE=capturas-scroll/indice-scroll.txt
 : > "$INDICE"
 MAX_TRAMOS=4
 png_valido() { [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 15000 ] && head -c 8 "$1" | grep -q PNG; }
-foco_app() { timeout 15 adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"; }
+foco_app() { timeout 20 adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | grep -q "com.dujani.cryptoalert"; }
 lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
   for intento in 1 2 3; do

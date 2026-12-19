@@ -37,7 +37,7 @@ lanzar() {
   fi
 }
 foco_app() {
-  timeout 15 adb shell dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus.*com.dujani.cryptoalert"
+  timeout 20 adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | grep -q "com.dujani.cryptoalert"
 }
 png_valido() {
   [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 20000 ] && head -c 8 "$1" | grep -q PNG

@@ -35,7 +35,7 @@ jobs:
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: CryptoAlertAI-fase19-apk
+          name: CryptoAlertAI-fase20-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -307,6 +307,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: scroll-fase19-${{ matrix.pantalla }}
+          name: scroll-fase20-${{ matrix.pantalla }}
           path: capturas-scroll
           if-no-files-found: error

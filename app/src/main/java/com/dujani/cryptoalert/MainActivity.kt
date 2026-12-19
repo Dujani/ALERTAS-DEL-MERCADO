@@ -2171,8 +2171,29 @@ fun App(
             if (seccion == Seccion.INICIO && activoSel == null && !verTodas) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
             }
-            Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
             val detalle = activoSel
+            // Fase 20: cabecera y panel principal reconstruidos de
+            // cada pantalla restante (Inicio fase 18 intacta); el
+            // cuerpo funcional completo sigue debajo.
+            if (detalle == null && seccion != Seccion.INICIO) {
+                HeroFase20(
+                    clave = when {
+                        verBallenas -> "BALLENAS"
+                        verMercadoCompleto -> "TODO_MERCADO"
+                        verTodas -> "SECCIONES"
+                        else -> seccion.name
+                    },
+                    state = state,
+                    irA = { destino ->
+                        seccion = destino
+                        verTodas = false
+                        verBallenas = false
+                        verMercadoCompleto = false
+                    }
+                )
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 detalle != null -> PantallaDetalleActivo(
                     state = state, vm = vm, def = detalle,
@@ -2242,6 +2263,7 @@ fun App(
                 seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state, pestanaInicial)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
+            }
             }
             }
         }

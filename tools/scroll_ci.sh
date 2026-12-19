@@ -29,7 +29,7 @@ MAX_TRAMOS=4
 png_valido() { [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 15000 ] && head -c 8 "$1" | grep -q PNG; }
 foco_app() {
   for _ in 1 2 3; do
-    if timeout 15 adb shell dumpsys activity top 2>/dev/null | grep -m1 "^  ACTIVITY" | grep -q "com.dujani.cryptoalert"; then
+    if timeout 10 adb shell pidof com.dujani.cryptoalert >/dev/null 2>&1; then
       return 0
     fi
     sleep 2

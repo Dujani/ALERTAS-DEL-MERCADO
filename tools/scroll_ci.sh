@@ -12,8 +12,8 @@ HUELLA=$(timeout 15 adb shell getprop ro.build.fingerprint | tr -d '\r')
 echo "adb qemu=$QEMU modelo=$MODELO huella=$HUELLA apk=$APK"
 if [ "$QEMU" != "1" ]; then echo "ABORTADO: destino ADB sin probar qemu"; exit 1; fi
 timeout 180 adb install -r "$APK" || exit 1
-timeout 15 adb shell wm size 720x1600
-timeout 15 adb shell wm density 280
+timeout 15 adb shell wm size 540x1200
+timeout 15 adb shell wm density 210
 timeout 15 adb shell settings put system font_scale 1.0
 timeout 15 adb shell settings put global window_animation_scale 0
 timeout 15 adb shell settings put global transition_animation_scale 0
@@ -39,7 +39,7 @@ foco_app() {
 lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
   for intento in 1 2 3; do
-    if foco_app && timeout 60 adb exec-out screencap -p > "$1.tmp" && png_valido "$1.tmp"; then
+    if foco_app && timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "$1.tmp" >/dev/null && png_valido "$1.tmp"; then
       mv "$1.tmp" "$1"; return 0
     fi
     echo "captura invalida $1 intento $intento; relanzando $2"
@@ -62,7 +62,7 @@ for s in "$@"; do
       rm -f "$archivo"; motivo="final alcanzado (imagen sin cambio)"; break
     fi
     anterior="$huella"; tramos=$((i + 1))
-    timeout 15 adb shell input swipe 360 1250 360 450 300
+    timeout 15 adb shell input swipe 270 950 270 340 300
     sleep 1
   done
   echo "$s tramos=$tramos motivo=$motivo" | tee -a "$INDICE"

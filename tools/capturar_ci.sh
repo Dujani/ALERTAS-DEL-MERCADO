@@ -57,7 +57,7 @@ for s in "$@"; do
     lanzar "$seccion" "$pestana"
     sleep 6
     if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; sleep 3; continue; fi
-    if timeout 60 adb exec-out screencap -p > "capturas/$s.png.tmp" && png_valido "capturas/$s.png.tmp"; then
+    if timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "capturas/$s.png.tmp" >/dev/null && png_valido "capturas/$s.png.tmp"; then
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi
     echo "screencap invalido en $s (intento $intento)"

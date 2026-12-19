@@ -141,6 +141,13 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
     lienzo.paste(dif,(cap.width*2,0))
     os.makedirs(salida_dir, exist_ok=True)
     lienzo.save(os.path.join(salida_dir, f"{nombre}-comparacion.jpg"), quality=88)
+    # Mapa de calor: azul sin diferencia -> rojo diferencia máxima.
+    calor = np.clip(delta_e / 60.0, 0, 1)
+    mapa_calor = np.zeros((*calor.shape, 3), dtype=np.uint8)
+    mapa_calor[..., 0] = (calor * 255).astype(np.uint8)
+    mapa_calor[..., 2] = ((1 - calor) * 255).astype(np.uint8)
+    Image.fromarray(mapa_calor).save(
+        os.path.join(salida_dir, f"{nombre}-mapa-calor.jpg"), quality=88)
     return {
         "pantalla": nombre, "resolucion_captura": list(cap.size),
         "ssim": round(ssim(ga,gb),4), "psnr_db": round(psnr(a,b),2),
@@ -153,6 +160,8 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
         "dif_regiones_4x6_rgb": regiones_rgb,
         "delta_e_regiones_4x6": regiones_lab,
         "region_peor_lab": max(regiones_lab),
+        "pixeles_distintos_pct": round(100*float((delta_e > 10).mean()), 2),
+        "pixeles_identicos_pct": round(100*float((delta_e <= 2.3).mean()), 2),
         "captura": metricas_material(a), "referencia": metricas_material(b),
     }
 
@@ -185,19 +194,21 @@ def main():
     with open(os.path.join(salida,"informe-visual.json"),"w") as f:
         json.dump(resultados,f,indent=2,ensure_ascii=False)
     lineas = ["# Comparación visual de precisión CI (emulador, nunca el teléfono de Dujani)","",
-        "| Pantalla | SSIM | PSNR dB | MAE | RMSE | ΔE LAB medio | ΔE p95 | Región peor ΔE | Clase A-E |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|:---:|"]
+        "| Pantalla | SSIM | PSNR dB | % píxeles distintos (ΔE>10) | % casi idénticos (ΔE≤2,3) | MAE | RMSE | ΔE LAB medio | ΔE p95 | Región peor ΔE | Clase A-E |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|"]
     for r in resultados:
         if "error" in r:
-            lineas.append(f"| {r['pantalla']} | — | — | — | — | {r['error']} | — | — | — |")
+            lineas.append(f"| {r['pantalla']} | — | — | — | — | — | — | {r['error']} | — | — | — |")
         else:
             lineas.append(f"| {r['pantalla']} | {r['ssim']} | {r['psnr_db']} | "
+                          f"{r['pixeles_distintos_pct']} | {r['pixeles_identicos_pct']} | "
                           f"{r['mae_rgb']} | {r['rmse_rgb']} | "
                           f"{r['delta_e_lab_medio']} | {r['delta_e_lab_p95']} | "
                           f"{r['region_peor_lab']} | {r['clasificacion']} |")
     lineas += ["",
         "Superposición 1:1 a la resolución de la captura en cada "
-        "`*-comparacion.jpg` (captura | mezcla 50% | diferencia x3).",
+        "`*-comparacion.jpg` (captura | mezcla 50% | diferencia x3) y mapa "
+        "de calor `*-mapa-calor.jpg` (azul igual, rojo distinto).",
         "HEX dominantes, geometría, degradados, glow, sombras, neón y "
         "densidad de bordes (proxy tipografía/iconografía) de captura y "
         "referencia en `informe-visual.json`.",

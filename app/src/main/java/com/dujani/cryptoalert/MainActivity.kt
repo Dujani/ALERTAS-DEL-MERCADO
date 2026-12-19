@@ -2166,11 +2166,11 @@ fun App(
             }
             Column(Modifier.fillMaxSize()) {
             val detalle = activoSel
-            // Fase 20: cabecera y panel principal reconstruidos de
+            // Fase 24: panel reconstruido elemento por elemento de
             // cada pantalla restante (Inicio fase 18 intacta); el
             // cuerpo funcional completo sigue debajo.
             if (detalle == null && (verBallenas || verMercadoCompleto || verTodas || seccion != Seccion.INICIO)) {
-                HeroFase20(
+                HeroFase24(
                     clave = when {
                         verBallenas -> "BALLENAS"
                         verMercadoCompleto -> "TODO_MERCADO"

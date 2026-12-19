@@ -13,8 +13,8 @@ android {
         applicationId = "com.dujani.cryptoalert"
         minSdk = 29
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.1.9-fase23"
+        versionCode = 27
+        versionName = "1.1.10-fase24"
     }
 
     buildTypes {

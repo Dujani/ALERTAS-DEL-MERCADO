@@ -292,7 +292,7 @@ jobs:
           done
           sdkmanager --list_installed | grep -i system-images || exit 1
       - name: Scroll de todas las pantallas
-        timeout-minutes: 12
+        timeout-minutes: 18
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

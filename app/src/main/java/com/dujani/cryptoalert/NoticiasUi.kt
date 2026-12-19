@@ -128,7 +128,7 @@ fun PantallaNoticias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Titulares", "Verificados, traducidos al español") }
+        item { TituloCuerpo26("Titulares", "Verificados, traducidos al español") }
         if (soloDeclaraciones) {
             item { PanelDeclaraciones25(state, visibles.size) }
         }
@@ -361,7 +361,7 @@ private fun TarjetaExpediente(
     val tags = (expediente.activos.map { id ->
         ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
     } + expediente.categorias).take(3)
-    Tarjeta21(
+    Tarjeta26(
         Modifier.fillMaxWidth(), acento = colorEstadoExp, alTocar = alPulsar
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -414,7 +414,7 @@ private fun TarjetaExpediente(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         tags.forEachIndexed { i, tag ->
-                            Chip21(
+                            Chip26(
                                 tag,
                                 if (i == 0) Ambar else Cian,
                                 elegido = i == 0
@@ -468,7 +468,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Expediente", "Evidencias y contraste de fuentes") }
+        item { TituloCuerpo26("Expediente", "Evidencias y contraste de fuentes") }
         item { PanelExpediente25(expediente) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -564,7 +564,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                                     Modifier.horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    activosTexto.forEach { Chip21(it, Ambar) }
+                                    activosTexto.forEach { Chip26(it, Ambar) }
                                 }
                                 Spacer(Modifier.height(6.dp))
                             }
@@ -808,7 +808,7 @@ private fun PantallaReglasNoticias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Reglas de noticias", "Alertas por acontecimiento") }
+        item { TituloCuerpo26("Reglas de noticias", "Alertas por acontecimiento") }
         item { PanelReglas25(state) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {

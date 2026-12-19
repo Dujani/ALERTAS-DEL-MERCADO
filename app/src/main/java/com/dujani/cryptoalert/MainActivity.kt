@@ -2273,7 +2273,7 @@ fun Tarjeta(
 ) {
     // Fase 21: cuerpo reconstruido; la tarjeta anterior del
     // ejemplo queda sustituida en las 21 pantallas y subpantallas.
-    Tarjeta21(modifier = modifier, alTocar = alTocar, contenido = contenido)
+    Tarjeta26(modifier = modifier, alTocar = alTocar, contenido = contenido)
 }
 
 @Composable
@@ -2611,13 +2611,13 @@ fun PantallaRadar(
         // Fase 23: sin segundo radar duplicado; el panel principal
         // (globo con volumen) es el único radar, abajo la tabla real.
         item {
-            Boton21(
+            Boton26(
                 "🐋 Ballenas y grandes movimientos",
                 Modifier.fillMaxWidth(), principal = false
             ) { abrirBallenas() }
         }
         item {
-            TituloCuerpo21("Activos en el radar", "Mapa de calor · variación 24 h")
+            TituloCuerpo26("Activos en el radar", "Mapa de calor · variación 24 h")
         }
         if (conDatos.isEmpty()) {
             item { Tarjeta { Text("Sin datos todavía. Actualiza con el botón ↻.", color = Ambar) } }
@@ -2693,7 +2693,7 @@ fun PantallaMercados(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
-        item { TituloCuerpo21("Categorías", "Busca y filtra tus activos seguidos") }
+        item { TituloCuerpo26("Categorías", "Busca y filtra tus activos seguidos") }
         item {
             OutlinedTextField(
                 value = busqueda, onValueChange = { busqueda = it },
@@ -2705,9 +2705,9 @@ fun PantallaMercados(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Chip21("Todos", elegido = categoria == null) { categoria = null }
+                Chip26("Todos", elegido = categoria == null) { categoria = null }
                 Categoria.entries.forEach { c ->
-                    Chip21(c.etiqueta, elegido = categoria == c) { categoria = c }
+                    Chip26(c.etiqueta, elegido = categoria == c) { categoria = c }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -2717,7 +2717,7 @@ fun PantallaMercados(
                 color = TextoSuave, fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
-            Boton21(
+            Boton26(
                 "TODO EL MERCADO · buscar y seguir cualquiera",
                 Modifier.fillMaxWidth()
             ) { abrirMercadoCompleto() }
@@ -2797,7 +2797,7 @@ fun PantallaFuentes(state: UiState) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
-        item { TituloCuerpo21("Proveedores", "Salud medida de cada fuente real") }
+        item { TituloCuerpo26("Proveedores", "Salud medida de cada fuente real") }
         item {
             Text(
                 "Estado medido en la última actualización de esta sesión. " +
@@ -2849,7 +2849,7 @@ fun PantallaFuentes(state: UiState) {
                                 Modifier.fillMaxWidth().padding(vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                PuntoEstado21(colorEstado)
+                                PuntoEstado26(colorEstado)
                                 Spacer(Modifier.width(8.dp))
                                 IconoVolumen22(
                                     e.nombre.take(2).uppercase(), colorEstado, 32
@@ -2904,7 +2904,7 @@ fun PantallaFuentes(state: UiState) {
                 }
             }
         }
-        item { TituloCuerpo21("Atribución y límites", "Cobertura real y fuentes descartadas") }
+        item { TituloCuerpo26("Atribución y límites", "Cobertura real y fuentes descartadas") }
         item {
             Tarjeta {
                 Text("Atribución y límites", color = Texto, fontWeight = FontWeight.Bold)
@@ -2943,7 +2943,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Traducción", "Noticias en español en el teléfono") }
+        item { TituloCuerpo26("Traducción", "Noticias en español en el teléfono") }
         item {
             Tarjeta {
                 Text("Traducción automática de noticias", color = Texto,
@@ -2976,7 +2976,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 modos.map { (nombre, desc) ->
                     {
                         val activo = nombre == "LOCAL"
-                        Tarjeta21(
+                        Tarjeta26(
                             Modifier.fillMaxWidth(),
                             acento = if (activo) Cian else Borde
                         ) {
@@ -2994,7 +2994,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                                             Text("●", color = Verde, fontSize = 12.sp)
                                         }
                                     }
-                                    if (!activo) Proximamente21()
+                                    if (!activo) Proximamente26()
                                 }
                             }
                             Spacer(Modifier.height(6.dp))
@@ -3297,7 +3297,7 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Todas las secciones", "Accesos principales y lista completa") }
+        item { TituloCuerpo26("Todas las secciones", "Accesos principales y lista completa") }
         item {
             Text(
                 "Las secciones de la especificación. Las de las fases 1 a 7 ya funcionan con datos reales; " +
@@ -3385,7 +3385,7 @@ fun PantallaFase(seccion: Seccion, irInicio: () -> Unit) {
             }
         }
         item {
-            Boton21("Volver a Inicio", Modifier.fillMaxWidth()) { irInicio() }
+            Boton26("Volver a Inicio", Modifier.fillMaxWidth()) { irInicio() }
         }
     }
 }
@@ -3618,7 +3618,7 @@ fun PantallaDetalleActivo(
                 }
             }
         }
-        item { TituloCuerpo21("Gráfico", "Velas y línea con serie real") }
+        item { TituloCuerpo26("Gráfico", "Velas y línea con serie real") }
         item {
             Tarjeta {
                 // Fase 22: rangos en rejilla de 3 columnas (2 filas),
@@ -3747,10 +3747,10 @@ fun PantallaDetalleActivo(
                             "EVIDENCIA", color = Cian, fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
-                        FilaDato21("Fuente", quote?.fuente ?: def.fuente)
-                        FilaDato21("Categoría", def.categoria.etiqueta)
-                        FilaDato21("Unidad", def.unidad)
-                        FilaDato21(
+                        FilaDato26("Fuente", quote?.fuente ?: def.fuente)
+                        FilaDato26("Categoría", def.categoria.etiqueta)
+                        FilaDato26("Unidad", def.unidad)
+                        FilaDato26(
                             "Dato",
                             quote?.let {
                                 antigüedad(it.datoEn, System.currentTimeMillis())
@@ -3764,24 +3764,24 @@ fun PantallaDetalleActivo(
                             "EVOLUCIÓN · $rango", color = Cian, fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
-                        FilaDato21(
+                        FilaDato26(
                             "Variación",
                             variacionRango?.let { formatoVariacion(it) } ?: "—",
                             if ((variacionRango ?: 0.0) >= 0) Verde else Rojo
                         )
-                        FilaDato21(
+                        FilaDato26(
                             "Mínimo",
                             if (puntos.isEmpty()) "—" else formatoPrecio(
                                 puntos.minOf { it.precio }, def.decimales
                             )
                         )
-                        FilaDato21(
+                        FilaDato26(
                             "Máximo",
                             if (puntos.isEmpty()) "—" else formatoPrecio(
                                 puntos.maxOf { it.precio }, def.decimales
                             )
                         )
-                        FilaDato21(
+                        FilaDato26(
                             if (verVelas) "Velas" else "Puntos",
                             if (verVelas) "${velas.size}" else "${puntos.size}"
                         )

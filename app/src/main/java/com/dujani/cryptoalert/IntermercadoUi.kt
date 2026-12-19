@@ -143,7 +143,7 @@ fun PantallaIntermercado(
         modifier = Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Grafo y correlaciones", "Relaciones calculadas, no causalidad") }
+        item { TituloCuerpo26("Grafo y correlaciones", "Relaciones calculadas, no causalidad") }
         item { AvisoError(state) }
         item {
             EncabezadoReferencia(

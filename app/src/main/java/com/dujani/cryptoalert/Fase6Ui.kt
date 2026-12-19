@@ -95,7 +95,7 @@ fun PantallaIA(
         "Análisis IA", "Modos de IA", "Clave y gasto", "Evidencias"
     )
     Column(Modifier.fillMaxSize().padding(14.dp)) {
-        TituloCuerpo21("Modo y análisis", "Escenarios, evidencias e invalidación")
+        TituloCuerpo26("Modo y análisis", "Escenarios, evidencias e invalidación")
         BarraFaseReferencia(
             etiquetaFase = "FASE 6 · ANÁLISIS IA",
             subtitulo = "Señales · Radar · IA",

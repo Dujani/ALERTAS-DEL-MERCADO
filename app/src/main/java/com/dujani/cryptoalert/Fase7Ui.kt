@@ -169,7 +169,7 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo21("Estado y backend", "Vigilancia 24/7 y autodiagnóstico") }
+        item { TituloCuerpo26("Estado y backend", "Vigilancia 24/7 y autodiagnóstico") }
         item {
             EncabezadoReferencia(
                 etiquetaFase = "FASE 7",
@@ -318,7 +318,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
                 )
             )
             if (servidor == null) {
-                Proximamente21("Falta tu servidor Casa/Rentado encendido con el backend")
+                Proximamente26("Falta tu servidor Casa/Rentado encendido con el backend")
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -454,7 +454,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
             Text("MOTOR DE ESCANEO", color = Cian, fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold)
             if (servidor == null) {
-                Proximamente21("Sin servidor Casa/Rentado conectado")
+                Proximamente26("Sin servidor Casa/Rentado conectado")
             }
             Spacer(Modifier.height(8.dp))
             if (servidor == null) {
@@ -549,7 +549,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
         Text("TU SERVIDOR CASA / RENTADO", color = Cian, fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold)
         if (state.servidor == null) {
-            Proximamente21("Servidor/FCM por conectar: configúralo aquí, no se finge vigilancia")
+            Proximamente26("Servidor/FCM por conectar: configúralo aquí, no se finge vigilancia")
         }
         Spacer(Modifier.height(10.dp))
         // Casa | Rentado en rejilla de 2 columnas.
@@ -709,7 +709,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                         fontSize = 16.sp, fontWeight = FontWeight.ExtraBold
                     )
                     if (!state.fcmTokenRegistrado) {
-                        Proximamente21("Falta tu proyecto Firebase (google-services.json) y tu servidor")
+                        Proximamente26("Falta tu proyecto Firebase (google-services.json) y tu servidor")
                     }
                     Text(
                         if (state.fcmTokenRegistrado) {

@@ -146,7 +146,7 @@ fun PantallaConsolidacion(state: UiState, pestanaInicial: String? = null) {
     val pestanas = listOf("Consolidación", "Seguridad y rendimiento", "Manual", "Actualización", "Diseño")
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Spacer(Modifier.height(8.dp))
-TituloCuerpo21("Consolidación", "Seguridad, rendimiento, manual y actualización")
+TituloCuerpo26("Consolidación", "Seguridad, rendimiento, manual y actualización")
         Spacer(Modifier.height(10.dp))
         Row(
             Modifier.horizontalScroll(rememberScrollState()),

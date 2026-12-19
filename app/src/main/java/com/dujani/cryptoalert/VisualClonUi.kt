@@ -356,7 +356,7 @@ fun EncabezadoReferencia(
 @Composable
 fun ChipRelieve(texto: String, color: Color) {
     // Fase 21: chip del cuerpo reconstruido.
-    Chip21(texto, color)
+    Chip26(texto, color)
 }
 
 /** Botón principal degradado cian→verde con relieve, como la referencia. */
@@ -369,7 +369,7 @@ fun BotonNeon(
     alTocar: () -> Unit
 ) {
     // Fase 21: botón principal del cuerpo reconstruido.
-    Boton21(texto, modifier, principal = true, color = colorA, alTocar = alTocar)
+    Boton26(texto, modifier, principal = true, color = colorA, alTocar = alTocar)
 }
 
 /** Botón secundario cristal con borde neón y relieve. */
@@ -381,7 +381,7 @@ fun BotonCristal(
     alTocar: () -> Unit
 ) {
     // Fase 21: botón cristal del cuerpo reconstruido.
-    Boton21(texto, modifier, principal = false, color = color, alTocar = alTocar)
+    Boton26(texto, modifier, principal = false, color = color, alTocar = alTocar)
 }
 
 /** Color de marca aproximado por activo para el icono circular. */

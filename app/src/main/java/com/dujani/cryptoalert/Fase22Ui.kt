@@ -278,7 +278,7 @@ fun AccesoRejilla22(
     motivo: String = "",
     alTocar: () -> Unit
 ) {
-    Tarjeta21(Modifier.fillMaxWidth(), acento = color, alTocar = alTocar) {
+    Tarjeta26(Modifier.fillMaxWidth(), acento = color, alTocar = alTocar) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             IconoVolumen22(simbolo, color, 40)
             Spacer(Modifier.height(7.dp))
@@ -287,7 +287,7 @@ fun AccesoRejilla22(
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            if (!disponible) Proximamente21(motivo)
+            if (!disponible) Proximamente26(motivo)
         }
     }
 }

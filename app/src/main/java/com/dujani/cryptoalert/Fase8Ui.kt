@@ -280,7 +280,7 @@ fun PantallaOportunidades(
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo21("Hipótesis", "Oportunidades con evidencias") }
+        item { TituloCuerpo26("Hipótesis", "Oportunidades con evidencias") }
         item { PanelEscenarios25(conjunto) }
         item {
             EncabezadoReferencia(
@@ -495,7 +495,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo21("Parámetros", "Simulación con ventanas históricas reales") }
+        item { TituloCuerpo26("Parámetros", "Simulación con ventanas históricas reales") }
         item {
             EncabezadoReferencia(
                 "FASE 8", "· SIMULADOR", "",
@@ -786,7 +786,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo21("Resumen", "Informes y memoria histórica") }
+        item { TituloCuerpo26("Resumen", "Informes y memoria histórica") }
         item {
             EncabezadoReferencia(
                 "FASE 8", "INFORMES Y", "MEMORIA HISTÓRICA",

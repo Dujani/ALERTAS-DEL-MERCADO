@@ -145,7 +145,7 @@ fun PantallaAnomalias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Anomalías", "Desviación Z de todo el mercado") }
+        item { TituloCuerpo26("Anomalías", "Desviación Z de todo el mercado") }
         item {
             EncabezadoFase5(
                 "FASE 5", "ANOMALÍAS", "",
@@ -446,7 +446,7 @@ fun PantallaFlujos(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Flujos de capital", "Liquidez y libro real") }
+        item { TituloCuerpo26("Flujos de capital", "Liquidez y libro real") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -705,7 +705,7 @@ fun PantallaFlujos(
                             "flujos ETF",
                         color = Texto, fontSize = 13.sp
                     )
-                    Proximamente21("Flujos ETF y por billeteras: sin fuente gratuita verificada")
+                    Proximamente26("Flujos ETF y por billeteras: sin fuente gratuita verificada")
                     Text(
                         "No disponible: sin fuente gratuita verificada " +
                             "para este feed. Se mostrará cuando exista " +
@@ -810,7 +810,7 @@ fun PantallaCalendarioMacro(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Próximos eventos", "Calendario macro oficial") }
+        item { TituloCuerpo26("Próximos eventos", "Calendario macro oficial") }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -858,7 +858,7 @@ fun PantallaCalendarioMacro(
             Spacer(Modifier.height(8.dp))
             // Banxico/BLS/INEGI: nombre + PRÓXIMAMENTE rojo debajo, pulsable.
             Tarjeta(alTocar = {}) {
-                NombreConEstado21(
+                NombreConEstado26(
                     "Banxico · BLS · INEGI", disponible = false,
                     motivo = "No ofrecen calendario legible por máquina " +
                         "(verificado 2026-12-17); no se inventan sus fechas."

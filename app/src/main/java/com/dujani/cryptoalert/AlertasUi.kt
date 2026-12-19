@@ -182,7 +182,7 @@ fun PantallaAlertas(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Reglas y alertas", "Precio, variación y volumen reales") }
+        item { TituloCuerpo26("Reglas y alertas", "Precio, variación y volumen reales") }
         item {
             EncabezadoReferencia(
                 etiquetaFase = "FASE 2 · ALERTAS",
@@ -537,7 +537,7 @@ fun PantallaAlertas(
                     )
                 }
                 items(state.evaluaciones) { evaluacion ->
-                    Tarjeta21(Modifier.fillMaxWidth(), acento = Cian) {
+                    Tarjeta26(Modifier.fillMaxWidth(), acento = Cian) {
                         FilaDensa22(
                             simbolo = evaluacion.origen.take(2).uppercase(),
                             nombre = "${formatoHora(evaluacion.evaluadaEn)} · " +
@@ -702,7 +702,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Detalle de alerta", "Puntuación y evidencias") }
+        item { TituloCuerpo26("Detalle de alerta", "Puntuación y evidencias") }
         item { PanelDetalleAlerta25(state, alerta) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -882,7 +882,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         items(seguimientos) { seg ->
-            Tarjeta21(Modifier.fillMaxWidth(), acento = Cian) {
+            Tarjeta26(Modifier.fillMaxWidth(), acento = Cian) {
                 val variacionSeg = seg.variacionDesdeAlerta
                 FilaDensa22(
                     simbolo = etiquetaObjetivo(seg.minutosObjetivo)
@@ -960,7 +960,7 @@ fun EditorRegla(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo21("Seguimiento", "Reacción medida tras la alerta") }
+        item { TituloCuerpo26("Seguimiento", "Reacción medida tras la alerta") }
         item { PanelReglas25(state) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {

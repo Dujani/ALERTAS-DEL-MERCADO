@@ -281,6 +281,7 @@ fun PantallaOportunidades(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { TituloCuerpo21("Hipótesis", "Oportunidades con evidencias") }
+        item { PanelEscenarios25(conjunto) }
         item {
             EncabezadoReferencia(
                 "ANÁLISIS DE ESCENARIOS", "FASE 8 · ", "ESCENARIOS",

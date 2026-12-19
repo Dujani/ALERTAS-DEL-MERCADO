@@ -35,7 +35,7 @@ jobs:
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
-          name: CryptoAlertAI-fase23-apk
+          name: CryptoAlertAI-fase25-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: CryptoAlertAI-fase23-apk
+          name: CryptoAlertAI-fase25-apk
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: CryptoAlertAI-fase23-apk
+          name: CryptoAlertAI-fase25-apk
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
@@ -184,6 +184,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: scroll-fase23-${{ matrix.pantalla }}
+          name: scroll-fase25-${{ matrix.pantalla }}
           path: capturas-scroll
           if-no-files-found: error

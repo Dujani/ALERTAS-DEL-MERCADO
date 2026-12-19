@@ -3509,6 +3509,7 @@ fun PantallaDetalleActivo(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { PanelDetalleActivo25(state, def, quote) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

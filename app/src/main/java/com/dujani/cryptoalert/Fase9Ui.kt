@@ -344,6 +344,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
             }
 
             "Aciertos y fallos" -> {
+                item { PanelAciertos25(resumen) }
                 item {
                     Text(
                         "Transparencia total: cada alerta se evalúa " +
@@ -482,6 +483,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
             }
 
             "Calibración de confianza" -> {
+                item { PanelCalibracion25(tramos, errorCal, resumen) }
                 item {
                     Text(
                         "¿Cuando la IA dice 70%, realmente acierta cerca del 70%?",
@@ -585,6 +587,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
             }
 
             else -> { // Aprendizaje medido
+                item { PanelAprendizaje25(propuestas, ajustes, resumen) }
                 item {
                     Tarjeta9 {
                         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -286,6 +286,7 @@ private fun PestanaSeguridad(state: UiState) {
     val bateria = remember { nivelBateria(ctx) }
     val chequeos = remember(state.quotes.size) { chequeosReales(ctx, state) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PanelSeguridad25(state, chequeos, bateria) }
         item {
             Tarjeta10(Verde) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -384,6 +385,7 @@ private fun PestanaManual() {
     var abierto by remember { mutableStateOf<String?>(null) }
     val temas = buscarManual(consulta, nivel)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { PanelManual25(temas.size, nivel) }
         item {
             Tarjeta10(Cian) {
                 Chip("FASE 10 · MANUAL", Cian)
@@ -661,6 +663,7 @@ private fun PestanaActualizacion() {
         resultado = withContext(Dispatchers.IO) { consultarActualizacion(version) }
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PanelActualizacion25(version, codigo, resultado) }
         item {
             Chip("FASE 10  ›  REPOSITORIO", Cian)
             Text("FASE 10 · ACTUALIZACIÓN DESDE REPOSITORIO", color = Texto,

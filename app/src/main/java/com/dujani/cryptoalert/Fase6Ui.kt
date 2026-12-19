@@ -662,6 +662,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { PanelModosIA25(state) }
         item {
             Text(
                 "FASE 6 · MODOS DE IA", color = Texto,
@@ -894,6 +895,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { PanelClaveGasto25(state) }
         item {
             EtiquetaFase6("FASE 6 · CLAVE CIFRADA Y LÍMITE DE GASTO", Cian)
             Spacer(Modifier.height(8.dp))
@@ -1165,6 +1167,7 @@ private fun VistaEvidenciasIA(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { PanelEvidenciasIA25(state) }
         item {
             EtiquetaFase6("FASE 6 · EVIDENCIAS, CONFIANZA Y RIESGOS", Cian)
             Spacer(Modifier.height(8.dp))

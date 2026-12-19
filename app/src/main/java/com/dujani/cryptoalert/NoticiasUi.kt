@@ -129,6 +129,9 @@ fun PantallaNoticias(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { TituloCuerpo21("Titulares", "Verificados, traducidos al español") }
+        if (soloDeclaraciones) {
+            item { PanelDeclaraciones25(state, visibles.size) }
+        }
         item { AvisoError(state) }
         item {
             EncabezadoReferencia(
@@ -466,6 +469,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { TituloCuerpo21("Expediente", "Evidencias y contraste de fuentes") }
+        item { PanelExpediente25(expediente) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = volver) {
@@ -638,6 +642,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                 }
             )
         }
+        item { PanelContradicciones25(expediente) }
         if (expediente.contradicciones.isNotEmpty()) {
             item {
                 Tarjeta {
@@ -804,6 +809,7 @@ private fun PantallaReglasNoticias(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { TituloCuerpo21("Reglas de noticias", "Alertas por acontecimiento") }
+        item { PanelReglas25(state) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = volver) {

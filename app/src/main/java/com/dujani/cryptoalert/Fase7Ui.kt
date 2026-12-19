@@ -446,6 +446,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
 private fun androidx.compose.foundation.lazy.LazyListScope.pestanaBackend(
     state: UiState, vm: CryptoViewModel
 ) {
+    item { PanelBackend25(state) }
     item { FormularioServidor(state, vm) }
     val servidor = state.servidor
     item {
@@ -681,6 +682,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
 private fun androidx.compose.foundation.lazy.LazyListScope.pestanaPush(
     state: UiState, vm: CryptoViewModel
 ) {
+    item { PanelPush25(state) }
     item { TarjetaPush(state, vm) }
 }
 
@@ -890,6 +892,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
 private fun androidx.compose.foundation.lazy.LazyListScope.pestanaDiagnostico(
     state: UiState, vm: CryptoViewModel
 ) {
+    item { PanelAutodiagnostico25(state) }
     item { TarjetaDiagnostico(state, vm) }
     items(state.diagnosticos.size) { i ->
         val d = state.diagnosticos[i]

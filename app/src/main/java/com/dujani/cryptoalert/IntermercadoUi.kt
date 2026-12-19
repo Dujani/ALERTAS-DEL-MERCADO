@@ -427,6 +427,7 @@ fun PantallaIntermercado(
             }
         }
 
+        item { PanelMatriz25(correlaciones, ventana) }
         // ---------- Matriz de calor ----------
         item {
             Tarjeta {
@@ -528,6 +529,7 @@ fun PantallaIntermercado(
             }
         }
 
+        item { PanelDivergencias25(divergencias, state.ajustes.umbralDivergenciaPct) }
         // ---------- Divergencias ----------
         item {
             Tarjeta {
@@ -630,6 +632,11 @@ fun PantallaIntermercado(
             }
         }
 
+        item {
+            PanelContagio25(
+                expedientesConActivos.size, aristas.size, expedienteContagio
+            )
+        }
         // ---------- Contagio desde un expediente ----------
         item {
             Tarjeta {

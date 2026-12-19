@@ -703,6 +703,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { TituloCuerpo21("Detalle de alerta", "Puntuación y evidencias") }
+        item { PanelDetalleAlerta25(state, alerta) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = alVolver) {
@@ -875,6 +876,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 )
             }
         }
+        item { PanelSeguimiento25(state, alerta) }
         item {
             Text("SEGUIMIENTO DE REACCIÓN", color = TextoSuave,
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -959,6 +961,7 @@ fun EditorRegla(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { TituloCuerpo21("Seguimiento", "Reacción medida tras la alerta") }
+        item { PanelReglas25(state) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = alCancelar) {

@@ -339,7 +339,9 @@ data class EventoMacro(
     val fuente: String,
     /** Expectativa y dato anterior solo si la fuente los publica. */
     val expectativa: String? = null,
-    val anterior: String? = null
+    val anterior: String? = null,
+    val tituloTraducido: String = "", val detalleTraducido: String = "",
+    val idiomaDetectado: String = ""
 )
 
 private val MESES_EN = mapOf(

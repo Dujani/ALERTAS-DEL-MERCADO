@@ -602,6 +602,46 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Calendario macro traducido en segundo plano (fase 19). */
+    private fun traducirCalendario() {
+        if (ModoCaptura.activo) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val traducidos = _state.value.eventosMacro.map { evento ->
+                if (evento.tituloTraducido.isNotBlank()) evento else {
+                    val t = MotorTraduccion.traducirSuelto(evento.titulo)
+                    if (t == null) evento else evento.copy(
+                        tituloTraducido = t.first,
+                        detalleTraducido = MotorTraduccion
+                            .traducirSuelto(evento.detalle)?.first ?: "",
+                        idiomaDetectado = t.second
+                    )
+                }
+            }
+            _state.update { it.copy(eventosMacro = traducidos) }
+        }
+    }
+
+    /** Vacía la caché de traducción (Ajustes) y vuelve a traducir. */
+    fun vaciarCacheTraduccion() {
+        MotorTraduccion.vaciarCache()
+        viewModelScope.launch {
+            try {
+                val limpias = dao.news().map {
+                    it.copy(tituloTraducido = "", resumenTraducido = "",
+                        idiomaDetectado = "", estadoTraduccion = "SIN_PROCESAR",
+                        motivoTraduccion = "")
+                }
+                dao.guardarNews(limpias)
+                val news = limpias.map { it.aNews() }
+                val expedientes = withContext(Dispatchers.Default) {
+                    agruparExpedientes(news, System.currentTimeMillis())
+                }
+                _state.update { it.copy(news = news, expedientes = expedientes) }
+                traducirPendientes()
+            } catch (_: Exception) { }
+        }
+    }
+
     /** Reintento manual de un titular que quedó sin traducir. */
     fun reintentarTraduccion(enlace: String) {
         _state.update { st ->
@@ -867,6 +907,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         )
                     }
                     revisarRecordatoriosMacro()
+                    traducirCalendario()
                 } else {
                     _state.update { st ->
                         st.copy(
@@ -2757,6 +2798,21 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item {
+            Tarjeta {
+                Text("Traducción automática de noticias", color = Texto,
+                    fontWeight = FontWeight.Bold)
+                Text(
+                    "Titulares y resúmenes en otro idioma se traducen " +
+                        "al español en el teléfono (modelo por idioma, " +
+                        "descargado una sola vez). Original a un toque.",
+                    color = TextoSuave, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                BotonCristal("Vaciar caché de traducción", Modifier.fillMaxWidth()) {
+                    vm.vaciarCacheTraduccion()
+                }
+            }
+        }
         item {
             Text("MODO DE OPERACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))

@@ -63,7 +63,7 @@ class Fase19Test {
 
     @Test fun indicadorExacto() {
         assertEquals(
-            "Traducido automáticamente · ver original", INDICADOR_TRADUCIDO
+            "Traducido del inglés · ver original", INDICADOR_TRADUCIDO
         )
     }
 
@@ -73,6 +73,25 @@ class Fase19Test {
         )
         assertTrue(m.contains("Sin conexión"))
         assertTrue(m.contains("original"))
+    }
+
+    @Test fun marcaPorIdiomaDetectado() {
+        assertEquals("Traducido del inglés · ver original", marcaTraduccion("en"))
+        assertEquals("Traducido del alemán · ver original", marcaTraduccion("de"))
+    }
+
+    @Test fun cifrasYTickersIntactos() {
+        val original = "BTC rises 12.47% to \$97,842 as ETH/USD gains 3.5%"
+        val (protegido, guardados) = protegerDatos(original)
+        assertFalse(protegido.contains("97,842"))
+        val restaurado = restaurarDatos(protegido, guardados)
+        assertEquals(original, restaurado)
+        assertEquals(null, restaurarDatos("sin marcadores", guardados))
+    }
+
+    @Test fun huellaEstable() {
+        assertEquals(huellaTexto("Bitcoin rises"), huellaTexto("Bitcoin rises"))
+        assertEquals(64, huellaTexto("x").length)
     }
 
     @Test fun expedienteUsaTituloTraducido() {

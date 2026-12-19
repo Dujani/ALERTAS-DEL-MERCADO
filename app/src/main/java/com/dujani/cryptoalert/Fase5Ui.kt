@@ -975,12 +975,19 @@ fun PantallaCalendarioMacro(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            evento.titulo, color = Texto,
-                            fontWeight = FontWeight.Bold
+                            evento.tituloTraducido.ifBlank { evento.titulo },
+                            color = Texto, fontWeight = FontWeight.Bold
                         )
                         Text(
-                            evento.detalle, color = TextoSuave, fontSize = 11.sp
+                            evento.detalleTraducido.ifBlank { evento.detalle },
+                            color = TextoSuave, fontSize = 11.sp
                         )
+                        if (evento.tituloTraducido.isNotBlank()) {
+                            Text(
+                                marcaTraduccion(evento.idiomaDetectado),
+                                color = Cian, fontSize = 11.sp
+                            )
+                        }
                         Text(
                             "Hora de México · ${fechaMexico(evento.instanteEn)}",
                             color = Cian, fontSize = 12.sp

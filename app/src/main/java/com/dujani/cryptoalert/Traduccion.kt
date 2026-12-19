@@ -7,6 +7,7 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -49,8 +50,51 @@ fun necesitaTraduccion(item: NewsItem): Boolean =
     item.estadoTraduccion == "SIN_PROCESAR" ||
         item.estadoTraduccion == "SIN_TRADUCIR"
 
-/** Texto del indicador obligatorio bajo lo traducido. */
-const val INDICADOR_TRADUCIDO = "Traducido automáticamente · ver original"
+/** Marca obligatoria bajo lo traducido, con el idioma detectado. */
+fun marcaTraduccion(idioma: String): String {
+    val nombre = when (idioma.lowercase().substringBefore("-")) {
+        "en" -> "inglés"; "de" -> "alemán"; "fr" -> "francés"
+        "pt" -> "portugués"; "it" -> "italiano"; "nl" -> "neerlandés"
+        "ja" -> "japonés"; "zh" -> "chino"; "ru" -> "ruso"
+        "ar" -> "árabe"; "hi" -> "hindi"; "ko" -> "coreano"
+        "tr" -> "turco"; "pl" -> "polaco"; "uk" -> "ucraniano"
+        else -> idioma.uppercase().ifBlank { "otro idioma" }
+    }
+    return "Traducido del $nombre · ver original"
+}
+
+const val INDICADOR_TRADUCIDO = "Traducido del inglés · ver original"
+
+/** Huella SHA-256 del texto original: clave de la caché. */
+fun huellaTexto(texto: String): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(texto.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+
+private val PATRON_PROTEGIDO = Regex(
+    """\$?\d[\d.,]*\s?%|\$\d[\d.,]*|\b\d[\d.,]*\b|\b[A-Z]{2,6}(?:/[A-Z]{2,6})?\b"""
+)
+
+/** Sustituye cifras/tickers por marcadores para que ML Kit no los toque. */
+fun protegerDatos(texto: String): Pair<String, List<String>> {
+    val guardados = ArrayList<String>()
+    val protegido = PATRON_PROTEGIDO.replace(texto) { m ->
+        guardados += m.value
+        "ZXQ${guardados.size - 1}QXZ"
+    }
+    return protegido to guardados
+}
+
+/** Restaura cifras/tickers; null si algún marcador se perdió. */
+fun restaurarDatos(texto: String, guardados: List<String>): String? {
+    var resultado = texto
+    guardados.forEachIndexed { i, valor ->
+        val marcador = "ZXQ${i}QXZ"
+        if (marcador !in resultado) return null
+        resultado = resultado.replace(marcador, valor)
+    }
+    return resultado
+}
 
 /**
  * Motor ML Kit con caché de traductores por idioma y de resultados por
@@ -63,6 +107,9 @@ object MotorTraduccion {
     private val cacheTextos = ConcurrentHashMap<String, String>()
     // Perezoso: las pruebas unitarias JVM no deben tocar ML Kit.
     private val identificador by lazy { LanguageIdentification.getClient() }
+
+    /** Vacía la caché de textos (Ajustes); los modelos quedan. */
+    fun vaciarCache() = cacheTextos.clear()
 
     /** Detecta el idioma de título+resumen; "und" si no está seguro. */
     fun detectarIdioma(texto: String): String = try {
@@ -99,15 +146,32 @@ object MotorTraduccion {
 
     private fun traducirTexto(texto: String, origen: String): String {
         if (texto.isBlank()) return ""
-        val clave = origen + "|" + texto
+        val clave = origen + "|" + huellaTexto(texto)
         cacheTextos[clave]?.let { return it }
         asegurarModelo(origen)
-        val resultado = Tasks.await(
-            traductor(origen).translate(texto), 30, TimeUnit.SECONDS
+        val (protegido, guardados) = protegerDatos(texto)
+        val crudo = Tasks.await(
+            traductor(origen).translate(protegido), 30, TimeUnit.SECONDS
         ) ?: throw IllegalStateException("ML Kit devolvió vacío")
+        // Si la traducción altera cifras/tickers, se muestra el original.
+        val resultado = restaurarDatos(crudo, guardados)
+            ?: throw IllegalStateException(
+                "la traducción alteraba cifras o tickers"
+            )
         if (cacheTextos.size > 2000) cacheTextos.clear()
         cacheTextos[clave] = resultado
         return resultado
+    }
+
+    /** Traduce un texto suelto (calendario); null si no procede/falla. */
+    fun traducirSuelto(texto: String, idiomaFeed: String = "EN"): Pair<String, String>? {
+        val detectado = detectarIdioma(texto)
+        if (decisionTraduccion(detectado, idiomaFeed) !=
+            DecisionTraduccion.TRADUCIR) return null
+        val origen = idiomaOrigenTraduccion(detectado, idiomaFeed)
+        return try {
+            traducirTexto(texto, origen) to origen
+        } catch (_: Exception) { null }
     }
 
     /**

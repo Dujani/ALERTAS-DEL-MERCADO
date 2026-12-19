@@ -333,8 +333,8 @@ private fun TarjetaExpediente(
                 )
             } else null,
             // Fase 19: indicador obligatorio si el titular va traducido.
-            if (expediente.items.any { it.estaTraducido })
-                INDICADOR_TRADUCIDO else null,
+            expediente.items.firstOrNull { it.estaTraducido }
+                ?.let { marcaTraduccion(it.idiomaDetectado) },
             if (expediente.items.any {
                     it.estadoTraduccion == "SIN_TRADUCIR"
                 }) "sin traducir · ver motivo en el expediente" else null
@@ -518,7 +518,7 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                     item.estaTraducido -> Text(
                         if (verOriginal)
                             "Original (${item.idiomaDetectado.uppercase()}) · ver traducción"
-                        else INDICADOR_TRADUCIDO,
+                        else marcaTraduccion(item.idiomaDetectado),
                         color = Cian, fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier

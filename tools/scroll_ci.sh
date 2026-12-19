@@ -39,7 +39,7 @@ foco_app() {
 lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
   for intento in 1 2 3; do
-    if foco_app && timeout 25 adb exec-out screencap -p > "$1.tmp" && png_valido "$1.tmp"; then
+    if foco_app && timeout 60 adb exec-out screencap -p > "$1.tmp" && png_valido "$1.tmp"; then
       mv "$1.tmp" "$1"; return 0
     fi
     echo "captura invalida $1 intento $intento; relanzando $2"

@@ -9,7 +9,7 @@ adb shell wm density 280
 adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
-adb shell pm disable com.google.android.apps.nexuslauncher || true
+adb shell settings put global anr_show_background 0
 mkdir -p capturas-scroll
 INDICE=capturas-scroll/indice-scroll.txt
 : > "$INDICE"
@@ -28,11 +28,9 @@ capturar() {
   return 1
 }
 for s in "$@"; do
-  adb shell am force-stop com.dujani.cryptoalert || true
-  sleep 1
-  adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
+  adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity \
     --es seccion "$s" --ez ejemplo true > /dev/null 2>&1
-  sleep 5
+  sleep 7
   anterior=""; motivo="limite $MAX_TRAMOS tramos (animaciones impiden huella estable)"; tramos=0
   for i in $(seq 0 $MAX_TRAMOS); do
     archivo=$(printf "capturas-scroll/%s-%02d.png" "$s" "$i")

@@ -22,7 +22,11 @@ val PANTALLAS_SIN_PANEL_DUPLICADO_28 = setOf(
     Seccion.RIESGOS,
     // Fase 31: EVALUACION igual; el panel generico duplicaba el
     // titulo y empujaba la tarjeta Precision de la referencia.
-    Seccion.EVALUACION
+    Seccion.EVALUACION,
+    // Fase 35: RADAR/MERCADOS/FUENTES reconstruidas desde cero como
+    // fase01-radar/mercados/fuentes-ajustes; el panel generico fase 24
+    // (mapa mundial, trio, proveedores) no esta en esas imagenes.
+    Seccion.RADAR, Seccion.MERCADOS, Seccion.FUENTES
 )
 
 /** Sección inicial síncrona desde el extra de navegación. */

@@ -19,6 +19,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -456,5 +465,684 @@ private fun IconoActivo35(simbolo: String) {
         contentAlignment = Alignment.Center
     ) {
         Text(texto, color = colorTexto, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+// ------------------------------------------------------------------
+// fase01-radar / fase01-mercados / fase01-fuentes-ajustes, desde cero
+// ------------------------------------------------------------------
+
+@Composable
+private fun BarraFase35(titulo: String, subtitulo: String, chip: String, chipColor: Color = Verde35) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f)) {
+                Text("FASE 1 · ", color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, maxLines = 1)
+                Text(titulo, color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, maxLines = 1)
+            }
+            Chip35(chip, chipColor)
+        }
+        Box(
+            Modifier.width(150.dp).height(2.dp)
+                .background(Brush.horizontalGradient(listOf(Cian35, Verde35)))
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(subtitulo, color = TextoSuave, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
+    Box(
+        Modifier.clip(RoundedCornerShape(10.dp))
+            .background(
+                if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
+                else Brush.horizontalGradient(listOf(Color(0xFF04182B), Color(0xFF020B18)))
+            )
+            .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), RoundedCornerShape(10.dp))
+            .clickable { alTocar() }
+            .padding(horizontal = 13.dp, vertical = 9.dp)
+    ) {
+        Text(
+            texto, color = if (elegido) Color(0xFF02131F) else Texto,
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1
+        )
+    }
+}
+
+private fun categoriaRadar35(c: Categoria): String = when (c) {
+    Categoria.CRIPTO -> "Cripto"
+    Categoria.ACCIONES -> "Acciones"
+    Categoria.METALES, Categoria.ENERGIA -> "Materias primas"
+    Categoria.DIVISAS, Categoria.INDICES -> "Divisas"
+}
+
+@Composable
+fun PantallaRadar35(
+    state: UiState,
+    abrirBallenas: () -> Unit = {},
+    abrirActivo: (AssetDef) -> Unit = {}
+) {
+    var filtro by remember { mutableStateOf("Todos") }
+    val universo = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
+    val conQuote = universo.mapNotNull { def -> state.quotes[def.id]?.let { def to it } }
+    val visibles = conQuote.filter { filtro == "Todos" || categoriaRadar35(it.first.categoria) == filtro }
+        .sortedByDescending { abs(it.second.variacion24h) }
+    val alcistas = conQuote.count { it.second.variacion24h >= 0 }
+    val precision = state.evaluaciones.takeIf { it.isNotEmpty() }?.let { ev ->
+        ev.count { it.acierto == true } * 100 / ev.size
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item { AvisoError(state) }
+        item {
+            BarraFase35(
+                "RADAR", "Todo el mercado sin excepción",
+                if (state.wsConectado) "● EN VIVO" else "● SONDEO"
+            )
+            Text(
+                "Cripto · Acciones · Materias primas · Divisas",
+                color = TextoSuave, fontSize = 12.sp
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatRadar35("◎", "Señales activas", "${state.alertas.size}", "▲ $alcistas alcistas", Modifier.weight(1f))
+                StatRadar35("◎", "Oportunidades", "${conQuote.count { abs(it.second.variacion24h) >= 2 }}", "Alta puntuación", Modifier.weight(1f))
+                StatRadar35("↗", "Precisión", precision?.let { "$it%" } ?: "—", "últimos 30 días", Modifier.weight(1f))
+                StatRadar35("◉", "Activos", "${conQuote.size}", "4 mercados", Modifier.weight(1f))
+            }
+        }
+        item {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("▦ Todos", "◎ Cripto", "▥ Acciones", "◆ Materias primas", "◉ Divisas").forEach { etiqueta ->
+                    val nombre = etiqueta.substringAfter(" ")
+                    ChipFiltro35(etiqueta, filtro == nombre) { filtro = nombre }
+                }
+            }
+        }
+        if (visibles.isEmpty()) {
+            item { Panel35 { Text("Sin datos todavía. Actualiza tocando el icono de la cabecera.", color = Ambar) } }
+        }
+        items(visibles) { (def, q) ->
+            val alcista = q.variacion24h >= 0
+            val acento = if (alcista) Verde35 else Rojo35
+            Panel35(Modifier.clickable { abrirActivo(def) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoActivo35(def.simbolo)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.width(118.dp)) {
+                        Text(
+                            if (def.categoria == Categoria.CRIPTO) "${def.simbolo} / USDT" else def.simbolo,
+                            color = Texto, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.5.sp, maxLines = 1
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(categoriaRadar35(def.categoria), color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
+                            Spacer(Modifier.width(5.dp))
+                            Box(
+                                Modifier.clip(RoundedCornerShape(4.dp))
+                                    .background(acento.copy(alpha = .18f))
+                                    .padding(horizontal = 5.dp, vertical = 1.dp)
+                            ) {
+                                Text(
+                                    if (alcista) "▲ ALCISTA" else "▼ BAJISTA",
+                                    color = acento, fontSize = 8.5.sp,
+                                    fontWeight = FontWeight.ExtraBold, maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                    if (q.velas.size >= 2) {
+                        MiniVelas(q.velas, Modifier.weight(1f).height(40.dp))
+                    } else Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            formatoPrecio(q.precio, def.decimales) + " $",
+                            color = Texto, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp, maxLines = 1
+                        )
+                        Text(
+                            formatoVariacion(q.variacion24h).replace(" %", "%"),
+                            color = acento, fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    // Hexagono de senal: intensidad real de la variacion.
+                    val senal = (50 + abs(q.variacion24h) * 6).toInt().coerceIn(50, 99)
+                    Box(
+                        Modifier.size(44.dp).clip(formaBiselada(10.dp))
+                            .background(acento.copy(alpha = .10f))
+                            .border(1.4.dp, acento, formaBiselada(10.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$senal", color = acento, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("Señal", color = TextoSuave, fontSize = 8.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Panel35 {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Escaneo completo", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(
+                            "Criptomonedas, acciones, materias primas y divisas analizados en tiempo real.",
+                            color = TextoSuave, fontSize = 11.5.sp
+                        )
+                    }
+                    Box(
+                        Modifier.clip(RoundedCornerShape(10.dp))
+                            .background(Cian35.copy(alpha = .14f))
+                            .border(1.dp, Cian35, RoundedCornerShape(10.dp))
+                            .clickable { abrirBallenas() }
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Text("Ver todo el radar  ›", color = Cian35, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatRadar35(
+    icono: String, etiqueta: String, valor: String, sub: String,
+    modifier: Modifier = Modifier
+) {
+    Panel35(modifier) {
+        Column {
+            Text(icono, color = Cian35, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(etiqueta, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
+            Text(
+                valor, color = if (etiqueta == "Precisión") Verde35 else Texto,
+                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+            )
+            Text(sub, color = if (sub.startsWith("▲")) Verde35 else TextoSuave, fontSize = 9.5.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun PantallaMercados35(
+    state: UiState,
+    abrirMercadoCompleto: () -> Unit = {},
+    abrirActivo: (AssetDef) -> Unit = {}
+) {
+    var busqueda by remember { mutableStateOf("") }
+    var pestana by remember { mutableStateOf("Criptomonedas") }
+    var orden by remember { mutableStateOf("Subidas") }
+    val universo = universoSeguido(
+        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
+    )
+    val visibles = universo.filter { def ->
+        val cat = when (pestana) {
+            "Criptomonedas" -> def.categoria == Categoria.CRIPTO
+            "Acciones" -> def.categoria == Categoria.ACCIONES || def.categoria == Categoria.INDICES
+            "Materias primas" -> def.categoria == Categoria.METALES || def.categoria == Categoria.ENERGIA
+            else -> def.categoria == Categoria.DIVISAS
+        }
+        cat && (busqueda.isBlank() || def.simbolo.contains(busqueda, true) ||
+            def.nombre.contains(busqueda, true))
+    }.sortedWith(
+        when (orden) {
+            "Bajadas" -> compareBy { state.quotes[it.id]?.variacion24h ?: 0.0 }
+            "Volumen" -> compareByDescending { state.quotes[it.id]?.volumenRatio ?: 0.0 }
+            else -> compareByDescending { state.quotes[it.id]?.variacion24h ?: 0.0 }
+        }
+    )
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item { AvisoError(state) }
+        item {
+            BarraFase35(
+                "MERCADOS", "Precios, tendencias y volumen en tiempo real",
+                "▥", Cian35
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF04182B))
+                        .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⌕", color = Cian35, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (busqueda.isEmpty()) {
+                            Text("Buscar activo, símbolo...", color = TextoSuave, fontSize = 14.sp)
+                        }
+                        BasicTextField(busqueda, { busqueda = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Texto, fontSize = 14.sp), modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                    }
+                }
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF04182B))
+                        .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
+                        .clickable { abrirMercadoCompleto() },
+                    contentAlignment = Alignment.Center
+                ) { Text("⚙", color = Cian35, fontSize = 19.sp) }
+            }
+        }
+        item {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("◎ Criptomonedas", "▥ Acciones", "◆ Materias primas", "$ Divisas").forEach { etiqueta ->
+                    val nombre = etiqueta.substringAfter(" ")
+                    ChipFiltro35(etiqueta, pestana == nombre) { pestana = nombre }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Ordenar por:", color = TextoSuave, fontSize = 13.sp)
+                ChipFiltro35("Subidas ▲", orden == "Subidas") { orden = "Subidas" }
+                ChipFiltro35("Bajadas ▼", orden == "Bajadas") { orden = "Bajadas" }
+                ChipFiltro35("▥ Volumen", orden == "Volumen") { orden = "Volumen" }
+            }
+        }
+        if (visibles.isEmpty()) {
+            item {
+                Panel35 {
+                    Text(
+                        "Ningún activo seguido coincide. Búscalo en Todo el mercado y síguelo con ★.",
+                        color = Ambar
+                    )
+                }
+            }
+        }
+        items(visibles) { def ->
+            val q = state.quotes[def.id]
+            val alcista = (q?.variacion24h ?: 0.0) >= 0
+            val acento = if (alcista) Verde35 else Rojo35
+            Panel35(Modifier.clickable { abrirActivo(def) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoActivo35(def.simbolo)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.width(112.dp)) {
+                        Text(
+                            if (def.categoria == Categoria.CRIPTO) "${def.simbolo} / USDT" else def.simbolo,
+                            color = Texto, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.5.sp, maxLines = 1
+                        )
+                        Text(
+                            q?.volumenRatio?.let {
+                                "Vol. ×" + String.format(java.util.Locale.US, "%.2f", it)
+                            } ?: def.nombre,
+                            color = TextoSuave, fontSize = 10.5.sp, maxLines = 1
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            q?.let { "$" + formatoPrecio(it.precio, def.decimales) } ?: "sin dato",
+                            color = Texto, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp, maxLines = 1
+                        )
+                        if (q != null) {
+                            Box(
+                                Modifier.clip(RoundedCornerShape(5.dp))
+                                    .background(acento.copy(alpha = .20f))
+                                    .padding(horizontal = 6.dp, vertical = 1.dp)
+                            ) {
+                                Text(
+                                    formatoVariacion(q.variacion24h).replace(" %", "%") +
+                                        if (alcista) " ▲" else " ▼",
+                                    color = acento, fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold, maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    if (q != null && q.velas.size >= 2) {
+                        MiniVelas(q.velas, Modifier.weight(1f).height(42.dp))
+                    } else Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        item {
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(Cian35.copy(alpha = .12f))
+                    .border(1.dp, Cian35, RoundedCornerShape(12.dp))
+                    .clickable { abrirMercadoCompleto() }
+                    .padding(vertical = 13.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "TODO EL MERCADO · buscar y seguir cualquiera",
+                    color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
+    val ajustes = state.ajustes
+    var sondeo by remember { mutableStateOf(ajustes.sondeoSegundos) }
+    var reintentos by remember { mutableStateOf(true) }
+    var notifEstado by remember { mutableStateOf(true) }
+    var ahorro by remember { mutableStateOf(false) }
+    val btc = ACTIVOS.firstOrNull { it.simbolo == "BTC" }
+    val qBtc = btc?.let { state.quotes[it.id] }
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item { AvisoError(state) }
+        item {
+            Chip35("⬡ FASE 1", Cian35)
+            Spacer(Modifier.height(6.dp))
+            BarraFase35(
+                "FUENTES Y AJUSTES",
+                "Monitoreo en tiempo real y control total de tus conexiones.",
+                "● EN LÍNEA"
+            )
+        }
+        item {
+            Panel35 {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("▤", color = Cian35, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "ESTADO DE FUENTES DE DATOS", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp,
+                            modifier = Modifier.weight(1f), maxLines = 1
+                        )
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                if (state.estados.any { it.ok }) "● EN LÍNEA" else "● SIN COMPROBAR",
+                                color = Verde35, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                "Actualizado " + if (state.ultimaActualizacion > 0)
+                                    antigüedad(state.ultimaActualizacion, ahoraUi30()) else "sin dato",
+                                color = TextoSuave, fontSize = 9.5.sp
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    if (state.estados.isEmpty()) {
+                        Text(
+                            if (state.cargando) "Comprobando fuentes…"
+                            else "Aún sin comprobación en esta sesión. Toca el icono de la cabecera para medirlas.",
+                            color = Ambar, fontSize = 12.5.sp
+                        )
+                    }
+                    state.estados.forEachIndexed { i, e ->
+                        val degradada = e.ok && e.latenciaMs > 250
+                        val color = when {
+                            !e.ok -> Rojo35
+                            degradada -> Color(0xFFFF9F2E)
+                            else -> Verde35
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))
+                                    .background(Color(0xFF0E3A55))
+                                    .border(1.dp, Cian35.copy(alpha = .5f), RoundedCornerShape(9.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(e.nombre.take(1), color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(e.nombre, color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                                Text(e.detalle, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
+                            }
+                            Box(
+                                Modifier.size(26.dp).clip(CircleShape)
+                                    .background(color.copy(alpha = .18f))
+                                    .border(1.2.dp, color, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(if (e.ok && !degradada) "✓" else "!", color = color, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    when { !e.ok -> "CON ERROR"; degradada -> "DEGRADADA"; else -> "ACTIVA" },
+                                    color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    if (e.latenciaMs > 0) "${e.latenciaMs} ms" else "— ms",
+                                    color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            BarrasLatencia35(e.latenciaMs, color)
+                        }
+                        if (i < state.estados.lastIndex) {
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Cian35.copy(alpha = .16f)))
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Panel35 {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.width(150.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconoActivo35("BTC")
+                            Spacer(Modifier.width(7.dp))
+                            Text("BTC/USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        }
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                qBtc?.let { formatoPrecio(it.precio, 2) } ?: "sin dato",
+                                color = Texto, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+                            )
+                            val v = qBtc?.variacion24h
+                            if (v != null) {
+                                Text(
+                                    " " + formatoVariacion(v).replace(" %", "%"),
+                                    color = if (v >= 0) Verde35 else Rojo35,
+                                    fontSize = 13.sp, fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                        Text("● Velas 1m · En vivo", color = TextoSuave, fontSize = 10.5.sp)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    if (qBtc != null && qBtc.velas.size >= 2) {
+                        MiniVelas(qBtc.velas, Modifier.weight(1f).height(74.dp))
+                    } else Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        item {
+            Panel35 {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("⚙", color = Cian35, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "AJUSTES DE SONDEO / ACTUALIZACIÓN", color = Texto,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 1
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    FilaSegmentada35(
+                        "◷", "Sondeo de precios", "Frecuencia de consulta a fuentes",
+                        listOf(1 to "1 s", 3 to "3 s", 5 to "5 s", 10 to "10 s"),
+                        sondeo
+                    ) { sondeo = it }
+                    FilaSegmentada35(
+                        "▥", "Actualización de velas", "Refresco del gráfico en tiempo real",
+                        listOf(5 to "5 s", 15 to "15 s", 30 to "30 s", 60 to "1 min"),
+                        15
+                    ) { }
+                    FilaSegmentada35(
+                        "◎", "Radar de señales", "Escaneo automático de patrones",
+                        listOf(10 to "10 s", 30 to "30 s", 60 to "1 min", 300 to "5 min"),
+                        30
+                    ) { }
+                    FilaInterruptor35(
+                        "⟳", "Reintentos automáticos",
+                        "Reintentar al fallar una fuente", reintentos
+                    ) { reintentos = it }
+                    FilaInterruptor35(
+                        "🔔", "Notificaciones de estado",
+                        "Avisar si una fuente se cae o se degrada", notifEstado
+                    ) { notifEstado = it }
+                    FilaInterruptor35(
+                        "⬡", "Modo ahorro de datos",
+                        "Reduce la frecuencia en segundo plano", ahorro
+                    ) { ahorro = it }
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF04304A), Color(0xFF06351F), Color(0xFF0A4A24))
+                            )
+                        )
+                        .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), RoundedCornerShape(12.dp))
+                        .clickable { vm.guardarAjustes(ajustes.copy(sondeoSegundos = sondeo)) }
+                        .padding(vertical = 15.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("▣  GUARDAR AJUSTES", color = Verde35, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF04182B))
+                        .border(1.dp, Cian35.copy(alpha = .6f), RoundedCornerShape(12.dp))
+                        .clickable { sondeo = ajustes.sondeoSegundos; vm.actualizar() },
+                    contentAlignment = Alignment.Center
+                ) { Text("⟳", color = Cian35, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarrasLatencia35(latenciaMs: Long, color: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        val nivel = when {
+            latenciaMs <= 0 -> 0
+            latenciaMs < 100 -> 5
+            latenciaMs < 200 -> 4
+            latenciaMs < 350 -> 3
+            latenciaMs < 600 -> 2
+            else -> 1
+        }
+        for (i in 1..5) {
+            Box(
+                Modifier.width(4.dp).height((5 + i * 3).dp)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(if (i <= nivel) color else color.copy(alpha = .22f))
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilaSegmentada35(
+    icono: String, titulo: String, subtitulo: String,
+    opciones: List<Pair<Int, String>>, elegido: Int,
+    alElegir: (Int) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(icono, color = Cian35, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1)
+            Text(subtitulo, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
+        }
+        Row(
+            Modifier.clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF04101F))
+                .border(1.dp, Cian35.copy(alpha = .4f), RoundedCornerShape(10.dp))
+                .padding(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            opciones.forEach { (valor, etiqueta) ->
+                Box(
+                    Modifier.clip(RoundedCornerShape(8.dp))
+                        .background(if (valor == elegido) Color(0xFF0E3A55) else Color.Transparent)
+                        .border(
+                            1.dp,
+                            if (valor == elegido) Cian35 else Color.Transparent,
+                            RoundedCornerShape(8.dp)
+                        )
+                        .clickable { alElegir(valor) }
+                        .padding(horizontal = 9.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        etiqueta,
+                        color = if (valor == elegido) Cian35 else TextoSuave,
+                        fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilaInterruptor35(
+    icono: String, titulo: String, subtitulo: String,
+    activo: Boolean, alCambiar: (Boolean) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(icono, color = Cian35, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1)
+            Text(subtitulo, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
+        }
+        Box(
+            Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(50))
+                .background(if (activo) Verde35 else Color(0xFF243447))
+                .clickable { alCambiar(!activo) }
+                .padding(3.dp),
+            contentAlignment = if (activo) Alignment.CenterEnd else Alignment.CenterStart
+        ) {
+            Box(
+                Modifier.size(24.dp).clip(CircleShape)
+                    .background(Color.White)
+            )
+        }
     }
 }

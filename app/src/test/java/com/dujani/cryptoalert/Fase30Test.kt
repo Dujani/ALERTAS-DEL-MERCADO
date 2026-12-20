@@ -16,7 +16,7 @@ class Fase30Test {
         assertEquals(a.anomalias, b.anomalias)
         assertEquals(a.miedoCodicia, b.miedoCodicia)
         assertEquals(AHORA_CAPTURA_30, a.ultimaActualizacion)
-        assertEquals(72, a.miedoCodicia?.valor)
+        assertEquals(68, a.miedoCodicia?.valor)
         assertEquals(97842.0, a.quotes["btc"]?.precio ?: 0.0, 0.001)
     }
 

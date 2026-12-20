@@ -45,6 +45,28 @@ de la referencia (BTC 97.842 +2,84 %, ETH 3.428,16 +1,67 %,
 ORO 2.914,30 +0,42 %, NASDAQ 21.376,85 -0,73 %, índice 68 con
 ayer 62); en uso real, datos reales.
 
-## Siguientes, una por una
-fase01-radar, fase01-mercados y fase01-fuentes-ajustes con el
-mismo procedimiento en esta fase.
+## 2. fase01-radar
+Barra FASE 1 · RADAR + EN VIVO, «Todo el mercado sin excepción»,
+4 tarjetas (Señales activas, Oportunidades, Precisión, Activos),
+chips Todos/Cripto/Acciones/Materias primas/Divisas y filas
+icono|símbolo/categoría+ALCISTA-BAJISTA|mini-velas|precio+%|
+hexágono de señal, con «Escaneo completo / Ver todo el radar».
+Fuera: mapa mundial, REGIONES, botón Ballenas y tabla anterior
+(Ballenas sigue en Secciones).
+
+## 3. fase01-mercados
+Barra FASE 1 · MERCADOS, buscador «Buscar activo, símbolo...» +
+botón de ajustes (Todo el mercado), pestañas
+Criptomonedas/Acciones/Materias primas/Divisas, «Ordenar por:
+Subidas/Bajadas/Volumen» funcionales y filas
+icono|símbolo/volumen|precio+badge|mini-velas. Fuera: título
+Categorías, nota de variación y tabla anterior.
+
+## 4. fase01-fuentes-ajustes
+Chip FASE 1, barra FASE 1 · FUENTES Y AJUSTES, ESTADO DE FUENTES
+DE DATOS con EN LÍNEA/actualizado y filas fuente|ACTIVA-DEGRADADA-
+CON ERROR|ms|barras de latencia medidas, tarjeta BTC/USDT con
+velas, AJUSTES DE SONDEO / ACTUALIZACIÓN (sondeo real guardado,
+velas, radar, interruptores) y GUARDAR AJUSTES + ⟳. Fuera: trío
+de resumen y tabla anterior. El resto de Ajustes queda en su
+apartado.

@@ -2282,7 +2282,7 @@ fun App(
                     abrirBallenas = { verBallenas = true },
                     abrirMercadoCompleto = { verMercadoCompleto = true }
                 )
-                seccion == Seccion.RADAR -> PantallaRadar(
+                seccion == Seccion.RADAR -> PantallaRadar35(
                     state, abrirBallenas = { verBallenas = true }
                 ) { activoSel = it }
                 seccion == Seccion.RIESGOS -> PantallaAnomalias(
@@ -2312,7 +2312,7 @@ fun App(
                     )
                 seccion == Seccion.HISTORIAL ->
                     PantallaAlertas(state, vm, pestanaInicial = "Historial")
-                seccion == Seccion.MERCADOS -> PantallaMercados(
+                seccion == Seccion.MERCADOS -> PantallaMercados35(
                     state, abrirMercadoCompleto = { verMercadoCompleto = true }
                 ) { activoSel = it }
                 seccion == Seccion.IA -> PantallaIA(
@@ -2324,7 +2324,7 @@ fun App(
                 seccion == Seccion.INFORMES -> PantallaInformes(state, vm)
                 seccion == Seccion.EVALUACION -> PantallaEvaluacion(state, vm)
                 seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
-                seccion == Seccion.FUENTES -> PantallaFuentes(state)
+                seccion == Seccion.FUENTES -> PantallaFuentes35(state, vm)
                 seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state, pestanaInicial)
                 seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
                 else -> PantallaFase(seccion) { seccion = Seccion.INICIO }

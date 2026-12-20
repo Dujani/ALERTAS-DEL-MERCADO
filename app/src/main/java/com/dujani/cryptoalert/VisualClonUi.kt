@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
@@ -255,7 +256,10 @@ fun EncabezadoReferencia(
     chip: String? = null,
     chipColor: Color = Verde,
     icono: ImageVector? = null,
-    tituloEnLinea: Boolean = false
+    tituloEnLinea: Boolean = false,
+    // Fase 32: densidad de la referencia en Noticias/Evaluación
+    // (subtítulo en una línea, menos aire, hexágono menor).
+    denso: Boolean = false
 ) {
     // Fase 11: en la referencia el título va directo sobre el fondo,
     // sin tarjeta que lo encierre; hexágono luminoso a la derecha.
@@ -303,20 +307,24 @@ fun EncabezadoReferencia(
                         ChipRelieve(chip, chipColor)
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (denso) 5.dp else 8.dp))
                 if (tituloEnLinea) {
                     // Láminas fase03/04/07/08/09: título en una línea.
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            tituloA, color = Texto, fontSize = 29.sp,
+                            tituloA, color = Texto,
+                            fontSize = if (denso) 27.sp else 29.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            lineHeight = 32.sp, maxLines = 1, softWrap = false
+                            lineHeight = if (denso) 30.sp else 32.sp,
+                            maxLines = 1, softWrap = false
                         )
                         if (tituloB.isNotBlank()) {
                             Text(
-                                tituloB, color = Cian, fontSize = 29.sp,
+                                tituloB, color = Cian,
+                                fontSize = if (denso) 27.sp else 29.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                lineHeight = 32.sp, maxLines = 1,
+                                lineHeight = if (denso) 30.sp else 32.sp,
+                                maxLines = 1,
                                 softWrap = false
                             )
                         }
@@ -334,9 +342,14 @@ fun EncabezadoReferencia(
                         )
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(subtitulo, color = TextoSuave, fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (denso) 3.dp else 6.dp))
+                Text(
+                    subtitulo, color = TextoSuave,
+                    fontSize = if (denso) 11.sp else 13.sp,
+                    maxLines = if (denso) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(if (denso) 5.dp else 8.dp))
                 Box(
                     Modifier.width(64.dp).height(3.dp)
                         .clip(RoundedCornerShape(2.dp))
@@ -346,7 +359,7 @@ fun EncabezadoReferencia(
                 )
             }
             if (icono != null) {
-                IconoHexagonoDetalle(icono, Verde, 68)
+                IconoHexagonoDetalle(icono, Verde, if (denso) 56 else 68)
             }
         }
     }

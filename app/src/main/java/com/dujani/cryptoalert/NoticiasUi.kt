@@ -129,8 +129,8 @@ fun PantallaNoticias(
     } else filtrados
 
     LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (soloDeclaraciones) {
             item { PanelDeclaraciones25(state, visibles.size) }
@@ -149,45 +149,63 @@ fun PantallaNoticias(
                         "en tiempo real"
                 },
                 icono = Icons.Filled.Newspaper,
-                tituloEnLinea = true
+                tituloEnLinea = true, denso = true
             )
             // Fase 31 (referencia fase03): titulo -> buscador ->
             // Estado/Fuente/Activo -> estados -> acontecimientos.
             // Pestañas Todas/Declaraciones y Alertas pasan debajo
             // de las tarjetas, sin perder ninguna funcion.
-            Spacer(Modifier.height(8.dp))
+            // Fase 32 densidad: buscador compacto, filtros de una
+            // fila y los 5 estados visibles en una fila, como la
+            // referencia fase03.
+            Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = busqueda, onValueChange = { busqueda = it },
-                label = { Text("Buscar noticias, eventos o activos…") },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                placeholder = {
+                    Text(
+                        "Buscar noticias, eventos o activos…",
+                        fontSize = 13.sp
+                    )
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().height(50.dp)
             )
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChipFiltro(
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ChipDenso32(
                     "Estado: " + (estadoFiltro?.etiqueta ?: "Todos") + " ⌄",
-                    estadoFiltro != null
+                    Modifier.weight(1.15f),
+                    elegido = estadoFiltro != null
                 ) { filtrosAbiertos = !filtrosAbiertos }
-                ChipFiltro("Fuente: Todas ⌄", filtrosAbiertos) {
+                ChipDenso32(
+                    "Fuente: Todas ⌄", Modifier.weight(1f),
+                    elegido = filtrosAbiertos
+                ) { filtrosAbiertos = !filtrosAbiertos }
+                ChipDenso32(
+                    "Activo: " + (activoFiltro?.uppercase() ?: "Todos") + " ⌄",
+                    Modifier.weight(1.1f),
+                    elegido = activoFiltro != null
+                ) { filtrosAbiertos = !filtrosAbiertos }
+                ChipDenso32("⚙", Modifier.width(36.dp), elegido = filtrosAbiertos) {
                     filtrosAbiertos = !filtrosAbiertos
                 }
-                ChipFiltro(
-                    "Activo: " + (activoFiltro?.uppercase() ?: "Todos") + " ⌄",
-                    activoFiltro != null
-                ) { filtrosAbiertos = !filtrosAbiertos }
             }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ChipFiltro("Todos", estadoFiltro == null) {
-                    estadoFiltro = null
-                }
-                EstadoVerificacion.entries.forEach { estado ->
-                    ChipFiltro(
-                        "● " + estado.etiqueta, estadoFiltro == estado
-                    ) { estadoFiltro = estado }
-                }
+            Spacer(Modifier.height(5.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                ChipDenso32(
+                    "Todos", Modifier.weight(0.85f),
+                    elegido = estadoFiltro == null
+                ) { estadoFiltro = null }
+                EstadoVerificacion.entries
+                    .filter { it != EstadoVerificacion.DESMENTIDA }
+                    .forEach { estado ->
+                        ChipDenso32(
+                            "● " + etiquetaEstadoCorta32(estado),
+                            Modifier.weight(pesoEstado32(estado)),
+                            color = colorEstado(estado),
+                            elegido = estadoFiltro == estado
+                        ) { estadoFiltro = estado }
+                    }
             }
             if (filtrosAbiertos) {
             Spacer(Modifier.height(6.dp))
@@ -247,12 +265,6 @@ fun PantallaNoticias(
                 }
             }
             }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "${visibles.size} expedientes · ${state.news.size} titulares de " +
-                    "${state.news.map { it.fuente }.distinct().size} fuentes",
-                color = TextoSuave, fontSize = 12.sp
-            )
         }
         if (visibles.isEmpty()) {
             item {
@@ -271,6 +283,13 @@ fun PantallaNoticias(
             }
         }
         item {
+            // Fase 32: conteo conservado bajo las tarjetas.
+            Text(
+                "${visibles.size} expedientes · ${state.news.size} titulares de " +
+                    "${state.news.map { it.fuente }.distinct().size} fuentes",
+                color = TextoSuave, fontSize = 11.sp
+            )
+            Spacer(Modifier.height(6.dp))
             // Fase 31: funciones conservadas bajo las tarjetas.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChipFiltro("Todas las noticias", !soloDeclaraciones) {
@@ -361,11 +380,12 @@ private fun TarjetaExpediente(
     expediente: Expediente, state: UiState, indice: Int = 0,
     alPulsar: () -> Unit
 ) {
-    // Fase 22 (lámina fase03): icono con volumen a la izquierda,
-    // actor + estado arriba, titular, fila fuente/hora, chips de
-    // activos abajo y mini-gráfico real a la derecha. Todos los
-    // datos anteriores (quién declara, primaria, traducción,
-    // reacción medida) se conservan.
+    // Fase 32 densidad (lámina fase03): icono hexagonal, ACONTECI-
+    // MIENTO + estado, hora a la derecha, titular, resumen, tags y
+    // fila dividida gráfico real | caja de fuentes, con pie
+    // expediente/Ver expediente. Datos anteriores conservados:
+    // quién declara, primaria, traducción y reacción medida van en
+    // la caja de fuentes y el pie, sin filas extra.
     val reaccion = reaccionDeExpediente(state, expediente)
     val simbolo = expediente.activos.firstOrNull()?.let { id ->
         ACTIVOS.firstOrNull { it.id == id }?.simbolo
@@ -373,16 +393,14 @@ private fun TarjetaExpediente(
     val velas = expediente.activos.firstOrNull()
         ?.let { state.quotes[it]?.velas }
     val colorEstadoExp = colorEstado(expediente.estado)
-    val fuenteHora = listOfNotNull(
+    val hora = if (expediente.ultimaPublicacionEn > 0) {
+        antigüedad(
+            expediente.ultimaPublicacionEn, System.currentTimeMillis()
+        )
+    } else ""
+    val detalleFuente = listOfNotNull(
         expediente.clasificacion.quien?.let { "Declara: $it" },
-        expediente.fuentes.joinToString(" · ").ifBlank { null },
         if (expediente.hayPrimaria) "fuente primaria oficial" else null,
-        if (expediente.ultimaPublicacionEn > 0) {
-            antigüedad(
-                expediente.ultimaPublicacionEn, System.currentTimeMillis()
-            )
-        } else null,
-        // Fase 19: indicador obligatorio si el titular va traducido.
         expediente.items.firstOrNull { it.estaTraducido }
             ?.let { marcaTraduccion(it.idiomaDetectado) },
         if (expediente.items.any {
@@ -392,113 +410,156 @@ private fun TarjetaExpediente(
     val tags = (expediente.activos.map { id ->
         ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id.uppercase()
     } + expediente.categorias).take(3)
-    Tarjeta26(
+    TarjetaDensa32(
         Modifier.fillMaxWidth(), acento = colorEstadoExp, alTocar = alPulsar
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            IconoVolumen22(
+            IconoHex32(
                 simbolo.ifBlank {
                     expediente.clasificacion.actor.etiqueta.take(2)
                 },
-                colorActor(expediente.clasificacion.actor),
-                espec22("NOTICIAS").iconoDp + 10
+                colorEstadoExp, 38
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "ACONTECIMIENTO " +
-                            (indice + 1).toString().padStart(2, '0') +
-                            " · " +
-                            expediente.clasificacion.actor.etiqueta.uppercase(),
-                        color = Cian, fontSize = 11.sp,
+                            (indice + 1).toString().padStart(2, '0'),
+                        color = Cian, fontSize = 10.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.6.sp, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Badge22(
+                    Tag32(
                         "● " + expediente.estado.etiqueta.uppercase(),
-                        expediente.estado == EstadoVerificacion.CONFIRMADA ||
-                            expediente.estado == EstadoVerificacion.PARCIAL
+                        colorEstadoExp, destacada = true
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    expediente.titulo, color = Texto, fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold, lineHeight = 19.sp,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        expediente.titulo, color = Texto, fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold, lineHeight = 17.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (hora.isNotBlank()) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "◷ $hora", color = TextoSuave, fontSize = 10.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
                 expediente.items.firstOrNull()?.resumenMostrado
                     ?.takeIf { it.isNotBlank() }?.let { resumen ->
-                        Spacer(Modifier.height(4.dp))
                         Text(
-                            resumen, color = TextoSuave, fontSize = 12.sp,
-                            lineHeight = 15.sp, maxLines = 3,
+                            resumen, color = TextoSuave, fontSize = 11.5.sp,
+                            lineHeight = 14.sp, maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                if (fuenteHora.isNotBlank()) {
+                if (tags.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        tags.forEachIndexed { i, tag ->
+                            Tag32(tag, if (i == 0) Ambar else Cian, i == 0)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(Modifier.weight(1.05f)) {
+                if (velas != null && velas.size >= 2) {
+                    VelasDensas32(velas)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            simbolo, color = TextoSuave, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (reaccion != null) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                formatoVariacion(reaccion),
+                                color = if (reaccion >= 0) Verde else Rojo,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Tag32("1H", Cian)
+                    }
+                } else if (reaccion != null) {
                     Text(
-                        "◷ $fuenteHora", color = TextoSuave,
-                        fontSize = 12.sp, lineHeight = 15.sp,
+                        formatoVariacion(reaccion) +
+                            " coincidió con esa reacción" +
+                            if (simbolo.isNotEmpty()) " en $simbolo" else "",
+                        color = if (reaccion >= 0) Verde else Rojo,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Column(
+                Modifier.weight(1f)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(Cian.copy(alpha = 0.06f))
+                    .border(1.dp, Borde, RoundedCornerShape(9.dp))
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    expediente.fuentes.joinToString(" → ")
+                        .ifBlank { "Sin fuente identificada" },
+                    color = Texto, fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    when {
+                        expediente.fuentes.size > 1 ->
+                            "✓ ${expediente.fuentes.size} fuentes" +
+                                if (expediente.hayPrimaria) {
+                                    " · primaria oficial"
+                                } else ""
+                        expediente.fuentes.size == 1 ->
+                            "1 fuente" +
+                                if (expediente.hayPrimaria) {
+                                    " · primaria oficial"
+                                } else " · sin confirmar"
+                        else -> "Sin confirmación"
+                    },
+                    color = if (expediente.fuentes.size > 1) Verde
+                    else TextoSuave,
+                    fontSize = 10.5.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (detalleFuente.isNotBlank()) {
+                    Text(
+                        detalleFuente, color = TextoSuave, fontSize = 10.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(5.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                if (tags.isNotEmpty()) {
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        tags.forEachIndexed { i, tag ->
-                            Chip26(
-                                tag,
-                                if (i == 0) Ambar else Cian,
-                                elegido = i == 0
-                            )
-                        }
-                    }
-                }
-                if (reaccion != null) {
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Badge22(formatoVariacion(reaccion), reaccion >= 0)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "coincidió con esa reacción" +
-                                if (simbolo.isNotEmpty()) " en $simbolo" else "",
-                            color = TextoSuave, fontSize = 11.5.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "${expediente.fuentes.size} " +
-                        (if (expediente.fuentes.size == 1) "fuente" else "fuentes") +
-                        " · Ver expediente ›",
-                    color = Cian, fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            if (velas != null && velas.size >= 2) {
-                Spacer(Modifier.width(8.dp))
-                Column(horizontalAlignment = Alignment.End) {
-                    MiniVelas(velas)
-                    if (simbolo.isNotEmpty()) {
-                        Text(
-                            simbolo, color = TextoSuave, fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
+            Text(
+                "🛡 Expediente · ${expediente.fuentes.size}/" +
+                    "${expediente.items.size} fuentes · " +
+                    expediente.clasificacion.actor.etiqueta,
+                color = TextoSuave, fontSize = 10.5.sp, maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                "Ver expediente ›", color = Cian, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1
+            )
         }
     }
 }

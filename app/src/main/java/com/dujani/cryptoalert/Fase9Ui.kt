@@ -75,7 +75,7 @@ private fun Tarjeta9(
 
 @Composable
 private fun LineaPrecision(puntos: List<Double>) {
-    Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(82.dp)) {
         if (puntos.size < 2) return@Canvas
         val pasoX = size.width / (puntos.size - 1)
         val camino = Path()
@@ -138,206 +138,274 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
     var mejoraContinua by remember { mutableStateOf(true) }
 
     LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
+            // Fase 32 densidad: EN VIVO pasa dentro de la tarjeta
+            // de precisión, como la referencia fase09.
             EncabezadoReferencia(
                 "FASE 9 · EVALUACIÓN", "FASE 9 · ", "EVALUACIÓN",
                 "Rendimiento real de las alertas",
-                chip = "EN VIVO", icono = Icons.Filled.Shield, tituloEnLinea = true
+                icono = Icons.Filled.Shield, tituloEnLinea = true,
+                denso = true
             )
         }
         when (pestana) {
             "Evaluación" -> {
                 item {
-                    Tarjeta9(Verde) {
+                    // Fase 32 densidad: precisión con hexágono de la
+                    // referencia, aciertos/fallos en dos columnas y
+                    // sin trío ni segmentada duplicados.
+                    TarjetaDensa32(Modifier.fillMaxWidth(), acento = Verde) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Precisión medida", color = Texto,
-                                    fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text("Resultados reales verificados",
-                                    color = TextoSuave, fontSize = 12.sp)
-                                Text(pct9(resumen.precisionPct), color = Texto,
-                                    fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconoHex32("✓", Cian, 30)
+                                    Spacer(Modifier.width(7.dp))
+                                    Column {
+                                        Text(
+                                            "Precisión medida", color = Texto,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp, maxLines = 1
+                                        )
+                                        Text(
+                                            "Resultados reales verificados",
+                                            color = TextoSuave, fontSize = 10.5.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                                 Text(
-                                    "✓ ${resumen.aciertos} aciertos   ✕ ${resumen.fallos} fallos",
-                                    color = TextoSuave, fontSize = 13.sp
+                                    pct9(resumen.precisionPct), color = Texto,
+                                    fontSize = 40.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    lineHeight = 42.sp, maxLines = 1
                                 )
+                                Row {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            "✓ ${resumen.aciertos}", color = Verde,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            "aciertos", color = TextoSuave,
+                                            fontSize = 10.5.sp
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            "✕ ${resumen.fallos}", color = Rojo,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            "fallos", color = TextoSuave,
+                                            fontSize = 10.5.sp
+                                        )
+                                    }
+                                }
                                 Text(
-                                    "Denominador: ${resumen.cerrados} casos cerrados " +
+                                    "Denominador: ${resumen.cerrados} cerrados " +
                                         "de ${resumen.total} evaluados",
-                                    color = TextoSuave, fontSize = 11.sp
+                                    color = TextoSuave, fontSize = 10.sp,
+                                    maxLines = 1
                                 )
                             }
-                            AnilloPuntuacion(
-                                (resumen.precisionPct ?: 0.0).toInt(), Verde, 104
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.End
+                            ) {
+                                Tag32("● EN VIVO", Verde, destacada = true)
+                                HexagonoPrecision32(resumen.precisionPct, 116)
+                            }
                         }
-                        TrioStats22(
-                            listOf(
-                                Triple("${resumen.aciertos}", "Aciertos", Verde),
-                                Triple("${resumen.fallos}", "Fallos", Rojo),
-                                Triple("${resumen.total}", "Evaluados", Cian)
-                            )
-                        )
-                        BarraSegmentada22(
-                            ((resumen.precisionPct ?: 0.0) / 100.0).toFloat(), Verde
-                        )
                         if (resumen.cerrados == 0) {
                             Text(
-                                "Aún no hay casos cerrados con precio real posterior: " +
-                                    "la precisión aparecerá cuando los seguimientos " +
-                                    "y escenarios cumplan su horizonte.",
-                                color = Ambar, fontSize = 12.sp
+                                "Aún no hay casos cerrados con precio real " +
+                                    "posterior: la precisión aparecerá cuando " +
+                                    "los seguimientos y escenarios cumplan " +
+                                    "su horizonte.",
+                                color = Ambar, fontSize = 11.sp
                             )
                         }
                     }
                 }
-        item {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    "Evaluación", "Aciertos y fallos",
-                    "Calibración de confianza", "Aprendizaje medido"
-                ).forEach { p ->
-                    val activa = p == pestana
-                    Box(
-                        Modifier.clip(RoundedCornerShape(50))
-                            .background(
-                                if (activa) Brush.linearGradient(listOf(Cian, Verde))
-                                else Brush.linearGradient(
-                                    listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
-                                )
-                            )
-                            .border(1.dp, if (activa) Verde else Borde, RoundedCornerShape(50))
-                            .clickable { pestana = p }
-                            .padding(horizontal = 13.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            p, color = if (activa) Fondo else Texto,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
+        // Fase 32: pestañas solo al final, como densidad de la
+        // referencia; navegación conservada abajo.
 
                 item {
                     Subtarjetas22(
                         izquierda = {
-                            Column {
-                                Text("Alertas evaluadas", color = TextoSuave, fontSize = 12.sp)
-                                Text("${resumen.total}", color = Texto, fontSize = 30.sp,
-                                    fontWeight = FontWeight.ExtraBold)
-                                Text("Todas las señales", color = Verde, fontSize = 12.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconoHex32("▥", Cian, 32)
+                                Spacer(Modifier.width(7.dp))
+                                Column {
+                                    Text(
+                                        "Alertas evaluadas", color = TextoSuave,
+                                        fontSize = 11.sp, maxLines = 1
+                                    )
+                                    Text(
+                                        "${resumen.total}", color = Texto,
+                                        fontSize = 24.sp, lineHeight = 26.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        "Todas las señales", color = Verde,
+                                        fontSize = 11.sp, maxLines = 1
+                                    )
+                                }
                             }
                         },
                         derecha = {
-                            Column {
-                                Text("Periodo:", color = TextoSuave, fontSize = 12.sp)
-                                Text("últimos 90 días", color = Texto, fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold)
-                                Text(
-                                    "Casos reales guardados en este teléfono",
-                                    color = TextoSuave, fontSize = 11.sp
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconoHex32("▦", Cian, 32)
+                                Spacer(Modifier.width(7.dp))
+                                Column {
+                                    Text(
+                                        "Periodo:", color = TextoSuave,
+                                        fontSize = 11.sp, maxLines = 1
+                                    )
+                                    Text(
+                                        "últimos 90 días", color = Texto,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold, maxLines = 1
+                                    )
+                                    Text(
+                                        "Casos reales en este teléfono",
+                                        color = TextoSuave, fontSize = 10.sp,
+                                        maxLines = 2
+                                    )
+                                }
                             }
                         }
                     )
                 }
                 item {
-                    Tarjeta9 {
-                        Text("Precisión 7 días / 30 días / 90 días", color = Texto,
-                            fontWeight = FontWeight.Bold)
+                    TarjetaDensa32(Modifier.fillMaxWidth()) {
+                        Text(
+                            "Precisión 7 días / 30 días / 90 días",
+                            color = Texto, fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
                         listOf(7, 30, 90).forEach { dias ->
                             val r = resumirCasos(casosEnPeriodo(casos, dias, ahora))
-                            Spacer(Modifier.height(8.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("$dias días", color = TextoSuave,
-                                    modifier = Modifier.width(58.dp), fontSize = 12.sp)
-                                Box(Modifier.weight(1f)) {
-                                    BarraNeon(((r.precisionPct ?: 0.0) / 100.0).toFloat())
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    "${pct9(r.precisionPct)} (${r.aciertos}/${r.cerrados})",
-                                    color = Texto, fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            BarraSegmentada22(
-                                ((r.precisionPct ?: 0.0) / 100.0).toFloat(), Verde
+                            FilaBarra32(
+                                "$dias días",
+                                ((r.precisionPct ?: 0.0) / 100.0).toFloat(),
+                                "${pct9(r.precisionPct)} (${r.aciertos}/${r.cerrados})"
                             )
                         }
                     }
                 }
                 item {
-                    Tarjeta9 {
-                        Text("Precisión en el tiempo", color = Texto,
-                            fontWeight = FontWeight.Bold)
-                        val puntos = precisionEnElTiempo(casos)
+                    TarjetaDensa32(Modifier.fillMaxWidth()) {
+                        var periodoGrafico by remember { mutableStateOf(90) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Precisión en el tiempo", color = Texto,
+                                fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            listOf(90, 30, 7).forEach { dias ->
+                                ChipDenso32(
+                                    "${dias}D", Modifier.width(44.dp),
+                                    elegido = periodoGrafico == dias
+                                ) { periodoGrafico = dias }
+                                Spacer(Modifier.width(4.dp))
+                            }
+                        }
+                        val casosGrafico = casosEnPeriodo(
+                            casos, periodoGrafico, ahora
+                        )
+                        val puntos = precisionEnElTiempo(casosGrafico)
                         if (puntos.size < 2) {
                             Text(
                                 "Sin suficientes casos cerrados para la curva " +
-                                    "(n=${resumen.cerrados}).",
-                                color = TextoSuave, fontSize = 12.sp
+                                    "en $periodoGrafico días " +
+                                    "(n=${resumirCasos(casosGrafico).cerrados}).",
+                                color = TextoSuave, fontSize = 11.sp
                             )
                         } else {
                             LineaPrecision(puntos)
                             Text(
-                                "Acumulada sobre ${resumen.cerrados} casos cerrados · " +
+                                "Acumulada en $periodoGrafico días · " +
                                     "último valor ${pct9(puntos.last())}",
-                                color = TextoSuave, fontSize = 11.sp
+                                color = TextoSuave, fontSize = 10.5.sp
                             )
                         }
                     }
                 }
                 item {
-                    Tarjeta9 {
-                        Text("Por tipo de alerta", color = Texto,
-                            fontWeight = FontWeight.Bold)
-                        CabeceraTabla22(listOf("TIPO", "CASOS", "PRECISIÓN"))
+                    TarjetaDensa32(Modifier.fillMaxWidth()) {
+                        Text(
+                            "Por tipo de alerta", color = Texto,
+                            fontWeight = FontWeight.Bold, fontSize = 13.sp
+                        )
                         precisionPorTipo(casos).forEach { pt ->
-                            Spacer(Modifier.height(8.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.width(104.dp)) {
-                                    Text(pt.tipo, color = Texto, fontSize = 13.sp)
-                                    Text("${pt.resumen.total} casos",
-                                        color = TextoSuave, fontSize = 11.sp)
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IconoHex32(
+                                    pt.tipo.take(2).uppercase(), Cian, 26
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Column(Modifier.width(86.dp)) {
+                                    Text(
+                                        pt.tipo, color = Texto, fontSize = 11.5.sp,
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        "${pt.resumen.total} casos",
+                                        color = TextoSuave, fontSize = 10.sp
+                                    )
                                 }
                                 Box(Modifier.weight(1f)) {
                                     BarraNeon(
-                                        ((pt.resumen.precisionPct ?: 0.0) / 100.0).toFloat(),
-                                        Cian
+                                        ((pt.resumen.precisionPct ?: 0.0) / 100.0)
+                                            .toFloat(),
+                                        Cian, alto = 7
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text(pct9(pt.resumen.precisionPct), color = Texto,
-                                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    pct9(pt.resumen.precisionPct), color = Texto,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
-                            BarraSegmentada22(
-                                ((pt.resumen.precisionPct ?: 0.0) / 100.0).toFloat(),
-                                Cian
-                            )
                         }
                         if (casos.isEmpty()) {
-                            Text("Sin casos todavía.", color = TextoSuave, fontSize = 12.sp)
+                            Text(
+                                "Sin casos todavía.", color = TextoSuave,
+                                fontSize = 11.sp
+                            )
                         }
                     }
                 }
                 item {
-                    Tarjeta9(Verde) {
-                        Text("Medido con resultados reales, sin maquillar",
-                            color = Verde, fontWeight = FontWeight.Bold)
-                        Text(
-                            "Cada alerta se evalúa al cierre, sin edición posterior. " +
-                                "Definición: acierto si el precio posterior real se " +
-                                "movió en la dirección declarada (neutral: |movimiento| < 1 %).",
-                            color = TextoSuave, fontSize = 12.sp
-                        )
+                    TarjetaDensa32(Modifier.fillMaxWidth(), acento = Verde) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconoHex32("✓", Verde, 34)
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    "Medido con resultados reales, sin maquillar",
+                                    color = Verde, fontWeight = FontWeight.Bold,
+                                    fontSize = 12.5.sp
+                                )
+                                Text(
+                                    "Cada alerta se evalúa al cierre, sin " +
+                                        "edición posterior. Acierto si el precio " +
+                                        "posterior real se movió en la dirección " +
+                                        "declarada (neutral: |movimiento| < 1 %).",
+                                    color = TextoSuave, fontSize = 10.5.sp,
+                                    lineHeight = 13.sp
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -2039,19 +2039,16 @@ fun App(
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        if (esInicio18) Text(
-                            "CRYPTO ALERT", color = Texto,
-                            fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                            letterSpacing = 2.sp, maxLines = 1
-                        )
+                        // Fase 34: cabecera tal cual el ZIP (53 imágenes):
+                        // «Crypto Alert AI», sin marca OMEGA.
                         Row {
-                            // Marca de las imágenes OMEGA 300 confirmadas.
                             Text(
-                                "AI OMEGA ", color = Texto,
-                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
+                                "Crypto Alert ", color = Texto,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp,
+                                maxLines = 1
                             )
                             Text(
-                                "300%", color = Verde,
+                                "AI", color = Cian,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                         }
@@ -2062,7 +2059,7 @@ fun App(
                                 verBallenas -> "SEÑALES · BALLENAS · MERCADO"
                                 verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
                                 verTodas -> "TODAS LAS SECCIONES"
-                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "INTELIGENCIA • SEÑALES • OPORTUNIDADES"
+                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "ALERTAS · RADAR · MERCADOS"
                                 else -> seccion.subtitulo.uppercase()
                             } + if (seccion != Seccion.INICIO && state.ultimaActualizacion > 0) {
                                 " · " + antigüedad(
@@ -2105,7 +2102,7 @@ fun App(
                             },
                             contentAlignment = Alignment.Center
                         ) {
-                            IconoHexagonoDetalle(Icons.Filled.Person, Cian, 46)
+                            IconoHexagonoDetalle(Icons.Filled.Settings, Cian, 46)
                             Box(
                                 Modifier.align(Alignment.BottomEnd).size(11.dp)
                                     .clip(CircleShape).background(Verde)
@@ -2113,7 +2110,7 @@ fun App(
                             )
                         }
                     } else {
-                        ChipRelieve("OMEGA 300", Verde)
+                        ChipRelieve("EN VIVO", Verde)
                         Spacer(Modifier.width(8.dp))
                         if (state.cargando) CircularProgressIndicator(
                             modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
@@ -2587,26 +2584,6 @@ fun PantallaInicio(
                 }
                 if (pareja.size == 1) Spacer(Modifier.weight(1f))
             }
-        }
-        item {
-            // Fase 19: botones OMEGA con relieve (antes planos).
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BotonNeon("Ver radar →", Modifier.weight(1f), Cian, Cian) {
-                    irA(Seccion.RADAR)
-                }
-                BotonNeon(
-                    "Alertas (${state.reglas.count { it.activa }} reglas) →",
-                    Modifier.weight(1f), Verde, Verde
-                ) { irA(Seccion.ALERTAS) }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Fase 19 (1.1.5): noticias traducidas al español automáticamente, " +
-                    "todo el mercado sin preferencia. Toca cualquier activo para ver su gráfico. " +
-                    "Con la app cerrada revisa cada 15 minutos " +
-                    "con conexión; el 24/7 real exige tu servidor y Firebase (Secciones → Vigilancia 24/7).",
-                color = TextoSuave, fontSize = 12.sp
-            )
         }
     }
 }

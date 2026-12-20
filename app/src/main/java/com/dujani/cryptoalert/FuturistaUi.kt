@@ -466,12 +466,6 @@ fun PantallaBallenas(
             }
         }
         item {
-            // Ballenas integral fase 24: dos motores, clasificación
-            // 23, wallets y panel de 8 proveedores con clave cifrada
-            // o PRÓXIMAMENTE rojo con motivo.
-            PanelBallenasIntegral24(state, movimientos)
-        }
-        item {
             Tarjeta {
                 Text(
                     "Umbral mínimo: ${formatoUsdGrande(ajustes.umbralBallenasUsd)}",

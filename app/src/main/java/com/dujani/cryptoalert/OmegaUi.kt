@@ -185,12 +185,6 @@ fun PanelOmega(
 @Composable
 fun TituloOmega(titulo: String, subtitulo: String = "") {
     Column {
-        Text(
-            "OMEGA 300 // ${titulo.uppercase()}", color = MotorDiseno.cian,
-            fontWeight = FontWeight.Bold, fontSize = 10.sp,
-            letterSpacing = 2.3.sp, maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
         Spacer(Modifier.height(3.dp))
         Text(
             titulo.uppercase(),

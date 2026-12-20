@@ -35,13 +35,13 @@ val Boton44 = Color(0xFFFD8B29)      // medido boton Ver radar 001
 /** Fase 45: textura metal exacta de la imagen de ESTA pantalla
  *  (001-048 subidas por Dujani), oscurecida sobre negro. */
 @Composable
-fun BoxScope.TexturaMetal44(alpha: Float = .62f) {
+fun BoxScope.TexturaMetal44(alpha: Float = .5f) {
     val piel = LocalPiel45.current
     Image(painterResource(textura45(piel.numero)), null,
         Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = alpha)
     Canvas(Modifier.matchParentSize()) {
         // Velo negro: el interior de la imagen es casi negro.
-        drawRect(Color.Black.copy(alpha = .45f))
+        drawRect(Color.Black.copy(alpha = .58f))
         // Luz superior calida y sombra inferior: volumen de placa.
         drawRect(Brush.verticalGradient(listOf(
             Color(0xFFFFB35C).copy(alpha = .16f), Color.Transparent,

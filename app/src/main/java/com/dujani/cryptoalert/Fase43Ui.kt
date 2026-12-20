@@ -90,7 +90,7 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, alTocar: (() -> Unit)? = null) {
     var m = modifier.clip(forma42Chica)
-        .background(if (elegido) Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41))
+        .background(if (elegido) Brush.horizontalGradient(listOf(Color(0xFF3A1E08), Color(0xFF1C1108)))
                     else Brush.verticalGradient(listOf(Color(0xFF2A211A), Color(0xFF161210))))
         .border(1.dp, if (elegido) Color(0xFFFFD9A0) else Cobre41.copy(alpha=.65f), forma42Chica)
     if (alTocar != null) m = m.clickable { alTocar() }
@@ -98,7 +98,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44(if (elegido) .35f else .65f)
         MarcoMetal44(forma42Chica)
-        Text(texto, color = if (elegido) Color(0xFF2A1604) else color,
+        Text(texto, color = if (elegido) Color(0xFFFFA63D) else color,
             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
@@ -281,7 +281,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
             val centro = Offset(size.width / 2f, size.height * .92f)
             // Fase 45: deja sitio a MIEDO/CODICIA sin recortarlas,
             // como la captura de Dujani frente a la imagen 001.
-            val radio = minOf(size.width * .345f, size.height * .86f)
+            val radio = minOf(size.width * .29f, size.height * .82f)
             val grosor = radio * .21f
             fun colorSeg(f: Float): Color {
                 val paradas = listOf(Color(0xFFD81F0E), Color(0xFFF04A12),
@@ -355,7 +355,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                 paint.textSize = 25f
                 val anchoNeutral = paint.measureText("NEUTRAL")
                 drawText("NEUTRAL", centro.x - anchoNeutral / 2f,
-                    centro.y - radio * .72f, paint)
+                    centro.y - radio * .88f, paint)
                 paint.color = android.graphics.Color.rgb(201, 184, 166)
                 paint.textSize = 22f
                 drawText("0", centro.x - radio - 8f, size.height - 4f, paint)
@@ -384,7 +384,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                 cap = StrokeCap.Round)
             tornillo44(centro, 16f)
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 17.dp)
             .clip(forma42Chica).background(Color.Black.copy(alpha = .52f))
             .padding(horizontal = 14.dp, vertical = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
@@ -393,9 +393,9 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                         Color(0xFFFFF3E0), Color(0xFFFFB35C))),
                     shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
                         Offset(0f, 0f), 22f)),
-                fontSize = 50.sp, fontWeight = FontWeight.ExtraBold)
+                fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
             Text(etiqueta, color = if (valor >= 55) Verde43 else Ambar41,
-                fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(when {
                     valor >= 75 -> "Sentimiento muy positivo en el mercado"
                     valor >= 55 -> "Sentimiento positivo en el mercado"

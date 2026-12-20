@@ -38,7 +38,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("Índice de sentimiento", color = Suave43, fontSize = 11.sp) }
             Medidor43(miedo?.valor ?: puntuacion43(state),
-                miedo?.clasificacion ?: "sin dato de alternative.me", alto = 178)
+                miedo?.clasificacion ?: "sin dato de alternative.me", alto = 158)
             Row { Text(if (miedo != null) "Actualizado · dato ${hora43(miedo.datoEn)} CDMX"
                  else "Sin dato: no se inventa el índice",
                 color = Suave43, fontSize = 11.sp)

@@ -53,8 +53,8 @@ val MetalOscuro42 = Color(0xFF121110)
 val Crema42 = Color(0xFFF3E9DC)
 
 @Composable
-fun Remaches42(modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxSize()) {
+fun androidx.compose.foundation.layout.BoxScope.Remaches42() {
+    Canvas(Modifier.matchParentSize()) {
         val m = 13f
         listOf(Offset(m,m), Offset(size.width-m,m), Offset(m,size.height-m), Offset(size.width-m,size.height-m)).forEach { c ->
             drawCircle(Color(0xFF3A2A1E), 6.5f, c)

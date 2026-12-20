@@ -1910,23 +1910,25 @@ fun App(
         if (ejemploInicial) estadoEjemploCaptura(estadoReal) else estadoReal
     }
     val state = if (ejemploInicial) estadoEjemplo else estadoReal
-    var seccion by remember { mutableStateOf(Seccion.INICIO) }
+    // Fase 28: seccion inicial sincrona; aplicarla en LaunchedEffect
+    // componia Inicio primero y VIGILANCIA/ESTADOS capturaban Inicio.
+    var seccion by remember { mutableStateOf(seccionInicial28(seccionInicial)) }
     LaunchedEffect(alertaInicialId) {
         if (alertaInicialId != null) seccion = Seccion.ALERTAS
     }
     LaunchedEffect(expedienteInicialId) {
         if (expedienteInicialId != null) seccion = Seccion.NOTICIAS
     }
-    var verBallenas by remember { mutableStateOf(false) }
+    var verBallenas by remember { mutableStateOf(seccionInicial == "BALLENAS") }
     LaunchedEffect(seccionInicial) {
         if (seccionInicial == "BALLENAS") verBallenas = true
         Seccion.entries.firstOrNull { it.name == seccionInicial }
             ?.let { seccion = it }
     }
     var expedientePedido by remember { mutableStateOf<String?>(null) }
-    var verTodas by remember { mutableStateOf(false) }
+    var verTodas by remember { mutableStateOf(seccionInicial == "SECCIONES") }
     var activoSel by remember { mutableStateOf<AssetDef?>(null) }
-    var verMercadoCompleto by remember { mutableStateOf(false) }
+    var verMercadoCompleto by remember { mutableStateOf(seccionInicial == "TODO_MERCADO") }
     var crearAlertaPara by remember { mutableStateOf<String?>(null) }
     // Fase 19 scroll CI: subsecciones alcanzables por extra.
     LaunchedEffect(seccionInicial) {
@@ -2169,7 +2171,11 @@ fun App(
             // Fase 24: panel reconstruido elemento por elemento de
             // cada pantalla restante (Inicio fase 18 intacta); el
             // cuerpo funcional completo sigue debajo.
-            if (detalle == null && (verBallenas || verMercadoCompleto || verTodas || seccion != Seccion.INICIO)) {
+            // Fase 28: sin panel generico donde el cuerpo ya trae su
+            // cabecera FASE propia (NOTICIAS/IA/VIGILANCIA/CONSOLIDACION):
+            // duplicaba cabecera y empujaba el contenido de la referencia.
+            if (detalle == null && (verBallenas || verMercadoCompleto || verTodas ||
+                    (seccion != Seccion.INICIO && mostrarPanelDuplicado28(seccion)))) {
                 HeroFase24(
                     clave = when {
                         verBallenas -> "BALLENAS"

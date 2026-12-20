@@ -1,0 +1,28 @@
+package com.dujani.cryptoalert
+
+/**
+ * Fase 28: pantallas con peor SSIM de la fase 27 (INICIO 0,2392,
+ * VIGILANCIA 0,2627, NOTICIAS 0,2674, ESTADOS 0,2784, IA 0,2814).
+ *
+ * Causa raíz medida en las capturas CI de la fase 27:
+ * - VIGILANCIA y ESTADOS capturaban INICIO: la sección inicial se
+ *   aplicaba en un LaunchedEffect tras componer Inicio (ANR de
+ *   7,2 s en el emulador) y la captura salía antes del cambio.
+ *   Ahora la sección inicial es síncrona desde el primer frame.
+ * - NOTICIAS e IA duplicaban cabecera: el panel genérico fase 24
+ *   encima de la cabecera FASE propia del cuerpo empujaba el
+ *   contenido real fuera de la primera pantalla, al contrario que
+ *   su referencia. Igual en VIGILANCIA y CONSOLIDACION (ESTADOS),
+ *   cuyo cuerpo ya trae su cabecera FASE 7 / FASE 10.
+ */
+val PANTALLAS_SIN_PANEL_DUPLICADO_28 = setOf(
+    Seccion.NOTICIAS, Seccion.IA, Seccion.VIGILANCIA, Seccion.CONSOLIDACION
+)
+
+/** Sección inicial síncrona desde el extra de navegación. */
+fun seccionInicial28(nombre: String?): Seccion =
+    Seccion.entries.firstOrNull { it.name == nombre } ?: Seccion.INICIO
+
+/** El panel genérico fase 24 solo donde el cuerpo no trae cabecera. */
+fun mostrarPanelDuplicado28(seccion: Seccion): Boolean =
+    seccion !in PANTALLAS_SIN_PANEL_DUPLICADO_28

@@ -113,7 +113,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
     val btc = activos.firstOrNull { it.simbolo == "BTC" } ?: activos.firstOrNull()
     val qBtc = btc?.let { state.quotes[it.id] }
     // Fila radar (57%) + índice (43%), alto fijo para caber en pantalla.
-    Row(Modifier.fillMaxWidth().height(184.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().height(176.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelInicio(Modifier.weight(1.34f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniRadarIcono()
@@ -150,7 +150,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 color = TextoSuave, fontSize = 8.5.sp, maxLines = 1
             )
             val serie = qBtc?.serie ?: emptyList()
-            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(16.dp))
+            if (serie.size >= 2) SparklineRelleno(serie, VerdeRef, Modifier.fillMaxWidth().height(14.dp))
         }
     }
     Spacer(Modifier.height(6.dp))
@@ -304,7 +304,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                     color = TextoSuave, fontSize = 10.sp, maxLines = 1
                 )
             }
-            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(66.dp))
+            GraficoVelasInicio(velasMarco, Modifier.fillMaxWidth().height(58.dp))
             Row(Modifier.fillMaxWidth().padding(end = 44.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 val fmt = SimpleDateFormat("HH:mm", Locale("es", "MX"))
                 val idx = listOf(0, velasMarco.size / 4, velasMarco.size / 2, velasMarco.size * 3 / 4)
@@ -432,10 +432,10 @@ private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: M
     Box(
         modifier.clip(RoundedCornerShape(7.dp)).background(Color(0xFF03101F))
             .border(1.dp, color.copy(alpha = .65f), RoundedCornerShape(7.dp))
-            .padding(horizontal = 6.dp, vertical = 5.dp)
+            .padding(horizontal = 3.dp, vertical = 5.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(titulo, color = TextoSuave, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(titulo, color = TextoSuave, fontSize = 7.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(
                 valor?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato",
                 color = color, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
@@ -605,8 +605,8 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
 /** Velocímetro de arco grueso degradado rojo→ámbar→verde con ticks. */
 @Composable
 fun IndiceOmega(valor: Int?) {
-    Box(Modifier.fillMaxWidth().height(76.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(112.dp)) {
+    Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(104.dp)) {
             val c = Offset(size.width / 2, size.height * .66f)
             val r = size.width / 2 - 12f
             val esquina = Offset(c.x - r, c.y - r); val arco = Size(r * 2, r * 2)
@@ -641,11 +641,11 @@ fun IndiceOmega(valor: Int?) {
             drawCircle(CianRef, 5f, c)
             drawCircle(Color.White, 2f, c)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 26.dp)) {
-            Text(valor?.toString() ?: "—", color = Texto, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 36.sp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 16.dp)) {
+            Text(valor?.toString() ?: "—", color = Texto, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
             Text(
                 (valor?.let { clasificacionMiedoCodicia(it) } ?: "SIN DATO").uppercase(),
-                color = VerdeRef, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 14.sp
+                color = VerdeRef, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 13.sp
             )
         }
     }
@@ -778,9 +778,9 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
             val frac = ((ultimo - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f)
             Text(
                 "$" + String.format(Locale.US, "%.1fK", ultimo / 1000),
-                color = Color(0xFF02150A), fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                color = Color(0xFF02150A), fontSize = 7.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
                 modifier = Modifier.align(Alignment.TopEnd)
-                    .offset(x = (-3).dp, y = (66 * .87f * (1 - frac) - 7).dp)
+                    .offset(x = (-1).dp, y = (58 * .87f * (1 - frac) - 7).dp)
             )
         }
     }

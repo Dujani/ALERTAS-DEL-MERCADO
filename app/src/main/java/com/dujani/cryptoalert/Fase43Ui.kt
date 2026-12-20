@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,7 +36,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -67,9 +73,9 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         .border(1.3.dp, Brush.verticalGradient(listOf(Ambar41.copy(alpha=.9f), Cobre41.copy(alpha=.55f), Color(0xFF5E3410))), forma42)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
-        Remaches42()
-        Box(Modifier.fillMaxWidth().height(2.dp)
-            .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41.copy(alpha=.8f), Color.Transparent))))
+        TexturaMetal44()
+        FondoShaderOmega(forma42, acento)
+        MarcoMetal44()
         Box(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { contenido() }
     }
 }
@@ -122,6 +128,22 @@ fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
 
 @Composable
 fun IconoActivo43(simbolo: String, tam: Int = 48) {
+    val moneda = when (simbolo) {
+        "BTC" -> R.drawable.moneda_btc44
+        "ETH" -> R.drawable.moneda_eth44
+        "SOL" -> R.drawable.moneda_sol44
+        else -> null
+    }
+    if (moneda != null) {
+        Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
+                spotColor = Ambar41.copy(alpha = .7f))
+            .clip(CircleShape).border(1.6.dp, Brush.verticalGradient(
+                listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape)) {
+            Image(painterResource(moneda), simbolo, Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop)
+        }
+        return
+    }
     Box(Modifier.size(tam.dp).clip(CircleShape)
         .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
         .border(1.4.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
@@ -221,32 +243,112 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
     }
 }
 
-/** Medidor semicircular segmentado rojo-ambar-verde de las imagenes. */
+/** Velocimetro realista como 001: 50 segmentos con degradado
+ *  rojo-naranja-ambar-lima-verde, glow, aros metalicos, marcas,
+ *  aguja con volumen y buje tornillo. Valor real, no maqueta. */
 @Composable
 fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
-              alto: Int = 170) {
+              alto: Int = 190) {
     Box(modifier.fillMaxWidth().height(alto.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val centro = Offset(size.width / 2f, size.height * .92f)
-            val radio = minOf(size.width * .44f, size.height * .88f)
-            val grosor = radio * .24f
-            val colores = listOf(Rojo43, Color(0xFFE85D1F), Ambar41, Color(0xFFB7D92E), Verde43)
-            colores.forEachIndexed { i, c ->
-                drawArc(c, 180f + i * 36f + 1.5f, 33f, false,
-                    Offset(centro.x - radio, centro.y - radio),
-                    Size(radio * 2, radio * 2), style = Stroke(grosor, cap = StrokeCap.Butt))
+            val centro = Offset(size.width / 2f, size.height * .94f)
+            val radio = minOf(size.width * .42f, size.height * .9f)
+            val grosor = radio * .21f
+            fun colorSeg(f: Float): Color {
+                val paradas = listOf(Color(0xFFD81F0E), Color(0xFFF04A12),
+                    Color(0xFFFF8A1E), Color(0xFFFFB52E), Color(0xFFB7D92E),
+                    Color(0xFF37C93A))
+                val pos = f.coerceIn(0f, .999f) * (paradas.size - 1)
+                val i = pos.toInt(); val frac = pos - i
+                val a = paradas[i]; val b = paradas[i + 1]
+                return Color(a.red + (b.red - a.red) * frac,
+                    a.green + (b.green - a.green) * frac,
+                    a.blue + (b.blue - a.blue) * frac)
             }
+            // Aro exterior metalico con luz.
+            drawArc(Brush.linearGradient(listOf(Color(0xFFFFD9A0),
+                Color(0xFF8A4A12), Color(0xFFFFB35C))),
+                180f, 180f, false, Offset(centro.x - radio - grosor * .62f,
+                centro.y - radio - grosor * .62f),
+                Size((radio + grosor * .62f) * 2, (radio + grosor * .62f) * 2),
+                style = Stroke(4f))
+            // Glow bajo los segmentos.
+            for (i in 0 until 50) {
+                val c = colorSeg(i / 49f)
+                drawArc(c.copy(alpha = .28f), 180f + i * 3.6f + .7f, 2.2f, false,
+                    Offset(centro.x - radio, centro.y - radio),
+                    Size(radio * 2, radio * 2), style = Stroke(grosor * 1.5f))
+            }
+            // Segmentos con bisel: base oscura, cuerpo, luz superior.
+            for (i in 0 until 50) {
+                val c = colorSeg(i / 49f)
+                val ini = 180f + i * 3.6f + .7f
+                drawArc(Color.Black.copy(alpha = .65f), ini, 2.2f, false,
+                    Offset(centro.x - radio, centro.y - radio + 3f),
+                    Size(radio * 2, radio * 2), style = Stroke(grosor))
+                drawArc(c, ini, 2.2f, false,
+                    Offset(centro.x - radio, centro.y - radio),
+                    Size(radio * 2, radio * 2), style = Stroke(grosor))
+                drawArc(Color.White.copy(alpha = .32f), ini, 2.2f, false,
+                    Offset(centro.x - radio, centro.y - radio),
+                    Size(radio * 2, radio * 2),
+                    style = Stroke(grosor * .34f))
+            }
+            // Aro interior y marcas 0/50/100.
+            drawArc(CobreClaro44.copy(alpha = .75f), 180f, 180f, false,
+                Offset(centro.x - radio + grosor * .62f,
+                    centro.y - radio + grosor * .62f),
+                Size((radio - grosor * .62f) * 2, (radio - grosor * .62f) * 2),
+                style = Stroke(2.5f))
+            for (v in 0..100 step 10) {
+                val ang = (180.0 - v * 1.8) * PI / 180.0
+                val r1 = radio + grosor * .72f; val r2 = r1 + 9f
+                drawLine(CobreClaro44.copy(alpha = .8f),
+                    Offset(centro.x + (r1 * cos(ang)).toFloat(),
+                        centro.y - (r1 * sin(ang)).toFloat()),
+                    Offset(centro.x + (r2 * cos(ang)).toFloat(),
+                        centro.y - (r2 * sin(ang)).toFloat()), 2.4f)
+            }
+            // Etiquetas MIEDO / CODICIA como la imagen.
+            with(drawContext.canvas.nativeCanvas) {
+                val paint = android.graphics.Paint().apply {
+                    isAntiAlias = true; textSize = 30f
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                }
+                paint.color = android.graphics.Color.rgb(240, 90, 60)
+                drawText("MIEDO", centro.x - radio - 118f, centro.y - radio * .48f, paint)
+                paint.color = android.graphics.Color.rgb(80, 220, 90)
+                drawText("CODICIA", centro.x + radio + 18f, centro.y - radio * .48f, paint)
+            }
+            // Aguja con volumen: sombra, cuerpo ambar, filo blanco.
             val ang = (180.0 - valor.coerceIn(0, 100) * 1.8) * PI / 180.0
-            val punta = Offset(centro.x + (radio * .82f * cos(ang)).toFloat(),
-                centro.y - (radio * .82f * sin(ang)).toFloat())
-            drawLine(Color(0xFFFFE8C4), centro, punta, 5f, cap = StrokeCap.Round)
-            drawCircle(Color(0xFF2A211A), 13f, centro)
-            drawCircle(Ambar41, 13f, centro, style = Stroke(3f))
+            val punta = Offset(centro.x + (radio * .88f * cos(ang)).toFloat(),
+                centro.y - (radio * .88f * sin(ang)).toFloat())
+            val perp = Offset((-sin(ang)).toFloat(), (-cos(ang)).toFloat())
+            val aguja = Path().apply {
+                moveTo(punta.x, punta.y)
+                lineTo(centro.x + perp.x * 9f, centro.y + perp.y * 9f)
+                lineTo(centro.x - perp.x * 9f, centro.y - perp.y * 9f)
+                close()
+            }
+            drawPath(aguja, Color.Black.copy(alpha = .6f))
+            drawLine(Brush.linearGradient(listOf(Color(0xFF8A4A12),
+                Color(0xFFFFC65C), Color(0xFFFFE2B8))),
+                centro, punta, 7f, cap = StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = .85f), centro, punta, 2f,
+                cap = StrokeCap.Round)
+            tornillo44(centro, 16f)
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$valor", color = Crema42, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
-            Text(etiqueta, color = Ambar41, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("$valor", style = TextStyle(
+                    brush = Brush.verticalGradient(listOf(
+                        Color(0xFFFFF3E0), Color(0xFFFFB35C))),
+                    shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
+                        Offset(0f, 0f), 22f)),
+                fontSize = 52.sp, fontWeight = FontWeight.ExtraBold)
+            Text(etiqueta, color = if (valor >= 55) Verde43 else Ambar41,
+                fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

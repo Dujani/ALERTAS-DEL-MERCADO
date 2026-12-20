@@ -35,12 +35,17 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
     val miedo = state.miedoCodicia
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("MIEDO / CODICIA · ALTERNATIVE.ME")
+            Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("Índice de sentimiento", color = Suave43, fontSize = 11.sp) }
             Medidor43(miedo?.valor ?: puntuacion43(state),
                 miedo?.clasificacion ?: "sin dato de alternative.me")
-            Text(if (miedo != null) "Ayer ${miedo.valorAyer} · dato ${hora43(miedo.datoEn)} CDMX"
+            Row { Text(if (miedo != null) "Actualizado · dato ${hora43(miedo.datoEn)} CDMX"
                  else "Sin dato: no se inventa el índice",
-                color = Suave43, fontSize = 12.sp)
+                color = Suave43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f))
+                Text("Actualización diaria", color = Suave43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f))
+                Text(if (miedo != null) "Ayer ${miedo.valorAyer}" else "",
+                    color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             listOf(ACTIVOS[0], ACTIVOS[1], sol43()).forEach { def ->
@@ -48,8 +53,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Placa43(Modifier.weight(1f), alTocar = { nav.abrirActivo(def) }) { Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconoActivo43(def.simbolo, 34); Spacer(Modifier.width(7.dp))
-                        Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    }
+                        Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre, color = Suave43, fontSize = 10.sp, maxLines = 1) } }
                     Text(precio43(def, q), color = Crema42, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,

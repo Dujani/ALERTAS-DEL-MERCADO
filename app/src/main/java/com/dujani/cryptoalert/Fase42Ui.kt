@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -57,9 +59,7 @@ fun androidx.compose.foundation.layout.BoxScope.Remaches42() {
     Canvas(Modifier.matchParentSize()) {
         val m = 13f
         listOf(Offset(m,m), Offset(size.width-m,m), Offset(m,size.height-m), Offset(size.width-m,size.height-m)).forEach { c ->
-            drawCircle(Color(0xFF3A2A1E), 6.5f, c)
-            drawCircle(Cobre41.copy(alpha=.9f), 3f, c)
-            drawCircle(Color.White.copy(alpha=.35f), 1.2f, Offset(c.x-1.5f, c.y-1.5f))
+            tornillo44(c, 7f)
         }
     }
 }
@@ -74,9 +74,9 @@ fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
         .border(1.4.dp, Brush.verticalGradient(listOf(Ambar41, Cobre41.copy(alpha=.55f), Color(0xFF6B3A14))), forma42)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
-        Remaches42()
-        Box(Modifier.fillMaxWidth().height(2.dp)
-            .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41.copy(alpha=.85f), Color.Transparent))))
+        TexturaMetal44()
+        FondoShaderOmega(forma42, Cobre41)
+        MarcoMetal44()
         Box(Modifier.padding(horizontal = 15.dp, vertical = 13.dp)) { contenido() }
     }
 }
@@ -90,7 +90,8 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         .background(Brush.verticalGradient(listOf(Color(0xFF2E241B), MetalOscuro42)))
         .border(1.3.dp, Cobre41.copy(alpha=.8f), forma42Chica)
         .padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Remaches42()
+        TexturaMetal44(.7f)
+        MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.icono_cobre_fase41), null,
                 Modifier.size(54.dp).clickable { alActualizar() })
@@ -135,7 +136,13 @@ fun TituloPantalla42(p: Pantalla42) {
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ornamento42(Modifier.weight(1f))
-            Text(p.titulo, color = Crema42, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
+            Text(p.titulo, style = TextStyle(
+                    brush = Brush.verticalGradient(listOf(
+                        Color(0xFFFFF3E0), Color(0xFFE8C9A0), Color(0xFF9A6A3A),
+                        Color(0xFFF5D9B0))),
+                    shadow = Shadow(Color(0xFFFF9A2E).copy(alpha = .65f),
+                        Offset(0f, 3f), 14f)),
+                fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.sp, textAlign = TextAlign.Center, maxLines = 1,
                 modifier = Modifier.padding(horizontal = 10.dp))
             Ornamento42(Modifier.weight(1f))
@@ -166,6 +173,17 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Un
         .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41, Color(0xFFFFC65C), Cobre41)))
         .border(1.5.dp, Color(0xFFFFD9A0), forma42)
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.textura_boton44), null,
+            Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            alpha = .35f)
+        Canvas(Modifier.matchParentSize()) {
+            drawRect(Brush.verticalGradient(listOf(
+                Color.White.copy(alpha = .38f), Color.Transparent,
+                Color.Black.copy(alpha = .28f))))
+            drawLine(Color(0xFFFFF0D0).copy(alpha = .9f),
+                Offset(20f, 3f), Offset(size.width - 20f, 3f), 3.5f)
+        }
+        MarcoMetal44()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(texto, color = Color(0xFF2A1604), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.width(14.dp))

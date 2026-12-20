@@ -33,10 +33,10 @@ fun FondoCobre41(modifier: Modifier = Modifier) {
         infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Restart),
         label = "brasas41"
     )
-    Box(modifier.fillMaxSize().background(Color(0xFF121110))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF050403))) {
         Image(
-            painterResource(R.drawable.textura_cobre_fase41), null,
-            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.6f
+            painterResource(R.drawable.textura_metal44), null,
+            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.34f
         )
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(

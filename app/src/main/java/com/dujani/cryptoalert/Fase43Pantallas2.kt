@@ -658,7 +658,7 @@ import kotlin.math.sin
                 color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("INSTALADA", "1.1.28-fase43", Modifier.weight(1f))
+            Dato43("INSTALADA", "1.1.29-fase44", Modifier.weight(1f))
             Dato43("NUEVA", "sin release", Modifier.weight(1f))
             Dato43("TAMAÑO", "—", Modifier.weight(1f))
         }

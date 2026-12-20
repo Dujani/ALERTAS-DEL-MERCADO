@@ -226,9 +226,9 @@ private fun Trio25(cifras: List<Triple<String, String, Color>>) {
     ) {
         cifras.forEach { (valor, etiqueta, color) ->
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                Modifier.weight(1f).clip(forma42Chica)
                     .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                    .border(1.dp, color.copy(alpha = 0.45f), forma42Chica)
                     .padding(horizontal = 8.dp, vertical = 7.dp)
             ) {
                 Text(
@@ -381,9 +381,9 @@ private fun Proximamente25(nombre: String, motivo: String) {
     var abierto by remember(nombre) { mutableStateOf(false) }
     Spacer(Modifier.height(8.dp))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+        Modifier.fillMaxWidth().clip(forma42Chica)
             .background(Rojo.copy(alpha = 0.08f))
-            .border(1.dp, Rojo.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+            .border(1.dp, Rojo.copy(alpha = 0.6f), forma42Chica)
             .clickable { abierto = !abierto }
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {

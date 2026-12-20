@@ -71,7 +71,7 @@ private fun Panel35(
     modifier: Modifier = Modifier,
     contenido: @Composable () -> Unit
 ) {
-    val forma = RoundedCornerShape(14.dp)
+    val forma = forma42
     Box(
         modifier.fillMaxWidth()
             .shadow(30.dp, forma, ambientColor = Color.Black, spotColor = Cian35.copy(alpha = .8f))
@@ -104,7 +104,7 @@ private fun Panel35(
         FondoShaderOmega(forma, Cian35)
         CapasRelieve1000(Cian35)
         // Marco interior de cristal y linea especular superior.
-        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, Cian35.copy(alpha = .28f), RoundedCornerShape(11.dp)))
+        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, Cian35.copy(alpha = .28f), forma42))
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.72f).height(2.dp)
             .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .9f), Cian35, Color.Transparent))))
         Box(Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) { contenido() }
@@ -558,13 +558,13 @@ private fun BarraFase35(titulo: String, subtitulo: String, chip: String, chipCol
 @Composable
 private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
     Box(
-        Modifier.relieve1000(if (elegido) Verde35 else Cian35, RoundedCornerShape(10.dp), elevacion = 14)
-            .clip(RoundedCornerShape(10.dp))
+        Modifier.relieve1000(if (elegido) Verde35 else Cian35, forma42Chica, elevacion = 14)
+            .clip(forma42Chica)
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
                 else Brush.horizontalGradient(listOf(Color(0xFF221207), Color(0xFF160B05)))
             )
-            .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), RoundedCornerShape(10.dp))
+            .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), forma42Chica)
             .clickable { alTocar() }
             .padding(horizontal = 13.dp, vertical = 9.dp)
     ) {
@@ -713,9 +713,9 @@ fun PantallaRadar35(
                         )
                     }
                     Box(
-                        Modifier.clip(RoundedCornerShape(10.dp))
+                        Modifier.clip(forma42Chica)
                             .background(Cian35.copy(alpha = .14f))
-                            .border(1.dp, Cian35, RoundedCornerShape(10.dp))
+                            .border(1.dp, Cian35, forma42Chica)
                             .clickable { abrirBallenas() }
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
@@ -787,9 +787,9 @@ fun PantallaMercados35(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
-                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    Modifier.weight(1f).clip(forma42)
                         .background(Color(0xFF221207))
-                        .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
+                        .border(1.dp, Cian35.copy(alpha = .55f), forma42)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -803,9 +803,9 @@ fun PantallaMercados35(
                     }
                 }
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.size(48.dp).clip(forma42)
                         .background(Color(0xFF221207))
-                        .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
+                        .border(1.dp, Cian35.copy(alpha = .55f), forma42)
                         .clickable { abrirMercadoCompleto() },
                     contentAlignment = Alignment.Center
                 ) { Text("⚙", color = Cian35, fontSize = 19.sp) }
@@ -891,9 +891,9 @@ fun PantallaMercados35(
         }
         item {
             Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(forma42)
                     .background(Cian35.copy(alpha = .12f))
-                    .border(1.dp, Cian35, RoundedCornerShape(12.dp))
+                    .border(1.dp, Cian35, forma42)
                     .clickable { abrirMercadoCompleto() }
                     .padding(vertical = 13.dp),
                 contentAlignment = Alignment.Center
@@ -1091,13 +1091,13 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    Modifier.weight(1f).clip(forma42)
                         .background(
                             Brush.horizontalGradient(
                                 listOf(Color(0xFF3E1D14), Color(0xFF06351F), Color(0xFF0A4A24))
                             )
                         )
-                        .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), RoundedCornerShape(12.dp))
+                        .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), forma42)
                         .clickable { vm.guardarAjustes(ajustes.copy(sondeoSegundos = sondeo)) }
                         .padding(vertical = 15.dp),
                     contentAlignment = Alignment.Center
@@ -1105,9 +1105,9 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                     Text("▣  GUARDAR AJUSTES", color = Verde35, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
                 Box(
-                    Modifier.size(52.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.size(52.dp).clip(forma42)
                         .background(Color(0xFF221207))
-                        .border(1.dp, Cian35.copy(alpha = .6f), RoundedCornerShape(12.dp))
+                        .border(1.dp, Cian35.copy(alpha = .6f), forma42)
                         .clickable { sondeo = ajustes.sondeoSegundos; vm.actualizar() },
                     contentAlignment = Alignment.Center
                 ) { Text("⟳", color = Cian35, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
@@ -1157,9 +1157,9 @@ private fun FilaSegmentada35(
             Text(subtitulo, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1)
         }
         Row(
-            Modifier.clip(RoundedCornerShape(10.dp))
+            Modifier.clip(forma42Chica)
                 .background(Color(0xFF1B0D07))
-                .border(1.dp, Cian35.copy(alpha = .4f), RoundedCornerShape(10.dp))
+                .border(1.dp, Cian35.copy(alpha = .4f), forma42Chica)
                 .padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {

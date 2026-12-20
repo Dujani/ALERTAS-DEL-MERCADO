@@ -75,9 +75,7 @@ fun ordenCuerpo26(clave: String): List<String> = when (clave) {
 }
 
 /** Forma biselada del cuerpo 26, igual que Panel25/Inicio. */
-private val forma26 = RoundedCornerShape(
-    topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp
-)
+private val forma26 = forma42 // Fase 42 octogonal remachada
 
 /** Tarjeta del cuerpo 26: bisel, cristal, riel y luz superior. */
 @Composable
@@ -95,9 +93,10 @@ fun Tarjeta26(
                 listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
             )
         )
-        .border(1.dp, acento.copy(alpha = 0.5f), forma26)
+        .border(1.4.dp, Brush.verticalGradient(listOf(Ambar41, Cobre41.copy(alpha=.6f))), forma26)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
+        Remaches42()
         Box(
             Modifier.fillMaxWidth(0.42f).height(2.dp)
                 .background(Brush.horizontalGradient(listOf(acento, Color.Transparent)))

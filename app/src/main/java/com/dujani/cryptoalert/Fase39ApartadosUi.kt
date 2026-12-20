@@ -38,7 +38,7 @@ private fun PanelApartado39(
     numero: String, titulo: String, subtitulo: String, chip: String,
     heroe: String, heroeTexto: String, contenido: @Composable ColumnScope.() -> Unit
 ) {
-    val forma = RoundedCornerShape(14.dp)
+    val forma = forma42
     Column(
         Modifier.fillMaxWidth().shadow(16.dp, forma, spotColor = Cian39.copy(alpha = .5f))
             .clip(forma)
@@ -64,9 +64,9 @@ private fun PanelApartado39(
                 Text("● $chip", color = Verde39, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
-        Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(11.dp))
+        Box(Modifier.fillMaxWidth().height(86.dp).clip(forma42)
             .background(Brush.radialGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07), Color(0xFF00060F))))
-            .border(1.dp, Cian39.copy(alpha = .55f), RoundedCornerShape(11.dp)),
+            .border(1.dp, Cian39.copy(alpha = .55f), forma42),
             contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(heroe, color = Cian39, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
@@ -82,8 +82,8 @@ private fun Fila39(
     icono: String, nombre: String, detalle: String,
     derecha: @Composable () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
-        .border(1.dp, Cian39.copy(alpha = .35f), RoundedCornerShape(11.dp)).padding(10.dp),
+    Row(Modifier.fillMaxWidth().clip(forma42).background(Color(0xFF1B0D07))
+        .border(1.dp, Cian39.copy(alpha = .35f), forma42).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(CircleShape)
             .background(Brush.radialGradient(listOf(Color(0xFF4F2721), Color(0xFF1B0D07))))
@@ -110,10 +110,10 @@ private fun ProximamenteRojo39() {
 @Composable
 private fun BotonPrincipal39(texto: String, alPulsar: () -> Unit) {
     Box(Modifier.fillMaxWidth().height(46.dp)
-        .shadow(12.dp, RoundedCornerShape(11.dp), spotColor = Cian39)
-        .clip(RoundedCornerShape(11.dp))
+        .shadow(12.dp, forma42, spotColor = Cian39)
+        .clip(forma42)
         .background(Brush.horizontalGradient(listOf(Color(0xFFE88434), Color(0xFFE88434), Color(0xFFE88434))))
-        .border(1.2.dp, Cian39, RoundedCornerShape(11.dp)).clickable { alPulsar() },
+        .border(1.2.dp, Cian39, forma42).clickable { alPulsar() },
         contentAlignment = Alignment.Center) {
         Text(texto, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
     }
@@ -247,8 +247,8 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("⇄", "Saldo en exchanges", "BTC + ETH · Principales") { ProximamenteRojo39() }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🔍 Ver detalle", "🔔 Alertas de flujo", "◷ Historial").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
-                        .border(1.2.dp, Verde39.copy(alpha = .7f), RoundedCornerShape(11.dp))
+                    Box(Modifier.weight(1f).clip(forma42).background(Color(0xFF1B0D07))
+                        .border(1.2.dp, Verde39.copy(alpha = .7f), forma42)
                         .clickable { irA(Seccion.FLUJOS) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
                         Text(t, color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -274,8 +274,8 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("₿", "Moneda más comentada", "Por menciones") { ProximamenteRojo39() }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🌐 Ver por región ›", "🪙 Ver por moneda ›", "🔔 Crear alerta ›").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
-                        .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
+                    Box(Modifier.weight(1f).clip(forma42).background(Color(0xFF1B0D07))
+                        .border(1.2.dp, Cian39.copy(alpha = .6f), forma42)
                         .clickable { irA(Seccion.RADAR) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
                         Text(t, color = Texto, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -312,8 +312,8 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🔔 Crear alerta", "⧩ Filtrar impacto", "🗓 Ver semana").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
-                        .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
+                    Box(Modifier.weight(1f).clip(forma42).background(Color(0xFF1B0D07))
+                        .border(1.2.dp, Cian39.copy(alpha = .6f), forma42)
                         .clickable { irA(Seccion.CALENDARIO) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
                         Text(t, color = Texto, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -333,15 +333,15 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             BotonPrincipal39("📈 Ver mercado  ›") { irA(Seccion.MERCADOS) }
             BotonPrincipal39("🧠 Análisis IA  ›") { irA(Seccion.IA) }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Box(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(11.dp))
+                Box(Modifier.weight(1f).height(46.dp).clip(forma42)
                     .background(Brush.horizontalGradient(listOf(Color(0xFF5F0E14), Color(0xFFB81E2A))))
-                    .border(1.2.dp, Rojo39, RoundedCornerShape(11.dp))
+                    .border(1.2.dp, Rojo39, forma42)
                     .clickable { irA(Seccion.ALERTAS) }, contentAlignment = Alignment.Center) {
                     Text("⏹ Detener", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Box(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(11.dp))
+                Box(Modifier.weight(1f).height(46.dp).clip(forma42)
                     .background(Brush.horizontalGradient(listOf(Color(0xFF8A5A00), Ambar39)))
-                    .border(1.2.dp, Ambar39, RoundedCornerShape(11.dp))
+                    .border(1.2.dp, Ambar39, forma42)
                     .clickable { irA(Seccion.CONSOLIDACION) }, contentAlignment = Alignment.Center) {
                     Text("♛ Premium  ›", color = Color(0xFF2A1A00), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
@@ -355,8 +355,8 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("◎", "Radar en vivo", "Escaneo continuo") { Interruptor39(radar) { radar = it } }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("◷ 24/7", "● En vivo", "🖥 Sin servidor").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
-                        .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
+                    Box(Modifier.weight(1f).clip(forma42).background(Color(0xFF1B0D07))
+                        .border(1.2.dp, Cian39.copy(alpha = .6f), forma42)
                         .padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
                         Text(t, color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }

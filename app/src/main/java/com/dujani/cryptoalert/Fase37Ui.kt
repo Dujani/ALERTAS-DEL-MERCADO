@@ -52,7 +52,7 @@ fun colorNivel37(n: NivelAlerta): Color = when (n) {
 
 @Composable
 fun Panel37(modifier: Modifier = Modifier, acento: Color = Cian37, contenido: @Composable () -> Unit) {
-    val forma = RoundedCornerShape(14.dp)
+    val forma = forma42
     Box(
         modifier.fillMaxWidth()
             .shadow(22.dp, forma, ambientColor = Color.Black, spotColor = acento.copy(alpha = .8f))
@@ -68,7 +68,7 @@ fun Panel37(modifier: Modifier = Modifier, acento: Color = Cian37, contenido: @C
     ) {
         FondoShaderOmega(forma, acento)
         CapasRelieve1000(acento)
-        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, acento.copy(alpha = .28f), RoundedCornerShape(11.dp)))
+        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, acento.copy(alpha = .28f), forma42))
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.72f).height(2.dp)
             .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .9f), acento, Color.Transparent))))
         Box(Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) { contenido() }
@@ -315,9 +315,9 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
             }
         }
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().clip(forma42)
                 .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
-                .border(1.4.dp, Verde37, RoundedCornerShape(14.dp))
+                .border(1.4.dp, Verde37, forma42)
                 .clickable { nueva() }.padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
         ) { Text("🛡  Guardar reglas", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
@@ -458,14 +458,14 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                     Barra37("Momentum (RSI/MACD)", desglose.amplitud / 20 * 100)
                     Barra37("Frescura del dato", desglose.frescura / 15 * 100)
                     Spacer(Modifier.height(8.dp))
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Verde37.copy(alpha = .12f))
-                        .border(1.dp, Verde37, RoundedCornerShape(10.dp)).padding(10.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().clip(forma42Chica).background(Verde37.copy(alpha = .12f))
+                        .border(1.dp, Verde37, forma42Chica).padding(10.dp), contentAlignment = Alignment.Center) {
                         Text("🛡 Señal válida · Puntuación ${alerta.puntuacion}%", color = Texto, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Box(Modifier.fillMaxWidth().clip(forma42)
                         .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
-                        .border(1.2.dp, Cian37, RoundedCornerShape(12.dp))
+                        .border(1.2.dp, Cian37, forma42)
                         .clickable { seguimiento = true }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                         Text("Ver seguimiento ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }

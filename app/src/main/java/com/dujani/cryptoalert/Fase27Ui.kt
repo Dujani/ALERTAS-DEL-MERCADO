@@ -34,14 +34,10 @@ import androidx.compose.ui.unit.sp
 // medidores conservan su círculo: son el activo, no el contenedor.
 
 /** Forma biselada única de tarjetas/botones, igual que Inicio. */
-val forma27 = RoundedCornerShape(
-    topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp
-)
+val forma27 = forma42 // Fase 42 octogonal remachada
 
 /** Forma biselada única de chips, etiquetas y cajas de icono. */
-val forma27Chica = RoundedCornerShape(
-    topStart = 3.dp, topEnd = 10.dp, bottomEnd = 3.dp, bottomStart = 10.dp
-)
+val forma27Chica = forma42Chica // Fase 42
 
 /** Componentes específicos unificados en la fase 27, uno a uno. */
 val COMPONENTES_UNIFICADOS_27 = listOf(

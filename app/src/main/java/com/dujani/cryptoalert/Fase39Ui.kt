@@ -54,7 +54,7 @@ fun SenalDestacadaIA39(
     var selId by remember { mutableStateOf(criptos.first().id) }
     val def = criptos.firstOrNull { it.id == selId } ?: criptos.first()
     val senal = senalIA39(def, state.quotes[def.id])
-    val forma = RoundedCornerShape(14.dp)
+    val forma = forma42
     Column(
         Modifier.fillMaxWidth()
             .shadow(18.dp, forma, spotColor = Verde39.copy(alpha = .55f))
@@ -195,8 +195,8 @@ fun SenalDestacadaIA39(
 
 @Composable
 private fun CajaNivel39(etiqueta: String, valor: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B0D07))
-        .border(1.2.dp, color.copy(alpha = .8f), RoundedCornerShape(10.dp))
+    Column(modifier.clip(forma42Chica).background(Color(0xFF1B0D07))
+        .border(1.2.dp, color.copy(alpha = .8f), forma42Chica)
         .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(etiqueta, color = TextoSuave, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
         Spacer(Modifier.height(5.dp))

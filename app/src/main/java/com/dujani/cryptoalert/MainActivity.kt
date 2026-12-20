@@ -1968,6 +1968,21 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
     )
 }
 
+// Fase 42: numero PANTALLA NNN de las 48 imagenes cobre por destino.
+fun numeroPantalla42(seccion: Seccion, verBallenas: Boolean, verTodas: Boolean,
+                     verMercadoCompleto: Boolean, hayDetalle: Boolean): String = when {
+    hayDetalle -> "004"; verBallenas -> "013"; verTodas -> "043"; verMercadoCompleto -> "003"
+    else -> when (seccion) {
+        Seccion.INICIO -> "001"; Seccion.RADAR -> "002"; Seccion.MERCADOS -> "003"
+        Seccion.ALERTAS -> "006"; Seccion.HISTORIAL -> "009"; Seccion.NOTICIAS -> "010"
+        Seccion.INTERMERCADO -> "015"; Seccion.RIESGOS -> "020"; Seccion.FLUJOS -> "021"
+        Seccion.CALENDARIO -> "022"; Seccion.IA -> "023"; Seccion.OPORTUNIDADES -> "027"
+        Seccion.SIMULADOR -> "028"; Seccion.EVALUACION -> "029"; Seccion.INFORMES -> "042"
+        Seccion.VIGILANCIA -> "033"; Seccion.FUENTES -> "037"; Seccion.AJUSTES -> "038"
+        Seccion.CONSOLIDACION -> "042"
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(
@@ -2031,109 +2046,13 @@ fun App(
     Scaffold(
         containerColor = Fondo,
         topBar = {
-            // Fase 14 OMEGA 300: consola superior, icono animado a la izquierda,
-            // tonos, subtítulo de sección, chip IA ACTIVA y campana.
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(MotorDiseno.cristalProfundo, Fondo.copy(alpha = 0.92f))
-                        )
-                    )
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                val esInicio18 = true // Fase 23: cabecera unificada en todas las pantallas (capturas Dujani)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.clickable { vm.actualizar() }) {
-                        Image(painterResource(R.drawable.icono_cobre_fase41), null, Modifier.size(52.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        // Fase 34: cabecera tal cual el ZIP (53 imágenes):
-                        // «Crypto Alert AI», sin marca OMEGA.
-                        Row {
-                            Text(
-                                "CRYPTO ", color = Texto,
-                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp,
-                                maxLines = 1
-                            )
-                            Text(
-                                "ALERT AI", color = Cobre41,
-                                fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
-                            )
-                        }
-                        Text(
-                            when {
-                                activoSel != null ->
-                                    "${activoSel!!.simbolo} · ${activoSel!!.nombre}".uppercase()
-                                verBallenas -> "SEÑALES · BALLENAS · MERCADO"
-                                verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
-                                verTodas -> "TODAS LAS SECCIONES"
-                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "INTELIGENCIA DE MERCADO EN TIEMPO REAL"
-                                else -> seccion.subtitulo.uppercase()
-                            } + if (seccion != Seccion.INICIO && state.ultimaActualizacion > 0) {
-                                " · " + antigüedad(
-                                    state.ultimaActualizacion,
-                                    System.currentTimeMillis()
-                                ) + if (state.desdeCache) " (caché)" else ""
-                            } else "",
-                            fontSize = 10.sp, color = Cian, maxLines = 1
-                        )
-                    }
-                    if (esInicio18) {
-                        // Fase 18: campana y perfil hexagonales de la
-                        // referencia; actualizar tocando el icono aprobado.
-                        if (state.cargando) CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp), color = Cian, strokeWidth = 2.dp
-                        )
-                        Box(
-                            Modifier.size(46.dp).clickable {
-                                seccion = Seccion.ALERTAS; verTodas = false
-                            },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            IconoHexagonoDetalle(Icons.Filled.Notifications, Cian, 46)
-                            if (state.alertas.isNotEmpty()) Box(
-                                Modifier.align(Alignment.TopEnd).size(17.dp)
-                                    .clip(CircleShape).background(Rojo),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    "${state.alertas.size.coerceAtMost(9)}",
-                                    color = MotorDiseno.blanco, fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        Box(
-                            Modifier.size(46.dp).clickable {
-                                seccion = Seccion.AJUSTES; verTodas = false
-                            },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            IconoHexagonoDetalle(Icons.Filled.Settings, Cian, 46)
-                            Box(
-                                Modifier.align(Alignment.BottomEnd).size(11.dp)
-                                    .clip(CircleShape).background(Verde)
-                                    .border(1.5.dp, Fondo, CircleShape)
-                            )
-                        }
-                    } else {
-                        ChipRelieve("EN VIVO", Verde)
-                        Spacer(Modifier.width(8.dp))
-                        if (state.cargando) CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp), color = Cian, strokeWidth = 2.dp
-                        )
-                        Box(
-                            Modifier.size(44.dp).clickable { vm.actualizar() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            IconoHexagonoDetalle(Icons.Filled.Refresh, Cian, 44)
-                        }
-                    }
-                }
-            }
+            // Fase 42: placa cabecera cobre de las 48 imagenes.
+            CabeceraCobre42(
+                numero = numeroPantalla42(seccion, verBallenas, verTodas, verMercadoCompleto, activoSel != null),
+                alertas = state.alertas.size, cargando = state.cargando,
+                alActualizar = { vm.actualizar() },
+                irAlertas = { seccion = Seccion.ALERTAS; verTodas = false }
+            )
         },
         bottomBar = {
             // Fase 37: barra redondeada como fase01-inicio (no
@@ -2141,13 +2060,13 @@ fun App(
             // margen y seleccion en pastilla redondeada luminosa.
             Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(forma42)
                     .background(
                         Brush.verticalGradient(
                             listOf(Color(0xFF27180D), Color(0xFF160B05))
                         )
                     )
-                    .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(22.dp))
+                    .border(1.4.dp, Cobre41, forma42)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
@@ -2176,15 +2095,15 @@ fun App(
                             contentAlignment = Alignment.Center
                         ) {
                             if (elegido) Box(
-                                Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
-                                    .background(Brush.verticalGradient(listOf(Cian.copy(alpha=.28f), Verde.copy(alpha=.10f))))
-                                    .border(1.2.dp, Cian, RoundedCornerShape(16.dp))
+                                Modifier.matchParentSize().clip(forma42Chica)
+                                    .background(Brush.verticalGradient(listOf(Ambar41.copy(alpha=.55f), Cobre41.copy(alpha=.25f))))
+                                    .border(1.4.dp, Ambar41, forma42Chica)
                             )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     Icon(
                                         s.icono, s.titulo,
-                                        tint = if (elegido) Cian else TextoSuave,
+                                        tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp)
                                     )
                                     if (s == Seccion.ALERTAS &&
@@ -2205,7 +2124,7 @@ fun App(
                                 }
                                 Text(
                                     s.titulo.substringBefore(" "),
-                                    color = if (elegido) Cian else TextoSuave,
+                                    color = if (elegido) Ambar41 else TextoSuave,
                                     fontSize = 11.sp,
                                     fontWeight = if (elegido) {
                                         FontWeight.ExtraBold
@@ -2222,19 +2141,19 @@ fun App(
                         contentAlignment = Alignment.Center
                     ) {
                         if (seccionesElegido) Box(
-                            Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
-                                .background(Brush.verticalGradient(listOf(Cian.copy(alpha=.28f), Verde.copy(alpha=.10f))))
-                                .border(1.2.dp, Cian, RoundedCornerShape(16.dp))
+                            Modifier.matchParentSize().clip(forma42Chica)
+                                .background(Brush.verticalGradient(listOf(Ambar41.copy(alpha=.55f), Cobre41.copy(alpha=.25f))))
+                                .border(1.4.dp, Ambar41, forma42Chica)
                         )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Filled.Menu, "Todas las secciones",
-                                tint = if (seccionesElegido) Cian else TextoSuave,
+                                tint = if (seccionesElegido) Ambar41 else TextoSuave,
                                 modifier = Modifier.size(25.dp)
                             )
                             Text(
                                 "Secciones",
-                                color = if (seccionesElegido) Cian else TextoSuave,
+                                color = if (seccionesElegido) Ambar41 else TextoSuave,
                                 fontSize = 11.sp,
                                 fontWeight = if (seccionesElegido) {
                                     FontWeight.ExtraBold
@@ -2252,6 +2171,7 @@ fun App(
                 Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
             }
             Column(Modifier.fillMaxSize()) {
+            TituloPantalla42(Fase42Core.porNumero(numeroPantalla42(seccion, verBallenas, verTodas, verMercadoCompleto, activoSel != null)))
             val detalle = activoSel
             // Fase 24: panel reconstruido elemento por elemento de
             // cada pantalla restante (Inicio fase 18 intacta); el

@@ -465,9 +465,9 @@ private fun PanelMercados24(state: UiState, nivel: Int, ordenados: List<Pair<Ass
 @Composable
 private fun MiniTarjeta24(modifier: Modifier, titulo: String, valor: String, color: Color) {
     Column(
-        modifier.clip(RoundedCornerShape(12.dp))
+        modifier.clip(forma42)
             .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+            .border(1.dp, color.copy(alpha = 0.45f), forma42)
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(titulo, color = TextoSuave, fontSize = 10.5.sp, maxLines = 1,
@@ -579,9 +579,9 @@ private fun PestanaNivel24(nombre: String, conteo: Int, color: Color) {
 @Composable
 private fun CajaInfo24(modifier: Modifier, titulo: String, texto: String) {
     Column(
-        modifier.clip(RoundedCornerShape(11.dp))
+        modifier.clip(forma42)
             .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, Cian.copy(alpha = 0.30f), RoundedCornerShape(11.dp))
+            .border(1.dp, Cian.copy(alpha = 0.30f), forma42)
             .padding(9.dp)
     ) {
         Text(titulo, color = TextoSuave, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
@@ -839,9 +839,9 @@ private fun PanelIa24(state: UiState, irA: (Seccion) -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(forma42)
                     .background(Rojo.copy(alpha = 0.08f))
-                    .border(1.dp, Rojo.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                    .border(1.dp, Rojo.copy(alpha = 0.55f), forma42)
                     .padding(11.dp)
             ) {
                 Column {
@@ -1219,9 +1219,9 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
                     ((resta % 3600) / 60) to "min", (resta % 60) to "seg"
                 ).forEach { (v, u) ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        Modifier.weight(1f).clip(forma42)
                             .background(Color.White.copy(alpha = 0.05f))
-                            .border(1.dp, Cian.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                            .border(1.dp, Cian.copy(alpha = 0.45f), forma42)
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -1607,9 +1607,9 @@ private fun PanelConsolidacion24(state: UiState, irA: (Seccion) -> Unit) {
                 Triple("MANUAL", "guía completa abajo", Ambar)
             ).forEach { (t, d, c) ->
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).clip(forma42)
                         .background(Color.White.copy(alpha = 0.04f))
-                        .border(1.dp, c.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                        .border(1.dp, c.copy(alpha = 0.6f), forma42)
                         .padding(10.dp)
                 ) {
                     Text("◆", color = c, fontSize = 16.sp)
@@ -1677,10 +1677,10 @@ private fun PanelAjustes24(state: UiState, irA: (Seccion) -> Unit) {
 @Composable
 private fun Modo24(modifier: Modifier, titulo: String, detalle: String, elegido: Boolean, alTocar: () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(14.dp))
+        modifier.clip(forma42)
             .background(if (elegido) Cian.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f))
             .border(if (elegido) 1.5.dp else 1.dp,
-                if (elegido) Cian else TextoSuave.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                if (elegido) Cian else TextoSuave.copy(alpha = 0.4f), forma42)
             .clickable { alTocar() }.padding(11.dp)
     ) {
         Text(titulo, color = Texto, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold,
@@ -1703,9 +1703,9 @@ private fun PanelSecciones24(irA: (Seccion) -> Unit) {
                 modifier = Modifier.padding(vertical = 4.dp)) {
                 fila.forEach { s ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                        Modifier.weight(1f).clip(forma42)
                             .background(Color.White.copy(alpha = 0.04f))
-                            .border(1.dp, Cian.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                            .border(1.dp, Cian.copy(alpha = 0.45f), forma42)
                             .clickable { irA(s) }.padding(vertical = 11.dp, horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

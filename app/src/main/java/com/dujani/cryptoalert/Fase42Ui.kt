@@ -1,0 +1,175 @@
+package com.dujani.cryptoalert
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// Fase 42: primitivas cobre a detalle de las 48 imagenes.
+// Forma octogonal de placa metalica (esquinas cortadas en las 4),
+// remaches en esquinas, borde cobre con glow y luz superior.
+
+class FormaOctogonal42(private val corte: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val c = minOf(corte * density.density, size.minDimension / 3f)
+        val p = Path().apply {
+            moveTo(c, 0f); lineTo(size.width - c, 0f); lineTo(size.width, c)
+            lineTo(size.width, size.height - c); lineTo(size.width - c, size.height)
+            lineTo(c, size.height); lineTo(0f, size.height - c); lineTo(0f, c); close()
+        }
+        return Outline.Generic(p)
+    }
+}
+val forma42 = FormaOctogonal42(16f)
+val forma42Chica = FormaOctogonal42(9f)
+
+val Metal42 = Color(0xFF1C1917)
+val MetalOscuro42 = Color(0xFF121110)
+val Crema42 = Color(0xFFF3E9DC)
+
+@Composable
+fun Remaches42(modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxSize()) {
+        val m = 13f
+        listOf(Offset(m,m), Offset(size.width-m,m), Offset(m,size.height-m), Offset(size.width-m,size.height-m)).forEach { c ->
+            drawCircle(Color(0xFF3A2A1E), 6.5f, c)
+            drawCircle(Cobre41.copy(alpha=.9f), 3f, c)
+            drawCircle(Color.White.copy(alpha=.35f), 1.2f, Offset(c.x-1.5f, c.y-1.5f))
+        }
+    }
+}
+
+/** Placa octogonal remachada: contenedor de cada panel cobre. */
+@Composable
+fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
+            alTocar: (() -> Unit)? = null, contenido: @Composable () -> Unit) {
+    var m = modifier.shadow(12.dp, forma42, spotColor = acento.copy(alpha=.6f))
+        .clip(forma42)
+        .background(Brush.verticalGradient(listOf(Color(0xFF2A211A), Metal42, MetalOscuro42)))
+        .border(1.4.dp, Brush.verticalGradient(listOf(Ambar41, Cobre41.copy(alpha=.55f), Color(0xFF6B3A14))), forma42)
+    if (alTocar != null) m = m.clickable { alTocar() }
+    Box(m) {
+        Remaches42()
+        Box(Modifier.fillMaxWidth().height(2.dp)
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41.copy(alpha=.85f), Color.Transparent))))
+        Box(Modifier.padding(horizontal = 15.dp, vertical = 13.dp)) { contenido() }
+    }
+}
+
+/** Cabecera placa de las 48: icono exacto, titulo, campana, PANTALLA NNN. */
+@Composable
+fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
+                    alActualizar: () -> Unit, irAlertas: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp)
+        .clip(forma42Chica)
+        .background(Brush.verticalGradient(listOf(Color(0xFF2E241B), MetalOscuro42)))
+        .border(1.3.dp, Cobre41.copy(alpha=.8f), forma42Chica)
+        .padding(horizontal = 10.dp, vertical = 7.dp)) {
+        Remaches42()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.icono_cobre_fase41), null,
+                Modifier.size(54.dp).clickable { alActualizar() })
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                Row {
+                    Text("Crypto Alert ", color = Crema42, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
+                    Text("AI", color = Ambar41, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                }
+                Text("SEÑALES INTELIGENTES", color = Cobre41, fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1)
+                if (cargando) Text("Actualizando…", color = Ambar41, fontSize = 10.sp)
+            }
+            Box(Modifier.size(48.dp).clip(forma42Chica)
+                .background(Brush.verticalGradient(listOf(Color(0xFF332619), MetalOscuro42)))
+                .border(1.2.dp, Cobre41, forma42Chica)
+                .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Notifications, "Alertas", tint = Ambar41, modifier = Modifier.size(26.dp))
+                if (alertas > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(15.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape).background(Rojo),
+                    contentAlignment = Alignment.Center) {
+                    Text("${alertas.coerceAtMost(9)}", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Spacer(Modifier.width(7.dp))
+            Column(Modifier.clip(forma42Chica)
+                .background(Brush.verticalGradient(listOf(Color(0xFF332619), MetalOscuro42)))
+                .border(1.2.dp, Cobre41, forma42Chica)
+                .padding(horizontal = 9.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("PANTALLA", color = Cobre41, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(numero, color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+    }
+}
+
+/** Titulo grande metalico centrado con ornamentos, como cada imagen. */
+@Composable
+fun TituloPantalla42(p: Pantalla42) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Ornamento42(Modifier.weight(1f))
+            Text(p.titulo, color = Crema42, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 1.sp, textAlign = TextAlign.Center, maxLines = 1,
+                modifier = Modifier.padding(horizontal = 10.dp))
+            Ornamento42(Modifier.weight(1f))
+        }
+        Text(p.subtitulo, color = Cobre41, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.fillMaxWidth(.55f).height(1.5.dp)
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41, Color.Transparent))))
+    }
+}
+
+@Composable
+private fun Ornamento42(modifier: Modifier = Modifier) {
+    Canvas(modifier.height(12.dp)) {
+        val y = size.height / 2f
+        drawLine(Cobre41, Offset(0f, y), Offset(size.width, y), 2.5f)
+        drawLine(Ambar41.copy(alpha=.7f), Offset(size.width*.25f, y-4f), Offset(size.width, y-4f), 1.5f)
+        drawCircle(Ambar41, 3f, Offset(size.width, y))
+    }
+}
+
+/** Boton principal ambar octogonal ancho de las imagenes. */
+@Composable
+fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Unit) {
+    Box(modifier.fillMaxWidth().height(58.dp)
+        .shadow(14.dp, forma42, spotColor = Ambar41.copy(alpha=.8f))
+        .clip(forma42)
+        .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41, Color(0xFFFFC65C), Cobre41)))
+        .border(1.5.dp, Color(0xFFFFD9A0), forma42)
+        .clickable { alTocar() }, contentAlignment = Alignment.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(texto, color = Color(0xFF2A1604), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.width(14.dp))
+            Text("›", color = Color(0xFF2A1604), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}

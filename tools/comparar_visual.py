@@ -37,7 +37,7 @@ def cargar_referencia(ruta, tamano):
     img = Image.open(ruta).convert("RGB")
     w, h = img.size
     nombre = os.path.splitext(os.path.basename(ruta))[0]
-    r = RECORTES.get(nombre, RECORTE)
+    r = (0.0, 0.0, 1.0, 1.0) if nombre.startswith("cobre-") else RECORTES.get(nombre, RECORTE)
     caja = (int(w*r[0]), int(h*r[1]), int(w*r[2]), int(h*r[3]))
     return img.crop(caja).resize(tamano)  # 1:1 con la captura
 
@@ -167,16 +167,8 @@ def comparar(captura_ruta, referencia_ruta, salida_dir, nombre):
 
 def main():
     cap_dir, ref_dir, salida = sys.argv[1], sys.argv[2], sys.argv[3]
-    mapa = {
-        "INICIO":"fase18-inicio","BALLENAS":"fase05-ballenas","ALERTAS":"fase02-alertas",
-        "NOTICIAS":"fase03-noticias","INTERMERCADO":"fase04-intermercado",
-        "RIESGOS":"fase05-anomalias","IA":"fase06-analisis-ia",
-        "VIGILANCIA":"fase07-vigilancia-24-7",
-        "OPORTUNIDADES":"fase08-escenarios",
-        "EVALUACION":"fase09-evaluacion",
-        "CONSOLIDACION":"fase10-consolidacion",
-        "ESTADOS":"fase10-consolidacion",
-    }
+    # Fase 43: tabla contra las 48 imagenes cobre 001-048.
+    mapa = {f"PANTALLA_{i:03d}": f"cobre-{i:03d}" for i in range(1, 49)}
     resultados = []
     for seccion, ref_nombre in mapa.items():
         captura = os.path.join(cap_dir, f"{seccion}.png")

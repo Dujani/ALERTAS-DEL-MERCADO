@@ -66,7 +66,15 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        pantalla: [INICIO, ALERTAS, NOTICIAS, INTERMERCADO, RIESGOS, IA, VIGILANCIA, OPORTUNIDADES, EVALUACION, CONSOLIDACION, ESTADOS, BALLENAS]
+        include:
+          - grupo: "001-012"
+            lista: "PANTALLA_001 PANTALLA_002 PANTALLA_003 PANTALLA_004 PANTALLA_005 PANTALLA_006 PANTALLA_007 PANTALLA_008 PANTALLA_009 PANTALLA_010 PANTALLA_011 PANTALLA_012"
+          - grupo: "013-024"
+            lista: "PANTALLA_013 PANTALLA_014 PANTALLA_015 PANTALLA_016 PANTALLA_017 PANTALLA_018 PANTALLA_019 PANTALLA_020 PANTALLA_021 PANTALLA_022 PANTALLA_023 PANTALLA_024"
+          - grupo: "025-036"
+            lista: "PANTALLA_025 PANTALLA_026 PANTALLA_027 PANTALLA_028 PANTALLA_029 PANTALLA_030 PANTALLA_031 PANTALLA_032 PANTALLA_033 PANTALLA_034 PANTALLA_035 PANTALLA_036"
+          - grupo: "037-048"
+            lista: "PANTALLA_037 PANTALLA_038 PANTALLA_039 PANTALLA_040 PANTALLA_041 PANTALLA_042 PANTALLA_043 PANTALLA_044 PANTALLA_045 PANTALLA_046 PANTALLA_047 PANTALLA_048"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -99,12 +107,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
-          script: bash tools/capturar_ci.sh ${{ matrix.pantalla }}
+          script: bash tools/capturar_ci.sh ${{ matrix.lista }}
       - name: Subir captura
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: captura-${{ matrix.pantalla }}
+          name: captura-${{ matrix.grupo }}
           path: capturas
           if-no-files-found: error
 
@@ -119,11 +127,11 @@ jobs:
           pattern: captura-*
           path: capturas
           merge-multiple: true
-      - name: Comparar contra referencias fase01-fase10
+      - name: Comparar contra referencias cobre 001-048
         run: |
           python3 -m pip install --upgrade pip
           pip install pillow numpy
-          python3 tools/comparar_visual.py capturas docs/referencias informe-visual
+          python3 tools/comparar_visual.py capturas docs/referencias-cobre43 informe-visual
           cat informe-visual/informe-visual.md >> "$GITHUB_STEP_SUMMARY"
       - name: Subir capturas e informe visual
         if: always()

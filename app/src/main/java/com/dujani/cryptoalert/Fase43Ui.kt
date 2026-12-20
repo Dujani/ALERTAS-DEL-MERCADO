@@ -1,0 +1,455 @@
+package com.dujani.cryptoalert
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+
+// Fase 43: primitivas cobre desde cero de las 48 imagenes.
+// Placa octogonal remachada, borde cobre con luz superior,
+// interior metal negro con resplandor ambar tenue.
+val Verde43 = Color(0xFF3DDC84)
+val Rojo43 = Color(0xFFE23B2E)
+val Suave43 = Color(0xFFC9B8A6)
+
+@Composable
+fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
+            alTocar: (() -> Unit)? = null, contenido: @Composable () -> Unit) {
+    var m = modifier.shadow(10.dp, forma42, spotColor = acento.copy(alpha = .55f))
+        .clip(forma42)
+        .background(Brush.verticalGradient(listOf(Color(0xFF2E2117), Color(0xFF1C1917), Color(0xFF100D0B))))
+        .border(1.3.dp, Brush.verticalGradient(listOf(Ambar41.copy(alpha=.9f), Cobre41.copy(alpha=.55f), Color(0xFF5E3410))), forma42)
+    if (alTocar != null) m = m.clickable { alTocar() }
+    Box(m) {
+        Remaches42()
+        Box(Modifier.fillMaxWidth().height(2.dp)
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41.copy(alpha=.8f), Color.Transparent))))
+        Box(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { contenido() }
+    }
+}
+
+@Composable
+fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
+    Text(texto, color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
+           modifier: Modifier = Modifier, alTocar: (() -> Unit)? = null) {
+    var m = modifier.clip(forma42Chica)
+        .background(if (elegido) Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41))
+                    else Brush.verticalGradient(listOf(Color(0xFF2A211A), Color(0xFF161210))))
+        .border(1.dp, if (elegido) Color(0xFFFFD9A0) else Cobre41.copy(alpha=.65f), forma42Chica)
+        .padding(horizontal = 12.dp, vertical = 7.dp)
+    if (alTocar != null) m = m.clickable { alTocar() }
+    Box(m, contentAlignment = Alignment.Center) {
+        Text(texto, color = if (elegido) Color(0xFF2A1604) else color,
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
+    Box(Modifier.fillMaxWidth().clip(forma42Chica)
+        .background(Brush.horizontalGradient(listOf(Color(0xFF3A0D08), Color(0xFF5E1408), Color(0xFF3A0D08))))
+        .border(1.3.dp, Rojo43, forma42Chica).padding(vertical = 9.dp),
+        contentAlignment = Alignment.Center) {
+        Text(texto, color = Color(0xFFFF6B57), fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+    }
+}
+
+@Composable
+fun Boton43(texto: String, alTocar: () -> Unit) = BotonAmbar42(texto) { alTocar() }
+
+@Composable
+fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
+            modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(alto.dp).clip(CircleShape)
+        .background(Color(0xFF0D0A08)).border(.8.dp, Cobre41.copy(alpha=.5f), CircleShape)) {
+        Box(Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).fillMaxHeight()
+            .clip(CircleShape)
+            .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), color, Color(0xFFFFC65C)))))
+    }
+}
+
+@Composable
+fun IconoActivo43(simbolo: String, tam: Int = 48) {
+    Box(Modifier.size(tam.dp).clip(CircleShape)
+        .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
+        .border(1.4.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+        Text(when (simbolo) { "BTC" -> "₿"; "ETH" -> "◆"; "XRP" -> "✕"; "SOL" -> "≡"; else -> simbolo.take(1) },
+            color = Ambar41, fontSize = (tam * .42f).sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+fun precio43(def: AssetDef, q: Quote?): String =
+    if (q == null) "sin dato" else "$" + formatoPrecio(q.precio, def.decimales.coerceAtMost(2))
+
+fun hora43(ms: Long): String {
+    if (ms <= 0) return "sin hora"
+    val f = SimpleDateFormat("HH:mm", Locale("es", "MX"))
+    f.timeZone = TimeZone.getTimeZone("America/Mexico_City")
+    return f.format(Date(ms))
+}
+
+fun def43(state: UiState, id: String): AssetDef =
+    universoSeguido(state.ajustes).firstOrNull { it.id == id }
+        ?: ACTIVOS.firstOrNull { it.id == id } ?: ACTIVOS[0]
+
+fun activos43(state: UiState): List<AssetDef> = universoSeguido(state.ajustes)
+fun cierres43(state: UiState, id: String): List<Double> =
+    state.series.firstOrNull { it.assetId == id }?.puntos?.sortedBy { it.diaEn }?.map { it.cierre }
+        ?: state.quotes[id]?.serie ?: emptyList()
+
+/** Grafico de linea/area cobre con rejilla, como las imagenes. */
+@Composable
+fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
+              color: Color = Ambar41, velas: Boolean = false) {
+    Canvas(modifier.fillMaxWidth().height(150.dp)) {
+        // Rejilla.
+        for (i in 0..4) {
+            val y = size.height * i / 4f
+            drawLine(Cobre41.copy(alpha=.18f), Offset(0f, y), Offset(size.width, y), 1f)
+        }
+        for (i in 0..6) {
+            val x = size.width * i / 6f
+            drawLine(Cobre41.copy(alpha=.12f), Offset(x, 0f), Offset(x, size.height), 1f)
+        }
+        if (serie.size < 2) {
+            drawCircle(Cobre41.copy(alpha=.5f), 4f, center)
+            return@Canvas
+        }
+        val min = serie.min(); val max = serie.max()
+        val rango = if (max - min == 0.0) 1.0 else max - min
+        fun punto(i: Int): Offset {
+            val x = size.width * i / (serie.size - 1)
+            val y = size.height - ((serie[i] - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
+            return Offset(x, y)
+        }
+        if (velas) {
+            val paso = size.width / serie.size
+            for (i in 1 until serie.size) {
+                val sube = serie[i] >= serie[i - 1]
+                val c = if (sube) Verde43 else Rojo43
+                val x = paso * i
+                val y1 = punto(i - 1).y; val y2 = punto(i).y
+                drawLine(c.copy(alpha=.8f), Offset(x, minOf(y1, y2) - 8f), Offset(x, maxOf(y1, y2) + 8f), 2f)
+                drawRect(c, Offset(x - paso * .32f, minOf(y1, y2)),
+                    Size(paso * .64f, maxOf(4f, abs(y2 - y1))))
+            }
+        }
+        val path = Path()
+        serie.indices.forEach { i ->
+            val p = punto(i)
+            if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+        }
+        val area = Path().apply {
+            addPath(path); lineTo(size.width, size.height); lineTo(0f, size.height); close()
+        }
+        drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha=.38f), Color.Transparent)))
+        drawPath(path, color, style = Stroke(3.5f, cap = StrokeCap.Round))
+        drawPath(path, Color(0xFFFFD9A0).copy(alpha=.75f), style = Stroke(1.4f, cap = StrokeCap.Round))
+        val ultimo = punto(serie.lastIndex)
+        drawCircle(Color(0xFFFFD9A0), 6f, ultimo)
+        drawCircle(color.copy(alpha=.45f), 13f, ultimo)
+    }
+}
+
+@Composable
+fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(width = 92.dp, height = 38.dp)) {
+        if (serie.size < 2) return@Canvas
+        val min = serie.min(); val max = serie.max()
+        val rango = if (max - min == 0.0) 1.0 else max - min
+        val path = Path()
+        serie.forEachIndexed { i, v ->
+            val x = size.width * i / (serie.size - 1)
+            val y = size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        val c = if (positivo) Verde43 else Rojo43
+        drawPath(path, c.copy(alpha=.35f), style = Stroke(6f, cap = StrokeCap.Round))
+        drawPath(path, c, style = Stroke(2.6f, cap = StrokeCap.Round))
+    }
+}
+
+/** Medidor semicircular segmentado rojo-ambar-verde de las imagenes. */
+@Composable
+fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
+              alto: Int = 170) {
+    Box(modifier.fillMaxWidth().height(alto.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val centro = Offset(size.width / 2f, size.height * .92f)
+            val radio = minOf(size.width * .44f, size.height * .88f)
+            val grosor = radio * .24f
+            val colores = listOf(Rojo43, Color(0xFFE85D1F), Ambar41, Color(0xFFB7D92E), Verde43)
+            colores.forEachIndexed { i, c ->
+                drawArc(c, 180f + i * 36f + 1.5f, 33f, false,
+                    Offset(centro.x - radio, centro.y - radio),
+                    Size(radio * 2, radio * 2), style = Stroke(grosor, cap = StrokeCap.Butt))
+            }
+            val ang = (180.0 - valor.coerceIn(0, 100) * 1.8) * PI / 180.0
+            val punta = Offset(centro.x + (radio * .82f * cos(ang)).toFloat(),
+                centro.y - (radio * .82f * sin(ang)).toFloat())
+            drawLine(Color(0xFFFFE8C4), centro, punta, 5f, cap = StrokeCap.Round)
+            drawCircle(Color(0xFF2A211A), 13f, centro)
+            drawCircle(Ambar41, 13f, centro, style = Stroke(3f))
+        }
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$valor", color = Crema42, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
+            Text(etiqueta, color = Ambar41, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
+    Box(Modifier.size(tam.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawArc(Color(0xFF332619), -90f, 360f, false,
+                Offset(10f, 10f), Size(size.width - 20f, size.height - 20f),
+                style = Stroke(17f, cap = StrokeCap.Round))
+            drawArc(Brush.sweepGradient(listOf(Cobre41, Ambar41, Color(0xFFFFC65C))),
+                -90f, 360f * porcentaje.coerceIn(0, 100) / 100f, false,
+                Offset(10f, 10f), Size(size.width - 20f, size.height - 20f),
+                style = Stroke(17f, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$porcentaje%", color = Crema42, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text(texto, color = Suave43, fontSize = 10.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** Radar circular cobre con barrido animado y puntos por activo. */
+@Composable
+fun Radar43(state: UiState, modifier: Modifier = Modifier) {
+    val transicion = rememberInfiniteTransition(label = "radar43")
+    val giro by transicion.animateFloat(0f, 360f,
+        infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
+        label = "barrido43")
+    val activos = activos43(state).take(8)
+    Box(modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val centro = center
+            val radio = minOf(size.width, size.height) * .47f
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF3A2410), Color(0xFF120D09))), radio, centro)
+            for (i in 1..4) drawCircle(Cobre41.copy(alpha=.4f), radio * i / 4f, centro, style = Stroke(1.6f))
+            drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.4f)
+            drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.4f)
+            // Barrido con estela.
+            for (k in 0 until 26) {
+                val ang = (giro - k * 2.2) * PI / 180.0
+                val p = Offset(centro.x + (radio * cos(ang)).toFloat(),
+                    centro.y + (radio * sin(ang)).toFloat())
+                drawLine(Ambar41.copy(alpha = .55f * (1 - k / 26f)), centro, p, 3f)
+            }
+            activos.forEachIndexed { i, def ->
+                val q = state.quotes[def.id]
+                val ang = (i * 47.0 + 20) * PI / 180.0
+                val dist = radio * (.32f + (i % 4) * .17f)
+                val p = Offset(centro.x + (dist * cos(ang)).toFloat(),
+                    centro.y + (dist * sin(ang)).toFloat())
+                val c = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43
+                drawCircle(c.copy(alpha=.35f), 15f, p)
+                drawCircle(c, 7f, p)
+                drawCircle(Color.White.copy(alpha=.8f), 2.4f, p)
+            }
+            drawCircle(Ambar41, 7f, centro)
+        }
+        // Etiquetas de los primeros activos sobre el radar.
+        activos.take(4).forEachIndexed { i, def ->
+            val q = state.quotes[def.id]
+            Text("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato"}",
+                color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(when (i) {
+                    0 -> Alignment.TopStart; 1 -> Alignment.TopEnd
+                    2 -> Alignment.BottomStart; else -> Alignment.BottomEnd
+                }).padding(14.dp))
+        }
+    }
+}
+
+@Composable
+fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
+    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivo43(def.simbolo, 50)
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1.1f)) {
+                Text(def.simbolo, color = Crema42, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(def.nombre, color = Suave43, fontSize = 12.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0)
+            Spacer(Modifier.width(9.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
+                    color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
+           modifier: Modifier = Modifier, icono: ImageVector? = null) {
+    Placa43(modifier) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()) {
+            if (icono != null) Icon(icono, null, tint = Ambar41, modifier = Modifier.size(22.dp))
+            Etiqueta43(etiqueta, Suave43, 10)
+            Text(valor, color = color, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+fun Fila43(icono: ImageVector, titulo: String, detalle: String,
+           valor: String = "", colorValor: Color = Ambar41,
+           alTocar: (() -> Unit)? = null, extra: @Composable (() -> Unit)? = null) {
+    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).clip(forma42Chica)
+                .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
+                .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
+                Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text(titulo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (detalle.isNotBlank()) Text(detalle, color = Suave43, fontSize = 12.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (valor.isNotBlank()) Text(valor, color = colorValor, fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold)
+            if (extra != null) extra()
+            if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
+    Switch(checked = activo, onCheckedChange = alCambiar,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Color(0xFF2A1604), checkedTrackColor = Ambar41,
+            uncheckedThumbColor = Suave43, uncheckedTrackColor = Color(0xFF332619),
+            uncheckedBorderColor = Cobre41))
+}
+
+@Composable
+fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
+                 alCambiar: (Float) -> Unit) {
+    Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
+        colors = SliderDefaults.colors(thumbColor = Ambar41,
+            activeTrackColor = Ambar41, inactiveTrackColor = Color(0xFF332619)))
+}
+
+@Composable
+fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
+    TextField(value = texto, onValueChange = alCambiar, singleLine = true,
+        placeholder = { Text(pista, color = Suave43) },
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = Ambar41) },
+        modifier = Modifier.fillMaxWidth().clip(forma42Chica)
+            .border(1.2.dp, Cobre41, forma42Chica),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color(0xFF1C1917),
+            unfocusedContainerColor = Color(0xFF1C1917),
+            focusedTextColor = Crema42, unfocusedTextColor = Crema42,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = Ambar41))
+}
+
+/** Contenedor de cuerpo: scroll con separacion de placa de imagen. */
+@Composable
+fun Cuerpo43(contenido: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp), content = contenido)
+}
+
+@Composable
+fun SinDato43(texto: String) {
+    Placa43(Modifier.fillMaxWidth()) {
+        Text(texto, color = Suave43, fontSize = 14.sp)
+    }
+}
+
+fun puntuacion43(state: UiState): Int =
+    puntuacionGlobal(state.quotes.values.map { it.variacion24h }) ?: 50
+
+fun descripcionRegla43(r: Regla): String = when (r.tipo) {
+    TipoRegla.PRECIO -> "Precio " + (if (r.direccion == Direccion.ENCIMA) "supera" else "cae bajo") +
+        " $" + formatoPrecio(r.umbral, 0)
+    TipoRegla.VAR_1H -> "Cambio 1 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +
+        " " + formatoVariacion(r.umbral)
+    TipoRegla.VAR_24H -> "Cambio 24 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +
+        " " + formatoVariacion(r.umbral)
+    TipoRegla.VOLUMEN -> "Volumen x" + "%.2f".format(r.umbral)
+}
+
+fun resumenSenal43(s: SenalIA39): String =
+    "Sesgo " + (if (s.alcista) "alcista" else "bajista") + " calculado de precio, " +
+    "variación 24 h y tendencia de la serie real. Fuerza " + s.fuerzaEtiqueta.lowercase() +
+    "; invalidación en el stop loss. Hipótesis, no recomendación."
+
+fun casos43(state: UiState): List<CasoEvaluado> =
+    casosDesdeAlertas(state.alertas, state.seguimientos) { id -> def43(state, id).simbolo } +
+    casosDesdeIA(state.iaHistorial, state.quotes, System.currentTimeMillis())

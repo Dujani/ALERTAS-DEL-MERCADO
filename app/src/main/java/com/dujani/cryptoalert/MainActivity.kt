@@ -2043,122 +2043,98 @@ fun App(
         if (seccion == Seccion.CALENDARIO) vm.cargarCalendario()
     }
 
+    // Fase 43: reconstruccion desde cero cobre 001-048. El cuerpo
+    // anterior (HeroFase24 + pantallas fases 1-42) ya no se compone.
+    var pantalla43 by remember {
+        mutableStateOf(
+            seccionInicial?.removePrefix("PANTALLA_")?.takeIf { it.length == 3 }
+                ?: Fase43Core.numeroInicial(
+                    seccionInicial28(seccionInicial),
+                    seccionInicial == "BALLENAS", seccionInicial == "SECCIONES",
+                    seccionInicial == "TODO_MERCADO", false
+                )
+        )
+    }
+    var def43Sel by remember { mutableStateOf(ACTIVOS[0]) }
+    var alertaSel43 by remember { mutableLongStateOf(alertaInicialId ?: 0L) }
+    var expedienteSel43 by remember { mutableStateOf(expedienteInicialId ?: "") }
+    LaunchedEffect(pantalla43) {
+        if (pantalla43 in listOf("015", "016", "017", "018", "026", "027", "028", "042")) {
+            vm.asegurarSeries()
+        }
+        if (pantalla43 == "022" || pantalla43 == "047") vm.cargarCalendario()
+        if (pantalla43 == "021") vm.cargarFlujos()
+    }
+    val nav43 = Nav43(
+        ir = { pantalla43 = it },
+        abrirActivo = { def43Sel = it; pantalla43 = "004" },
+        crearAlerta = { def43Sel = it; pantalla43 = "007" },
+        verExpediente = { expedienteSel43 = it; pantalla43 = "011" },
+        verAlerta = { alertaSel43 = it; pantalla43 = "008" }
+    )
     Scaffold(
         containerColor = Fondo,
         topBar = {
-            // Fase 42: placa cabecera cobre de las 48 imagenes.
             CabeceraCobre42(
-                numero = numeroPantalla42(seccion, verBallenas, verTodas, verMercadoCompleto, activoSel != null),
+                numero = pantalla43,
                 alertas = state.alertas.size, cargando = state.cargando,
                 alActualizar = { vm.actualizar() },
-                irAlertas = { seccion = Seccion.ALERTAS; verTodas = false }
+                irAlertas = { pantalla43 = "006" }
             )
         },
         bottomBar = {
-            // Fase 37: barra redondeada como fase01-inicio (no
-            // hexagonos grandes OMEGA): contenedor redondeado con
-            // margen y seleccion en pastilla redondeada luminosa.
+            // Navegacion de las 48 imagenes cobre:
+            // Inicio, Senales, Alertas, Ajustes.
             Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
                     .clip(forma42)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xFF27180D), Color(0xFF160B05))
-                        )
-                    )
+                    .background(Brush.verticalGradient(
+                        listOf(Color(0xFF27180D), Color(0xFF160B05))))
                     .border(1.4.dp, Cobre41, forma42)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
-                    val principales = listOf(
-                        Seccion.INICIO, Seccion.RADAR,
-                        Seccion.ALERTAS, Seccion.MERCADOS
-                    )
-                    // Activo según la lámina de cada sección:
-                    // Intermercado marca Radar; Vigilancia y
-                    // Consolidación marcan Inicio; el resto,
-                    // Secciones.
-                    val activoNav = when (seccion) {
-                        Seccion.INTERMERCADO -> Seccion.RADAR
-                        Seccion.VIGILANCIA, Seccion.CONSOLIDACION ->
-                            Seccion.INICIO
-                        else -> seccion
-                    }
-                    principales.forEach { s ->
-                        val elegido = !verTodas && activoNav == s
+                    val navActual = Fase43Core.porNumero(pantalla43).nav
+                    listOf(
+                        Triple("Inicio", Icons.Filled.Home, "001"),
+                        Triple("Señales", Icons.Filled.Psychology, "027"),
+                        Triple("Alertas", Icons.Filled.Notifications, "006"),
+                        Triple("Ajustes", Icons.Filled.Settings, "038")
+                    ).forEach { (titulo, icono, destino) ->
+                        val elegido = navActual == titulo
                         Box(
                             Modifier.weight(1f).height(56.dp)
-                                .clickable {
-                                    seccion = s; verTodas = false; activoSel = null
-                                    verBallenas = false; verMercadoCompleto = false
-                                },
+                                .clickable { pantalla43 = destino },
                             contentAlignment = Alignment.Center
                         ) {
                             if (elegido) Box(
                                 Modifier.matchParentSize().clip(forma42Chica)
-                                    .background(Brush.verticalGradient(listOf(Ambar41.copy(alpha=.55f), Cobre41.copy(alpha=.25f))))
+                                    .background(Brush.verticalGradient(
+                                        listOf(Ambar41.copy(alpha = .55f),
+                                            Cobre41.copy(alpha = .25f))))
                                     .border(1.4.dp, Ambar41, forma42Chica)
                             )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
-                                    Icon(
-                                        s.icono, s.titulo,
+                                    Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
-                                        modifier = Modifier.size(25.dp)
-                                    )
-                                    if (s == Seccion.ALERTAS &&
-                                        state.alertas.isNotEmpty()
-                                    ) {
-                                        Box(
-                                            Modifier.size(16.dp).clip(CircleShape)
-                                                .background(Rojo),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                "${state.alertas.size.coerceAtMost(9)}",
+                                        modifier = Modifier.size(25.dp))
+                                    if (titulo == "Alertas" && state.alertas.isNotEmpty()) {
+                                        Box(Modifier.size(16.dp).clip(CircleShape)
+                                            .background(Rojo),
+                                            contentAlignment = Alignment.Center) {
+                                            Text("${state.alertas.size.coerceAtMost(9)}",
                                                 color = MotorDiseno.blanco, fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
+                                                fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
-                                Text(
-                                    s.titulo.substringBefore(" "),
+                                Text(titulo,
                                     color = if (elegido) Ambar41 else TextoSuave,
                                     fontSize = 11.sp,
-                                    fontWeight = if (elegido) {
-                                        FontWeight.ExtraBold
-                                    } else FontWeight.Normal
-                                )
+                                    fontWeight = if (elegido) FontWeight.ExtraBold
+                                        else FontWeight.Normal)
                             }
-                        }
-                    }
-                    val seccionesElegido = verTodas ||
-                        activoNav !in principales
-                    Box(
-                        Modifier.weight(1f).height(56.dp)
-                            .clickable { verTodas = true; activoSel = null },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (seccionesElegido) Box(
-                            Modifier.matchParentSize().clip(forma42Chica)
-                                .background(Brush.verticalGradient(listOf(Ambar41.copy(alpha=.55f), Cobre41.copy(alpha=.25f))))
-                                .border(1.4.dp, Ambar41, forma42Chica)
-                        )
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                Icons.Filled.Menu, "Todas las secciones",
-                                tint = if (seccionesElegido) Ambar41 else TextoSuave,
-                                modifier = Modifier.size(25.dp)
-                            )
-                            Text(
-                                "Secciones",
-                                color = if (seccionesElegido) Ambar41 else TextoSuave,
-                                fontSize = 11.sp,
-                                fontWeight = if (seccionesElegido) {
-                                    FontWeight.ExtraBold
-                                } else FontWeight.Normal
-                            )
                         }
                     }
                 }
@@ -2167,114 +2143,21 @@ fun App(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             FondoCobre41()
-            if (seccion == Seccion.INICIO && activoSel == null && !verTodas) {
-                Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
-            }
             Column(Modifier.fillMaxSize()) {
-            TituloPantalla42(Fase42Core.porNumero(numeroPantalla42(seccion, verBallenas, verTodas, verMercadoCompleto, activoSel != null)))
-            val detalle = activoSel
-            // Fase 24: panel reconstruido elemento por elemento de
-            // cada pantalla restante (Inicio fase 18 intacta); el
-            // cuerpo funcional completo sigue debajo.
-            // Fase 28: sin panel generico donde el cuerpo ya trae su
-            // cabecera FASE propia (NOTICIAS/IA/VIGILANCIA/CONSOLIDACION):
-            // duplicaba cabecera y empujaba el contenido de la referencia.
-            if (detalle == null && (verBallenas || verMercadoCompleto || verTodas ||
-                    (seccion != Seccion.INICIO && mostrarPanelDuplicado28(seccion)))) {
-                HeroFase24(
-                    clave = when {
-                        verBallenas -> "BALLENAS"
-                        verMercadoCompleto -> "TODO_MERCADO"
-                        verTodas -> "SECCIONES"
-                        else -> seccion.name
-                    },
-                    state = state,
-                    irA = { destino ->
-                        seccion = destino
-                        verTodas = false
-                        verBallenas = false
-                        verMercadoCompleto = false
-                    }
-                )
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-            when {
-                detalle != null -> PantallaDetalleActivo(
-                    state = state, vm = vm, def = detalle,
-                    volver = { activoSel = null },
-                    crearAlerta = {
-                        crearAlertaPara = detalle.id
-                        activoSel = null
-                        seccion = Seccion.ALERTAS
-                        verTodas = false
-                    }
-                )
-                verBallenas -> PantallaBallenas(
-                    state, vm, volver = { verBallenas = false }
-                ) { activoSel = it }
-                verMercadoCompleto -> PantallaMercadoCompleto(
-                    state, vm, volver = { verMercadoCompleto = false }
-                ) { activoSel = it }
-                verTodas -> PantallaSecciones(state) { s -> seccion = s; verTodas = false }
-                seccion == Seccion.INICIO -> PantallaInicio(
-                    state, vm, irA = { seccion = it },
-                    abrirActivo = { activoSel = it },
-                    abrirBallenas = { verBallenas = true },
-                    abrirMercadoCompleto = { verMercadoCompleto = true }
-                )
-                seccion == Seccion.RADAR -> PantallaRadar35(
-                    state, abrirBallenas = { verBallenas = true }
-                ) { activoSel = it }
-                seccion == Seccion.RIESGOS -> PantallaAnomalias(
-                    state, vm, abrirActivo = { activoSel = it },
-                    irA = { seccion = it }
-                )
-                seccion == Seccion.FLUJOS -> PantallaFlujos(
-                    state, vm, abrirBallenas = { verBallenas = true }
-                )
-                seccion == Seccion.CALENDARIO -> PantallaCalendarioMacro(
-                    state, vm, abrirExpedientes = { seccion = Seccion.NOTICIAS }
-                )
-                seccion == Seccion.NOTICIAS ->
-                    PantallaNoticias(
-                        state, vm, expedientePedido ?: expedienteInicialId
+                val p43 = Fase43Core.porNumero(pantalla43)
+                TituloPantalla42(Pantalla42(p43.numero, p43.titulo, p43.subtitulo))
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    PantallaCobre43(
+                        numero = pantalla43, state = state, vm = vm, nav = nav43,
+                        def = def43Sel, cambiarDef = { def43Sel = it },
+                        alertaId = alertaSel43, expedienteId = expedienteSel43
                     )
-                seccion == Seccion.INTERMERCADO ->
-                    PantallaIntermercado(state, vm) { id ->
-                        expedientePedido = id
-                        seccion = Seccion.NOTICIAS
-                    }
-                seccion == Seccion.ALERTAS ->
-                    PantallaAlertas(
-                        state, vm, alertaInicialId = alertaInicialId,
-                        crearParaActivo = crearAlertaPara,
-                        alConsumirCrear = { crearAlertaPara = null }
-                    )
-                seccion == Seccion.HISTORIAL ->
-                    PantallaAlertas(state, vm, pestanaInicial = "Historial")
-                seccion == Seccion.MERCADOS -> PantallaMercados35(
-                    state, abrirMercadoCompleto = { verMercadoCompleto = true }
-                ) { activoSel = it }
-                seccion == Seccion.IA -> PantallaIA(
-                    state, vm, abrirActivo = { activoSel = it }
-                )
-                seccion == Seccion.OPORTUNIDADES ->
-                    PantallaOportunidades(state, vm) { activoSel = it }
-                seccion == Seccion.SIMULADOR -> PantallaSimulador(state, vm)
-                seccion == Seccion.INFORMES -> PantallaInformes(state, vm)
-                seccion == Seccion.EVALUACION -> PantallaEvaluacion(state, vm)
-                seccion == Seccion.VIGILANCIA -> PantallaFase7(state, vm)
-                seccion == Seccion.FUENTES -> PantallaFuentes35(state, vm)
-                seccion == Seccion.CONSOLIDACION -> PantallaConsolidacion(state, pestanaInicial)
-                seccion == Seccion.AJUSTES -> PantallaAjustes(state, vm)
-                else -> PantallaFase(seccion) { seccion = Seccion.INICIO }
-            }
-            }
+                }
             }
         }
     }
     // Fase 15: aviso de actualización encima de todo, como MicMask.
-    AvisoActualizacion(seccion.name)
+    AvisoActualizacion(pantalla43)
 }
 
 @Composable

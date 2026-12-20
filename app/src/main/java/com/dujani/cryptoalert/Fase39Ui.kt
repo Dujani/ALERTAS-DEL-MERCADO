@@ -27,10 +27,10 @@ import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
 
-private val Cian39 = Color(0xFF22C8EE)
-private val Verde39 = Color(0xFF22F05E)
-private val Rojo39 = Color(0xFFFF2E35)
-private val Ambar39 = Color(0xFFFF9F1A)
+internal val Cian39 = Color(0xFF22C8EE)
+internal val Verde39 = Color(0xFF22F05E)
+internal val Rojo39 = Color(0xFFFF2E35)
+internal val Ambar39 = Color(0xFFFF9F1A)
 
 private fun dinero39(v: Double, dec: Int): String {
     val f = NumberFormat.getCurrencyInstance(Locale.US)

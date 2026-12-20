@@ -32,3 +32,9 @@ BTC/USDT. Autorizada pese al aviso de riesgo de ejecución.
   servidor, FCM sin Firebase, servidor IA propio, flujo ETF,
   sentimiento por región, calendario Banxico/BLS/INEGI, Auto
   Trading). Skill de clonación releído y aplicado.
+- Limpieza de código (antes de cerrar): paleta fase39 unificada en
+  `Fase39Ui.kt` (cian/verde/rojo/ámbar compartidos), eliminadas las
+  definiciones duplicadas `CianA/VerdeA/RojoA/AmbarA` de apartados,
+  sin imports sin uso ni TODO en los archivos fase39, estructura
+  Core (cálculo) / Ui (señal) / ApartadosUi (8 paneles) / Test.
+  Ninguna función perdida.

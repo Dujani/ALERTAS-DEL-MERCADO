@@ -304,7 +304,9 @@ fun RadarEjemplo(
                         MotorDiseno.transparente
                     ), center = c
                 ),
-                startAngle = giro, sweepAngle = 90f, useCenter = true,
+                // Fase 30: barrido quieto en captura CI.
+                startAngle = if (ModoCaptura.activo) -70f else giro,
+                sweepAngle = 90f, useCenter = true,
                 topLeft = Offset(c.x - size.minDimension / 2, c.y - size.minDimension / 2),
                 size = Size(size.minDimension, size.minDimension)
             )

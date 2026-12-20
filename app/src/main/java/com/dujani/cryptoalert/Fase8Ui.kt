@@ -266,7 +266,7 @@ fun PantallaOportunidades(
             generarEscenarios(
                 it, state.quotes[it.id], cierresDe(state, it.id),
                 expedientesDe(state, it).size, state.miedoCodicia?.valor,
-                System.currentTimeMillis()
+                ahoraUi30()
             )
         }
     }

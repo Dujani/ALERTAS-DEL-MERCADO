@@ -233,6 +233,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             refrescarTokenFcm()
         }
         viewModelScope.launch {
+            if (ModoCaptura.activo) return@launch
             try {
                 _state.update {
                     it.copy(
@@ -243,9 +244,9 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
             }
         }
-        viewModelScope.launch { recargarAlertas() }
+        viewModelScope.launch { if (!ModoCaptura.activo) recargarAlertas() }
         viewModelScope.launch {
-            cargarCache()
+            if (!ModoCaptura.activo) cargarCache()
             if (!ModoCaptura.activo) actualizar()
             while (true) {
                 val min = _state.value.ajustes.intervaloMin
@@ -256,6 +257,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         // Las series históricas ya no bloquean el arranque: solo se
         // cargan de caché aquí y se descargan al abrir Intermercado.
         viewModelScope.launch {
+            if (ModoCaptura.activo) return@launch
             try {
                 val seriesCache = dao.series().map { it.aSerie() }
                 if (seriesCache.isNotEmpty()) {
@@ -1741,8 +1743,9 @@ class MainActivity : ComponentActivity() {
  * en CI (extra "ejemplo"=true). En uso real nunca se activa: la app
  * muestra datos reales o aviso honesto.
  */
-fun estadoEjemploCaptura(base: UiState): UiState {
-    val ahora = System.currentTimeMillis()
+fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
+    // Fase 30: reloj fijo de maqueta, solo captura CI.
+    val ahora = AHORA_CAPTURA_30
     val quotes = ACTIVOS.mapIndexed { idx, activo ->
         val precioBase = when (activo.simbolo) { "BTC" -> 97842.0; "ETH" -> 3842.0; "SOL" -> 214.0; "XRP" -> 2.41; else -> 100.0 * (idx + 1) }
         // Fase 18: trayectoria de la maqueta terminando en el precio
@@ -1906,8 +1909,11 @@ fun App(
     val estadoReal by vm.state.collectAsStateWithLifecycle()
     // Maqueta CI cacheada: regenerarla en cada recomposicion (animaciones)
     // saturaba el hilo principal y causaba ANR en el emulador CI.
-    val estadoEjemplo = remember(ejemploInicial, estadoReal.ajustes) {
-        if (ejemploInicial) estadoEjemploCaptura(estadoReal) else estadoReal
+    // Fase 30: maqueta determinista desde UiState() por defecto;
+    // antes heredaba el estado real y se regeneraba al emitir
+    // ajustes, y la captura variaba entre corridas CI.
+    val estadoEjemplo = remember(ejemploInicial) {
+        if (ejemploInicial) estadoEjemploCaptura() else estadoReal
     }
     val state = if (ejemploInicial) estadoEjemplo else estadoReal
     // Fase 28: seccion inicial sincrona; aplicarla en LaunchedEffect

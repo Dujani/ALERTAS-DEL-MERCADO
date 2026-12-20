@@ -237,7 +237,8 @@ fun VelocimetroMiedoCodicia(
             }
             return@Tarjeta
         }
-        val animar = animacionesPermitidas()
+        // Fase 30: aguja quieta en captura CI (determinista).
+        val animar = animacionesPermitidas() && !ModoCaptura.activo
         val aguja = remember { Animatable(anguloAguja(50)) }
         LaunchedEffect(indice.valor, animar) {
             if (animar) {

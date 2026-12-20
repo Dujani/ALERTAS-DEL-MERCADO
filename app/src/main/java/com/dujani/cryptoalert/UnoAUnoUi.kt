@@ -146,7 +146,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 Column(horizontalAlignment = Alignment.End) { Text("CODICIA", color = VerdeRef, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold); Text("100", color = TextoSuave, fontSize = 8.sp) }
             }
             Text(
-                "Actualizado " + (state.miedoCodicia?.let { antigüedad(it.obtenidoEn, System.currentTimeMillis()) } ?: "sin dato") + "  ⟳",
+                "Actualizado " + (state.miedoCodicia?.let { antigüedad(it.obtenidoEn, ahoraUi30()) } ?: "sin dato") + "  ⟳",
                 color = TextoSuave, fontSize = 8.5.sp, maxLines = 1
             )
             val serie = qBtc?.serie ?: emptyList()

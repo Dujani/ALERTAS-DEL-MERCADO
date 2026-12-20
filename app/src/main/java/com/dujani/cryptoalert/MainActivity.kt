@@ -2293,7 +2293,7 @@ fun App(
                 verMercadoCompleto -> PantallaMercadoCompleto(
                     state, vm, volver = { verMercadoCompleto = false }
                 ) { activoSel = it }
-                verTodas -> PantallaSecciones { s -> seccion = s; verTodas = false }
+                verTodas -> PantallaSecciones(state) { s -> seccion = s; verTodas = false }
                 seccion == Seccion.INICIO -> PantallaInicio(
                     state, vm, irA = { seccion = it },
                     abrirActivo = { activoSel = it },
@@ -3325,7 +3325,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
 }
 
 @Composable
-fun PantallaSecciones(irA: (Seccion) -> Unit) {
+fun PantallaSecciones(state: UiState, irA: (Seccion) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -3390,6 +3390,8 @@ fun PantallaSecciones(irA: (Seccion) -> Unit) {
                 }
             )
         }
+        // Fase 39: 8 apartados faltantes conforme a sus imagenes.
+        item { ApartadosFaltantes39(state, irA) }
     }
 }
 

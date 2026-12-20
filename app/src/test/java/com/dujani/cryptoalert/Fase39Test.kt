@@ -28,6 +28,11 @@ class Fase39Test {
             assertNotNull(senalIA39(def, Quote(def.id, 10.0, 1.0, listOf(9.0, 9.5, 10.0), "Kraken", 0L)))
         }
     }
+    @Test fun ochoApartadosFaltantes() {
+        assertEquals(8, APARTADOS_FASE39.size)
+        assertEquals("01-proveedores-ballenas", APARTADOS_FASE39.first())
+        assertEquals("08-marca-botones-extra", APARTADOS_FASE39.last())
+    }
     @Test fun inicioMasCompacto() {
         assertTrue(RADAR_ALTO39 < RADAR_ALTO38)
         assertTrue(VELOCIMETRO_ALTO39 < VELOCIMETRO_ALTO38)

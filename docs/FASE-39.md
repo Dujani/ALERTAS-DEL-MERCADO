@@ -23,3 +23,12 @@ BTC/USDT. Autorizada pese al aviso de riesgo de ejecución.
   y bajista, cada cripto tiene señal, proporciones más compactas.
 - Versión 1.1.24-fase39 vc41. Rama `fase39-senal-ia` desde fase38
   `cfbfbab`. Sin instalar, sin release, `main` intacto.
+- 8 apartados faltantes conforme a sus imágenes 01-08 en Secciones
+  (`Fase39ApartadosUi.kt`): Proveedores Ballenas, Vigilancia 24/7,
+  Push FCM, IA en la nube, Flujo billeteras/ETF, Regiones y
+  sentimiento social, Calendario Banxico/BLS/INEGI y Marca/botones
+  extra, elemento por elemento con datos reales donde existen y
+  PRÓXIMAMENTE rojo donde no hay capacidad real (Glassnode, sin
+  servidor, FCM sin Firebase, servidor IA propio, flujo ETF,
+  sentimiento por región, calendario Banxico/BLS/INEGI, Auto
+  Trading). Skill de clonación releído y aplicado.

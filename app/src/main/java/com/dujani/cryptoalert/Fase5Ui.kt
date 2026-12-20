@@ -75,7 +75,7 @@ private fun EncabezadoFase5(
 
 @Composable
 private fun ChipFase5(texto: String, seleccionado: Boolean, alTocar: () -> Unit) {
-    ChipEjemplo(texto, seleccionado, alPulsar = alTocar)
+    Chip27(texto, Cian, elegido = seleccionado, alTocar = alTocar)  // Fase 27
 }
 
 private fun fmtZ(z: Double?): String =

@@ -83,7 +83,7 @@ fun TarjetaEjemplo(
     alTocar: (() -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
-    Tarjeta26(modifier = modifier, acento = acento, alTocar = alTocar, contenido = contenido)
+    Tarjeta27(modifier = modifier, acento = acento, alTocar = alTocar, contenido = contenido)  // Fase 27
 }
 
 /** Fase 14 OMEGA 300: título HUD con degradado. */
@@ -98,10 +98,10 @@ fun TituloSeccionEjemplo(titulo: String, subtitulo: String = "") {
 fun EnVivoEjemplo(texto: String = "EN VIVO", activo: Boolean = true) {
     val color = if (activo) MotorDiseno.verde else MotorDiseno.ambar
     Row(
-        Modifier.height(27.dp).relieve1000(color, RoundedCornerShape(10.dp), elevacion=12)
-            .clip(RoundedCornerShape(10.dp))
+        Modifier.height(27.dp).relieve1000(color, forma27Chica, elevacion=12)
+            .clip(forma27Chica)
             .background(color.copy(alpha = 0.10f))
-            .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+            .border(1.dp, color.copy(alpha = 0.55f), forma27Chica)
             .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -122,13 +122,13 @@ fun EnVivoEjemplo(texto: String = "EN VIVO", activo: Boolean = true) {
 fun TagEjemplo(texto: String, destacado: Boolean = false) {
     val borde = if (destacado) MotorDiseno.ambar else MotorDiseno.chipBorde
     Box(
-        Modifier.height(22.dp).relieve1000(borde, RoundedCornerShape(6.dp), elevacion=10)
-            .clip(RoundedCornerShape(6.dp))
+        Modifier.height(22.dp).relieve1000(borde, forma27Chica, elevacion=10)
+            .clip(forma27Chica)
             .background(
                 if (destacado) MotorDiseno.ambar.copy(alpha = 0.16f)
                 else MotorDiseno.tarjeta2.copy(alpha = 0.7f)
             )
-            .border(1.dp, borde, RoundedCornerShape(6.dp))
+            .border(1.dp, borde, forma27Chica)
             .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -140,44 +140,13 @@ fun TagEjemplo(texto: String, destacado: Boolean = false) {
     }
 }
 
-/** .chip del ejemplo: normal, .active, .green, .red y .sm. */
+/** .chip del ejemplo, unificado fase 27 a la forma biselada. */
 @Composable
 fun ChipEjemplo(
     texto: String, elegido: Boolean = false,
     acento: Color = MotorDiseno.cian, alPulsar: () -> Unit
 ) {
-    val forma = RoundedCornerShape(11.dp)
-    Box(
-        Modifier.height(34.dp).relieve1000(acento, forma, elevacion=16)
-            .shadow(
-                if (elegido) 8.dp else 0.dp, forma,
-                ambientColor = acento, spotColor = acento
-            )
-            .clip(forma)
-            .background(
-                Brush.verticalGradient(
-                    if (elegido) listOf(
-                        acento.copy(alpha = 0.32f), MotorDiseno.cristalOscuro
-                    ) else listOf(
-                        MotorDiseno.cristalClaro, MotorDiseno.cristalOscuro
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                if (elegido) acento else MotorDiseno.chipBorde, forma
-            )
-            .clickable { alPulsar() }
-            .padding(horizontal = 11.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            texto,
-            color = if (elegido) MotorDiseno.texto else MotorDiseno.texto2,
-            fontSize = 13.sp, maxLines = 1,
-            fontWeight = if (elegido) FontWeight.SemiBold else FontWeight.Normal
-        )
-    }
+    Chip27(texto, acento, elegido = elegido, alTocar = alPulsar)
 }
 
 /** .icon-btn del ejemplo, con punto .dot opcional. */
@@ -187,14 +156,14 @@ fun BotonIconoEjemplo(
     alPulsar: () -> Unit
 ) {
     Box(
-        Modifier.size(36.dp).relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion=14)
-            .clip(RoundedCornerShape(12.dp))
+        Modifier.size(36.dp).relieve1000(MotorDiseno.cian, forma27Chica, elevacion=14)
+            .clip(forma27Chica)
             .background(
                 Brush.verticalGradient(
                     listOf(MotorDiseno.cristalClaro, MotorDiseno.cristalOscuro)
                 )
             )
-            .border(1.dp, MotorDiseno.chipBorde, RoundedCornerShape(12.dp))
+            .border(1.dp, MotorDiseno.chipBorde, forma27Chica)
             .clickable { alPulsar() },
         contentAlignment = Alignment.Center
     ) {
@@ -212,11 +181,11 @@ fun BotonIconoEjemplo(
 @Composable
 fun NotaEjemplo(texto: String) {
     Row(
-        Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(10.dp), elevacion=18)
-            .clip(RoundedCornerShape(10.dp))
+        Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, forma27Chica, elevacion=18)
+            .clip(forma27Chica)
             .border(
                 1.dp, MotorDiseno.cian.copy(alpha = 0.34f),
-                RoundedCornerShape(10.dp)
+                forma27Chica
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -232,9 +201,9 @@ fun NotaEjemplo(texto: String) {
 fun ConceptoEjemplo(texto: String = "CONCEPTO FIEL · DATOS REALES") {
     Row(
         Modifier.height(26.dp)
-            .clip(RoundedCornerShape(MotorDiseno.radioChip))
+            .clip(forma27Chica)
             .background(MotorDiseno.cristalOscuro.copy(alpha = 0.8f))
-            .border(1.dp, MotorDiseno.chipBorde, RoundedCornerShape(MotorDiseno.radioChip))
+            .border(1.dp, MotorDiseno.chipBorde, forma27Chica)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -261,9 +230,9 @@ fun TarjetaDeclaracionEjemplo(
     TarjetaEjemplo(acento = acento, alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.clip(RoundedCornerShape(5.dp))
+                Modifier.clip(forma27Chica)
                     .background(acento.copy(alpha = 0.35f))
-                    .border(1.dp, acento, RoundedCornerShape(5.dp))
+                    .border(1.dp, acento, forma27Chica)
                     .padding(horizontal = 9.dp, vertical = 3.dp)
             ) {
                 Text(
@@ -321,11 +290,11 @@ fun TarjetaBallenaEjemplo(
         Row {
             Box(
                 Modifier.size(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(forma27Chica)
                     .background(MotorDiseno.cristalOscuro.copy(alpha = 0.8f))
                     .border(
                         1.dp, acento.copy(alpha = 0.5f),
-                        RoundedCornerShape(12.dp)
+                        forma27Chica
                     ),
                 contentAlignment = Alignment.Center
             ) {

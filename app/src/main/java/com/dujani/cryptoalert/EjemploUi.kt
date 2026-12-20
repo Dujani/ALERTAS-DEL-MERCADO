@@ -55,7 +55,7 @@ fun PanelEjemplo(
 ) {
     Box(
         modifier
-            .clip(RoundedCornerShape(MotorDiseno.radioTarjeta))
+            .clip(forma27)
             .background(
                 Brush.linearGradient(
                     listOf(MotorDiseno.cristalClaro, MotorDiseno.cristalOscuro)
@@ -63,7 +63,7 @@ fun PanelEjemplo(
             )
             .border(
                 1.dp, MotorDiseno.cian.copy(alpha = 0.34f),
-                RoundedCornerShape(MotorDiseno.radioTarjeta)
+                forma27
             )
             .padding(17.dp)
     ) { Column { contenido() } }
@@ -116,8 +116,8 @@ fun EstadisticaEjemplo(
 fun PillEjemplo(texto: String, acento: Color = MotorDiseno.cianSuave) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.34f), RoundedCornerShape(6.dp))
+            .clip(forma27Chica)
+            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.34f), forma27Chica)
             .padding(horizontal = 7.dp, vertical = 4.dp)
     ) {
         Text(texto, color = acento, fontSize = 10.sp, maxLines = 1)
@@ -130,9 +130,9 @@ fun EstadoEjemplo(texto: String, activo: Boolean) {
     val color = if (activo) MotorDiseno.verde else MotorDiseno.ambar
     Row(
         Modifier
-            .clip(RoundedCornerShape(MotorDiseno.radioChip))
+            .clip(forma27Chica)
             .background(color.copy(alpha = 0.07f))
-            .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(MotorDiseno.radioChip))
+            .border(1.dp, color.copy(alpha = 0.4f), forma27Chica)
             .padding(horizontal = 11.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -147,11 +147,11 @@ fun EstadoEjemplo(texto: String, activo: Boolean) {
 fun BarraEjemplo(fraccion: Float, modifier: Modifier = Modifier) {
     Box(
         modifier.fillMaxWidth().height(7.dp)
-            .clip(RoundedCornerShape(10.dp)).background(MotorDiseno.pistaBarra)
+            .clip(forma27Chica).background(MotorDiseno.pistaBarra)
     ) {
         Box(
             Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).height(7.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(forma27Chica)
                 .background(Brush.horizontalGradient(listOf(MotorDiseno.cian, MotorDiseno.verde)))
         )
     }
@@ -165,15 +165,15 @@ fun FeedEjemplo(
 ) {
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(forma27Chica)
             .background(MotorDiseno.cristalIcono2)
-            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.16f), RoundedCornerShape(10.dp))
+            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.16f), forma27Chica)
             .then(if (alTocar != null) Modifier.clickable { alTocar() } else Modifier)
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
         Box(
-            Modifier.size(32.dp).clip(RoundedCornerShape(MotorDiseno.radioChip))
+            Modifier.size(32.dp).clip(forma27Chica)
                 .background(MotorDiseno.cristalIcono),
             contentAlignment = Alignment.Center
         ) { Text(icono, color = MotorDiseno.cian, fontSize = 15.sp) }

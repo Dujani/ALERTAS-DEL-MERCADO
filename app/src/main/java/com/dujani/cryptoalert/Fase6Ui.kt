@@ -68,16 +68,12 @@ import kotlin.math.roundToInt
 
 @Composable
 private fun ChipFase6(texto: String, seleccionado: Boolean, alTocar: () -> Unit) {
-    ChipEjemplo(texto, seleccionado, alPulsar = alTocar)
+    Chip27(texto, Cian, elegido = seleccionado, alTocar = alTocar)  // Fase 27
 }
 
 @Composable
 private fun EtiquetaFase6(texto: String, color: Color) {
-    Box(
-        Modifier.bordeNeon().padding(horizontal = 8.dp, vertical = 3.dp)
-    ) {
-        Text(texto, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-    }
+    Etiqueta27(texto, color)  // Fase 27
 }
 
 private fun fmtUsd(v: Double): String =

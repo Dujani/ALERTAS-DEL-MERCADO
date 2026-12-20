@@ -80,7 +80,7 @@ private fun colorArista(tipo: TipoArista): Color = when (tipo) {
 
 @Composable
 private fun ChipVentana(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
-    ChipEjemplo(texto, elegido, alPulsar = alPulsar)
+    Chip27(texto, Cian, elegido = elegido, alTocar = alPulsar)  // Fase 27
 }
 
 @Composable

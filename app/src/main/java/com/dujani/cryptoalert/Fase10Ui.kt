@@ -131,12 +131,12 @@ private fun Tarjeta10(
     borde: Color = Borde,
     contenido: @Composable () -> Unit
 ) {
-    TarjetaEjemplo(acento = borde, contenido = contenido)
+    Tarjeta27(acento = borde, contenido = contenido)  // Fase 27
 }
 
 @Composable
 private fun Chip10(texto: String, elegido: Boolean, alTocar: () -> Unit) {
-    ChipEjemplo(texto, elegido, MotorDiseno.verde, alTocar)
+    Chip27(texto, MotorDiseno.verde, elegido = elegido, alTocar = alTocar)  // Fase 27
 }
 
 @Composable

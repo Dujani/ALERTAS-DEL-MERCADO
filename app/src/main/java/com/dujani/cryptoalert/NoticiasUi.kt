@@ -297,7 +297,7 @@ private fun FilaChips(opciones: List<String>, elegida: String, alElegir: (String
 
 @Composable
 private fun ChipFiltro(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
-    ChipEjemplo(texto, elegido, alPulsar = alPulsar)
+    Chip27(texto, Cian, elegido = elegido, alTocar = alPulsar)  // Fase 27
 }
 
 @Composable

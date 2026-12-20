@@ -2273,7 +2273,7 @@ fun Tarjeta(
 ) {
     // Fase 21: cuerpo reconstruido; la tarjeta anterior del
     // ejemplo queda sustituida en las 21 pantallas y subpantallas.
-    Tarjeta26(modifier = modifier, alTocar = alTocar, contenido = contenido)
+    Tarjeta27(modifier = modifier, alTocar = alTocar, contenido = contenido)  // Fase 27
 }
 
 @Composable

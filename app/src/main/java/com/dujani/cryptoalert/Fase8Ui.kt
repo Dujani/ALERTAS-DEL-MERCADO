@@ -129,13 +129,8 @@ private fun TarjetaEscenario(e: EscenarioF8) {
         "BAJISTA" -> Icons.Filled.TrendingDown
         else -> Icons.Filled.CandlestickChart
     }
-    Box(
-        Modifier.fillMaxWidth().glowCristal(18)
-            .clip(RoundedCornerShape(18.dp))
-            .background(gradienteCristal())
-            .border(1.4.dp, color.copy(alpha = 0.75f), RoundedCornerShape(18.dp))
-            .padding(15.dp)
-    ) {
+    // Fase 27: escenario en contenedor unificado biselado.
+    Tarjeta27(Modifier.fillMaxWidth(), acento = color) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(icono, color, 52)

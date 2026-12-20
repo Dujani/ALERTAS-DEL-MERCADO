@@ -566,24 +566,9 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
     val registrados = seguimientos.filter { it.estado.startsWith("REGISTRADA") }
     val ultimo = registrados.maxByOrNull { it.minutosObjetivo }
     val color = colorNivel(nivel)
-    Box(
-        Modifier.fillMaxWidth().glowCristal(18)
-            .clip(RoundedCornerShape(18.dp))
-            .background(gradienteCristal())
-            .border(1.2.dp, color.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
-            .clickable { alTocar() }
-            .padding(14.dp)
-    ) {
-        // Franja luminosa izquierda del nivel, como la referencia.
-        Box(
-            Modifier.width(4.dp).height(92.dp).clip(RoundedCornerShape(3.dp))
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(color, color.copy(alpha = 0.25f))
-                    )
-                )
-        )
-        Column(Modifier.padding(start = 12.dp)) {
+    // Fase 27: contenedor unificado biselado con riel del nivel.
+    Tarjeta27(Modifier.fillMaxWidth(), acento = color, alTocar = alTocar) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoVolumen22(
                     def?.simbolo ?: alerta.assetId.uppercase(), color,
@@ -678,11 +663,11 @@ fun BarraComponente(etiqueta: String, valor: Double, maximo: Double, color: Colo
         Spacer(Modifier.height(4.dp))
         Box(
             Modifier.fillMaxWidth().height(8.dp)
-                .clip(RoundedCornerShape(4.dp)).background(Borde)
+                .clip(forma27Chica).background(Borde)
         ) {
             Box(
                 Modifier.fillMaxWidth((valor / maximo).toFloat().coerceIn(0f, 1f))
-                    .height(8.dp).clip(RoundedCornerShape(4.dp)).background(color)
+                    .height(8.dp).clip(forma27Chica).background(color)
             )
         }
     }

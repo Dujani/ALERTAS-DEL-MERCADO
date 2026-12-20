@@ -70,7 +70,7 @@ private fun Tarjeta9(
     borde: Color = Borde,
     contenido: @Composable () -> Unit
 ) {
-    TarjetaEjemplo(acento = borde, contenido = contenido)
+    Tarjeta27(acento = borde, contenido = contenido)  // Fase 27
 }
 
 @Composable

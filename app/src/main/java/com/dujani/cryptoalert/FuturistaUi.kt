@@ -93,7 +93,7 @@ fun FondoFuturista(modifier: Modifier = Modifier) {
 
 /** Borde luminoso degradado para tarjetas cristal. */
 fun Modifier.bordeNeon(): Modifier = this.border(
-    1.2.dp, gradienteBordeNeon(), RoundedCornerShape(18.dp)
+    1.2.dp, gradienteBordeNeon(), forma27  // Fase 27
 )
 
 /** Icono hexagonal de activo con iniciales. */

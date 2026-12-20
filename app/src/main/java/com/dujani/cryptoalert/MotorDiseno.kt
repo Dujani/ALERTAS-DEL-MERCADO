@@ -229,10 +229,10 @@ fun BotonMotor(
             .heightIn(min = altoMinimoAdaptado(MotorDiseno.altoBoton, escalaLetra))
             .scale(material.escala)
             .alpha(material.alfa)
-            .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioBoton), elevacion = 18)
-            .clip(RoundedCornerShape(MotorDiseno.radioBoton))
+            .relieve1000(acento, forma27, elevacion = 18)
+            .clip(forma27)
             .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
-            .border(1.2.dp, material.borde, RoundedCornerShape(MotorDiseno.radioBoton))
+            .border(1.2.dp, material.borde, forma27)
             .clickable(
                 interactionSource = interaccion, indication = null,
                 enabled = activado
@@ -268,10 +268,10 @@ fun ChipMotor(
     val material = materialEstado(estado, acento)
     Box(
         Modifier.scale(material.escala).alpha(material.alfa)
-            .relieve1000(acento, RoundedCornerShape(MotorDiseno.radioChip), elevacion = 12)
-            .clip(RoundedCornerShape(MotorDiseno.radioChip))
+            .relieve1000(acento, forma27Chica, elevacion = 12)
+            .clip(forma27Chica)
             .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
-            .border(1.dp, material.borde, RoundedCornerShape(MotorDiseno.radioChip))
+            .border(1.dp, material.borde, forma27Chica)
             .clickable(
                 interactionSource = interaccion, indication = null,
                 enabled = activado
@@ -295,11 +295,11 @@ fun TarjetaMotor(
 ) {
     Box(
         modifier
-            .relieve1000(MotorDiseno.cian, RoundedCornerShape(MotorDiseno.radioTarjeta), elevacion = 26)
-            .clip(RoundedCornerShape(MotorDiseno.radioTarjeta))
+            .relieve1000(MotorDiseno.cian, forma27, elevacion = 26)
+            .clip(forma27)
             .border(
                 1.2.dp, MotorDiseno.gradienteBordeNeon(),
-                RoundedCornerShape(MotorDiseno.radioTarjeta)
+                forma27
             )
             .padding(MotorDiseno.rellenoTarjeta)
     ) { contenido() }
@@ -365,11 +365,11 @@ fun VistaPreviaDiseno() {
                 Row(
                     Modifier.fillMaxWidth()
                         .height(MotorDiseno.altoNav)
-                        .clip(RoundedCornerShape(MotorDiseno.radioTarjeta))
+                        .clip(forma27)
                         .background(MotorDiseno.navegacion)
                         .border(
                             1.dp, MotorDiseno.gradienteBordeNeon(),
-                            RoundedCornerShape(MotorDiseno.radioTarjeta)
+                            forma27
                         )
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,

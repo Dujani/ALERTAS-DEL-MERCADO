@@ -501,10 +501,12 @@ import kotlin.math.sin
         }
         Etiqueta43("TIPO DE AVISOS", Ambar41, 13)
         listOf(
-            Triple("Críticas inmediatas", push) { v: Boolean -> push = v },
-            Triple("Resumen diario", resumen) { v: Boolean -> resumen = v },
-            Triple("Silencio nocturno", silencio) { v: Boolean -> silencio = v }
-        ).forEach { (titulo, activo, cambiar) ->
+            Triple("Críticas inmediatas", push, 0),
+            Triple("Resumen diario", resumen, 1),
+            Triple("Silencio nocturno", silencio, 2)
+        ).forEach { (titulo, activo, indice) ->
+            val cambiar: (Boolean) -> Unit = { v ->
+                when (indice) { 0 -> push = v; 1 -> resumen = v; else -> silencio = v } }
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(titulo, color = Crema42, fontSize = 16.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -598,10 +600,13 @@ import kotlin.math.sin
     var guardado by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
-            Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones) { v: Boolean -> notificaciones = v },
-            Triple(Icons.Filled.VolumeUp, "Sonido", sonido) { v: Boolean -> sonido = v },
-            Triple(Icons.Filled.Vibration, "Vibración", vibracion) { v: Boolean -> vibracion = v }
-        ).forEach { (icono, titulo, activo, cambiar) ->
+            Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
+            Triple(Icons.Filled.VolumeUp, "Sonido", sonido),
+            Triple(Icons.Filled.Vibration, "Vibración", vibracion)
+        ).forEach { (icono, titulo, activo) ->
+            val cambiar: (Boolean) -> Unit = { v ->
+                when (titulo) { "Notificaciones" -> notificaciones = v
+                    "Sonido" -> sonido = v; else -> vibracion = v } }
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icono, null, tint = Ambar41); Spacer(Modifier.width(11.dp))
                 Text(titulo, color = Crema42, fontSize = 17.sp,

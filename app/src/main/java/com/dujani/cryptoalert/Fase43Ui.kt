@@ -141,10 +141,10 @@ fun hora43(ms: Long): String {
 }
 
 fun def43(state: UiState, id: String): AssetDef =
-    universoSeguido(state.ajustes).firstOrNull { it.id == id }
+    universoSeguido(state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()).firstOrNull { it.id == id }
         ?: ACTIVOS.firstOrNull { it.id == id } ?: ACTIVOS[0]
 
-fun activos43(state: UiState): List<AssetDef> = universoSeguido(state.ajustes)
+fun activos43(state: UiState): List<AssetDef> = universoSeguido(state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs())
 fun cierres43(state: UiState, id: String): List<Double> =
     state.series.firstOrNull { it.assetId == id }?.puntos?.sortedBy { it.diaEn }?.map { it.cierre }
         ?: state.quotes[id]?.serie ?: emptyList()
@@ -355,6 +355,12 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+@Composable
+fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
+           icono: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    Dato43(etiqueta, valor, Crema42, modifier, icono)
 }
 
 @Composable

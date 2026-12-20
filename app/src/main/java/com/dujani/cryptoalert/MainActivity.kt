@@ -2056,14 +2056,14 @@ fun App(
         )
     }
     var def43Sel by remember { mutableStateOf(ACTIVOS[0]) }
-    var alertaSel43 by remember { mutableLongStateOf(alertaInicialId ?: 0L) }
+    var alertaSel43 by remember { mutableStateOf(alertaInicialId ?: 0L) }
     var expedienteSel43 by remember { mutableStateOf(expedienteInicialId ?: "") }
     LaunchedEffect(pantalla43) {
         if (pantalla43 in listOf("015", "016", "017", "018", "026", "027", "028", "042")) {
             vm.asegurarSeries()
         }
         if (pantalla43 == "022" || pantalla43 == "047") vm.cargarCalendario()
-        if (pantalla43 == "021") vm.cargarFlujos()
+        if (pantalla43 == "021") vm.cargarFlujos("XXBTZUSD", "BTC/USD")
     }
     val nav43 = Nav43(
         ir = { pantalla43 = it },

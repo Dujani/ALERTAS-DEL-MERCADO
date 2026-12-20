@@ -29,7 +29,7 @@ class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
             val crearAlerta: (AssetDef) -> Unit, val verExpediente: (String) -> Unit,
             val verAlerta: (Long) -> Unit)
 
-fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$")
+fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL", 2, "USD")
 
 @Composable fun P001(state: UiState, nav: Nav43) {
     val miedo = state.miedoCodicia
@@ -187,9 +187,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                 color = Suave43, fontSize = 11.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.alta }
+            Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
                 ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
-            Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.baja }
+            Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
                 ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -641,9 +641,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.alta }
+            Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
                 ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
-            Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.baja }
+            Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
                 ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
         }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
@@ -659,7 +659,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 
 @Composable fun P012(state: UiState, nav: Nav43) {
     val declaraciones = state.expedientes.filter {
-        it.clasificacion.quien.isNotBlank() || it.clasificacion.actor.isNotBlank() ||
+        !it.clasificacion.quien.isNullOrBlank() || !it.clasificacion.actor.isNullOrBlank() ||
         listOf("FED", "SEC", "Tesoro", "Powell", "Banxico").any { k ->
             it.titulo.contains(k, true) } }
     Cuerpo43 {
@@ -676,8 +676,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                         Icon(Icons.Filled.Campaign, null, tint = Ambar41) }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(e.clasificacion.quien.ifBlank {
-                            e.clasificacion.actor.ifBlank { e.fuentes.firstOrNull() ?: "Fuente" } },
+                        Text(e.clasificacion.quien?.ifBlank { null }
+                            ?: e.clasificacion.actor?.ifBlank { null }
+                            ?: e.fuentes.firstOrNull() ?: "Fuente",
                             color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text(hora43(e.ultimaPublicacionEn) + " CDMX · " + e.estado.etiqueta,
                             color = Suave43, fontSize = 12.sp)
@@ -774,7 +775,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 }
 
 @Composable fun P015(state: UiState, nav: Nav43) {
-    val correlaciones = calcularCorrelaciones(state.series, 30)
+    val correlaciones = calcularCorrelaciones(state.series, 30, System.currentTimeMillis())
         .sortedByDescending { kotlin.math.abs(it.coeficiente) }.take(5)
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -813,7 +814,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 @Composable fun P016(state: UiState, nav: Nav43) {
     var ventana by remember { mutableIntStateOf(30) }
     val activos = ACTIVOS.take(6)
-    val mapa = calcularCorrelaciones(state.series, ventana)
+    val mapa = calcularCorrelaciones(state.series, ventana, System.currentTimeMillis())
         .associateBy { setOf(it.a, it.b) }
     Cuerpo43 {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -862,7 +863,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 }
 
 @Composable fun P017(state: UiState, nav: Nav43) {
-    val divergencias = detectarDivergencias(calcularCorrelaciones(state.series, 30), state.quotes.mapValues { it.value.variacion24h }, state.ajustes.umbralDivergenciaPct)
+    val divergencias = detectarDivergencias(calcularCorrelaciones(state.series, 30, System.currentTimeMillis()), state.quotes.mapValues { it.value.variacion24h }, state.ajustes.umbralDivergenciaPct)
     val def = divergencias.firstOrNull()?.let { def43(state, it.a) } ?: ACTIVOS[0]
     val serie = cierres43(state, def.id)
     val rsiValor = rsi(serie); val macdValor = macd(serie)
@@ -917,7 +918,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 }
 
 @Composable fun P018(state: UiState, nav: Nav43) {
-    val aristas = construirAristas(calcularCorrelaciones(state.series, 30), state.expedientes, System.currentTimeMillis())
+    val aristas = construirAristas(calcularCorrelaciones(state.series, 30, System.currentTimeMillis()), state.expedientes, System.currentTimeMillis())
     val media = aristas.map { it.intensidad }
         .takeIf { it.isNotEmpty() }?.average() ?: 0.0
     val riesgo = (media * 100).toInt().coerceIn(0, 100)
@@ -984,7 +985,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 @Composable fun P019(state: UiState, nav: Nav43) {
     val riesgo = (100 - puntuacion43(state)).coerceIn(0, 100)
     val volatilidad = volatilidadPct(cierres43(state, "btc"))
-    val anomalia = state.anomalias.maxByOrNull { kotlin.math.abs(it.zRendimiento) }
+    val anomalia = state.anomalias.maxByOrNull { kotlin.math.abs(it.zRendimiento ?: 0.0) }
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("RIESGO GLOBAL")
@@ -1006,7 +1007,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
             Triple("Miedo / codicia", state.miedoCodicia?.valor?.toString() ?: "sin dato",
                 (state.miedoCodicia?.valor ?: 0) / 100f),
             Triple("Correlación media", "%.2f".format(
-                construirAristas(calcularCorrelaciones(state.series, 30), state.expedientes, System.currentTimeMillis())
+                construirAristas(calcularCorrelaciones(state.series, 30, System.currentTimeMillis()), state.expedientes, System.currentTimeMillis())
                     .map { it.intensidad }
                     .takeIf { it.isNotEmpty() }?.average() ?: 0.0), .6f)
         )
@@ -1025,7 +1026,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Warning, null, tint = Rojo43)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("RIESGO PRINCIPAL", Rojo43) }
-            Text(anomalia?.let { "${it.simbolo}: ${it.explicacion} (Z ${"%.2f".format(it.zRendimiento)})" }
+            Text(anomalia?.let { "${it.simbolo}: ${it.explicacion} (Z ${"%.2f".format(it.zRendimiento ?: 0.0)})" }
                 ?: "Sin anomalía dominante en esta sesión.", color = Crema42, fontSize = 15.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -1050,8 +1051,8 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
         if (state.anomalias.isEmpty())
             SinDato43("Sin anomalías sobre el umbral Z en esta sesión; el detector sigue evaluando con datos reales.")
         state.anomalias.take(4).forEach { a ->
-            val severidad = when { kotlin.math.abs(a.zRendimiento) >= 3 -> "CRÍTICA" to Rojo43
-                kotlin.math.abs(a.zRendimiento) >= 2 -> "ALTA" to Ambar41
+            val severidad = when { kotlin.math.abs(a.zRendimiento ?: 0.0) >= 3 -> "CRÍTICA" to Rojo43
+                kotlin.math.abs(a.zRendimiento ?: 0.0) >= 2 -> "ALTA" to Ambar41
                 else -> "MEDIA" to Verde43 }
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(def43(state, a.assetId)) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1069,7 +1070,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("ANOMALÍAS", "${state.anomalias.size}", Modifier.weight(1f))
-            Dato43("CRÍTICAS", "${state.anomalias.count { kotlin.math.abs(it.zRendimiento) >= 3 }}",
+            Dato43("CRÍTICAS", "${state.anomalias.count { kotlin.math.abs(it.zRendimiento ?: 0.0) >= 3 }}",
                 Rojo43, Modifier.weight(1f))
             Dato43("RIESGO MERCADO", "${100 - puntuacion43(state)}/100",
                 Modifier.weight(1f))
@@ -1079,7 +1080,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
 }
 
 @Composable fun P021(state: UiState, vm: CryptoViewModel, nav: Nav43) {
-    LaunchedEffect(Unit) { vm.cargarFlujos() }
+    LaunchedEffect(Unit) { vm.cargarFlujos("XXBTZUSD", "BTC/USD") }
     val flujos = state.flujos
     val stable = flujos?.stablecoins
     Cuerpo43 {
@@ -1128,14 +1129,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                 "Interés abierto $" + formatoPrecio(oi.interesAbiertoUsd / 1_000_000, 0) + " M",
                 oi.fundingRate?.let { "%.4f%%".format(it * 100) } ?: "")
         }
-        Boton43("Ver flujos en vivo") { vm.cargarFlujos() }
+        Boton43("Ver flujos en vivo") { vm.cargarFlujos("XXBTZUSD", "BTC/USD") }
     }
 }
 
 @Composable fun P022(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     LaunchedEffect(Unit) { vm.cargarCalendario() }
-    val eventos = state.eventosMacro.sortedBy { it.fechaEn }
-    val proximo = eventos.firstOrNull { it.fechaEn > System.currentTimeMillis() }
+    val eventos = state.eventosMacro.sortedBy { it.instanteEn }
+    val proximo = eventos.firstOrNull { it.instanteEn > System.currentTimeMillis() }
     Cuerpo43 {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom").forEachIndexed { i, d ->
@@ -1153,7 +1154,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text(e.titulo, color = Crema42, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(e.fuente + " · " + hora43(e.fechaEn) + " CDMX",
+                    Text(e.fuente + " · " + hora43(e.instanteEn) + " CDMX",
                         color = Suave43, fontSize = 12.sp)
                 }
                 Chip43(e.impacto.etiqueta, elegido = e.impacto == ImpactoMacro.ALTO,
@@ -1168,7 +1169,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", "Cripto", "Kraken", "SOL", 2, "$"
                     color = Suave43, fontSize = 12.sp)
             }
             Text(proximo?.let {
-                val horas = (it.fechaEn - System.currentTimeMillis()) / 3_600_000L
+                val horas = (it.instanteEn - System.currentTimeMillis()) / 3_600_000L
                 if (horas >= 24) "${horas / 24} d ${horas % 24} h" else "$horas h"
             } ?: "—", color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         } }

@@ -24,10 +24,12 @@ class Fase28Test {
             // Fase 31: Evaluacion trae su cabecera en el cuerpo.
             Seccion.EVALUACION,
             // Fase 35: Radar/Mercados/Fuentes desde cero, sin panel.
-            Seccion.RADAR, Seccion.MERCADOS, Seccion.FUENTES
+            Seccion.RADAR, Seccion.MERCADOS, Seccion.FUENTES,
+            // Fase 37: Alertas desde cero como fase02-alertas.
+            Seccion.ALERTAS
         )) assertFalse(s.name, mostrarPanelDuplicado28(s))
         for (s in listOf(
-            Seccion.ALERTAS, Seccion.INTERMERCADO
+            Seccion.INTERMERCADO
         )) assertTrue(s.name, mostrarPanelDuplicado28(s))
     }
 }

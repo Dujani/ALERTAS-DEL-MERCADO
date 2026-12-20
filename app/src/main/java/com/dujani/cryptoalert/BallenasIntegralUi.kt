@@ -250,7 +250,7 @@ private fun MotorBallena24(modifier: Modifier, titulo: String, detalle: String, 
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
             .background(Brush.verticalGradient(listOf(
-                color.copy(alpha = 0.16f), Color(0xFF03141F))))
+                color.copy(alpha = 0.16f), Color(0xFF1B1006))))
             .border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
             .padding(11.dp)
     ) {

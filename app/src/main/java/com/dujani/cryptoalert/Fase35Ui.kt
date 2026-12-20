@@ -61,10 +61,10 @@ import kotlin.math.sin
 // (sombra/cristal/bisel/glow). Colores HEX medidos de pixeles de
 // fase01-inicio (1008x2240): fondo #000C18, panel #071826/#0C2432,
 // cian #2080A0-#22C8EE, verde #00E040, rojo #E02020, ambar #E08000.
-private val Cian35 = Color(0xFF22C8EE)
+private val Cian35 = Color(0xFFE88434)
 private val Verde35 = Color(0xFF22F05E)
 private val Rojo35 = Color(0xFFFF2E35)
-private val Panel35 = Color(0xFF071826)
+private val Panel35 = Color(0xFF1F1209)
 
 @Composable
 private fun Panel35(
@@ -85,7 +85,7 @@ private fun Panel35(
             .clip(forma)
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xCC0A2438), Color(0xB304101F), Color(0xE600060F)),
+                    listOf(Color(0xCC2A180C), Color(0xB31B0D07), Color(0xE600060F)),
                     start = Offset(0f, 0f), end = Offset(900f, 900f)
                 )
             )
@@ -118,7 +118,7 @@ private fun Chip35(texto: String, color: Color) {
             .clip(RoundedCornerShape(50))
             .background(
                 Brush.verticalGradient(
-                    listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF000C18))
+                    listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF160B04))
                 )
             )
             .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
@@ -314,7 +314,7 @@ private fun MiedoCodicia35(state: UiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(34.dp).clip(formaBiselada(8.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF0E3A55), Color(0xFF04101F))))
+                        .background(Brush.linearGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07))))
                         .border(1.1.dp, Cian35.copy(alpha = .8f), formaBiselada(8.dp)),
                     contentAlignment = Alignment.Center
                 ) { Text("⬡", color = Cian35, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
@@ -424,7 +424,7 @@ private fun Velocimetro35(valor: Int?, modifier: Modifier) {
             drawLine(Color.White.copy(alpha = .35f), c, punta, 9f, cap = StrokeCap.Round)
             drawLine(Color.White, c, punta, 4.5f, cap = StrokeCap.Round)
         }
-        drawCircle(Color(0xFF06263F), radius = 15f, center = c)
+        drawCircle(Color(0xFF2F1908), radius = 15f, center = c)
         drawCircle(Cian35, radius = 15f, center = c, style = Stroke(3f))
         drawCircle(Cian35, radius = 5f, center = c)
     }
@@ -511,10 +511,10 @@ private fun IndicadoresActivos35(
 private fun IconoActivo35(simbolo: String) {
     val (fondo, texto, colorTexto) = when (simbolo) {
         "BTC" -> Triple(Color(0xFFF7931A), "₿", Color.White)
-        "ETH" -> Triple(Color(0xFF627EEA), "◆", Color.White)
+        "ETH" -> Triple(Color(0xFFE88434), "◆", Color.White)
         "ORO" -> Triple(Color(0xFFB8860B), "▬", Color(0xFFFFE9A8))
-        "NASDAQ" -> Triple(Color(0xFF0B2A5B), "N", Color.White)
-        else -> Triple(Color(0xFF123B55), simbolo.take(1), Texto)
+        "NASDAQ" -> Triple(Color(0xFF4D1A19), "N", Color.White)
+        else -> Triple(Color(0xFF48241E), simbolo.take(1), Texto)
     }
     Box(
         Modifier.size(36.dp)
@@ -562,14 +562,14 @@ private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
             .clip(RoundedCornerShape(10.dp))
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
-                else Brush.horizontalGradient(listOf(Color(0xFF04182B), Color(0xFF020B18)))
+                else Brush.horizontalGradient(listOf(Color(0xFF221207), Color(0xFF160B05)))
             )
             .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), RoundedCornerShape(10.dp))
             .clickable { alTocar() }
             .padding(horizontal = 13.dp, vertical = 9.dp)
     ) {
         Text(
-            texto, color = if (elegido) Color(0xFF02131F) else Texto,
+            texto, color = if (elegido) Color(0xFF1B0F05) else Texto,
             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1
         )
     }
@@ -788,7 +788,7 @@ fun PantallaMercados35(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF04182B))
+                        .background(Color(0xFF221207))
                         .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -804,7 +804,7 @@ fun PantallaMercados35(
                 }
                 Box(
                     Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF04182B))
+                        .background(Color(0xFF221207))
                         .border(1.dp, Cian35.copy(alpha = .55f), RoundedCornerShape(12.dp))
                         .clickable { abrirMercadoCompleto() },
                     contentAlignment = Alignment.Center
@@ -974,7 +974,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                         ) {
                             Box(
                                 Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))
-                                    .background(Color(0xFF0E3A55))
+                                    .background(Color(0xFF48231B))
                                     .border(1.dp, Cian35.copy(alpha = .5f), RoundedCornerShape(9.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -1094,7 +1094,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                         .background(
                             Brush.horizontalGradient(
-                                listOf(Color(0xFF04304A), Color(0xFF06351F), Color(0xFF0A4A24))
+                                listOf(Color(0xFF3E1D14), Color(0xFF06351F), Color(0xFF0A4A24))
                             )
                         )
                         .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), RoundedCornerShape(12.dp))
@@ -1106,7 +1106,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                 }
                 Box(
                     Modifier.size(52.dp).clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF04182B))
+                        .background(Color(0xFF221207))
                         .border(1.dp, Cian35.copy(alpha = .6f), RoundedCornerShape(12.dp))
                         .clickable { sondeo = ajustes.sondeoSegundos; vm.actualizar() },
                     contentAlignment = Alignment.Center
@@ -1158,7 +1158,7 @@ private fun FilaSegmentada35(
         }
         Row(
             Modifier.clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF04101F))
+                .background(Color(0xFF1B0D07))
                 .border(1.dp, Cian35.copy(alpha = .4f), RoundedCornerShape(10.dp))
                 .padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -1166,7 +1166,7 @@ private fun FilaSegmentada35(
             opciones.forEach { (valor, etiqueta) ->
                 Box(
                     Modifier.clip(RoundedCornerShape(8.dp))
-                        .background(if (valor == elegido) Color(0xFF0E3A55) else Color.Transparent)
+                        .background(if (valor == elegido) Color(0xFF48231B) else Color.Transparent)
                         .border(
                             1.dp,
                             if (valor == elegido) Cian35 else Color.Transparent,
@@ -1203,7 +1203,7 @@ private fun FilaInterruptor35(
         }
         Box(
             Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(50))
-                .background(if (activo) Verde35 else Color(0xFF243447))
+                .background(if (activo) Verde35 else Color(0xFF3C202B))
                 .clickable { alCambiar(!activo) }
                 .padding(3.dp),
             contentAlignment = if (activo) Alignment.CenterEnd else Alignment.CenterStart

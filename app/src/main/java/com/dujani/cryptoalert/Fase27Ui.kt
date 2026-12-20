@@ -80,14 +80,14 @@ fun Chip27(
         .background(
             if (elegido) Brush.horizontalGradient(listOf(color, Verde))
             else Brush.verticalGradient(
-                listOf(color.copy(alpha = 0.16f), Color(0xFF03141F))
+                listOf(color.copy(alpha = 0.16f), Color(0xFF1B1006))
             )
         )
         .border(1.dp, color.copy(alpha = 0.8f), forma27Chica)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(
-            texto, color = if (elegido) Color(0xFF02131A) else color,
+            texto, color = if (elegido) Color(0xFF180F05) else color,
             fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
@@ -135,7 +135,7 @@ fun CajaIcono27(
         .shadow(8.dp, forma27Chica, spotColor = color.copy(alpha = 0.55f))
         .clip(forma27Chica)
         .background(
-            Brush.verticalGradient(listOf(Color(0xFF0A2A3A), Color(0xFF03141F)))
+            Brush.verticalGradient(listOf(Color(0xFF2B1C0C), Color(0xFF1B1006)))
         )
         .border(1.dp, color.copy(alpha = 0.7f), forma27Chica)
     if (alTocar != null) m = m.clickable { alTocar() }

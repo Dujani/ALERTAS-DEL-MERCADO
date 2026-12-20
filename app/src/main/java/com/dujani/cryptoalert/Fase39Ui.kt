@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
 
-internal val Cian39 = Color(0xFF22C8EE)
+internal val Cian39 = Color(0xFFE88434)
 internal val Verde39 = Color(0xFF22F05E)
 internal val Rojo39 = Color(0xFFFF2E35)
 internal val Ambar39 = Color(0xFFFF9F1A)
@@ -60,7 +60,7 @@ fun SenalDestacadaIA39(
             .shadow(18.dp, forma, spotColor = Verde39.copy(alpha = .55f))
             .clip(forma)
             .background(Brush.linearGradient(
-                listOf(Color(0xF20A2438), Color(0xF204101F), Color(0xF200060F)),
+                listOf(Color(0xF22A180C), Color(0xF21B0D07), Color(0xF200060F)),
                 start = Offset(0f, 0f), end = Offset(900f, 700f)))
             .border(1.2.dp, Brush.linearGradient(
                 listOf(Cian39, Verde39.copy(alpha = .8f), Cian39.copy(alpha = .3f))), forma)
@@ -69,7 +69,7 @@ fun SenalDestacadaIA39(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF0A2438)).border(1.2.dp, Cian39, RoundedCornerShape(4.dp)),
+                .background(Color(0xFF2A180C)).border(1.2.dp, Cian39, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center) {
                 Text("IA", color = Cian39, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -95,7 +95,7 @@ fun SenalDestacadaIA39(
             criptos.forEach { c ->
                 val sel = c.id == def.id
                 Box(Modifier.clip(RoundedCornerShape(50))
-                    .background(if (sel) Color(0xFF0E3A55) else Color(0xFF04101F))
+                    .background(if (sel) Color(0xFF48231B) else Color(0xFF1B0D07))
                     .border(1.2.dp, if (sel) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
                     .clickable { selId = c.id }
                     .padding(horizontal = 12.dp, vertical = 5.dp)) {
@@ -154,7 +154,7 @@ fun SenalDestacadaIA39(
                         Box(Modifier.weight(1f).height(13.dp).clip(RoundedCornerShape(3.dp))
                             .background(if (activa)
                                 Brush.verticalGradient(listOf(Color(0xFF7DFFD4), Color(0xFF00C853)))
-                                else Brush.verticalGradient(listOf(Color(0xFF14324A), Color(0xFF0A1E30)))))
+                                else Brush.verticalGradient(listOf(Color(0xFF3E1F20), Color(0xFF25150C)))))
                     }
                 }
             }
@@ -162,7 +162,7 @@ fun SenalDestacadaIA39(
             Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val grosor = 11.dp.toPx()
-                    drawArc(Color(0xFF14324A), 0f, 360f, false,
+                    drawArc(Color(0xFF3E1F20), 0f, 360f, false,
                         topLeft = Offset(grosor / 2, grosor / 2),
                         size = Size(size.width - grosor, size.height - grosor),
                         style = Stroke(grosor, cap = StrokeCap.Round))
@@ -181,7 +181,7 @@ fun SenalDestacadaIA39(
         Box(Modifier.fillMaxWidth().height(46.dp)
             .shadow(12.dp, formaBiselada(8.dp), spotColor = Verde39)
             .clip(formaBiselada(8.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFF06324A), Color(0xFF065F46), Color(0xFF06324A))))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF3E1F16), Color(0xFF065F46), Color(0xFF3E1F16))))
             .border(1.4.dp, Brush.horizontalGradient(listOf(Cian39, Verde39)), formaBiselada(8.dp))
             .clickable { abrirActivo(def) },
             contentAlignment = Alignment.Center) {
@@ -195,7 +195,7 @@ fun SenalDestacadaIA39(
 
 @Composable
 private fun CajaNivel39(etiqueta: String, valor: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF04101F))
+    Column(modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B0D07))
         .border(1.2.dp, color.copy(alpha = .8f), RoundedCornerShape(10.dp))
         .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(etiqueta, color = TextoSuave, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)

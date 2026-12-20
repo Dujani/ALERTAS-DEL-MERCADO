@@ -85,7 +85,7 @@ fun Tarjeta21(
         .clip(RoundedCornerShape(16.dp))
         .background(
             Brush.verticalGradient(
-                listOf(Color(0xFF072634), Color(0xFF03121E), Color(0xFF020A14))
+                listOf(Color(0xFF281909), Color(0xFF1A0E06), Color(0xFF020A14))
             )
         )
         .border(1.dp, acento.copy(alpha = 0.42f), RoundedCornerShape(16.dp))
@@ -187,7 +187,7 @@ fun Chip21(
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m.padding(horizontal = 11.dp, vertical = 5.dp)) {
         Text(
-            texto, color = if (elegido) Color(0xFF02131A) else color,
+            texto, color = if (elegido) Color(0xFF180F05) else color,
             fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
@@ -209,7 +209,7 @@ fun Boton21(
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (principal) Brush.linearGradient(listOf(color, Verde))
-                else Brush.verticalGradient(listOf(Color(0xFF0A2A3A), Color(0xFF03121E)))
+                else Brush.verticalGradient(listOf(Color(0xFF2B1C0C), Color(0xFF1A0E06)))
             )
             .border(1.dp, if (principal) Color.White.copy(alpha = 0.35f) else color.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .clickable { alTocar() }
@@ -217,7 +217,7 @@ fun Boton21(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            texto, color = if (principal) Color(0xFF02131A) else color,
+            texto, color = if (principal) Color(0xFF180F05) else color,
             fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )

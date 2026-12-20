@@ -86,7 +86,7 @@ private fun Panel24(acento: Color = Cian, contenido: @Composable () -> Unit) {
             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF072634), Color(0xFF03141F), Color(0xFF010A13))
+                    listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
                 )
             )
             .border(
@@ -112,7 +112,7 @@ private fun Chip24(texto: String, color: Color, relleno: Boolean = false, alToca
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m.padding(horizontal = 10.dp, vertical = 4.dp)) {
         Text(
-            texto, color = if (relleno) Color(0xFF02131A) else color,
+            texto, color = if (relleno) Color(0xFF180F05) else color,
             fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
@@ -202,7 +202,7 @@ private fun Medidor24(nivel: Int, color: Color, modifier: Modifier = Modifier, e
 private fun IconoActivo24(simbolo: String, color: Color, tamano: Int = 40) {
     Box(
         Modifier.size(tamano.dp).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF04141F))))
+            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF1B1007))))
             .border(1.dp, color.copy(alpha = 0.8f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
@@ -730,7 +730,7 @@ private fun PanelIntermercado24(state: UiState, irA: (Seccion) -> Unit) {
                     val c = when { q == null -> TextoSuave; q.variacion24h >= 0 -> Verde; else -> Rojo }
                     val radio = if (i == 2) 25f else 21f
                     drawCircle(c.copy(alpha = 0.20f), radio + 9f, pt)
-                    drawCircle(Color(0xFF04141F), radio, pt)
+                    drawCircle(Color(0xFF1B1007), radio, pt)
                     drawCircle(c, radio, pt, style = Stroke(2.2f))
                     drawCircle(c.copy(alpha = 0.85f), 3.2f, pt)
                 }
@@ -985,7 +985,7 @@ private fun PanelFlujos24(state: UiState, ballenas: Boolean, irA: (Seccion) -> U
 private fun NodoFlujo24(nombre: String, conDato: Boolean?, color: Color, modifier: Modifier) {
     Column(
         modifier.clip(RoundedCornerShape(13.dp))
-            .background(Color(0xFF04141F).copy(alpha = 0.92f))
+            .background(Color(0xFF1B1007).copy(alpha = 0.92f))
             .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(13.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -1296,7 +1296,7 @@ private fun PanelSimulador24(state: UiState, ordenados: List<Pair<AssetDef, Quot
                 val y = size.height * i / 4f
                 drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, y), Offset(size.width, y), 1f)
             }
-            val colores = listOf(Verde, Cian, Ambar, Color(0xFFA78BFA))
+            val colores = listOf(Verde, Cian, Ambar, Color(0xFFE88434))
             comparar.forEachIndexed { idx, def ->
                 val serie = state.quotes[def.id]?.serie ?: return@forEachIndexed
                 if (serie.size < 2) return@forEachIndexed
@@ -1315,7 +1315,7 @@ private fun PanelSimulador24(state: UiState, ordenados: List<Pair<AssetDef, Quot
         }
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            val colores = listOf(Verde, Cian, Ambar, Color(0xFFA78BFA))
+            val colores = listOf(Verde, Cian, Ambar, Color(0xFFE88434))
             comparar.forEachIndexed { idx, def ->
                 Text("● ${def.simbolo}", color = colores[idx % colores.size],
                     fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1513,7 +1513,7 @@ private fun PanelFuentes24(state: UiState, vigilancia: Boolean, irA: (Seccion) -
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(
-                    if (salud >= 60) Verde else Ambar, Color(0xFF04141F))))
+                    if (salud >= 60) Verde else Ambar, Color(0xFF1B1007))))
                 .border(1.dp, (if (salud >= 60) Verde else Ambar).copy(alpha = 0.8f), CircleShape),
                 contentAlignment = Alignment.Center) {
                 Text("●", color = Texto, fontSize = 13.sp)

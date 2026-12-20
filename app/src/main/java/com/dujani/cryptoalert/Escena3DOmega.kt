@@ -41,7 +41,7 @@ fun Globo3DOmega(modifier: Modifier = Modifier) {
         SphereNode(
             radius = 0.85f,
             materialInstance = materialLoader.createColorInstance(
-                Color(0xFF0A3D5C), metallic = 0.85f, roughness = 0.18f
+                Color(0xFF4E2519), metallic = 0.85f, roughness = 0.18f
             )
         )
         TorusNode(

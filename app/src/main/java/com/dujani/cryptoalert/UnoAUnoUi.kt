@@ -50,9 +50,9 @@ import kotlin.math.sin
 // uso normal; la maqueta solo entra por estadoEjemploCaptura en CI.
 
 private val VerdeRef = Color(0xFF2DFF6E)
-private val CianRef = Color(0xFF22D8F5)
+private val CianRef = Color(0xFFE88434)
 private val RojoRef = Color(0xFFFF3B47)
-private val FondoPanel = Color(0xFF020B18)
+private val FondoPanel = Color(0xFF160B05)
 
 /** Panel Inicio: bisel, doble borde neón, esquinas HUD y cristal Haze+AGSL. */
 @Composable
@@ -71,7 +71,7 @@ fun PanelInicio(
         .clip(forma)
         .background(
             Brush.linearGradient(
-                listOf(Color(0xFF06263F), Color(0xFF031426), Color(0xFF01050F)),
+                listOf(Color(0xFF2F1908), Color(0xFF1F1006), Color(0xFF01050F)),
                 start = Offset(0f, 0f), end = Offset(600f, 900f)
             )
         )
@@ -167,7 +167,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(26.dp).clip(formaBiselada(6.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF0E3A55), Color(0xFF04101F))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07))))
                     .border(1.dp, CianRef, formaBiselada(6.dp)),
                 contentAlignment = Alignment.Center
             ) { Text("IA", color = CianRef, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
@@ -248,7 +248,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Spacer(Modifier.height(6.dp))
         Box(
             Modifier.fillMaxWidth().height(32.dp).clip(formaBiselada(9.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF04304A), Color(0xFF06351F), Color(0xFF0A4A24))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF3E1D14), Color(0xFF06351F), Color(0xFF0A4A24))))
                 .border(1.4.dp, Brush.horizontalGradient(listOf(CianRef, VerdeRef)), formaBiselada(9.dp))
                 .clickable { irA(Seccion.IA) },
             contentAlignment = Alignment.Center
@@ -268,13 +268,13 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 Text("${btc?.simbolo ?: "BTC"} / USDT   ● EN VIVO", color = VerdeRef, fontSize = 10.sp, maxLines = 1)
             }
             Row(
-                Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFF04101F))
+                Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFF1B0D07))
                     .border(1.dp, Borde, RoundedCornerShape(9.dp)).padding(2.dp)
             ) {
                 listOf("15m", "1H", "4H", "1D", "1S").forEach { t ->
                     Box(
                         Modifier.clip(RoundedCornerShape(7.dp))
-                            .background(if (t == marco) Color(0xFF0E3A55) else Color.Transparent)
+                            .background(if (t == marco) Color(0xFF48231B) else Color.Transparent)
                             .border(1.dp, if (t == marco) CianRef else Color.Transparent, RoundedCornerShape(7.dp))
                             .clickable { marco = t }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -336,7 +336,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 "MACD",
                 macdV?.let { (if (it.linea >= 0) "+" else "") + formatoPrecio(it.linea, 0) } ?: "sin dato",
                 when { macdV == null -> "faltan cierres"; macdV.histograma >= 0 -> "Señal alcista"; else -> "Señal bajista" },
-                Color(0xFFB44DFF), "◉", Modifier.weight(1f)
+                Color(0xFFE88434), "◉", Modifier.weight(1f)
             )
         }
     }
@@ -413,7 +413,7 @@ private fun MiniRadarIcono() {
 @Composable
 private fun EtiquetaRadar(simbolo: String, q: Quote?, def: AssetDef?, color: Color, modifier: Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xCC020B18))
+        modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xCC160B05))
             .border(1.dp, color.copy(alpha = .85f), RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 3.dp)
     ) {
@@ -430,7 +430,7 @@ private fun EtiquetaRadar(simbolo: String, q: Quote?, def: AssetDef?, color: Col
 @Composable
 private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(7.dp)).background(Color(0xFF03101F))
+        modifier.clip(RoundedCornerShape(7.dp)).background(Color(0xFF1B0D06))
             .border(1.dp, color.copy(alpha = .65f), RoundedCornerShape(7.dp))
             .padding(horizontal = 3.dp, vertical = 5.dp)
     ) {
@@ -462,9 +462,9 @@ private fun IndicadorInicio(titulo: String, valor: String, sub: String, color: C
 fun IconoMoneda(simbolo: String, tam: Int) {
     val (fondo, borde) = when (simbolo) {
         "BTC" -> listOf(Color(0xFFFFB84D), Color(0xFFF7931A), Color(0xFFB85E00)) to Color(0xFFFFC46B)
-        "ETH" -> listOf(Color(0xFF8FA8FF), Color(0xFF4A63D8), Color(0xFF1B2A6B)) to CianRef
-        "SOL" -> listOf(Color(0xFF123B33), Color(0xFF071A24), Color(0xFF0B1030)) to VerdeRef
-        else -> listOf(Color(0xFF2A2140), Color(0xFF120E24), Color(0xFF05030F)) to Color(0xFFB44DFF)
+        "ETH" -> listOf(Color(0xFFE88434), Color(0xFFE88434), Color(0xFF5A1A24)) to CianRef
+        "SOL" -> listOf(Color(0xFF123B33), Color(0xFF1E1309), Color(0xFF250D0C)) to VerdeRef
+        else -> listOf(Color(0xFF2F1725), Color(0xFF120E24), Color(0xFF05030F)) to Color(0xFFE88434)
     }
     Box(
         Modifier.size(tam.dp)
@@ -482,15 +482,15 @@ fun IconoMoneda(simbolo: String, tam: Int) {
                     moveTo(cx, 0f); lineTo(size.width * .82f, size.height * .52f)
                     lineTo(cx, size.height * .68f); lineTo(size.width * .18f, size.height * .52f); close()
                 }
-                drawPath(p, Color(0xFFDCE6FF))
+                drawPath(p, Color(0xFFE88434))
                 val p2 = Path().apply {
                     moveTo(cx, size.height * .76f); lineTo(size.width * .82f, size.height * .60f)
                     lineTo(cx, size.height); lineTo(size.width * .18f, size.height * .60f); close()
                 }
-                drawPath(p2, Color(0xFF9FB4FF))
+                drawPath(p2, Color(0xFFE88434))
             }
             "SOL" -> Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                listOf(VerdeRef, CianRef, Color(0xFFB44DFF)).forEach { col ->
+                listOf(VerdeRef, CianRef, Color(0xFFE88434)).forEach { col ->
                     Box(Modifier.width((tam * .55f).dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(col))
                 }
             }
@@ -544,7 +544,7 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
             drawCircle(VerdeRef.copy(alpha = .14f), rg * 1.22f, c)
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Color(0xFFBFFFF0), Color(0xFF1E9E8A), Color(0xFF063B5C), Color(0xFF02101F)),
+                    listOf(Color(0xFFBFFFF0), Color(0xFF1E9E8A), Color(0xFF4E2416), Color(0xFF1B0D05)),
                     center = Offset(c.x - rg * .42f, c.y - rg * .48f), radius = rg * 1.65f
                 ), rg, c
             )
@@ -655,7 +655,7 @@ fun IndiceOmega(valor: Int?) {
 fun AnilloPrecision(pct: Int) {
     Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(64.dp)) {
-            drawArc(Color(0xFF12314A), -90f, 360f, false, style = Stroke(11f, cap = StrokeCap.Round))
+            drawArc(Color(0xFF3E1E1E), -90f, 360f, false, style = Stroke(11f, cap = StrokeCap.Round))
             drawArc(
                 Brush.sweepGradient(listOf(CianRef, VerdeRef, Color(0xFFB6FF2E))),
                 -90f, pct.coerceIn(0, 100) * 3.6f, false, style = Stroke(11f, cap = StrokeCap.Round)
@@ -681,7 +681,7 @@ fun BarraFuerza(fraccion: Float) {
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(2.dp))
                     .background(
                         if (activa) Brush.horizontalGradient(listOf(CianRef, VerdeRef))
-                        else Brush.horizontalGradient(listOf(Color(0xFF12314A), Color(0xFF12314A)))
+                        else Brush.horizontalGradient(listOf(Color(0xFF3E1E1E), Color(0xFF3E1E1E)))
                     )
             )
         }
@@ -742,7 +742,7 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
             }
             drawPath(ruta, color, style = Stroke(2f, cap = StrokeCap.Round))
         }
-        media(7, CianRef); media(21, Color(0xFFB44DFF))
+        media(7, CianRef); media(21, Color(0xFFE88434))
         // Línea y etiqueta del último precio.
         val ultimo = velas.last().cierre
         var lx = 0f
@@ -802,7 +802,7 @@ fun FondoHexNav(elegido: Boolean, centro: Boolean = false) {
             .background(
                 Brush.linearGradient(
                     listOf(
-                        if (elegido) Color(0xFF0B3D4A) else Color(0xFF04101F),
+                        if (elegido) Color(0xFF3E2519) else Color(0xFF1B0D07),
                         if (centro) Color(0xFF06351F) else Color(0xFF020812)
                     )
                 )

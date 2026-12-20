@@ -2045,7 +2045,7 @@ fun App(
                 val esInicio18 = true // Fase 23: cabecera unificada en todas las pantallas (capturas Dujani)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.clickable { vm.actualizar() }) {
-                        Image(painterResource(R.drawable.globo200_fase40), null, Modifier.size(52.dp))
+                        Image(painterResource(R.drawable.icono_cobre_fase41), null, Modifier.size(52.dp))
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -2058,7 +2058,7 @@ fun App(
                                 maxLines = 1
                             )
                             Text(
-                                "ALERT AI", color = Verde200,
+                                "ALERT AI", color = Cobre41,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                         }
@@ -2144,7 +2144,7 @@ fun App(
                     .clip(RoundedCornerShape(22.dp))
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF0C2432), Color(0xFF020B18))
+                            listOf(Color(0xFF27180D), Color(0xFF160B05))
                         )
                     )
                     .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(22.dp))
@@ -2247,7 +2247,7 @@ fun App(
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            Fondo200()
+            FondoCobre41()
             if (seccion == Seccion.INICIO && activoSel == null && !verTodas) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
             }

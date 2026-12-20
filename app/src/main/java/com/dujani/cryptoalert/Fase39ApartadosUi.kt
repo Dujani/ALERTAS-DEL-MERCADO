@@ -43,14 +43,14 @@ private fun PanelApartado39(
         Modifier.fillMaxWidth().shadow(16.dp, forma, spotColor = Cian39.copy(alpha = .5f))
             .clip(forma)
             .background(Brush.linearGradient(
-                listOf(Color(0xF20A2438), Color(0xF204101F), Color(0xF200060F)),
+                listOf(Color(0xF22A180C), Color(0xF21B0D07), Color(0xF200060F)),
                 start = Offset(0f, 0f), end = Offset(900f, 900f)))
             .border(1.2.dp, Brush.linearGradient(listOf(Cian39, Verde39.copy(alpha = .7f), Cian39.copy(alpha = .3f))), forma)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF0A2438))
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2A180C))
                 .border(1.2.dp, Cian39, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
                 Text(numero, color = Cian39, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -65,7 +65,7 @@ private fun PanelApartado39(
             }
         }
         Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(11.dp))
-            .background(Brush.radialGradient(listOf(Color(0xFF0E3A55), Color(0xFF04101F), Color(0xFF00060F))))
+            .background(Brush.radialGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07), Color(0xFF00060F))))
             .border(1.dp, Cian39.copy(alpha = .55f), RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -82,11 +82,11 @@ private fun Fila39(
     icono: String, nombre: String, detalle: String,
     derecha: @Composable () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color(0xFF04101F))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
         .border(1.dp, Cian39.copy(alpha = .35f), RoundedCornerShape(11.dp)).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFF16405E), Color(0xFF04101F))))
+            .background(Brush.radialGradient(listOf(Color(0xFF4F2721), Color(0xFF1B0D07))))
             .border(1.dp, Cian39.copy(alpha = .6f), CircleShape), contentAlignment = Alignment.Center) {
             Text(icono, color = Cian39, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
         }
@@ -112,7 +112,7 @@ private fun BotonPrincipal39(texto: String, alPulsar: () -> Unit) {
     Box(Modifier.fillMaxWidth().height(46.dp)
         .shadow(12.dp, RoundedCornerShape(11.dp), spotColor = Cian39)
         .clip(RoundedCornerShape(11.dp))
-        .background(Brush.horizontalGradient(listOf(Color(0xFF0E7FB8), Color(0xFF22C8EE), Color(0xFF0E7FB8))))
+        .background(Brush.horizontalGradient(listOf(Color(0xFFE88434), Color(0xFFE88434), Color(0xFFE88434))))
         .border(1.2.dp, Cian39, RoundedCornerShape(11.dp)).clickable { alPulsar() },
         contentAlignment = Alignment.Center) {
         Text(texto, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -122,8 +122,8 @@ private fun BotonPrincipal39(texto: String, alPulsar: () -> Unit) {
 @Composable
 private fun Interruptor39(activo: Boolean, alCambiar: (Boolean) -> Unit) {
     Switch(activo, alCambiar, colors = SwitchDefaults.colors(
-        checkedThumbColor = Color.White, checkedTrackColor = Color(0xFF0E9FD8),
-        uncheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF14324A)))
+        checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE88434),
+        uncheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF3E1F20)))
 }
 
 @Composable
@@ -207,7 +207,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("📱 Local", "☁ Nube", "✦ Automático").forEachIndexed { i, t ->
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(50))
-                        .background(if (i == 1) Color(0xFF0E3A55) else Color(0xFF04101F))
+                        .background(if (i == 1) Color(0xFF48231B) else Color(0xFF1B0D07))
                         .border(1.2.dp, if (i == 1) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
                         .clickable { irA(Seccion.IA) }.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center) {
@@ -247,7 +247,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("⇄", "Saldo en exchanges", "BTC + ETH · Principales") { ProximamenteRojo39() }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🔍 Ver detalle", "🔔 Alertas de flujo", "◷ Historial").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF04101F))
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
                         .border(1.2.dp, Verde39.copy(alpha = .7f), RoundedCornerShape(11.dp))
                         .clickable { irA(Seccion.FLUJOS) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
@@ -274,7 +274,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("₿", "Moneda más comentada", "Por menciones") { ProximamenteRojo39() }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🌐 Ver por región ›", "🪙 Ver por moneda ›", "🔔 Crear alerta ›").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF04101F))
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
                         .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
                         .clickable { irA(Seccion.RADAR) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
@@ -291,7 +291,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("● Banxico", "● BLS", "● INEGI", "✓ Todos").forEachIndexed { i, t ->
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(50))
-                        .background(if (i == 3) Color(0xFF0E5F46) else Color(0xFF04101F))
+                        .background(if (i == 3) Color(0xFF0E5F46) else Color(0xFF1B0D07))
                         .border(1.2.dp, if (i == 3) Verde39 else Cian39.copy(alpha = .4f), RoundedCornerShape(50))
                         .clickable { irA(Seccion.CALENDARIO) }.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center) {
@@ -312,7 +312,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("🔔 Crear alerta", "⧩ Filtrar impacto", "🗓 Ver semana").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF04101F))
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
                         .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
                         .clickable { irA(Seccion.CALENDARIO) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center) {
@@ -355,7 +355,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("◎", "Radar en vivo", "Escaneo continuo") { Interruptor39(radar) { radar = it } }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("◷ 24/7", "● En vivo", "🖥 Sin servidor").forEach { t ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF04101F))
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(Color(0xFF1B0D07))
                         .border(1.2.dp, Cian39.copy(alpha = .6f), RoundedCornerShape(11.dp))
                         .padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
                         Text(t, color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)

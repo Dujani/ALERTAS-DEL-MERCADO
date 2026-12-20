@@ -35,12 +35,12 @@ import kotlin.math.abs
 
 // Fase 37: fase02 una por una desde cero, organizacion tal cual la
 // imagen, modulo real integrado en su sitio, relieve/colores fase36.
-private val Cian37 = Color(0xFF22C8EE)
+private val Cian37 = Color(0xFFE88434)
 private val Verde37 = Color(0xFF22F05E)
 private val Rojo37 = Color(0xFFFF2E35)
 private val Ambar37 = Color(0xFFFFC02E)
 private val Naranja37 = Color(0xFFFF7A00)
-private val Azul37 = Color(0xFF2E9BFF)
+private val Azul37 = Color(0xFFE88434)
 
 fun colorNivel37(n: NivelAlerta): Color = when (n) {
     NivelAlerta.INFORMATIVO -> Azul37
@@ -58,12 +58,12 @@ fun Panel37(modifier: Modifier = Modifier, acento: Color = Cian37, contenido: @C
             .shadow(22.dp, forma, ambientColor = Color.Black, spotColor = acento.copy(alpha = .8f))
             .hazeEffect(estadoHazeOmega) {
                 blurRadius = 26.dp; noiseFactor = 0.10f
-                backgroundColor = Color(0x8C071826)
+                backgroundColor = Color(0x8C1F1209)
                 tints = listOf(HazeTint(acento.copy(alpha = 0.20f)), HazeTint(Verde37.copy(alpha = 0.08f)))
             }
             .relieve1000(acento, forma, elevacion = 30)
             .clip(forma)
-            .background(Brush.linearGradient(listOf(Color(0xCC16405E), Color(0xB3071826), Color(0xE6000C18)), start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 900f)))
+            .background(Brush.linearGradient(listOf(Color(0xCC4F2721), Color(0xB31F1209), Color(0xE6160B04)), start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 900f)))
             .border(1.8.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .85f), acento, Verde37.copy(alpha = .85f), acento.copy(alpha = .35f))), forma)
     ) {
         FondoShaderOmega(forma, acento)
@@ -80,7 +80,7 @@ private fun Chip37(texto: String, color: Color) {
     Box(
         Modifier.shadow(8.dp, RoundedCornerShape(50), spotColor = color)
             .clip(RoundedCornerShape(50))
-            .background(Brush.verticalGradient(listOf(color.copy(alpha = .34f), color.copy(alpha = .1f), Color(0xFF000C18))))
+            .background(Brush.verticalGradient(listOf(color.copy(alpha = .34f), color.copy(alpha = .1f), Color(0xFF160B04))))
             .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) { Text(texto, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
@@ -254,12 +254,12 @@ fun TarjetaAlerta37(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
 fun IconoActivo37(simbolo: String) {
     val (fondo, texto, ct) = when (simbolo) {
         "BTC" -> Triple(Color(0xFFF7931A), "₿", Color.White)
-        "ETH" -> Triple(Color(0xFF627EEA), "◆", Color.White)
-        "SOL" -> Triple(Color(0xFF1B2A4A), "≡", Verde37)
+        "ETH" -> Triple(Color(0xFFE88434), "◆", Color.White)
+        "SOL" -> Triple(Color(0xFF3E1A24), "≡", Verde37)
         "XRP" -> Triple(Color(0xFF101820), "✕", Color.White)
         "ORO" -> Triple(Color(0xFFB8860B), "▬", Color(0xFFFFE9A8))
-        "NASDAQ" -> Triple(Color(0xFF0B2A5B), "N", Color.White)
-        else -> Triple(Color(0xFF123B55), simbolo.take(1), Texto)
+        "NASDAQ" -> Triple(Color(0xFF4D1A19), "N", Color.White)
+        else -> Triple(Color(0xFF48241E), simbolo.take(1), Texto)
     }
     Box(
         Modifier.size(44.dp).shadow(10.dp, CircleShape, spotColor = fondo).clip(CircleShape)
@@ -316,7 +316,7 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
         }
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF063B4D), Color(0xFF0B5C2E))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
                 .border(1.4.dp, Verde37, RoundedCornerShape(14.dp))
                 .clickable { nueva() }.padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
@@ -464,7 +464,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                     }
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF063B4D), Color(0xFF0B5C2E))))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
                         .border(1.2.dp, Cian37, RoundedCornerShape(12.dp))
                         .clickable { seguimiento = true }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                         Text("Ver seguimiento ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
@@ -487,7 +487,7 @@ private fun Dato37(etiqueta: String, valor: String, color: Color) {
 private fun Barra37(etiqueta: String, valor: Double) {
     Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(etiqueta, color = TextoSuave, fontSize = 12.sp, modifier = Modifier.width(140.dp), maxLines = 1)
-        Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF123B55))) {
+        Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF48241E))) {
             Box(Modifier.fillMaxWidth((valor / 100).toFloat().coerceIn(0f, 1f)).height(7.dp).clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(Cian37, Verde37))))
         }

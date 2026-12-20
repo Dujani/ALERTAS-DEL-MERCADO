@@ -22,7 +22,7 @@ import androidx.compose.ui.res.painterResource
 import kotlin.math.cos
 import kotlin.math.sin
 
-val Cian200 = Color(0xFF22C8EE)
+val Cian200 = Color(0xFFE88434)
 val Verde200 = Color(0xFF22F05E)
 
 /** Fondo 200%: textura exacta recortada de 001 + resplandores +
@@ -35,7 +35,7 @@ fun Fondo200(modifier: Modifier = Modifier) {
         infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Restart),
         label = "barrido200"
     )
-    Box(modifier.fillMaxSize().background(Color(0xFF000617))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF160804))) {
         Image(
             painterResource(R.drawable.textura200_fase40), null,
             Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f

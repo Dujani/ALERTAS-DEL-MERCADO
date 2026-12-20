@@ -150,7 +150,7 @@ private fun Chip20(texto: String, color: Color, relleno: Boolean = false, alToca
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m.padding(horizontal = 10.dp, vertical = 4.dp)) {
         Text(
-            texto, color = if (relleno) Color(0xFF02131A) else color,
+            texto, color = if (relleno) Color(0xFF180F05) else color,
             fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
@@ -166,7 +166,7 @@ private fun Panel20(modifier: Modifier = Modifier, contenido: @Composable () -> 
         modifier.clip(RoundedCornerShape(18.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF06222E), Color(0xFF03101C), Color(0xFF020A14))
+                    listOf(Color(0xFF241708), Color(0xFF190D06), Color(0xFF020A14))
                 )
             )
             .border(1.dp, Cian.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
@@ -243,7 +243,7 @@ private fun FilaActivo20(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
     ) {
         Box(
             Modifier.size(38.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Cian.copy(alpha = 0.5f), Color(0xFF06222E))))
+                .background(Brush.radialGradient(listOf(Cian.copy(alpha = 0.5f), Color(0xFF241708))))
                 .border(1.dp, Cian.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -341,7 +341,7 @@ private fun HeroRadar(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef,
             for (i in 1..3) drawCircle(Cian.copy(alpha = 0.14f), r * (0.55f + i * 0.28f), Offset(cx, cy), style = Stroke(1.2f))
             // Esfera: degradado radial desplazado = luz y volumen.
             drawCircle(Brush.radialGradient(
-                listOf(Color(0xFF7DEFFC), Color(0xFF0E7FA8), Color(0xFF04263D), Color(0xFF010812)),
+                listOf(Color(0xFFE88434), Color(0xFFE88434), Color(0xFF2D1907), Color(0xFF010812)),
                 Offset(cx - r * 0.35f, cy - r * 0.4f), r * 1.25f), r, Offset(cx, cy))
             // Meridianos y paralelos del globo.
             for (k in -2..2) {
@@ -581,7 +581,7 @@ private fun HeroIntermercado(state: UiState, irA: (Seccion) -> Unit) {
                     val q = defs.getOrNull(i)?.let { state.quotes[it.id] }
                     val c = when { q == null -> TextoSuave; q.variacion24h >= 0 -> Verde; else -> Rojo }
                     drawCircle(c.copy(alpha = 0.22f), 24f, Offset(size.width * fx, size.height * fy))
-                    drawCircle(Color(0xFF04141F), 19f, Offset(size.width * fx, size.height * fy))
+                    drawCircle(Color(0xFF1B1007), 19f, Offset(size.width * fx, size.height * fy))
                     drawCircle(c, 19f, Offset(size.width * fx, size.height * fy), style = Stroke(2f))
                 }
             }

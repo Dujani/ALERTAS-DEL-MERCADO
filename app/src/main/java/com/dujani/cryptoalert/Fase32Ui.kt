@@ -57,7 +57,7 @@ fun TarjetaDensa32(
         .clip(forma32)
         .background(
             Brush.verticalGradient(
-                listOf(Color(0xFF072634), Color(0xFF03141F), Color(0xFF010A13))
+                listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
             )
         )
         .border(1.dp, acento.copy(alpha = 0.55f), forma32)
@@ -91,7 +91,7 @@ fun ChipDenso32(
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(color, Verde))
                 else Brush.verticalGradient(
-                    listOf(color.copy(alpha = 0.16f), Color(0xFF03141F))
+                    listOf(color.copy(alpha = 0.16f), Color(0xFF1B1006))
                 )
             )
             .border(1.dp, color.copy(alpha = 0.8f), forma32Chica)
@@ -101,7 +101,7 @@ fun ChipDenso32(
     ) {
         Text(
             texto,
-            color = if (elegido) Color(0xFF02131A) else color,
+            color = if (elegido) Color(0xFF180F05) else color,
             fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold,
             lineHeight = (fontSize + 2).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis,

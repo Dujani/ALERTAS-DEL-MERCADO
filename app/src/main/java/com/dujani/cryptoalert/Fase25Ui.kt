@@ -168,7 +168,7 @@ private fun Panel25(acento: Color = Cian, contenido: @Composable () -> Unit) {
         Modifier.fillMaxWidth().clip(forma)
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF072634), Color(0xFF03141F), Color(0xFF010A13))
+                    listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
                 )
             )
             .border(1.dp, acento.copy(alpha = 0.55f), forma)
@@ -191,7 +191,7 @@ private fun Chip25(texto: String, color: Color, relleno: Boolean = false) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(
-            texto, color = if (relleno) Color(0xFF02131A) else color,
+            texto, color = if (relleno) Color(0xFF180F05) else color,
             fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
@@ -341,7 +341,7 @@ private fun Fila25(
     ) {
         Box(
             Modifier.size(34.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF04141F))))
+                .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF1B1007))))
                 .border(1.dp, color.copy(alpha = 0.8f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -1346,7 +1346,7 @@ fun PanelDetalleActivo25(state: UiState, def: AssetDef, quote: Quote?) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF04141F))))
+                    .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF1B1007))))
                     .border(1.dp, color.copy(alpha = 0.8f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {

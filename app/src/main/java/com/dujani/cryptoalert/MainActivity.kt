@@ -1855,18 +1855,26 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
             creadaEn = ahora
         )
     }
-    val alertas = ACTIVOS.take(4).mapIndexed { i, activo ->
+    // Fase 37: alertas de la imagen fase02-alertas, solo CI.
+    val alertas = listOf(
+        Triple("btc", 92, "CRITICO"), Triple("eth", 78, "ALTO"),
+        Triple("sol", 64, "MODERADO"), Triple("xrp", 41, "BAJO")
+    ).mapIndexed { i, (assetId, puntos, nivel) ->
         AlertaEntity(
-            id = i + 1L, reglaId = i + 1L, assetId = activo.id,
-            descripcion = "Ruptura de resistencia + volumen elevado",
-            precio = quotes[activo.id]?.precio ?: 0.0,
+            id = i + 1L, reglaId = i + 1L, assetId = assetId,
+            descripcion = listOf(
+                "Ruptura de resistencia + volumen elevado",
+                "Caída bajo soporte clave",
+                "Patrón alcista confirmado por IA",
+                "Aumento de actividad en el mercado"
+            )[i],
+            precio = when (assetId) { "btc" -> 97384.20; "eth" -> 3482.16; "sol" -> 214.37; else -> 2.41 },
             valorObservado = 2.84, variacion1h = 0.6,
-            variacion24h = if (i % 2 == 0) 2.84 else -1.92,
-            puntuacion = 94 - i * 14,
-            nivel = listOf("Crítico", "Alto", "Moderado", "Bajo")[i],
-            desglose = "Ejemplo captura CI",
+            variacion24h = listOf(2.84, -1.92, 4.16, 1.27)[i],
+            puntuacion = puntos, nivel = nivel,
+            desglose = "36.0;22.0;18.0;16.0|Patrón alcista·Aumento de volumen·RSI en zona positiva·Flujo en exchanges",
             fuente = "Ejemplo captura CI", datoEn = ahora,
-            disparadaEn = ahora - (i + 1) * 600_000L,
+            disparadaEn = ahora - listOf(2, 8, 15, 21)[i] * 60_000L,
             notificada = true
         )
     }
@@ -2126,16 +2134,18 @@ fun App(
             }
         },
         bottomBar = {
-            // Fase 14 OMEGA 300: navegación de consola biselada y
-            // selección hexagonal luminosa como la referencia.
+            // Fase 37: barra redondeada como fase01-inicio (no
+            // hexagonos grandes OMEGA): contenedor redondeado con
+            // margen y seleccion en pastilla redondeada luminosa.
             Box(
-                Modifier.fillMaxWidth()
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(22.dp))
                     .background(
                         Brush.verticalGradient(
-                            listOf(MotorDiseno.tarjeta, MotorDiseno.navegacion)
+                            listOf(Color(0xFF0C2432), Color(0xFF020B18))
                         )
                     )
-                    .border(1.dp, gradienteBordeNeon(), RoundedCornerShape(0.dp))
+                    .border(1.2.dp, gradienteBordeNeon(), RoundedCornerShape(22.dp))
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
@@ -2163,7 +2173,11 @@ fun App(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            FondoHexNav(elegido, s == Seccion.ALERTAS)
+                            if (elegido) Box(
+                                Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
+                                    .background(Brush.verticalGradient(listOf(Cian.copy(alpha=.28f), Verde.copy(alpha=.10f))))
+                                    .border(1.2.dp, Cian, RoundedCornerShape(16.dp))
+                            )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     Icon(
@@ -2205,7 +2219,11 @@ fun App(
                             .clickable { verTodas = true; activoSel = null },
                         contentAlignment = Alignment.Center
                     ) {
-                        FondoHexNav(seccionesElegido)
+                        if (seccionesElegido) Box(
+                            Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
+                                .background(Brush.verticalGradient(listOf(Cian.copy(alpha=.28f), Verde.copy(alpha=.10f))))
+                                .border(1.2.dp, Cian, RoundedCornerShape(16.dp))
+                        )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 Icons.Filled.Menu, "Todas las secciones",

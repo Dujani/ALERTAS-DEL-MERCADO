@@ -146,7 +146,7 @@ fun PantallaAlertas(
 
     val detalle = state.alertas.firstOrNull { it.id == detalleId }
     if (detalle != null) {
-        DetalleAlerta(state, detalle) { detalleId = null }
+        DetalleAlerta37(state, detalle) { detalleId = null }
         return
     }
     if (creando || editando != null) {
@@ -170,6 +170,49 @@ fun PantallaAlertas(
         }
         return
     }
+
+    // Fase 37: fase02 una por una desde cero (Centro/Reglas/
+    // Detalle/Seguimiento como sus imagenes, modulo real en su sitio).
+    LazyColumn(
+        Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PestanaAlertas.entries.forEach { p ->
+                    FilterChip(
+                        selected = pestana == p,
+                        onClick = { pestana = p },
+                        label = { Text(when (p) {
+                            PestanaAlertas.ALERTAS -> "Alertas (${state.alertas.size})"
+                            PestanaAlertas.REGLAS -> "Reglas (${state.reglas.size})"
+                            PestanaAlertas.HISTORIAL -> "Historial"
+                        }) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            labelColor = TextoSuave
+                        )
+                    )
+                }
+            }
+        }
+        item {
+            when (pestana) {
+                PestanaAlertas.ALERTAS -> CentroAlertas37(state) { detalleId = it.id }
+                PestanaAlertas.REGLAS -> Reglas37(state, vm, { creando = true }, { editando = it })
+                PestanaAlertas.HISTORIAL -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("ALERTAS CON SU EVOLUCIÓN", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    if (state.alertas.isEmpty()) Text("Sin alertas en el historial todavía.", color = TextoSuave)
+                    state.alertas.forEach { a -> TarjetaAlerta37(state, a) { detalleId = a.id } }
+                    state.evaluaciones.forEach { e ->
+                        Text("${formatoHora(e.evaluadaEn)} · ${e.origen} · ${e.detalle} · disparadas: ${e.disparadas}",
+                            color = TextoSuave, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+    return
 
     val hoy = state.alertas.count {
         System.currentTimeMillis() - it.disparadaEn < 24 * 3600_000L

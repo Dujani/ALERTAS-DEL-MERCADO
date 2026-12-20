@@ -1,6 +1,8 @@
 package com.dujani.cryptoalert
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -139,12 +141,13 @@ fun InicioFase01(
 private fun BarraFase1Inicio35(state: UiState) {
     Panel35 {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
+            // Asset exacto recortado de fase01-inicio (metodo
+            // FreeLLMAPI), no icono generico.
+            Image(
+                painterResource(R.drawable.asset_cohete37), "FASE 1",
                 Modifier.size(42.dp).clip(formaBiselada(9.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF0E3A55), Color(0xFF04101F))))
-                    .border(1.2.dp, Cian35, formaBiselada(9.dp)),
-                contentAlignment = Alignment.Center
-            ) { Text("🚀", fontSize = 19.sp) }
+                    .border(1.2.dp, Cian35, formaBiselada(9.dp))
+            )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row {
@@ -211,11 +214,9 @@ private fun DatoRadar35(icono: String, valor: String, etiqueta: String, color: C
 private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: Modifier) {
     val barrido = anguloBarridoRadar()
     Box(modifier) {
-        // Motor 3D real: SceneView + Filament, globo PBR con anillos
-        // orbitales en ARM64 fisico (RedMagic). En emulador x86_64
-        // Globo3DOmega no compone y queda el radar Compose de abajo
-        // como respaldo declarado, sin cierre.
-        Globo3DOmega(Modifier.size(238.dp).align(Alignment.Center))
+        // Fase 37: la imagen fase01-inicio NO trae globo 3D ni
+        // anillos; trae radar circular con barrido y puntos
+        // brillantes. Sin globo ni cuadro negro detras.
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(size.width / 2, size.height / 2)
             val r = size.minDimension / 2 - 8f
@@ -327,7 +328,6 @@ private fun MiedoCodicia35(state: UiState) {
                 Column {
                     Text("0", color = Rojo35, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text("MIEDO", color = Rojo35, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("MIEDO", color = Rojo35.copy(alpha = .6f), fontSize = 8.sp)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -354,7 +354,6 @@ private fun MiedoCodicia35(state: UiState) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text("100", color = Verde35, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text("CODICIA", color = Verde35, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("CODICIA", color = Verde35.copy(alpha = .6f), fontSize = 8.sp)
                 }
             }
             if (m != null) {
@@ -382,10 +381,10 @@ private fun Velocimetro35(valor: Int?, modifier: Modifier) {
         // Halo de luz bajo el arco (relieve del render).
         tramos.forEachIndexed { i, col ->
             drawArc(
-                col.copy(alpha = .28f), startAngle = 180f + i * (180f / tramos.size),
+                col.copy(alpha = .12f), startAngle = 180f + i * (180f / tramos.size),
                 sweepAngle = 180f / tramos.size + 1.5f, useCenter = false,
                 topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2, r * 2),
-                style = Stroke(grosor * 1.9f, cap = StrokeCap.Butt)
+                style = Stroke(grosor * 1.35f, cap = StrokeCap.Butt)
             )
         }
         tramos.forEachIndexed { i, col ->
@@ -505,9 +504,9 @@ private fun IndicadoresActivos35(
 private fun IconoActivo35(simbolo: String) {
     val (fondo, texto, colorTexto) = when (simbolo) {
         "BTC" -> Triple(Color(0xFFF7931A), "₿", Color.White)
-        "ETH" -> Triple(Color(0xFF4A63D8), "◆", Color.White)
-        "ORO" -> Triple(Color(0xFF8A6D1F), "▬", Color(0xFFFFD76B))
-        "NASDAQ" -> Triple(Color(0xFF0B2A5B), "N", Cian35)
+        "ETH" -> Triple(Color(0xFF627EEA), "◆", Color.White)
+        "ORO" -> Triple(Color(0xFFB8860B), "▬", Color(0xFFFFE9A8))
+        "NASDAQ" -> Triple(Color(0xFF0B2A5B), "N", Color.White)
         else -> Triple(Color(0xFF123B55), simbolo.take(1), Texto)
     }
     Box(

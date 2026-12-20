@@ -278,7 +278,7 @@ private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: M
                     q.variacion24h <= -1 -> Rojo35
                     else -> Color(0xFFFF9F2E)
                 }
-                drawCircle(col.copy(alpha = .22f), radius = 22f, center = p)
+                drawCircle(col.copy(alpha = .16f), radius = 17f, center = p)
                 drawCircle(col.copy(alpha = .38f), radius = 13f, center = p)
                 drawCircle(col, radius = 5.5f, center = p)
                 drawCircle(Color.White, radius = 2.2f, center = p)
@@ -390,7 +390,7 @@ private fun Velocimetro35(valor: Int?, modifier: Modifier) {
         }
         tramos.forEachIndexed { i, col ->
             drawArc(
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = .35f), col, col.copy(alpha = .75f))),
+                col,
                 startAngle = 180f + i * (180f / tramos.size),
                 sweepAngle = 180f / tramos.size + 1.5f, useCenter = false,
                 topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2, r * 2),

@@ -20,11 +20,13 @@ class Fase28Test {
     fun sinPanelDuplicadoDondeElCuerpoTraeCabecera() {
         for (s in listOf(
             Seccion.NOTICIAS, Seccion.IA,
-            Seccion.VIGILANCIA, Seccion.CONSOLIDACION
+            Seccion.VIGILANCIA, Seccion.CONSOLIDACION,
+            // Fase 31: Evaluacion trae su cabecera en el cuerpo.
+            Seccion.EVALUACION
         )) assertFalse(s.name, mostrarPanelDuplicado28(s))
         for (s in listOf(
             Seccion.ALERTAS, Seccion.RADAR, Seccion.MERCADOS,
-            Seccion.INTERMERCADO, Seccion.EVALUACION
+            Seccion.INTERMERCADO
         )) assertTrue(s.name, mostrarPanelDuplicado28(s))
     }
 }

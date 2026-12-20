@@ -8,16 +8,16 @@ import org.junit.Test
 // Fase 14 OMEGA 300: tokens de la cascada final ultra-futurista.css.
 class Fase14Test {
     @Test fun tokensOmega() {
-        assertEquals(Color(0xFF01040B), MotorDiseno.fondo)
-        assertEquals(Color(0xFF1A0D07), MotorDiseno.tarjeta)
-        assertEquals(Color(0xFF231308), MotorDiseno.tarjeta2)
-        assertEquals(Color(0xFF2B180B), MotorDiseno.superficie3)
-        assertEquals(Color(0xFFE88434), MotorDiseno.cian)
-        assertEquals(Color(0xFFE88434), MotorDiseno.cianSuave)
-        assertEquals(Color(0xFF35FF9D), MotorDiseno.verde)
-        assertEquals(Color(0xFFE88434), MotorDiseno.violeta)
-        assertEquals(Color(0xFFFF4267), MotorDiseno.rojo)
-        assertEquals(Color(0xFFFFB447), MotorDiseno.ambar)
+        assertEquals(Color(0xFF07090C), MotorDiseno.fondo)
+        assertEquals(Color(0xFF151B22), MotorDiseno.tarjeta)
+        assertEquals(Color(0xFF202832), MotorDiseno.tarjeta2)
+        assertEquals(Color(0xFF202832), MotorDiseno.superficie3)
+        assertEquals(Color(0xFF48A9E8), MotorDiseno.cian)
+        assertEquals(Color(0xFF48A9E8), MotorDiseno.cianSuave)
+        assertEquals(Color(0xFF36D17A), MotorDiseno.verde)
+        assertEquals(Color(0xFF48A9E8), MotorDiseno.violeta)
+        assertEquals(Color(0xFFF05B61), MotorDiseno.rojo)
+        assertEquals(Color(0xFFF2B84B), MotorDiseno.ambar)
         assertEquals(13.dp, MotorDiseno.cortePanel)
         assertEquals(36.dp, MotorDiseno.reticulaDp)
     }

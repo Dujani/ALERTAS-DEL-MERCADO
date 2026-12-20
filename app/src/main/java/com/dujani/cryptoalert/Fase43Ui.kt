@@ -60,17 +60,17 @@ import kotlin.math.sin
 // Fase 43: primitivas cobre desde cero de las 48 imagenes.
 // Placa octogonal remachada, borde cobre con luz superior,
 // interior metal negro con resplandor ambar tenue.
-val Verde43 = Color(0xFF3DDC84)
-val Rojo43 = Color(0xFFE23B2E)
-val Suave43 = Color(0xFFC9B8A6)
+val Verde43 = Fase47Core.verdeEstado
+val Rojo43 = Fase47Core.rojoCritico
+val Suave43 = Fase47Core.textoSecundario
 
 @Composable
 fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
             alTocar: (() -> Unit)? = null, contenido: @Composable () -> Unit) {
-    var m = modifier.shadow(10.dp, forma42, spotColor = acento.copy(alpha = .55f))
+    var m = modifier.shadow(Fase47Core.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
         .clip(forma42)
-        .background(Brush.verticalGradient(listOf(Color(0xFF2E2117), Color(0xFF1C1917), Color(0xFF100D0B))))
-        .border(1.3.dp, Brush.verticalGradient(listOf(Ambar41.copy(alpha=.9f), Cobre41.copy(alpha=.55f), Color(0xFF5E3410))), forma42)
+        .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
+        .border(Fase47Core.bordePanel, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Fase47Core.bordeMetalico, Color.Black)), forma42)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         TexturaMetal44()
@@ -90,15 +90,15 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, alTocar: (() -> Unit)? = null) {
     var m = modifier.clip(forma42Chica)
-        .background(if (elegido) Brush.horizontalGradient(listOf(Color(0xFF3A1E08), Color(0xFF1C1108)))
-                    else Brush.verticalGradient(listOf(Color(0xFF2A211A), Color(0xFF161210))))
-        .border(1.dp, if (elegido) Color(0xFFFFD9A0) else Cobre41.copy(alpha=.65f), forma42Chica)
+        .background(if (elegido) Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario))
+                    else Brush.verticalGradient(listOf(Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
+        .border(1.dp, if (elegido) Ambar41 else Fase47Core.bordeMetalico, forma42Chica)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m, contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44(if (elegido) .35f else .65f)
         MarcoMetal44(forma42Chica)
-        Text(texto, color = if (elegido) Color(0xFFFFA63D) else color,
+        Text(texto, color = if (elegido) Ambar41 else color,
             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
@@ -125,10 +125,10 @@ fun Boton43(texto: String, alTocar: () -> Unit) = BotonAmbar42(texto) { alTocar(
 fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
             modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(alto.dp).clip(CircleShape)
-        .background(Color(0xFF0D0A08)).border(.8.dp, Cobre41.copy(alpha=.5f), CircleShape)) {
+        .background(Fase47Core.fondo).border(.8.dp, Fase47Core.bordeMetalico, CircleShape)) {
         Box(Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).fillMaxHeight()
             .clip(CircleShape)
-            .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), color, Color(0xFFFFC65C)))))
+            .background(Brush.horizontalGradient(listOf(color.copy(alpha=.65f), color, color.copy(alpha=.85f)))))
         // Fase 45: segmentos y especular, como las barras de las imagenes.
         Canvas(Modifier.matchParentSize()) {
             drawRect(Brush.verticalGradient(listOf(
@@ -284,9 +284,9 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
             val radio = minOf(size.width * .29f, size.height * .82f)
             val grosor = radio * .21f
             fun colorSeg(f: Float): Color {
-                val paradas = listOf(Color(0xFFD81F0E), Color(0xFFF04A12),
-                    Color(0xFFFF8A1E), Color(0xFFFFB52E), Color(0xFFB7D92E),
-                    Color(0xFF37C93A))
+                val paradas = listOf(Fase47Core.rojoCritico, Color(0xFFD96A5A),
+                    Fase47Core.ambarAdvertencia, Color(0xFFD8C25A), Color(0xFF8FCB6A),
+                    Fase47Core.verdeEstado)
                 val pos = f.coerceIn(0f, .999f) * (paradas.size - 1)
                 val i = pos.toInt(); val frac = pos - i
                 val a = paradas[i]; val b = paradas[i + 1]
@@ -555,9 +555,9 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).shadow(7.dp, forma42Chica,
-                    spotColor = Ambar41.copy(alpha = .55f)).clip(forma42Chica)
-                .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
-                .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
+                    spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
+                .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario)))
+                .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica), contentAlignment = Alignment.Center) {
                 TexturaMetal44(.65f)
                 MarcoMetal44(forma42Chica)
                 Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
@@ -582,9 +582,9 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
 fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
     Switch(checked = activo, onCheckedChange = alCambiar,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = Color(0xFF2A1604), checkedTrackColor = Ambar41,
-            uncheckedThumbColor = Suave43, uncheckedTrackColor = Color(0xFF332619),
-            uncheckedBorderColor = Cobre41))
+            checkedThumbColor = Fase47Core.fondo, checkedTrackColor = Ambar41,
+            uncheckedThumbColor = Suave43, uncheckedTrackColor = Fase47Core.metalOscuro,
+            uncheckedBorderColor = Fase47Core.bordeMetalico))
 }
 
 @Composable
@@ -592,15 +592,15 @@ fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
                  alCambiar: (Float) -> Unit) {
     Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
         colors = SliderDefaults.colors(thumbColor = Ambar41,
-            activeTrackColor = Ambar41, inactiveTrackColor = Color(0xFF332619)))
+            activeTrackColor = Ambar41, inactiveTrackColor = Fase47Core.metalOscuro))
 }
 
 @Composable
 fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
-    Box(Modifier.fillMaxWidth().shadow(8.dp, forma42Chica,
-            spotColor = Ambar41.copy(alpha = .45f)).clip(forma42Chica)
-        .background(Color(0xFF1C1917))
-        .border(1.2.dp, Cobre41, forma42Chica)) {
+    Box(Modifier.fillMaxWidth().shadow(Fase47Core.elevacionControl, forma42Chica,
+            spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
+        .background(Fase47Core.fondoSecundario)
+        .border(1.2.dp, Fase47Core.bordeMetalico, forma42Chica)) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)
         TextField(value = texto, onValueChange = alCambiar, singleLine = true,

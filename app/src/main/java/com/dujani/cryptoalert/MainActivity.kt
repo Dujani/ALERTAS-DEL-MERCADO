@@ -1685,16 +1685,24 @@ class MainActivity : ComponentActivity() {
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
+                // Fase 47: tema industrial global (dialogos incluidos).
                 colorScheme = darkColorScheme(
-                    primary = Cian, secondary = Verde, background = Fondo,
-                    surface = Tarjeta, onBackground = Texto, onSurface = Texto,
-                    surfaceVariant = Tarjeta2, outline = Borde,
-                    error = Rojo, tertiary = Ambar
+                    primary = Fase47Core.azulTecnico,
+                    secondary = Fase47Core.verdeEstado,
+                    background = Fase47Core.fondo,
+                    surface = Fase47Core.superficieElevada,
+                    onBackground = Fase47Core.texto,
+                    onSurface = Fase47Core.texto,
+                    onSurfaceVariant = Fase47Core.textoSecundario,
+                    surfaceVariant = Fase47Core.metalOscuro,
+                    outline = Fase47Core.bordeMetalico,
+                    error = Fase47Core.rojoCritico,
+                    tertiary = Fase47Core.ambarAdvertencia
                 ),
                 shapes = androidx.compose.material3.Shapes(
-                    small = RoundedCornerShape(10.dp),
-                    medium = RoundedCornerShape(14.dp),
-                    large = RoundedCornerShape(18.dp)
+                    small = RoundedCornerShape(Fase47Core.radioControl),
+                    medium = RoundedCornerShape(Fase47Core.radioPanel),
+                    large = RoundedCornerShape(10.dp)
                 )
             ) {
                 App(

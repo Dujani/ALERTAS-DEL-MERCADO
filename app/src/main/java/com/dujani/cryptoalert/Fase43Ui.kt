@@ -93,11 +93,14 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         .background(if (elegido) Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41))
                     else Brush.verticalGradient(listOf(Color(0xFF2A211A), Color(0xFF161210))))
         .border(1.dp, if (elegido) Color(0xFFFFD9A0) else Cobre41.copy(alpha=.65f), forma42Chica)
-        .padding(horizontal = 12.dp, vertical = 7.dp)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m, contentAlignment = Alignment.Center) {
+        // Fase 45: chip metalico con textura de su imagen y marco.
+        TexturaMetal44(if (elegido) .35f else .65f)
+        MarcoMetal44(forma42Chica)
         Text(texto, color = if (elegido) Color(0xFF2A1604) else color,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
 }
 
@@ -105,10 +108,13 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
 fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
     Box(Modifier.fillMaxWidth().clip(forma42Chica)
         .background(Brush.horizontalGradient(listOf(Color(0xFF3A0D08), Color(0xFF5E1408), Color(0xFF3A0D08))))
-        .border(1.3.dp, Rojo43, forma42Chica).padding(vertical = 9.dp),
+        .border(1.3.dp, Rojo43, forma42Chica),
         contentAlignment = Alignment.Center) {
+        TexturaMetal44(.45f)
+        MarcoMetal44(forma42Chica)
         Text(texto, color = Color(0xFFFF6B57), fontSize = 22.sp,
-            fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+            fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
+            modifier = Modifier.padding(vertical = 9.dp))
     }
 }
 
@@ -123,6 +129,17 @@ fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
         Box(Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).fillMaxHeight()
             .clip(CircleShape)
             .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), color, Color(0xFFFFC65C)))))
+        // Fase 45: segmentos y especular, como las barras de las imagenes.
+        Canvas(Modifier.matchParentSize()) {
+            drawRect(Brush.verticalGradient(listOf(
+                Color.White.copy(alpha = .35f), Color.Transparent,
+                Color.Black.copy(alpha = .35f))))
+            val paso = size.width / 24f
+            for (i in 1 until 24) {
+                drawLine(Color.Black.copy(alpha = .45f),
+                    Offset(paso * i, 1f), Offset(paso * i, size.height - 1f), 1.6f)
+            }
+        }
     }
 }
 
@@ -144,9 +161,19 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
         }
         return
     }
-    Box(Modifier.size(tam.dp).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
-        .border(1.4.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
+            spotColor = Ambar41.copy(alpha = .65f)).clip(CircleShape)
+        .background(Brush.radialGradient(listOf(Color(0xFF8A4A12), Color(0xFF241610))))
+        .border(1.6.dp, Brush.verticalGradient(
+            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape),
+        contentAlignment = Alignment.Center) {
+        TexturaMetal44(.5f)
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(Color.White.copy(alpha = .28f), size.minDimension * .16f,
+                Offset(size.width * .32f, size.height * .24f))
+            drawCircle(Color.Black.copy(alpha = .35f), size.minDimension * .46f,
+                center, style = Stroke(2f))
+        }
         Text(when (simbolo) { "BTC" -> "₿"; "ETH" -> "◆"; "XRP" -> "✕"; "SOL" -> "≡"; else -> simbolo.take(1) },
             color = Ambar41, fontSize = (tam * .42f).sp, fontWeight = FontWeight.ExtraBold)
     }
@@ -357,6 +384,22 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
 fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     Box(Modifier.size(tam.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
+            // Fase 45: aro metalico segmentado con glow, como 029-031.
+            drawCircle(Brush.radialGradient(listOf(
+                Color(0xFF3A2410), Color(0xFF120D09))), size.minDimension * .48f, center)
+            for (i in 0 until 48) {
+                val ang = i * 7.5 * PI / 180.0
+                val r1 = size.minDimension * .43f; val r2 = size.minDimension * .485f
+                drawLine(Cobre41.copy(alpha = .55f),
+                    Offset(center.x + (r1 * cos(ang)).toFloat(),
+                        center.y + (r1 * sin(ang)).toFloat()),
+                    Offset(center.x + (r2 * cos(ang)).toFloat(),
+                        center.y + (r2 * sin(ang)).toFloat()), 2f)
+            }
+            drawArc(Ambar41.copy(alpha = .28f), -90f,
+                360f * porcentaje.coerceIn(0, 100) / 100f, false,
+                Offset(10f, 10f), Size(size.width - 20f, size.height - 20f),
+                style = Stroke(27f, cap = StrokeCap.Round))
             drawArc(Color(0xFF332619), -90f, 360f, false,
                 Offset(10f, 10f), Size(size.width - 20f, size.height - 20f),
                 style = Stroke(17f, cap = StrokeCap.Round))
@@ -385,6 +428,19 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
             val centro = center
             val radio = minOf(size.width, size.height) * .47f
             drawCircle(Brush.radialGradient(listOf(Color(0xFF3A2410), Color(0xFF120D09))), radio, centro)
+            // Fase 45: aro exterior metalico con marcas, como 002/020/033.
+            drawCircle(Brush.linearGradient(listOf(Color(0xFFFFD9A0),
+                Color(0xFF8A4A12), Color(0xFFFFB35C))), radio, centro,
+                style = Stroke(5f))
+            for (i in 0 until 60) {
+                val ang = i * 6.0 * PI / 180.0
+                val r1 = radio * .94f; val r2 = radio * .995f
+                drawLine(CobreClaro44.copy(alpha = .65f),
+                    Offset(centro.x + (r1 * cos(ang)).toFloat(),
+                        centro.y + (r1 * sin(ang)).toFloat()),
+                    Offset(centro.x + (r2 * cos(ang)).toFloat(),
+                        centro.y + (r2 * sin(ang)).toFloat()), 2f)
+            }
             for (i in 1..4) drawCircle(Cobre41.copy(alpha=.4f), radio * i / 4f, centro, style = Stroke(1.6f))
             drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.4f)
             drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.4f)
@@ -471,9 +527,12 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
            alTocar: (() -> Unit)? = null, extra: @Composable (() -> Unit)? = null) {
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(forma42Chica)
+            Box(Modifier.size(46.dp).shadow(7.dp, forma42Chica,
+                    spotColor = Ambar41.copy(alpha = .55f)).clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
                 .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
+                TexturaMetal44(.65f)
+                MarcoMetal44(forma42Chica)
                 Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(11.dp))
@@ -511,18 +570,24 @@ fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
 
 @Composable
 fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
-    TextField(value = texto, onValueChange = alCambiar, singleLine = true,
-        placeholder = { Text(pista, color = Suave43) },
-        leadingIcon = { Icon(Icons.Filled.Search, null, tint = Ambar41) },
-        modifier = Modifier.fillMaxWidth().clip(forma42Chica)
-            .border(1.2.dp, Cobre41, forma42Chica),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color(0xFF1C1917),
-            unfocusedContainerColor = Color(0xFF1C1917),
-            focusedTextColor = Crema42, unfocusedTextColor = Crema42,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = Ambar41))
+    Box(Modifier.fillMaxWidth().shadow(8.dp, forma42Chica,
+            spotColor = Ambar41.copy(alpha = .45f)).clip(forma42Chica)
+        .background(Color(0xFF1C1917))
+        .border(1.2.dp, Cobre41, forma42Chica)) {
+        TexturaMetal44(.65f)
+        MarcoMetal44(forma42Chica)
+        TextField(value = texto, onValueChange = alCambiar, singleLine = true,
+            placeholder = { Text(pista, color = Suave43) },
+            leadingIcon = { Icon(Icons.Filled.Search, null, tint = Ambar41) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedTextColor = Crema42, unfocusedTextColor = Crema42,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = Ambar41))
+    }
 }
 
 /** Contenedor de cuerpo: scroll con separacion de placa de imagen. */

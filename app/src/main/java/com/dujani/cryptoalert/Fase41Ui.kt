@@ -23,10 +23,11 @@ import androidx.compose.ui.res.painterResource
 val Cobre41 = Color(0xFFE88434)
 val Ambar41 = Color(0xFFF5A623)
 
-/** Fondo cobre industrial: textura metal de 001 + resplandor ambar
- *  superior, brasas animadas y remaches en esquinas, como las 48. */
+/** Fondo cobre industrial fase 45: textura y emblema exactos de
+ *  la imagen de esta pantalla + resplandor ambar, brasas y remaches. */
 @Composable
 fun FondoCobre41(modifier: Modifier = Modifier) {
+    val piel = LocalPiel45.current
     val transicion = rememberInfiniteTransition(label = "cobre41")
     val fase by transicion.animateFloat(
         0f, 1f,
@@ -35,9 +36,10 @@ fun FondoCobre41(modifier: Modifier = Modifier) {
     )
     Box(modifier.fillMaxSize().background(Color(0xFF050403))) {
         Image(
-            painterResource(R.drawable.textura_metal44), null,
-            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.34f
+            painterResource(textura45(piel.numero)), null,
+            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.42f
         )
+        Emblema45(.22f)
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(
                 Brush.radialGradient(listOf(Ambar41.copy(alpha = .22f), Color.Transparent)),

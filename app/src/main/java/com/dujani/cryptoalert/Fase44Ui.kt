@@ -32,10 +32,12 @@ val Metal44 = Color(0xFF1B1918)      // medido panel 001
 val CobreClaro44 = Color(0xFFEFA268) // medido borde/icono 001
 val Boton44 = Color(0xFFFD8B29)      // medido boton Ver radar 001
 
-/** Textura metal exacta de 001 oscurecida sobre negro. */
+/** Fase 45: textura metal exacta de la imagen de ESTA pantalla
+ *  (001-048 subidas por Dujani), oscurecida sobre negro. */
 @Composable
-fun BoxScope.TexturaMetal44(alpha: Float = .55f) {
-    Image(painterResource(R.drawable.textura_metal44), null,
+fun BoxScope.TexturaMetal44(alpha: Float = .62f) {
+    val piel = LocalPiel45.current
+    Image(painterResource(textura45(piel.numero)), null,
         Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = alpha)
     Canvas(Modifier.matchParentSize()) {
         // Velo negro: el interior de la imagen es casi negro.

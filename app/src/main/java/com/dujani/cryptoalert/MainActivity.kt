@@ -76,6 +76,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -2072,6 +2073,8 @@ fun App(
         verExpediente = { expedienteSel43 = it; pantalla43 = "011" },
         verAlerta = { alertaSel43 = it; pantalla43 = "008" }
     )
+    // Fase 45: cada pantalla usa la piel exacta de su imagen 001-048.
+    CompositionLocalProvider(LocalPiel45 provides Fase45Core.porNumero(pantalla43)) {
     Scaffold(
         containerColor = Fondo,
         topBar = {
@@ -2083,8 +2086,9 @@ fun App(
             )
         },
         bottomBar = {
-            // Navegacion de las 48 imagenes cobre:
-            // Inicio, Senales, Alertas, Ajustes.
+            // Navegacion exacta por imagen cobre: 001 Inicio/Radar/
+            // Mercados/Alertas/Ajustes; 002 Radar; 003-004 Mercados;
+            // resto Inicio/Senales/Alertas/Ajustes.
             Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
                     .clip(forma42)
@@ -2093,14 +2097,38 @@ fun App(
                     .border(1.4.dp, Cobre41, forma42)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
+                TexturaMetal44(.7f)
+                MarcoMetal44()
                 Row(Modifier.fillMaxWidth()) {
                     val navActual = Fase43Core.porNumero(pantalla43).nav
-                    listOf(
-                        Triple("Inicio", Icons.Filled.Home, "001"),
-                        Triple("Señales", Icons.Filled.Psychology, "027"),
-                        Triple("Alertas", Icons.Filled.Notifications, "006"),
-                        Triple("Ajustes", Icons.Filled.Settings, "038")
-                    ).forEach { (titulo, icono, destino) ->
+                    val apartados = when (pantalla43) {
+                        "001" -> listOf(
+                            Triple("Inicio", Icons.Filled.Home, "001"),
+                            Triple("Radar", Icons.Filled.Radar, "002"),
+                            Triple("Mercados", Icons.Filled.BarChart, "003"),
+                            Triple("Alertas", Icons.Filled.Notifications, "006"),
+                            Triple("Ajustes", Icons.Filled.Settings, "038")
+                        )
+                        "002" -> listOf(
+                            Triple("Inicio", Icons.Filled.Home, "001"),
+                            Triple("Radar", Icons.Filled.Radar, "002"),
+                            Triple("Alertas", Icons.Filled.Notifications, "006"),
+                            Triple("Ajustes", Icons.Filled.Settings, "038")
+                        )
+                        "003", "004" -> listOf(
+                            Triple("Inicio", Icons.Filled.Home, "001"),
+                            Triple("Mercados", Icons.Filled.BarChart, "003"),
+                            Triple("Alertas", Icons.Filled.Notifications, "006"),
+                            Triple("Ajustes", Icons.Filled.Settings, "038")
+                        )
+                        else -> listOf(
+                            Triple("Inicio", Icons.Filled.Home, "001"),
+                            Triple("Señales", Icons.Filled.Psychology, "027"),
+                            Triple("Alertas", Icons.Filled.Notifications, "006"),
+                            Triple("Ajustes", Icons.Filled.Settings, "038")
+                        )
+                    }
+                    apartados.forEach { (titulo, icono, destino) ->
                         val elegido = navActual == titulo
                         Box(
                             Modifier.weight(1f).height(56.dp)
@@ -2113,7 +2141,13 @@ fun App(
                                         listOf(Ambar41.copy(alpha = .55f),
                                             Cobre41.copy(alpha = .25f))))
                                     .border(1.4.dp, Ambar41, forma42Chica)
-                            )
+                            ) {
+                                Image(painterResource(boton45(pantalla43)), null,
+                                    Modifier.matchParentSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    alpha = .5f)
+                                MarcoMetal44(forma42Chica)
+                            }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     Icon(icono, titulo,
@@ -2155,6 +2189,7 @@ fun App(
                 }
             }
         }
+    }
     }
     // Fase 15: aviso de actualización encima de todo, como MicMask.
     AvisoActualizacion(pantalla43)

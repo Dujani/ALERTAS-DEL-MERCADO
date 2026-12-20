@@ -15,8 +15,11 @@ class Fase43Test {
     }
     @Test fun navegacionDeLasImagenes() {
         assertTrue(Fase43Core.pantallas.all {
-            it.nav in listOf("Inicio", "Señales", "Alertas", "Ajustes")
+            it.nav in listOf("Inicio", "Radar", "Mercados", "Señales", "Alertas", "Ajustes")
         })
+        assertEquals("Inicio", Fase43Core.porNumero("001").nav)
+        assertEquals("Radar", Fase43Core.porNumero("002").nav)
+        assertEquals("Mercados", Fase43Core.porNumero("003").nav)
         assertEquals("Señales", Fase43Core.porNumero("005").nav)
         assertEquals("Ajustes", Fase43Core.porNumero("038").nav)
     }

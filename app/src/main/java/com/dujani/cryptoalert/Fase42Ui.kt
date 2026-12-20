@@ -109,6 +109,8 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 .background(Brush.verticalGradient(listOf(Color(0xFF332619), MetalOscuro42)))
                 .border(1.2.dp, Cobre41, forma42Chica)
                 .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
+                TexturaMetal44(.7f)
+                MarcoMetal44(forma42Chica)
                 Icon(Icons.Filled.Notifications, "Alertas", tint = Ambar41, modifier = Modifier.size(26.dp))
                 if (alertas > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(15.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape).background(Rojo),
@@ -117,13 +119,16 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 }
             }
             Spacer(Modifier.width(7.dp))
-            Column(Modifier.clip(forma42Chica)
+            Box(Modifier.clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(Color(0xFF332619), MetalOscuro42)))
-                .border(1.2.dp, Cobre41, forma42Chica)
-                .padding(horizontal = 9.dp, vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("PANTALLA", color = Cobre41, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text(numero, color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                .border(1.2.dp, Cobre41, forma42Chica)) {
+                TexturaMetal44(.7f)
+                MarcoMetal44(forma42Chica)
+                Column(Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("PANTALLA", color = Cobre41, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(numero, color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                }
             }
         }
     }
@@ -173,9 +178,10 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Un
         .background(Brush.horizontalGradient(listOf(Color(0xFF8A4A12), Ambar41, Color(0xFFFFC65C), Cobre41)))
         .border(1.5.dp, Color(0xFFFFD9A0), forma42)
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
-        Image(painterResource(R.drawable.textura_boton44), null,
+        // Fase 45: textura de los extremos del boton de ESTA imagen.
+        Image(painterResource(boton45(LocalPiel45.current.numero)), null,
             Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            alpha = .35f)
+            alpha = .55f)
         Canvas(Modifier.matchParentSize()) {
             drawRect(Brush.verticalGradient(listOf(
                 Color.White.copy(alpha = .38f), Color.Transparent,

@@ -82,6 +82,7 @@ fun ChipDenso32(
     modifier: Modifier = Modifier,
     color: Color = Cian,
     elegido: Boolean = false,
+    fontSize: Float = 10.5f,
     alTocar: () -> Unit
 ) {
     Box(
@@ -101,7 +102,8 @@ fun ChipDenso32(
         Text(
             texto,
             color = if (elegido) Color(0xFF02131A) else color,
-            fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold,
+            fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold,
+            lineHeight = (fontSize + 2).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
@@ -120,7 +122,8 @@ fun Tag32(texto: String, color: Color = Cian, destacada: Boolean = false) {
     ) {
         Text(
             texto, color = if (destacada) Texto else color,
-            fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold,
+            fontSize = 9.5.sp, lineHeight = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.4.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -158,7 +161,7 @@ fun IconoHex32(simbolo: String, color: Color = Cian, tamano: Int = 38) {
 fun VelasDensas32(velas: List<Vela>, modifier: Modifier = Modifier) {
     if (velas.size < 2) return
     val visibles = velas.takeLast(24)
-    Canvas(modifier.fillMaxWidth().height(46.dp)) {
+    Canvas(modifier.fillMaxWidth().height(38.dp)) {
         val max = visibles.maxOf { it.maximo }
         val min = visibles.minOf { it.minimo }
         val rango = if (max - min == 0.0) 1.0 else max - min

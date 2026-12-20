@@ -168,7 +168,7 @@ fun PantallaNoticias(
                     )
                 },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+                modifier = Modifier.fillMaxWidth().height(44.dp)
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,7 +194,7 @@ fun PantallaNoticias(
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 ChipDenso32(
                     "Todos", Modifier.weight(0.85f),
-                    elegido = estadoFiltro == null
+                    elegido = estadoFiltro == null, fontSize = 9f
                 ) { estadoFiltro = null }
                 EstadoVerificacion.entries
                     .filter { it != EstadoVerificacion.DESMENTIDA }
@@ -203,7 +203,7 @@ fun PantallaNoticias(
                             "● " + etiquetaEstadoCorta32(estado),
                             Modifier.weight(pesoEstado32(estado)),
                             color = colorEstado(estado),
-                            elegido = estadoFiltro == estado
+                            elegido = estadoFiltro == estado, fontSize = 9f
                         ) { estadoFiltro = estado }
                     }
             }
@@ -400,7 +400,6 @@ private fun TarjetaExpediente(
     } else ""
     val detalleFuente = listOfNotNull(
         expediente.clasificacion.quien?.let { "Declara: $it" },
-        if (expediente.hayPrimaria) "fuente primaria oficial" else null,
         expediente.items.firstOrNull { it.estaTraducido }
             ?.let { marcaTraduccion(it.idiomaDetectado) },
         if (expediente.items.any {
@@ -1005,7 +1004,7 @@ private fun PantallaReglasNoticias(
             if (!creando) {
                 Button(
                     onClick = { creando = true },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Cian, contentColor = Fondo
                     ),

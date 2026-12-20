@@ -75,7 +75,7 @@ private fun Tarjeta9(
 
 @Composable
 private fun LineaPrecision(puntos: List<Double>) {
-    Canvas(Modifier.fillMaxWidth().height(82.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(68.dp)) {
         if (puntos.size < 2) return@Canvas
         val pasoX = size.width / (puntos.size - 1)
         val camino = Path()
@@ -175,6 +175,8 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                             maxLines = 1
                                         )
                                     }
+                                    Spacer(Modifier.weight(1f))
+                                    Tag32("● EN VIVO", Verde, destacada = true)
                                 }
                                 Text(
                                     pct9(resumen.precisionPct), color = Texto,
@@ -213,12 +215,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                     maxLines = 1
                                 )
                             }
-                            Column(
-                                horizontalAlignment = Alignment.End
-                            ) {
-                                Tag32("● EN VIVO", Verde, destacada = true)
-                                HexagonoPrecision32(resumen.precisionPct, 116)
-                            }
+                            HexagonoPrecision32(resumen.precisionPct, 104)
                         }
                         if (resumen.cerrados == 0) {
                             Text(
@@ -247,7 +244,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                     )
                                     Text(
                                         "${resumen.total}", color = Texto,
-                                        fontSize = 24.sp, lineHeight = 26.sp,
+                                        fontSize = 22.sp, lineHeight = 24.sp,
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                     Text(
@@ -272,7 +269,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                         fontWeight = FontWeight.Bold, maxLines = 1
                                     )
                                     Text(
-                                        "Casos reales en este teléfono",
+                                        "Casos reales guardados",
                                         color = TextoSuave, fontSize = 10.sp,
                                         maxLines = 2
                                     )

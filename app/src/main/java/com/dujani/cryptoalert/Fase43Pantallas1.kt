@@ -73,7 +73,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             if (senal != null) Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Dato43("ENTRADA", "$${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
                 Dato43("OBJETIVO", "$${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
-                Dato43("STOP LOSS", "$${formatoPrecio(senal.stop, 0)}", Rojo43, Modifier.weight(1f))
+                Dato43("STOP LOSS", "$${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
             }
         } }
         Etiqueta43("ALERTAS RECIENTES", Ambar41, 13)
@@ -239,7 +239,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Dato43("ENTRADA", "$${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
                 Dato43("OBJETIVO", "$${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
-                Dato43("STOP LOSS", "$${formatoPrecio(senal.stop, 0)}", Rojo43, Modifier.weight(1f))
+                Dato43("STOP LOSS", "$${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Placa43(Modifier.weight(1f)) { Column {
@@ -659,7 +659,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
 
 @Composable fun P012(state: UiState, nav: Nav43) {
     val declaraciones = state.expedientes.filter {
-        !it.clasificacion.quien.isNullOrBlank() || !it.clasificacion.actor.isNullOrBlank() ||
+        !it.clasificacion.quien.isNullOrBlank() || it.clasificacion.actor != TipoActor.MEDIO ||
         listOf("FED", "SEC", "Tesoro", "Powell", "Banxico").any { k ->
             it.titulo.contains(k, true) } }
     Cuerpo43 {
@@ -676,9 +676,8 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                         Icon(Icons.Filled.Campaign, null, tint = Ambar41) }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(e.clasificacion.quien?.ifBlank { null }
-                            ?: e.clasificacion.actor?.ifBlank { null }
-                            ?: e.fuentes.firstOrNull() ?: "Fuente",
+                        Text(e.clasificacion.quien?.takeIf { it.isNotBlank() }
+                            ?: e.clasificacion.actor.etiqueta,
                             color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text(hora43(e.ultimaPublicacionEn) + " CDMX · " + e.estado.etiqueta,
                             color = Suave43, fontSize = 12.sp)

@@ -98,7 +98,8 @@ private fun fmtUsdM(v: Double): String = when {
 fun PantallaAnomalias(
     state: UiState,
     vm: CryptoViewModel,
-    abrirActivo: (AssetDef) -> Unit
+    abrirActivo: (AssetDef) -> Unit,
+    irA: (Seccion) -> Unit = {}
 ) {
     val ajustes = state.ajustes
     var filtro by remember { mutableStateOf("Todo el mercado") }
@@ -145,7 +146,6 @@ fun PantallaAnomalias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo26("Anomalías", "Desviación Z de todo el mercado") }
         item {
             EncabezadoFase5(
                 "FASE 5", "ANOMALÍAS", "",
@@ -420,6 +420,9 @@ fun PantallaAnomalias(
                 }
             }
         }
+        // Fase 29: mapa de calor, riesgos acumulados y contagio al
+        // final del cuerpo, sin perder la funcion.
+        item { PanelRiesgos29(state, irA) }
     }
 }
 

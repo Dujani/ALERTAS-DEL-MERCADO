@@ -51,12 +51,19 @@ png_valido() {
 fallos=""
 for s in "$@"; do
   seccion="$s"; pestana=""
-  if [ "$s" = "ESTADOS" ]; then seccion="CONSOLIDACION"; pestana="Diseno"; fi
+  # Fase 29: ESTADOS es el estado general de Consolidacion (su
+  # referencia), no la vista previa de diseno.
+  if [ "$s" = "ESTADOS" ]; then seccion="CONSOLIDACION"; pestana="Consolidación"; fi
   ok=0
   for intento in 1 2 3; do
     lanzar "$seccion" "$pestana"
     sleep 6
     if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.cryptoalert || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.cryptoalert || true; sleep 3; continue; fi
+    # Fase 29: el dialogo ANR de Pixel Launcher tapo RIESGOS en
+    # la fase 28 (PSNR 7,25); se detiene el launcher del emulador
+    # antes de capturar, la app sigue en primer plano.
+    timeout 15 adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+    sleep 1
     if timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "capturas/$s.png.tmp" >/dev/null && png_valido "capturas/$s.png.tmp"; then
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi

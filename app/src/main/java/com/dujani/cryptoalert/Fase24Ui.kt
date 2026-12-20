@@ -1085,6 +1085,16 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
 // HOY/3D/7D/14D/30D, RIESGOS ACUMULADOS con medidor y CONTAGIO.
 // Las celdas salen de anomalías/variaciones reales, sin inventar.
 // ----------------------------------------------------------------
+/** Fase 29: mapa de calor/contagio al final del cuerpo de
+ * Anomalias, sin empujar la referencia fuera de pantalla. */
+@Composable
+fun PanelRiesgos29(state: UiState, irA: (Seccion) -> Unit) {
+    val nivel = nivelRiesgo20(state.quotes.values.map { it.variacion24h })
+    val ordenados = ACTIVOS.mapNotNull { d -> state.quotes[d.id]?.let { d to it } }
+        .sortedByDescending { abs(it.second.variacion24h) }
+    PanelRiesgos24(state, nivel, ordenados, irA)
+}
+
 @Composable
 private fun PanelRiesgos24(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef, Quote>>, irA: (Seccion) -> Unit) {
     Panel24(Rojo) {

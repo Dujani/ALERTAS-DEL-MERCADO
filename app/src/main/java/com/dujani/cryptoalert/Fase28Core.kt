@@ -16,7 +16,10 @@ package com.dujani.cryptoalert
  *   cuyo cuerpo ya trae su cabecera FASE 7 / FASE 10.
  */
 val PANTALLAS_SIN_PANEL_DUPLICADO_28 = setOf(
-    Seccion.NOTICIAS, Seccion.IA, Seccion.VIGILANCIA, Seccion.CONSOLIDACION
+    Seccion.NOTICIAS, Seccion.IA, Seccion.VIGILANCIA, Seccion.CONSOLIDACION,
+    // Fase 29: RIESGOS igual; el mapa de calor/contagio no se pierde,
+    // pasa al final del cuerpo de Anomalias (PanelRiesgos29).
+    Seccion.RIESGOS
 )
 
 /** Sección inicial síncrona desde el extra de navegación. */

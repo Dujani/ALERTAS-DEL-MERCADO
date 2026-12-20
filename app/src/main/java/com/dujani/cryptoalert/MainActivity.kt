@@ -2221,8 +2221,9 @@ fun App(
                     state, abrirBallenas = { verBallenas = true }
                 ) { activoSel = it }
                 seccion == Seccion.RIESGOS -> PantallaAnomalias(
-                    state, vm
-                ) { activoSel = it }
+                    state, vm, abrirActivo = { activoSel = it },
+                    irA = { seccion = it }
+                )
                 seccion == Seccion.FLUJOS -> PantallaFlujos(
                     state, vm, abrirBallenas = { verBallenas = true }
                 )

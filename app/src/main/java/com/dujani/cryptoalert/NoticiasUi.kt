@@ -103,6 +103,10 @@ fun PantallaNoticias(
     }
     var soloDeclaraciones by remember { mutableStateOf(false) }
     var ordenReaccion by remember { mutableStateOf(false) }
+    // Fase 29: filtros secundarios plegados como la referencia
+    // (buscador + Estado/Fuente/Activo + estados); se abren con
+    // el boton Filtros sin perder ninguna opcion.
+    var filtrosAbiertos by remember { mutableStateOf(false) }
 
     val filtrados = state.expedientes.filter { e ->
         (!soloDeclaraciones || esDeclaracionMercado(e)) &&
@@ -128,7 +132,6 @@ fun PantallaNoticias(
         Modifier.fillMaxSize().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { TituloCuerpo26("Titulares", "Verificados, traducidos al español") }
         if (soloDeclaraciones) {
             item { PanelDeclaraciones25(state, visibles.size) }
         }
@@ -170,7 +173,7 @@ fun PantallaNoticias(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = busqueda, onValueChange = { busqueda = it },
-                    label = { Text("Buscar en titulares…") }, singleLine = true,
+                    label = { Text("Buscar noticias, eventos o activos…") }, singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -184,6 +187,22 @@ fun PantallaNoticias(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipFiltro(
+                    if (filtrosAbiertos) "Ocultar filtros" else "Filtros",
+                    filtrosAbiertos
+                ) { filtrosAbiertos = !filtrosAbiertos }
+                ChipFiltro(
+                    "Estado: " + (estadoFiltro?.etiqueta ?: "Todos"),
+                    estadoFiltro != null
+                ) { filtrosAbiertos = true }
+                ChipFiltro(
+                    "Activo: " + (activoFiltro ?: "Todos"),
+                    activoFiltro != null
+                ) { filtrosAbiertos = true }
+            }
+            if (filtrosAbiertos) {
+            Spacer(Modifier.height(6.dp))
             FilaChips(CATEGORIAS_NOTICIAS, categoria) { categoria = it }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -239,22 +258,12 @@ fun PantallaNoticias(
                     ) { acontecimientoFiltro = tipo }
                 }
             }
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 "${visibles.size} expedientes · ${state.news.size} titulares de " +
                     "${state.news.map { it.fuente }.distinct().size} fuentes",
                 color = TextoSuave, fontSize = 12.sp
-            )
-            // Fase 22: trío con divisores como la lámina, cifras reales.
-            TrioStats22(
-                listOf(
-                    Triple("${visibles.size}", "EXPEDIENTES", Cian),
-                    Triple("${state.news.size}", "TITULARES", Verde),
-                    Triple(
-                        "${state.news.map { it.fuente }.distinct().size}",
-                        "FUENTES", Ambar
-                    )
-                )
             )
         }
         if (visibles.isEmpty()) {

@@ -1,0 +1,25 @@
+# Fase 39 — SEÑAL DESTACADA IA por criptomoneda + Inicio oscuro/compacto
+
+Orden de Dujani (2026-12-20): «Estas opciones tal cual están en la
+imagen a cada criptomoneda», con captura de SEÑAL DESTACADA IA
+BTC/USDT. Autorizada pese al aviso de riesgo de ejecución.
+
+- Panel en Inicio tras MIEDO Y CODICIA, tal cual la captura: caja IA,
+  chip CONFIANZA %, ACTIVA, selector de cada criptomoneda
+  (BTC/ETH/XRP/XLM/HBAR), icono, par /USDT, variación 24 h, precio
+  actual, cajas ENTRADA/OBJETIVO/STOP LOSS, FUERZA DE SEÑAL
+  segmentada con etiqueta, anillo PRECISIÓN IA y botón biselado
+  VER ANÁLISIS COMPLETO que abre el detalle real del activo.
+- Datos reales calculados (`Fase39Core.senalIA39`): tendencia de la
+  serie real (media corta vs larga) + variación 24 h deciden
+  alcista/bajista; volatilidad real de la serie fija entrada,
+  objetivo y stop loss; fuerza y confianza derivadas del impulso.
+  Sin cotización no hay señal y se declara. Aviso visible de que no
+  es recomendación de compra o venta.
+- Inicio más oscuro y compacto como fase01-inicio: paneles casi
+  negros con brillo fino (borde 1,8→1,2 dp), radar 206→176 dp,
+  velocímetro 116→96 dp.
+- `Fase39Test`: sin dato no hay señal, niveles ordenados en alcista
+  y bajista, cada cripto tiene señal, proporciones más compactas.
+- Versión 1.1.24-fase39 vc41. Rama `fase39-senal-ia` desde fase38
+  `cfbfbab`. Sin instalar, sin release, `main` intacto.

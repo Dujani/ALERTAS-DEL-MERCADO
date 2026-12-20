@@ -85,12 +85,12 @@ private fun Panel35(
             .clip(forma)
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xCC16405E), Color(0xB3071826), Color(0xE6000C18)),
+                    listOf(Color(0xCC0A2438), Color(0xB304101F), Color(0xE600060F)),
                     start = Offset(0f, 0f), end = Offset(900f, 900f)
                 )
             )
             .border(
-                1.8.dp,
+                1.2.dp,
                 Brush.linearGradient(
                     listOf(
                         Color.White.copy(alpha = .85f), Cian35,
@@ -139,6 +139,7 @@ fun InicioFase01(
         BarraFase1Inicio35(state)
         RadarMercado35(state, activos) { irA(Seccion.RADAR) }
         MiedoCodicia35(state)
+        SenalDestacadaIA39(state, activos, abrirActivo, irA)
         IndicadoresActivos35(state, activos, abrirActivo) { irA(Seccion.MERCADOS) }
     }
 }
@@ -188,7 +189,7 @@ private fun RadarMercado35(
                 }
                 Chip35("◎ ACTIVO", Cian35)
             }
-            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(206.dp))
+            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(RADAR_ALTO39.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -325,7 +326,7 @@ private fun MiedoCodicia35(state: UiState) {
                 )
                 Chip35(valor?.let { chipMiedo35(it) } ?: "SIN DATO", Verde35)
             }
-            Velocimetro35(valor, Modifier.fillMaxWidth().height(116.dp))
+            Velocimetro35(valor, Modifier.fillMaxWidth().height(VELOCIMETRO_ALTO39.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

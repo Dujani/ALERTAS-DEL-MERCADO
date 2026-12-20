@@ -2245,7 +2245,7 @@ fun App(
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            FondoFuturista()
+            Fondo200()
             if (seccion == Seccion.INICIO && activoSel == null && !verTodas) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF00030A).copy(alpha = 0.55f)))
             }

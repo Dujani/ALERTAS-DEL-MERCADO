@@ -74,34 +74,40 @@ private fun Panel35(
     val forma = RoundedCornerShape(14.dp)
     Box(
         modifier.fillMaxWidth()
+            .shadow(22.dp, forma, ambientColor = Color.Black, spotColor = Cian35.copy(alpha = .8f))
             .hazeEffect(estadoHazeOmega) {
-                blurRadius = 20.dp
-                noiseFactor = 0.08f
-                backgroundColor = Panel35
-                tints = listOf(HazeTint(Cian35.copy(alpha = 0.14f)))
+                blurRadius = 26.dp
+                noiseFactor = 0.10f
+                backgroundColor = Panel35.copy(alpha = .55f)
+                tints = listOf(HazeTint(Cian35.copy(alpha = 0.20f)), HazeTint(Verde35.copy(alpha = 0.08f)))
             }
-            .relieve1000(Cian35, forma, elevacion = 26)
+            .relieve1000(Cian35, forma, elevacion = 30)
             .clip(forma)
             .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF0C2432), Panel35, Color(0xFF000C18))
+                Brush.linearGradient(
+                    listOf(Color(0xCC16405E), Color(0xB3071826), Color(0xE6000C18)),
+                    start = Offset(0f, 0f), end = Offset(900f, 900f)
                 )
             )
             .border(
-                1.4.dp,
+                1.8.dp,
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = .55f), Cian35,
-                        Verde35.copy(alpha = .65f), Cian35.copy(alpha = .30f)
+                        Color.White.copy(alpha = .85f), Cian35,
+                        Verde35.copy(alpha = .85f), Cian35.copy(alpha = .35f)
                     )
                 ),
                 forma
             )
     ) {
-        // AGSL real (cristal/fresnel/reticula) + micro-hexagonos.
+        // AGSL fase38 (profundidad/foco/fresnel) + micro-hexagonos.
         FondoShaderOmega(forma, Cian35)
         CapasRelieve1000(Cian35)
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { contenido() }
+        // Marco interior de cristal y linea especular superior.
+        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, Cian35.copy(alpha = .28f), RoundedCornerShape(11.dp)))
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.72f).height(2.dp)
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .9f), Cian35, Color.Transparent))))
+        Box(Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) { contenido() }
     }
 }
 
@@ -129,7 +135,7 @@ fun InicioFase01(
     abrirActivo: (AssetDef) -> Unit,
     irA: (Seccion) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BarraFase1Inicio35(state)
         RadarMercado35(state, activos) { irA(Seccion.RADAR) }
         MiedoCodicia35(state)
@@ -182,7 +188,7 @@ private fun RadarMercado35(
                 }
                 Chip35("◎ ACTIVO", Cian35)
             }
-            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(262.dp))
+            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(206.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -223,11 +229,11 @@ private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: M
             // Resplandor radial del nucleo, como el render original.
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Cian35.copy(alpha = .30f), Verde35.copy(alpha = .12f), Color.Transparent),
+                    listOf(Cian35.copy(alpha = .45f), Verde35.copy(alpha = .20f), Color.Transparent),
                     center = c, radius = r
                 ), radius = r, center = c
             )
-            drawCircle(Cian35.copy(alpha = .18f), radius = r + 10f, center = c, style = Stroke(10f))
+            drawCircle(Cian35.copy(alpha = .30f), radius = r + 10f, center = c, style = Stroke(14f))
             drawCircle(Verde35.copy(alpha = .10f), radius = r + 20f, center = c, style = Stroke(16f))
             // Anillos concentricos y ejes, como la referencia.
             for (i in 1..5) {
@@ -253,7 +259,7 @@ private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: M
             // Barrido luminoso con estela.
             drawArc(
                 Brush.sweepGradient(
-                    listOf(Color.Transparent, Verde35.copy(alpha = .28f), Color.Transparent),
+                    listOf(Color.Transparent, Verde35.copy(alpha = .42f), Color.Transparent),
                     center = c
                 ),
                 startAngle = barrido - 60f, sweepAngle = 60f, useCenter = true,
@@ -319,7 +325,7 @@ private fun MiedoCodicia35(state: UiState) {
                 )
                 Chip35(valor?.let { chipMiedo35(it) } ?: "SIN DATO", Verde35)
             }
-            Velocimetro35(valor, Modifier.fillMaxWidth().height(150.dp))
+            Velocimetro35(valor, Modifier.fillMaxWidth().height(116.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -333,7 +339,7 @@ private fun MiedoCodicia35(state: UiState) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             valor?.toString() ?: "—", color = Texto,
-                            fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
+                            fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
                         )
                         val delta = if (m?.valorAyer != null && valor != null) valor - m.valorAyer else null
                         if (delta != null) {
@@ -452,7 +458,7 @@ private fun IndicadoresActivos35(
                 val q = state.quotes[def.id]
                 Row(
                     Modifier.fillMaxWidth().clickable { abrirActivo(def) }
-                        .padding(vertical = 9.dp),
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconoActivo35(def.simbolo)
@@ -484,9 +490,9 @@ private fun IndicadoresActivos35(
                     }
                     Spacer(Modifier.width(8.dp))
                     if (q != null && q.velas.size >= 2) {
-                        MiniVelas(q.velas, Modifier.width(104.dp).height(40.dp))
+                        MiniVelas(q.velas, Modifier.width(96.dp).height(32.dp))
                     } else {
-                        Spacer(Modifier.width(104.dp))
+                        Spacer(Modifier.width(96.dp))
                     }
                 }
                 if (i < filas.lastIndex) {
@@ -510,8 +516,8 @@ private fun IconoActivo35(simbolo: String) {
         else -> Triple(Color(0xFF123B55), simbolo.take(1), Texto)
     }
     Box(
-        Modifier.size(42.dp)
-            .shadow(10.dp, CircleShape, spotColor = fondo)
+        Modifier.size(36.dp)
+            .shadow(12.dp, CircleShape, spotColor = fondo)
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(

@@ -55,19 +55,23 @@ fun Panel37(modifier: Modifier = Modifier, acento: Color = Cian37, contenido: @C
     val forma = RoundedCornerShape(14.dp)
     Box(
         modifier.fillMaxWidth()
+            .shadow(22.dp, forma, ambientColor = Color.Black, spotColor = acento.copy(alpha = .8f))
             .hazeEffect(estadoHazeOmega) {
-                blurRadius = 20.dp; noiseFactor = 0.08f
-                backgroundColor = Color(0xFF071826)
-                tints = listOf(HazeTint(acento.copy(alpha = 0.14f)))
+                blurRadius = 26.dp; noiseFactor = 0.10f
+                backgroundColor = Color(0x8C071826)
+                tints = listOf(HazeTint(acento.copy(alpha = 0.20f)), HazeTint(Verde37.copy(alpha = 0.08f)))
             }
-            .relieve1000(acento, forma, elevacion = 26)
+            .relieve1000(acento, forma, elevacion = 30)
             .clip(forma)
-            .background(Brush.verticalGradient(listOf(Color(0xFF0C2432), Color(0xFF071826), Color(0xFF000C18))))
-            .border(1.4.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .55f), acento, Verde37.copy(alpha = .65f), acento.copy(alpha = .3f))), forma)
+            .background(Brush.linearGradient(listOf(Color(0xCC16405E), Color(0xB3071826), Color(0xE6000C18)), start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 900f)))
+            .border(1.8.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .85f), acento, Verde37.copy(alpha = .85f), acento.copy(alpha = .35f))), forma)
     ) {
         FondoShaderOmega(forma, acento)
         CapasRelieve1000(acento)
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { contenido() }
+        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, acento.copy(alpha = .28f), RoundedCornerShape(11.dp)))
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.72f).height(2.dp)
+            .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .9f), acento, Color.Transparent))))
+        Box(Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) { contenido() }
     }
 }
 

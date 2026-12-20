@@ -1,6 +1,9 @@
 package com.dujani.cryptoalert
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,18 +67,25 @@ fun formaBiselada(corte: Dp): Shape = GenericShape { size, _ ->
 @Composable
 fun FondoOmega(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().hazeSource(estadoHazeOmega).background(MotorDiseno.fondo)) {
+        // Fase 38: textura exacta recortada de la zona vacia con
+        // resplandor de fase01-inicio (metodo FreeLLMAPI), solo
+        // textura de fondo, nunca la captura de la pantalla.
+        Image(
+            painterResource(R.drawable.textura_fondo38), null,
+            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f
+        )
         Canvas(Modifier.fillMaxSize()) {
             // Resplandores ambientales (ambient-a/b del CSS)
             drawRect(
                 Brush.radialGradient(
-                    listOf(MotorDiseno.cian.copy(alpha = 0.16f), Color.Transparent),
+                    listOf(MotorDiseno.cian.copy(alpha = 0.30f), Color.Transparent),
                     center = Offset(size.width * 0.85f, -size.height * 0.12f),
                     radius = size.width * 0.95f
                 )
             )
             drawRect(
                 Brush.radialGradient(
-                    listOf(MotorDiseno.verde.copy(alpha = 0.09f), Color.Transparent),
+                    listOf(MotorDiseno.verde.copy(alpha = 0.18f), Color.Transparent),
                     center = Offset(size.width * 0.1f, size.height * 1.05f),
                     radius = size.width * 0.8f
                 )
@@ -124,6 +134,21 @@ fun FondoOmega(modifier: Modifier = Modifier) {
             hexFondo(Offset(size.width * 0.97f, size.height * 0.14f), size.width * 0.18f, MotorDiseno.violeta.copy(alpha = 0.14f), 2f)
             hexFondo(Offset(size.width * 0.01f, size.height * 0.82f), size.width * 0.32f, MotorDiseno.cian.copy(alpha = 0.15f), 2.6f)
             hexFondo(Offset(size.width * 0.01f, size.height * 0.82f), size.width * 0.22f, MotorDiseno.verde.copy(alpha = 0.11f), 2f)
+            // Particulas de profundidad y suelo en perspectiva.
+            var px = 14f
+            var fila = 0
+            while (px < size.width) {
+                var py = 18f + (fila % 5) * 9f
+                while (py < size.height) {
+                    drawCircle(MotorDiseno.cian.copy(alpha = 0.16f), 1.6f, Offset(px, py))
+                    py += 74f
+                }
+                px += 46f; fila++
+            }
+            for (i in 0..8) {
+                val y0 = size.height * (0.72f + i * 0.035f)
+                drawLine(MotorDiseno.cian.copy(alpha = 0.10f), Offset(0f, y0), Offset(size.width, y0), 1.2f)
+            }
             // Scanlines
             val scan = MotorDiseno.cianSuave.copy(alpha = 0.035f)
             var sy = 0f

@@ -27,15 +27,24 @@ uniform float4 acento;
 half4 main(float2 coord) {
     float2 uv = coord / resolution;
     float diag = smoothstep(0.0, 1.0, uv.x * 0.65 + (1.0 - uv.y) * 0.35);
-    float banda = smoothstep(0.35, 0.0, abs(uv.x - uv.y * 0.45 - 0.18));
-    float fresnel = pow(1.0 - min(uv.y * 2.2, 1.0), 2.0);
+    float banda = smoothstep(0.30, 0.0, abs(uv.x - uv.y * 0.45 - 0.16));
+    float fresnel = pow(1.0 - min(uv.y * 2.4, 1.0), 2.0);
+    float foco = smoothstep(0.85, 0.0, distance(uv, float2(0.22, 0.0)));
+    float focoInf = smoothstep(0.9, 0.0, distance(uv, float2(0.85, 1.05)));
     float reticula = step(0.97, fract(coord.x / 22.0)) + step(0.97, fract(coord.y / 22.0));
-    float3 base = mix(float3(0.008, 0.05, 0.10), float3(0.02, 0.13, 0.20), diag);
-    float3 col = base + acento.rgb * (fresnel * 0.20 + banda * 0.16)
-        + float3(1.0) * banda * 0.10 + acento.rgb * reticula * 0.05;
-    float bordeInf = smoothstep(0.92, 1.0, uv.y);
-    col += acento.rgb * bordeInf * 0.25;
-    return half4(col, 1.0);
+    float puntos = step(0.93, fract(coord.x / 18.0)) * step(0.93, fract(coord.y / 18.0));
+    float vineta = smoothstep(1.15, 0.35, distance(uv, float2(0.5, 0.45)));
+    float3 base = mix(float3(0.004, 0.035, 0.075), float3(0.03, 0.17, 0.26), diag);
+    float3 col = base + acento.rgb * (fresnel * 0.34 + banda * 0.22 + foco * 0.30)
+        + float3(0.10, 0.95, 0.45) * focoInf * 0.16
+        + float3(1.0) * banda * 0.14 + acento.rgb * reticula * 0.07
+        + acento.rgb * puntos * 0.10;
+    col *= 0.55 + 0.45 * vineta;
+    float bordeInf = smoothstep(0.90, 1.0, uv.y);
+    col += acento.rgb * bordeInf * 0.38;
+    float bordeSup = smoothstep(0.06, 0.0, uv.y);
+    col += float3(1.0) * bordeSup * 0.18 + acento.rgb * bordeSup * 0.25;
+    return half4(col, 0.94);
 }
 """
 

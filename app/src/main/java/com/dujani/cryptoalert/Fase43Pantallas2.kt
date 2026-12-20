@@ -627,7 +627,7 @@ import kotlin.math.sin
                     fontWeight = FontWeight.ExtraBold) }
             Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
         } }
-        Fila43(Icons.Filled.GridView, "Secciones", "Todas las herramientas 001–048",
+        Fila43(Icons.Filled.GridView, "Secciones", "Todas las herramientas en un solo lugar",
             alTocar = { nav.ir("043") })
         Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
             alTocar = { nav.ir("039") })
@@ -641,6 +641,7 @@ import kotlin.math.sin
                 umbralZAnomalia = sensibilidad.toDouble()))
             guardado = true
         }
+            Submenu46("038", nav)
     }
 }
 
@@ -658,13 +659,13 @@ import kotlin.math.sin
                 color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("INSTALADA", "1.1.29-fase44", Modifier.weight(1f))
+            Dato43("INSTALADA", "1.1.31-fase46", Modifier.weight(1f))
             Dato43("NUEVA", "sin release", Modifier.weight(1f))
             Dato43("TAMAÑO", "—", Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("NOVEDADES DE ESTA VERSIÓN")
-            Text("Reconstrucción desde cero cobre 001–048: cuerpo nuevo por imagen, navegación Inicio/Señales/Alertas/Ajustes y datos reales.",
+            Text("Cada función en su apartado: Secciones tal cual su imagen y submenús con nombre, sin rejilla numerada.",
                 color = Crema42, fontSize = 14.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -740,7 +741,9 @@ import kotlin.math.sin
         } }
         if (temas.isEmpty()) SinDato43("Ningún tema coincide con la búsqueda.")
         temas.forEach { (icono, titulo, detalle) ->
-            Fila43(icono, titulo, detalle, alTocar = { nav.ir("043") })
+            Fila43(icono, titulo, detalle, alTocar = { nav.ir(when (titulo) {
+                "Crear alertas" -> "007"; "Interpretar señales IA" -> "005"
+                "Riesgo y anomalías" -> "019"; else -> "001" }) })
         }
         Etiqueta43("CÓMO FUNCIONA", Ambar41, 13)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -750,7 +753,7 @@ import kotlin.math.sin
                         fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                 }
         }
-        Boton43("Ver guía completa") { nav.ir("043") }
+        Boton43("Ver guía completa") { nav.ir("001") }
     }
 }
 
@@ -799,42 +802,7 @@ import kotlin.math.sin
 }
 
 @Composable fun P043(state: UiState, nav: Nav43) {
-    val secciones = listOf(
-        Triple(Icons.Filled.Home, "Inicio", "001"), Triple(Icons.Filled.Psychology, "Señales", "005"),
-        Triple(Icons.Filled.CandlestickChart, "Mercado", "003"), Triple(Icons.Filled.Waves, "Ballenas", "013"),
-        Triple(Icons.Filled.Newspaper, "Noticias", "010"), Triple(Icons.Filled.Notifications, "Alertas", "006"),
-        Triple(Icons.Filled.MenuBook, "Manual", "041"), Triple(Icons.Filled.Settings, "Ajustes", "038")
-    )
-    Cuerpo43 {
-        secciones.chunked(2).forEach { par ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                par.forEach { (icono, titulo, numero) ->
-                    Placa43(Modifier.weight(1f).height(150.dp),
-                        alTocar = { nav.ir(numero) }) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxSize()) {
-                            Icon(icono, null, tint = Ambar41, modifier = Modifier.size(52.dp))
-                            Spacer(Modifier.height(9.dp))
-                            Text(titulo, color = Crema42, fontSize = 19.sp,
-                                fontWeight = FontWeight.ExtraBold)
-                            Text("PANTALLA $numero", color = Cobre41, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
-        Etiqueta43("TODAS LAS PANTALLAS 001–048", Ambar41, 13)
-        Fase43Core.pantallas.chunked(4).forEach { grupo ->
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                grupo.forEach { p ->
-                    Chip43(p.numero, modifier = Modifier.weight(1f)) { nav.ir(p.numero) }
-                }
-            }
-        }
-        Boton43("Ver radar") { nav.ir("002") }
-    }
+    Secciones46(nav)
 }
 
 @Composable fun P044(state: UiState, nav: Nav43) {

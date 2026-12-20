@@ -131,6 +131,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 alTocar = { nav.verAlerta(a.id) })
         }
         Boton43("Ver radar") { nav.ir("002") }
+            Submenu46("001", nav)
     }
 }
 
@@ -193,6 +194,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Verde43, Modifier.weight(1f))
         }
         Boton43("Ver todos los mercados") { todos = true; filtro = "Todos"; busqueda = "" }
+            Submenu46("003", nav)
     }
 }
 
@@ -312,6 +314,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             } }
         }
         Boton43("Crear alerta") { nav.crearAlerta(def) }
+            Submenu46("005", nav)
     }
 }
 
@@ -352,6 +355,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             } }
         }
         Boton43("Nueva alerta") { nav.crearAlerta(ACTIVOS[0]) }
+            Submenu46("006", nav)
     }
 }
 
@@ -637,6 +641,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
         Boton43("Activar alertas de noticias") { nav.ir("006") }
+            Submenu46("010", nav)
     }
 }
 
@@ -775,6 +780,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 color = Crema42, fontSize = 14.sp)
         } }
         Boton43("Conectar proveedor") { nav.ir("014") }
+            Submenu46("013", nav)
     }
 }
 

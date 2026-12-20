@@ -32,6 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -48,14 +51,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 // Fase 35: Inicio reconstruida DESDE CERO conforme a fase01-inicio.
-// Codigo nuevo por componente; no reutiliza la distribucion anterior
-// (InicioOmega queda fuera de Inicio). Datos reales; la maqueta de
-// referencia solo entra por estadoEjemploCaptura en CI.
-
-private val Cian35 = Color(0xFF22D8F5)
-private val Verde35 = Color(0xFF2DFF6E)
-private val Rojo35 = Color(0xFFFF3B47)
-private val Panel35 = Color(0xFF020B18)
+// Fase 36: relieve y colores de la imagen original sobre esa misma
+// organizacion, sin moverla. Motores reales en la ruta de render:
+// SceneView 4.18.0 + Filament (globo PBR en el radar, ARM64 fisico;
+// respaldo Compose en emulador), Haze 1.7.0 (cristal/blur de paneles),
+// AGSL RuntimeShader (FondoShaderOmega) y relieve multicapa
+// (sombra/cristal/bisel/glow). Colores HEX medidos de pixeles de
+// fase01-inicio (1008x2240): fondo #000C18, panel #071826/#0C2432,
+// cian #2080A0-#22C8EE, verde #00E040, rojo #E02020, ambar #E08000.
+private val Cian35 = Color(0xFF22C8EE)
+private val Verde35 = Color(0xFF22F05E)
+private val Rojo35 = Color(0xFFFF2E35)
+private val Panel35 = Color(0xFF071826)
 
 @Composable
 private fun Panel35(
@@ -64,29 +71,49 @@ private fun Panel35(
 ) {
     val forma = RoundedCornerShape(14.dp)
     Box(
-        modifier.fillMaxWidth().clip(forma)
+        modifier.fillMaxWidth()
+            .hazeEffect(estadoHazeOmega) {
+                blurRadius = 20.dp
+                noiseFactor = 0.08f
+                backgroundColor = Panel35
+                tints = listOf(HazeTint(Cian35.copy(alpha = 0.14f)))
+            }
+            .relieve1000(Cian35, forma, elevacion = 26)
+            .clip(forma)
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF04182B), Panel35, Color(0xFF01050F))
+                    listOf(Color(0xFF0C2432), Panel35, Color(0xFF000C18))
                 )
             )
             .border(
-                1.2.dp,
+                1.4.dp,
                 Brush.linearGradient(
-                    listOf(Cian35.copy(alpha = .85f), Verde35.copy(alpha = .45f), Cian35.copy(alpha = .25f))
+                    listOf(
+                        Color.White.copy(alpha = .55f), Cian35,
+                        Verde35.copy(alpha = .65f), Cian35.copy(alpha = .30f)
+                    )
                 ),
                 forma
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-    ) { contenido() }
+    ) {
+        // AGSL real (cristal/fresnel/reticula) + micro-hexagonos.
+        FondoShaderOmega(forma, Cian35)
+        CapasRelieve1000(Cian35)
+        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { contenido() }
+    }
 }
 
 @Composable
 private fun Chip35(texto: String, color: Color) {
     Box(
-        Modifier.clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = .12f))
-            .border(1.dp, color.copy(alpha = .75f), RoundedCornerShape(50))
+        Modifier.shadow(8.dp, RoundedCornerShape(50), spotColor = color)
+            .clip(RoundedCornerShape(50))
+            .background(
+                Brush.verticalGradient(
+                    listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF000C18))
+                )
+            )
+            .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(texto, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -184,9 +211,23 @@ private fun DatoRadar35(icono: String, valor: String, etiqueta: String, color: C
 private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: Modifier) {
     val barrido = anguloBarridoRadar()
     Box(modifier) {
+        // Motor 3D real: SceneView + Filament, globo PBR con anillos
+        // orbitales en ARM64 fisico (RedMagic). En emulador x86_64
+        // Globo3DOmega no compone y queda el radar Compose de abajo
+        // como respaldo declarado, sin cierre.
+        Globo3DOmega(Modifier.size(238.dp).align(Alignment.Center))
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(size.width / 2, size.height / 2)
             val r = size.minDimension / 2 - 8f
+            // Resplandor radial del nucleo, como el render original.
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(Cian35.copy(alpha = .30f), Verde35.copy(alpha = .12f), Color.Transparent),
+                    center = c, radius = r
+                ), radius = r, center = c
+            )
+            drawCircle(Cian35.copy(alpha = .18f), radius = r + 10f, center = c, style = Stroke(10f))
+            drawCircle(Verde35.copy(alpha = .10f), radius = r + 20f, center = c, style = Stroke(16f))
             // Anillos concentricos y ejes, como la referencia.
             for (i in 1..5) {
                 drawCircle(
@@ -237,7 +278,8 @@ private fun RadarCircular35(state: UiState, activos: List<AssetDef>, modifier: M
                     q.variacion24h <= -1 -> Rojo35
                     else -> Color(0xFFFF9F2E)
                 }
-                drawCircle(col.copy(alpha = .30f), radius = 13f, center = p)
+                drawCircle(col.copy(alpha = .22f), radius = 22f, center = p)
+                drawCircle(col.copy(alpha = .38f), radius = 13f, center = p)
                 drawCircle(col, radius = 5.5f, center = p)
                 drawCircle(Color.White, radius = 2.2f, center = p)
             }
@@ -337,9 +379,19 @@ private fun Velocimetro35(valor: Int?, modifier: Modifier) {
             Color(0xFFFFC02E), Color(0xFFD8E021), Color(0xFF7CFC00),
             Color(0xFF2DFF6E)
         )
+        // Halo de luz bajo el arco (relieve del render).
         tramos.forEachIndexed { i, col ->
             drawArc(
-                col, startAngle = 180f + i * (180f / tramos.size),
+                col.copy(alpha = .28f), startAngle = 180f + i * (180f / tramos.size),
+                sweepAngle = 180f / tramos.size + 1.5f, useCenter = false,
+                topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2, r * 2),
+                style = Stroke(grosor * 1.9f, cap = StrokeCap.Butt)
+            )
+        }
+        tramos.forEachIndexed { i, col ->
+            drawArc(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = .35f), col, col.copy(alpha = .75f))),
+                startAngle = 180f + i * (180f / tramos.size),
                 sweepAngle = 180f / tramos.size + 1.5f, useCenter = false,
                 topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2, r * 2),
                 style = Stroke(grosor, cap = StrokeCap.Butt)
@@ -459,9 +511,15 @@ private fun IconoActivo35(simbolo: String) {
         else -> Triple(Color(0xFF123B55), simbolo.take(1), Texto)
     }
     Box(
-        Modifier.size(42.dp).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(fondo, fondo.copy(alpha = .55f))))
-            .border(1.1.dp, fondo.copy(alpha = .9f), CircleShape),
+        Modifier.size(42.dp)
+            .shadow(10.dp, CircleShape, spotColor = fondo)
+            .clip(CircleShape)
+            .background(
+                Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = .45f), fondo, fondo.copy(alpha = .45f))
+                )
+            )
+            .border(1.3.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .7f), fondo)), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(texto, color = colorTexto, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -494,7 +552,8 @@ private fun BarraFase35(titulo: String, subtitulo: String, chip: String, chipCol
 @Composable
 private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
     Box(
-        Modifier.clip(RoundedCornerShape(10.dp))
+        Modifier.relieve1000(if (elegido) Verde35 else Cian35, RoundedCornerShape(10.dp), elevacion = 14)
+            .clip(RoundedCornerShape(10.dp))
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
                 else Brush.horizontalGradient(listOf(Color(0xFF04182B), Color(0xFF020B18)))

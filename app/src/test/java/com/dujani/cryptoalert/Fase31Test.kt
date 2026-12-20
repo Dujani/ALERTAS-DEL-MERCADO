@@ -23,7 +23,7 @@ class Fase31Test {
     @Test
     fun evaluacionSinPanelDuplicado() {
         assertFalse(mostrarPanelDuplicado28(Seccion.EVALUACION))
-        assertTrue(mostrarPanelDuplicado28(Seccion.ALERTAS))
+        assertFalse(mostrarPanelDuplicado28(Seccion.ALERTAS)) // fase37
     }
 
     @Test

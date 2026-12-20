@@ -26,7 +26,10 @@ val PANTALLAS_SIN_PANEL_DUPLICADO_28 = setOf(
     // Fase 35: RADAR/MERCADOS/FUENTES reconstruidas desde cero como
     // fase01-radar/mercados/fuentes-ajustes; el panel generico fase 24
     // (mapa mundial, trio, proveedores) no esta en esas imagenes.
-    Seccion.RADAR, Seccion.MERCADOS, Seccion.FUENTES
+    Seccion.RADAR, Seccion.MERCADOS, Seccion.FUENTES,
+    // Fase 37: ALERTAS reconstruida como fase02-alertas; el panel
+    // generico duplicaba cabecera y tarjeta sobre el Centro.
+    Seccion.ALERTAS
 )
 
 /** Sección inicial síncrona desde el extra de navegación. */

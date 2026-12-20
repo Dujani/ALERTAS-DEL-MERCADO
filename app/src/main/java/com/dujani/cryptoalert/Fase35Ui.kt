@@ -182,7 +182,7 @@ private fun RadarMercado35(
                 }
                 Chip35("◎ ACTIVO", Cian35)
             }
-            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(300.dp))
+            RadarCircular35(state, activos, Modifier.fillMaxWidth().height(262.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -319,7 +319,7 @@ private fun MiedoCodicia35(state: UiState) {
                 )
                 Chip35(valor?.let { chipMiedo35(it) } ?: "SIN DATO", Verde35)
             }
-            Velocimetro35(valor, Modifier.fillMaxWidth().height(168.dp))
+            Velocimetro35(valor, Modifier.fillMaxWidth().height(150.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

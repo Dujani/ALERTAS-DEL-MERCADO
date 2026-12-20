@@ -1747,7 +1747,7 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
     // Fase 30: reloj fijo de maqueta, solo captura CI.
     val ahora = AHORA_CAPTURA_30
     val quotes = ACTIVOS.mapIndexed { idx, activo ->
-        val precioBase = when (activo.simbolo) { "BTC" -> 97842.0; "ETH" -> 3842.0; "SOL" -> 214.0; "XRP" -> 2.41; else -> 100.0 * (idx + 1) }
+        val precioBase = when (activo.simbolo) { "BTC" -> 97842.0; "ETH" -> 3428.16; "ORO" -> 2914.30; "NASDAQ" -> 21376.85; "SOL" -> 214.0; "XRP" -> 2.41; else -> 100.0 * (idx + 1) }
         // Fase 18: trayectoria de la maqueta terminando en el precio
         // exacto de la referencia (BTC 97.842, ETH 3.842, SOL 214).
         val deriva = when (activo.simbolo) {
@@ -1768,7 +1768,7 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
                 minOf(apertura, cierre) * 0.9978, cierre)
         }
         activo.id to Quote(
-            activo.id, precioBase, when (activo.simbolo) { "BTC" -> 12.47; "ETH" -> 8.32; "SOL" -> -3.18; "XRP" -> 5.67; else -> if (idx % 3 == 0) -1.8 else 2.4 },
+            activo.id, precioBase, when (activo.simbolo) { "BTC" -> 2.84; "ETH" -> 1.67; "ORO" -> 0.42; "NASDAQ" -> -0.73; "SOL" -> -3.18; "XRP" -> 5.67; else -> if (idx % 3 == 0) -1.8 else 2.4 },
             serie, "Ejemplo captura CI", ahora,
             variacion1h = if (activo.simbolo == "BTC") 1.33 else 0.6,
             volumenRatio = 1.186, velas = velas
@@ -1953,7 +1953,7 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
         expedientes = expedientes, reglas = reglas, alertas = alertas,
         anomalias = anomalias, wsConectado = true,
         miedoCodicia = MiedoCodicia(
-            72, clasificacionMiedoCodicia(72), 62, ahora - 12_000, ahora - 12_000
+            68, clasificacionMiedoCodicia(68), 62, ahora - 12_000, ahora - 12_000
         )
     )
 }
@@ -2534,57 +2534,20 @@ fun PantallaInicio(
     abrirBallenas: () -> Unit = {},
     abrirMercadoCompleto: () -> Unit = {}
 ) {
+    // Fase 35: Inicio DESDE CERO conforme a fase01-inicio, en su
+    // orden exacto y a ancho completo. Fuera de Inicio lo que no
+    // esta en la imagen (radar+indice lado a lado, SENAL DESTACADA
+    // IA, Grafico en vivo, OPORTUNIDADES IA, botones Ballenas/Todo
+    // el mercado, rejilla 2 columnas): quedan en sus apartados.
     val activos = universoSeguido(
         state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
     )
-    val variaciones = activos.mapNotNull { state.quotes[it.id]?.variacion24h }
-    val positivos = variaciones.count { it >= 0 }
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AvisoError(state) }
-        item { InicioOmega(state, activos, abrirActivo, irA) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BotonCristal("🐋 Ballenas", Modifier.weight(1f), Cian, abrirBallenas)
-                BotonNeon("Todo el mercado", Modifier.weight(1f)) {
-                    abrirMercadoCompleto()
-                }
-            }
-        }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "INDICADORES DE ACTIVOS", color = TextoSuave,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.width(8.dp))
-                Chip(
-                    if (state.wsConectado) "● EN VIVO · Kraken WS"
-                    else "● SONDEO",
-                    if (state.wsConectado) Verde else Ambar
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "Ver mercados ›", color = Cian, fontSize = 13.sp,
-                    modifier = Modifier.clickable { irA(Seccion.MERCADOS) }.padding(horizontal = 10.dp, vertical = 10.dp)
-                )
-            }
-        }
-        // Fase 23 (captura Dujani): indicadores en rejilla compacta
-        // de 2 columnas, no tarjetas grandes repetidas una por activo.
-        items(activos.chunked(2)) { pareja ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pareja.forEach { def ->
-                    IndicadorCompacto23(
-                        def, state.quotes[def.id],
-                        Modifier.weight(1f)
-                    ) { abrirActivo(def) }
-                }
-                if (pareja.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
+        item { InicioFase01(state, activos, abrirActivo, irA) }
     }
 }
 

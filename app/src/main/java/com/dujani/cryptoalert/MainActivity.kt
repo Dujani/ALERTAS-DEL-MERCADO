@@ -2100,9 +2100,10 @@ fun App(
             Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
                     .clip(forma42)
-                    .background(Brush.verticalGradient(
-                        listOf(Color(0xFF27180D), Color(0xFF160B05))))
-                    .border(1.4.dp, Cobre41, forma42)
+                    .background(Brush.verticalGradient(listOf(
+                        Fase47Core.metalOscuro,
+                        Fase47Core.fondoSecundario)))
+                    .border(1.4.dp, Fase47Core.bordeMetalico, forma42)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 TexturaMetal44(.7f)
@@ -2145,15 +2146,12 @@ fun App(
                         ) {
                             if (elegido) Box(
                                 Modifier.matchParentSize().clip(forma42Chica)
-                                    .background(Brush.verticalGradient(
-                                        listOf(Ambar41.copy(alpha = .55f),
-                                            Cobre41.copy(alpha = .25f))))
+                                    .background(Brush.verticalGradient(listOf(
+                                        Fase47Core.metalOscuro,
+                                        Fase47Core.superficieElevada)))
                                     .border(1.4.dp, Ambar41, forma42Chica)
                             ) {
-                                Image(painterResource(boton45(pantalla43)), null,
-                                    Modifier.matchParentSize(),
-                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                    alpha = .5f)
+                                TexturaAcero47(.8f)
                                 MarcoMetal44(forma42Chica)
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {

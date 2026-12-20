@@ -74,7 +74,7 @@ private fun Panel35(
     val forma = RoundedCornerShape(14.dp)
     Box(
         modifier.fillMaxWidth()
-            .shadow(22.dp, forma, ambientColor = Color.Black, spotColor = Cian35.copy(alpha = .8f))
+            .shadow(30.dp, forma, ambientColor = Color.Black, spotColor = Cian35.copy(alpha = .8f))
             .hazeEffect(estadoHazeOmega) {
                 blurRadius = 26.dp
                 noiseFactor = 0.10f
@@ -90,7 +90,7 @@ private fun Panel35(
                 )
             )
             .border(
-                1.2.dp,
+                1.8.dp,
                 Brush.linearGradient(
                     listOf(
                         Color.White.copy(alpha = .85f), Cian35,

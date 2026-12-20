@@ -2043,7 +2043,7 @@ fun App(
                 val esInicio18 = true // Fase 23: cabecera unificada en todas las pantallas (capturas Dujani)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.clickable { vm.actualizar() }) {
-                        IconoAnimadoRadar(if (esInicio18) 42 else 48)
+                        Image(painterResource(R.drawable.globo200_fase40), null, Modifier.size(52.dp))
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -2051,12 +2051,12 @@ fun App(
                         // «Crypto Alert AI», sin marca OMEGA.
                         Row {
                             Text(
-                                "Crypto Alert ", color = Texto,
+                                "CRYPTO ", color = Texto,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp,
                                 maxLines = 1
                             )
                             Text(
-                                "AI", color = Cian,
+                                "ALERT AI", color = Verde200,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 19.sp
                             )
                         }
@@ -2067,7 +2067,7 @@ fun App(
                                 verBallenas -> "SEÑALES · BALLENAS · MERCADO"
                                 verMercadoCompleto -> "TODO EL MERCADO · SIN PREFERENCIA"
                                 verTodas -> "TODAS LAS SECCIONES"
-                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "ALERTAS · RADAR · MERCADOS"
+                                seccion == Seccion.INICIO && activoSel == null && !verTodas && !verBallenas && !verMercadoCompleto -> "INTELIGENCIA DE MERCADO EN TIEMPO REAL"
                                 else -> seccion.subtitulo.uppercase()
                             } + if (seccion != Seccion.INICIO && state.ultimaActualizacion > 0) {
                                 " · " + antigüedad(

@@ -38,3 +38,10 @@ BTC/USDT. Autorizada pese al aviso de riesgo de ejecución.
   sin imports sin uso ni TODO en los archivos fase39, estructura
   Core (cálculo) / Ui (señal) / ApartadosUi (8 paneles) / Test.
   Ninguna función perdida.
+- Skill limpiar_organizar_codigo aplicado: inventario 68 archivos
+  Kotlin (36.813 líneas) y 40 de prueba en un solo paquete por
+  función (Core/Ui por fase); sin nombres duplicados reales.
+  Limpio: paleta fase39 y estructura Core/Ui/ApartadosUi/Test.
+  No tocado y por qué: fases 1-38 (36k líneas) no se reordenan en
+  esta fase para no romper funciones verificadas; su limpieza
+  completa sería una fase propia con CI por pantalla.

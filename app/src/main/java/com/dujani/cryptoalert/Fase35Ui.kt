@@ -531,9 +531,13 @@ fun PantallaRadar35(
     val visibles = conQuote.filter { filtro == "Todos" || categoriaRadar35(it.first.categoria) == filtro }
         .sortedByDescending { abs(it.second.variacion24h) }
     val alcistas = conQuote.count { it.second.variacion24h >= 0 }
-    val precision = state.evaluaciones.takeIf { it.isNotEmpty() }?.let { ev ->
-        ev.count { it.acierto == true } * 100 / ev.size
-    }
+    val precision = resumirCasos(
+        casosEnPeriodo(
+            casosDesdeAlertas(state.alertas, state.seguimientos) { id ->
+                ACTIVOS.firstOrNull { it.id == id }?.simbolo ?: id
+            }, 30, ahoraUi30()
+        )
+    ).precisionPct?.toInt()
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)

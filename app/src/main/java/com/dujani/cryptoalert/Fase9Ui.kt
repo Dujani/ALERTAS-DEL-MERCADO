@@ -141,7 +141,6 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo26("Evaluación", "Precisión medida con resultados reales") }
         item {
             EncabezadoReferencia(
                 "FASE 9 · EVALUACIÓN", "FASE 9 · ", "EVALUACIÓN",
@@ -149,37 +148,6 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 chip = "EN VIVO", icono = Icons.Filled.Shield, tituloEnLinea = true
             )
         }
-        item {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    "Evaluación", "Aciertos y fallos",
-                    "Calibración de confianza", "Aprendizaje medido"
-                ).forEach { p ->
-                    val activa = p == pestana
-                    Box(
-                        Modifier.clip(RoundedCornerShape(50))
-                            .background(
-                                if (activa) Brush.linearGradient(listOf(Cian, Verde))
-                                else Brush.linearGradient(
-                                    listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
-                                )
-                            )
-                            .border(1.dp, if (activa) Verde else Borde, RoundedCornerShape(50))
-                            .clickable { pestana = p }
-                            .padding(horizontal = 13.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            p, color = if (activa) Fondo else Texto,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-
         when (pestana) {
             "Evaluación" -> {
                 item {
@@ -226,6 +194,37 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                         }
                     }
                 }
+        item {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    "Evaluación", "Aciertos y fallos",
+                    "Calibración de confianza", "Aprendizaje medido"
+                ).forEach { p ->
+                    val activa = p == pestana
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50))
+                            .background(
+                                if (activa) Brush.linearGradient(listOf(Cian, Verde))
+                                else Brush.linearGradient(
+                                    listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
+                                )
+                            )
+                            .border(1.dp, if (activa) Verde else Borde, RoundedCornerShape(50))
+                            .clickable { pestana = p }
+                            .padding(horizontal = 13.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            p, color = if (activa) Fondo else Texto,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
                 item {
                     Subtarjetas22(
                         izquierda = {
@@ -788,6 +787,37 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 }
             }
         }
+        item {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    "Evaluación", "Aciertos y fallos",
+                    "Calibración de confianza", "Aprendizaje medido"
+                ).forEach { p ->
+                    val activa = p == pestana
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50))
+                            .background(
+                                if (activa) Brush.linearGradient(listOf(Cian, Verde))
+                                else Brush.linearGradient(
+                                    listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
+                                )
+                            )
+                            .border(1.dp, if (activa) Verde else Borde, RoundedCornerShape(50))
+                            .clickable { pestana = p }
+                            .padding(horizontal = 13.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            p, color = if (activa) Fondo else Texto,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
         item { Spacer(Modifier.height(18.dp)) }
     }
 }

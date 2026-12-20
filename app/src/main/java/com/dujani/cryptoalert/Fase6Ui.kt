@@ -91,13 +91,23 @@ fun PantallaIA(
         "Análisis IA", "Modos de IA", "Clave y gasto", "Evidencias"
     )
     Column(Modifier.fillMaxSize().padding(14.dp)) {
-        TituloCuerpo26("Modo y análisis", "Escenarios, evidencias e invalidación")
         BarraFaseReferencia(
             etiquetaFase = "FASE 6 · ANÁLISIS IA",
             subtitulo = "Señales · Radar · IA",
             chip = "● IA ACTIVA"
         )
         Spacer(Modifier.height(10.dp))
+        // Fase 31: tarjeta de analisis primero como la referencia;
+        // pestanas Modos/Clave/Evidencias debajo, sin perderlas.
+        Box(Modifier.weight(1f)) {
+            when (vista) {
+                "Modos de IA" -> VistaModosIA(state, vm)
+                "Clave y gasto" -> VistaClaveGastoIA(state, vm)
+                "Evidencias" -> VistaEvidenciasIA(state, vm, abrirActivo)
+                else -> VistaAnalisisIA(state, vm, abrirActivo) { vista = it }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -105,13 +115,6 @@ fun PantallaIA(
             vistas.forEach { v ->
                 ChipFase6(v, vista == v) { vista = v }
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        when (vista) {
-            "Modos de IA" -> VistaModosIA(state, vm)
-            "Clave y gasto" -> VistaClaveGastoIA(state, vm)
-            "Evidencias" -> VistaEvidenciasIA(state, vm, abrirActivo)
-            else -> VistaAnalisisIA(state, vm, abrirActivo) { vista = it }
         }
     }
 }
@@ -163,57 +166,6 @@ private fun VistaAnalisisIA(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item {
-            Text(
-                "Todo el mercado sin excepción: elige cualquier activo " +
-                    "seguido o búscalo. Local no envía nada; Online y Nube " +
-                    "muestran la vista previa exacta antes de enviar.",
-                color = TextoSuave, fontSize = 13.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                seguidos.forEach { def ->
-                    ChipFase6(def.simbolo, defSel.id == def.id) { defSel = def }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = busqueda,
-                    onValueChange = { busqueda = it },
-                    label = { Text("Buscar en todo el mercado") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(8.dp))
-                Button(
-                    onClick = {
-                        buscando = true
-                        alcance.launch {
-                            try {
-                                resultados =
-                                    vm.buscarCripto(busqueda) +
-                                        vm.buscarTradicional(busqueda)
-                            } catch (_: Exception) {
-                                resultados = emptyList()
-                            } finally {
-                                buscando = false
-                            }
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
-                    )
-                ) { Text("Buscar") }
-            }
-            if (buscando) {
-                Spacer(Modifier.height(6.dp))
-                CircularProgressIndicator(color = Cian, modifier = Modifier.size(20.dp))
-            }
-        }
         if (resultados.isNotEmpty()) {
             item { CabeceraTabla22(listOf("ACTIVO", "CATEGORÍA", "GRÁFICO")) }
         }
@@ -494,6 +446,57 @@ private fun VistaAnalisisIA(
                     " · Sin conexión, Local y el historial siguen disponibles.",
                 color = TextoSuave, fontSize = 12.sp
             )
+        }
+        item {
+            Text(
+                "Todo el mercado sin excepción: elige cualquier activo " +
+                    "seguido o búscalo. Local no envía nada; Online y Nube " +
+                    "muestran la vista previa exacta antes de enviar.",
+                color = TextoSuave, fontSize = 13.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                seguidos.forEach { def ->
+                    ChipFase6(def.simbolo, defSel.id == def.id) { defSel = def }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = busqueda,
+                    onValueChange = { busqueda = it },
+                    label = { Text("Buscar en todo el mercado") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        buscando = true
+                        alcance.launch {
+                            try {
+                                resultados =
+                                    vm.buscarCripto(busqueda) +
+                                        vm.buscarTradicional(busqueda)
+                            } catch (_: Exception) {
+                                resultados = emptyList()
+                            } finally {
+                                buscando = false
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Cian, contentColor = Fondo
+                    )
+                ) { Text("Buscar") }
+            }
+            if (buscando) {
+                Spacer(Modifier.height(6.dp))
+                CircularProgressIndicator(color = Cian, modifier = Modifier.size(20.dp))
+            }
         }
         if (state.iaHistorial.isNotEmpty()) {
             item {

@@ -151,55 +151,43 @@ fun PantallaNoticias(
                 icono = Icons.Filled.Newspaper,
                 tituloEnLinea = true
             )
+            // Fase 31 (referencia fase03): titulo -> buscador ->
+            // Estado/Fuente/Activo -> estados -> acontecimientos.
+            // Pestañas Todas/Declaraciones y Alertas pasan debajo
+            // de las tarjetas, sin perder ninguna funcion.
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChipFiltro("Todas las noticias", !soloDeclaraciones) {
-                    soloDeclaraciones = false
-                }
-                ChipFiltro(
-                    "Declaraciones que mueven el mercado", soloDeclaraciones
-                ) { soloDeclaraciones = true }
-            }
-            if (soloDeclaraciones) {
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipFiltro("Por hora", !ordenReaccion) { ordenReaccion = false }
-                    ChipFiltro("Por magnitud de reacción", ordenReaccion) {
-                        ordenReaccion = true
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = busqueda, onValueChange = { busqueda = it },
-                    label = { Text("Buscar noticias, eventos o activos…") }, singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { verReglas = true }) {
-                    Icon(Icons.Filled.Notifications, null, tint = Cian)
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        "Alertas (${state.reglasNoticias.count { it.activa }})",
-                        color = Cian, fontSize = 13.sp
-                    )
-                }
-            }
+            OutlinedTextField(
+                value = busqueda, onValueChange = { busqueda = it },
+                label = { Text("Buscar noticias, eventos o activos…") },
+                singleLine = true, modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChipFiltro(
-                    if (filtrosAbiertos) "Ocultar filtros" else "Filtros",
-                    filtrosAbiertos
-                ) { filtrosAbiertos = !filtrosAbiertos }
-                ChipFiltro(
-                    "Estado: " + (estadoFiltro?.etiqueta ?: "Todos"),
+                    "Estado: " + (estadoFiltro?.etiqueta ?: "Todos") + " ⌄",
                     estadoFiltro != null
-                ) { filtrosAbiertos = true }
+                ) { filtrosAbiertos = !filtrosAbiertos }
+                ChipFiltro("Fuente: Todas ⌄", filtrosAbiertos) {
+                    filtrosAbiertos = !filtrosAbiertos
+                }
                 ChipFiltro(
-                    "Activo: " + (activoFiltro ?: "Todos"),
+                    "Activo: " + (activoFiltro?.uppercase() ?: "Todos") + " ⌄",
                     activoFiltro != null
-                ) { filtrosAbiertos = true }
+                ) { filtrosAbiertos = !filtrosAbiertos }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChipFiltro("Todos", estadoFiltro == null) {
+                    estadoFiltro = null
+                }
+                EstadoVerificacion.entries.forEach { estado ->
+                    ChipFiltro(
+                        "● " + estado.etiqueta, estadoFiltro == estado
+                    ) { estadoFiltro = estado }
+                }
             }
             if (filtrosAbiertos) {
             Spacer(Modifier.height(6.dp))
@@ -277,8 +265,41 @@ fun PantallaNoticias(
                 }
             }
         }
-        items(visibles, key = { it.id }) { expediente ->
-            TarjetaExpediente(expediente, state) { detalleId = expediente.id }
+        items(visibles.withIndex().toList(), key = { it.value.id }) { (indice, expediente) ->
+            TarjetaExpediente(expediente, state, indice) {
+                detalleId = expediente.id
+            }
+        }
+        item {
+            // Fase 31: funciones conservadas bajo las tarjetas.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipFiltro("Todas las noticias", !soloDeclaraciones) {
+                    soloDeclaraciones = false
+                }
+                ChipFiltro(
+                    "Declaraciones que mueven el mercado", soloDeclaraciones
+                ) { soloDeclaraciones = true }
+            }
+            if (soloDeclaraciones) {
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipFiltro("Por hora", !ordenReaccion) {
+                        ordenReaccion = false
+                    }
+                    ChipFiltro("Por magnitud de reacción", ordenReaccion) {
+                        ordenReaccion = true
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { verReglas = true }) {
+                Icon(Icons.Filled.Notifications, null, tint = Cian)
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    "Alertas (${state.reglasNoticias.count { it.activa }})",
+                    color = Cian, fontSize = 13.sp
+                )
+            }
         }
         if (soloDeclaraciones) {
             item {
@@ -337,7 +358,8 @@ fun reaccionDeExpediente(state: UiState, e: Expediente): Double? {
 
 @Composable
 private fun TarjetaExpediente(
-    expediente: Expediente, state: UiState, alPulsar: () -> Unit
+    expediente: Expediente, state: UiState, indice: Int = 0,
+    alPulsar: () -> Unit
 ) {
     // Fase 22 (lámina fase03): icono con volumen a la izquierda,
     // actor + estado arriba, titular, fila fuente/hora, chips de
@@ -385,7 +407,10 @@ private fun TarjetaExpediente(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        expediente.clasificacion.actor.etiqueta.uppercase(),
+                        "ACONTECIMIENTO " +
+                            (indice + 1).toString().padStart(2, '0') +
+                            " · " +
+                            expediente.clasificacion.actor.etiqueta.uppercase(),
                         color = Cian, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.6.sp, maxLines = 1,
@@ -404,6 +429,15 @@ private fun TarjetaExpediente(
                     fontWeight = FontWeight.Bold, lineHeight = 19.sp,
                     maxLines = 3, overflow = TextOverflow.Ellipsis
                 )
+                expediente.items.firstOrNull()?.resumenMostrado
+                    ?.takeIf { it.isNotBlank() }?.let { resumen ->
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            resumen, color = TextoSuave, fontSize = 12.sp,
+                            lineHeight = 15.sp, maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 if (fuenteHora.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(

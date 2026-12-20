@@ -19,7 +19,10 @@ val PANTALLAS_SIN_PANEL_DUPLICADO_28 = setOf(
     Seccion.NOTICIAS, Seccion.IA, Seccion.VIGILANCIA, Seccion.CONSOLIDACION,
     // Fase 29: RIESGOS igual; el mapa de calor/contagio no se pierde,
     // pasa al final del cuerpo de Anomalias (PanelRiesgos29).
-    Seccion.RIESGOS
+    Seccion.RIESGOS,
+    // Fase 31: EVALUACION igual; el panel generico duplicaba el
+    // titulo y empujaba la tarjeta Precision de la referencia.
+    Seccion.EVALUACION
 )
 
 /** Sección inicial síncrona desde el extra de navegación. */

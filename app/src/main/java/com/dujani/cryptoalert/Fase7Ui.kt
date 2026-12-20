@@ -169,21 +169,22 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TituloCuerpo26("Estado y backend", "Vigilancia 24/7 y autodiagnóstico") }
         item {
             EncabezadoReferencia(
                 etiquetaFase = "FASE 7",
                 tituloA = "VIGILANCIA ", tituloB = "24/7",
                 tituloEnLinea = true,
-                subtitulo = "Tu servidor vigila todo el mercado aunque " +
-                    "cierres la app. Sin servidor conectado, no hay " +
-                    "24/7 real: se declara, no se finge.",
+                subtitulo = "Monitoreo continuo de activos, señales " +
+                    "y condiciones de mercado.",
                 chip = if (state.servidor != null) "● SERVIDOR ACTIVO"
                 else "● SIN SERVIDOR",
                 chipColor = if (state.servidor != null) Verde else Ambar,
                 icono = Icons.Filled.Shield
             )
         }
+        // Fase 31: estado/comprobaciones/actividad/activos/proxima
+        // en el orden de la referencia, antes que pestanas.
+        item { PanelVigilancia31(state) { pestana = 1 } }
         if (state.servidor == null) {
             item {
                 BannerProximamente(

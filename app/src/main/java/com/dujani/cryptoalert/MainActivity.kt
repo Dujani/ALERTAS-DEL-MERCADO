@@ -1810,12 +1810,27 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
                     if (i == 0) "SEC" else "Ejemplo captura CI",
                     if (i == 1 || i == 2) "EN" else "ES",
                     "Cripto", ahora - (i + 1) * 3_600_000L,
-                    "Resumen de ejemplo solo para la captura de " +
-                        "comparación visual en CI.",
+                    // Fase 31: resumenes de la referencia, solo CI.
+                    listOf(
+                        "La SEC autoriza la cotización y negociación " +
+                            "en exchanges regulados de EE. UU. Confirmado " +
+                            "en comunicado oficial y en listados de " +
+                            "NYSE y Nasdaq.",
+                        "Movimiento detectado en cadena. Dos de tres " +
+                            "fuentes confirman el destino; falta " +
+                            "confirmación del exchange receptor.",
+                        "Varios reportes en X y Telegram. El equipo del " +
+                            "protocolo indica investigación activa. Aún " +
+                            "sin confirmación oficial de pérdidas.",
+                        "Publicación sin fuente oficial. Sin anuncio en " +
+                            "canales de Coinbase. Se mantiene en observación."
+                    )[i],
                     primaria = i == 0, primeraVistaEn = ahora,
                     tituloTraducido = if (i == 1) titulo else "",
                     resumenTraducido = if (i == 1)
-                        "Resumen traducido de ejemplo solo para CI." else "",
+                        "Movimiento detectado en cadena. Dos de tres " +
+                            "fuentes confirman el destino; falta " +
+                            "confirmación del exchange receptor." else "",
                     idiomaDetectado = if (i == 1 || i == 2) "en" else "es",
                     estadoTraduccion = when (i) {
                         1 -> "TRADUCIDO"; 2 -> "SIN_TRADUCIR"; else -> "ESPANOL"
@@ -1884,7 +1899,54 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
                 minOf(serieSol[i], serieSol[i + 1]) * 0.9978, serieSol[i + 1])
         }
     ))
+    // Fase 31: analisis IA de la referencia, solo captura CI;
+    // en uso real lo genera el motor con datos reales.
+    val analisisEjemplo = AnalisisIA(
+        assetId = "btc", simbolo = "BTC", nombre = "Bitcoin",
+        precio = 97842.0, variacion24h = 2.84,
+        sesgo = "SESGO ALCISTA", puntuacion = 62,
+        confianza = 72,
+        resumen = "El momentum sigue alcista en temporalidad 4H. " +
+            "El precio se mantiene sobre la EMA 21 y el volumen " +
+            "confirma la ruptura. Autonomía de la señal en aumento.",
+        evidencias = listOf(
+            EvidenciaIA(
+                "Ruptura de resistencia en 96.4K", "Confirmada",
+                true, "Ejemplo captura CI", ahora
+            ),
+            EvidenciaIA(
+                "RSI 62.4 en zona sana", "Alcista",
+                true, "Ejemplo captura CI", ahora
+            ),
+            EvidenciaIA(
+                "Volumen +38% vs media 20", "Confirmado",
+                true, "Ejemplo captura CI", ahora
+            )
+        ),
+        riesgos = listOf(
+            "Volatilidad elevada cerca de máximos. Posible rechazo " +
+                "en 98.5K si no hay confirmación de volumen."
+        ),
+        invalidacion = "Cierre 4H por debajo de $94,650",
+        escenarios = emptyList(), modoUsado = "Local",
+        proveedor = "Ejemplo captura CI", modelo = "maqueta",
+        generadoEn = ahora, costeUsd = null,
+        tokensEntrada = 0, tokensSalida = 0
+    )
+    // Fase 31: seguimientos cerrados de ejemplo solo CI para que
+    // Evaluacion mida precision como su referencia (3/4).
+    val seguimientosEjemplo = alertas.mapIndexed { i, a ->
+        SeguimientoEntity(
+            id = i + 1L, alertaId = a.id, minutosObjetivo = 1440,
+            programadaPara = ahora, comprobadaEn = ahora,
+            precio = a.precio * if (i == 3) 0.98 else 1.03,
+            variacionDesdeAlerta = if (i == 3) -2.0 else 3.0,
+            estado = "COMPROBADO"
+        )
+    }
     return base.copy(
+        iaAnalisis = analisisEjemplo,
+        seguimientos = seguimientosEjemplo,
         quotes = quotesConSol, cargando = false, cargandoPrecios = false,
         cargandoNoticias = false, cargandoSeries = false,
         ultimaActualizacion = ahora, series = series,

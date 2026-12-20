@@ -3,6 +3,7 @@ package com.dujani.cryptoalert
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -37,7 +38,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("Índice de sentimiento", color = Suave43, fontSize = 11.sp) }
             Medidor43(miedo?.valor ?: puntuacion43(state),
-                miedo?.clasificacion ?: "sin dato de alternative.me")
+                miedo?.clasificacion ?: "sin dato de alternative.me", alto = 178)
             Row { Text(if (miedo != null) "Actualizado · dato ${hora43(miedo.datoEn)} CDMX"
                  else "Sin dato: no se inventa el índice",
                 color = Suave43, fontSize = 11.sp)
@@ -64,25 +65,65 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             }
         }
         val senal = senalIA39(ACTIVOS[0], state.quotes["btc"])
+        // Fase 45: organizacion de la imagen 001, datos reales.
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("SEÑAL DESTACADA IA")
                 Spacer(Modifier.weight(1f))
-                Chip43("BTC/USDT", elegido = true)
+                Chip43(senal?.let { if (it.alcista) "↑ COMPRA / LARGO" else "↓ VENTA / CORTO" }
+                    ?: "SIN DATOS", elegido = senal != null)
             }
-            Text(senal?.let { "${if (it.alcista) "ALCISTA" else "BAJISTA"} · Confianza ${it.confianza}%" }
-                 ?: "Sin cotización BTC para calcular la señal",
-                color = Crema42, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            if (senal != null) Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Dato43("ENTRADA", "$${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
-                Dato43("OBJETIVO", "$${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
-                Dato43("STOP LOSS", "$${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
+            if (senal == null) {
+                Text("Sin cotización BTC para calcular la señal",
+                    color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoActivo43("BTC", 52); Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1.15f)) {
+                        Text("BTC / USDT", color = Crema42, fontSize = 21.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text("BITCOIN · " + precio43(ACTIVOS[0], state.quotes["btc"]),
+                            color = Suave43, fontSize = 11.sp, maxLines = 1)
+                        Text((if (senal.alcista) "▲ Alcista" else "▼ Bajista") +
+                            " · fuerza " + senal.fuerzaEtiqueta.lowercase(),
+                            color = if (senal.alcista) Verde43 else Rojo43,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Etiqueta43("CONFIANZA IA", Suave43, 10)
+                        Text("${senal.confianza}%", color = Ambar41, fontSize = 30.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Barra43(senal.confianza / 100f)
+                        Text("Hipótesis, no recomendación", color = Suave43, fontSize = 10.sp)
+                    }
+                }
+                Spacer(Modifier.height(7.dp))
+                Row {
+                    Text("Entrada $${formatoPrecio(senal.entrada, 0)}",
+                        color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("Objetivo $${formatoPrecio(senal.objetivo, 0)}",
+                        color = Verde43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("Stop $${formatoPrecio(senal.stopLoss, 0)}",
+                        color = Rojo43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
             }
         } }
-        Etiqueta43("ALERTAS RECIENTES", Ambar41, 13)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Etiqueta43("ALERTAS RECIENTES", Ambar41, 13)
+            Spacer(Modifier.weight(1f))
+            Text("Ver todas ›", color = Suave43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(forma42Chica)
+                    .background(Color.Transparent)
+                    .clickable { nav.ir("006") }
+                    .padding(horizontal = 8.dp, vertical = 4.dp))
+        }
         if (state.alertas.isEmpty()) SinDato43("Sin alertas disparadas todavía. Crea una regla y la vigilancia real la evaluará.")
-        state.alertas.take(3).forEach { a ->
+        state.alertas.distinctBy { it.descripcion + "|" + it.puntuacion }
+            .take(3).forEach { a ->
             val def = def43(state, a.assetId)
             Fila43(Icons.Filled.NotificationsActive, "${def.simbolo} · ${a.descripcion}",
                 hora43(a.disparadaEn) + " CDMX · " + a.nivel,

@@ -278,8 +278,10 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
               alto: Int = 190) {
     Box(modifier.fillMaxWidth().height(alto.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val centro = Offset(size.width / 2f, size.height * .94f)
-            val radio = minOf(size.width * .42f, size.height * .9f)
+            val centro = Offset(size.width / 2f, size.height * .92f)
+            // Fase 45: deja sitio a MIEDO/CODICIA sin recortarlas,
+            // como la captura de Dujani frente a la imagen 001.
+            val radio = minOf(size.width * .345f, size.height * .86f)
             val grosor = radio * .21f
             fun colorSeg(f: Float): Color {
                 val paradas = listOf(Color(0xFFD81F0E), Color(0xFFF04A12),
@@ -336,16 +338,32 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                     Offset(centro.x + (r2 * cos(ang)).toFloat(),
                         centro.y - (r2 * sin(ang)).toFloat()), 2.4f)
             }
-            // Etiquetas MIEDO / CODICIA como la imagen.
+            // Etiquetas MIEDO / NEUTRAL / CODICIA y escala 0-50-100
+            // como la imagen, sin salir de la placa.
             with(drawContext.canvas.nativeCanvas) {
                 val paint = android.graphics.Paint().apply {
-                    isAntiAlias = true; textSize = 30f
+                    isAntiAlias = true; textSize = 29f
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                 }
                 paint.color = android.graphics.Color.rgb(240, 90, 60)
-                drawText("MIEDO", centro.x - radio - 118f, centro.y - radio * .48f, paint)
+                drawText("MIEDO", 4f, centro.y - radio * .42f, paint)
                 paint.color = android.graphics.Color.rgb(80, 220, 90)
-                drawText("CODICIA", centro.x + radio + 18f, centro.y - radio * .48f, paint)
+                val anchoCodicia = paint.measureText("CODICIA")
+                drawText("CODICIA", size.width - anchoCodicia - 4f,
+                    centro.y - radio * .42f, paint)
+                paint.color = android.graphics.Color.rgb(243, 233, 220)
+                paint.textSize = 25f
+                val anchoNeutral = paint.measureText("NEUTRAL")
+                drawText("NEUTRAL", centro.x - anchoNeutral / 2f,
+                    centro.y - radio * .72f, paint)
+                paint.color = android.graphics.Color.rgb(201, 184, 166)
+                paint.textSize = 22f
+                drawText("0", centro.x - radio - 8f, size.height - 4f, paint)
+                val ancho50 = paint.measureText("50")
+                drawText("50", centro.x - ancho50 / 2f, size.height - 4f, paint)
+                val ancho100 = paint.measureText("100")
+                drawText("100", centro.x + radio - ancho100 + 8f,
+                    size.height - 4f, paint)
             }
             // Aguja con volumen: sombra, cuerpo ambar, filo blanco.
             val ang = (180.0 - valor.coerceIn(0, 100) * 1.8) * PI / 180.0
@@ -366,16 +384,25 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                 cap = StrokeCap.Round)
             tornillo44(centro, 16f)
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
+            .clip(forma42Chica).background(Color.Black.copy(alpha = .52f))
+            .padding(horizontal = 14.dp, vertical = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text("$valor", style = TextStyle(
                     brush = Brush.verticalGradient(listOf(
                         Color(0xFFFFF3E0), Color(0xFFFFB35C))),
                     shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
                         Offset(0f, 0f), 22f)),
-                fontSize = 52.sp, fontWeight = FontWeight.ExtraBold)
+                fontSize = 50.sp, fontWeight = FontWeight.ExtraBold)
             Text(etiqueta, color = if (valor >= 55) Verde43 else Ambar41,
                 fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(when {
+                    valor >= 75 -> "Sentimiento muy positivo en el mercado"
+                    valor >= 55 -> "Sentimiento positivo en el mercado"
+                    valor >= 45 -> "Sentimiento neutral en el mercado"
+                    valor >= 25 -> "Sentimiento negativo en el mercado"
+                    else -> "Sentimiento muy negativo en el mercado"
+                }, color = Suave43, fontSize = 10.sp, maxLines = 1)
         }
     }
 }

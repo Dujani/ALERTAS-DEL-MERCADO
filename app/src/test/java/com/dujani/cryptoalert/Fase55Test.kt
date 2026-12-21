@@ -14,6 +14,15 @@ class Fase55Test {
         val sol = q.first { it.assetId == "sol" }
         assertEquals(59.07, sol.precio, 0.001)
     }
+    @Test fun catalogoApisUniversal() {
+        val ids = Fase55Apis.catalogo.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+        assertTrue(Fase55Apis.catalogo.size >= 30)
+        assertTrue(Fase55Apis.catalogo.any { it.id == "kraken" && !it.pideClave })
+        assertTrue(Fase55Apis.catalogo.any { it.id == "binance" && it.pideClave })
+        assertTrue(Fase55Apis.esHttpsValida("https://api.kraken.com/0/public/Time"))
+        assertTrue(!Fase55Apis.esHttpsValida("http://inseguro.example"))
+    }
     @Test fun ventanaCompactaYSecciones() {
         assertTrue(Fase55Core.ventanaAltoMaxDp <= 430)
         assertEquals(158, Fase55Core.botonSeccionAltoDp)

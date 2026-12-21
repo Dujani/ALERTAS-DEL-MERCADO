@@ -611,6 +611,7 @@ import kotlin.math.sin
     var temaContorno by remember(state.ajustes.temaContorno) { mutableFloatStateOf(state.ajustes.temaContorno.toFloat()) }
     var temaAncho by remember(state.ajustes.temaAnchoControles) { mutableFloatStateOf(state.ajustes.temaAnchoControles.toFloat()) }
     var verModificarFuentes by remember { mutableStateOf(false) }
+    var verApis by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -700,6 +701,12 @@ import kotlin.math.sin
             alTocar = { nav.ir("039") })
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
+        // Fase 55: Administracion de APIs universal en Ajustes.
+        Fila43(Icons.Filled.Api, "Administración de APIs",
+            "Identificación · verificación · seguridad · monitoreo",
+            if (verApis) "ABIERTO" else "UNIVERSAL",
+            alTocar = { verApis = !verApis })
+        if (verApis) PanelApis55()
         if (guardado) Text("AJUSTES GUARDADOS.", color = Verde43, fontWeight = FontWeight.Bold)
         Boton43("GUARDAR AJUSTES") {
             vm.guardarAjustes(state.ajustes.copy(

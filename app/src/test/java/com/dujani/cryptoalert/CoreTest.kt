@@ -71,6 +71,7 @@ class CoreTest {
 
     @Test
     fun antiguedadYFormato() {
+        Moneda56.fijar("USD", 1.0)
         val ahora = 1_000_000_000L
         assertEquals("hace 30 s", antigüedad(ahora - 30_000, ahora))
         assertEquals("hace 5 min", antigüedad(ahora - 5 * 60_000, ahora))

@@ -26,7 +26,8 @@ class Fase57Test {
             .endsWith(" USD"))
         Moneda56.fijar("MXN", 17.5)
         assertTrue(formatoPrecio(10.0, 2).endsWith(" MXN"))
-        assertTrue(formatoPrecio(10.0, 2).startsWith("$ "))
+        // Fase 71: MXN sin signo $, solo la cantidad y MXN.
+        assertTrue(!formatoPrecio(10.0, 2).startsWith("$"))
         Moneda56.fijar("USD", 1.0)
     }
 

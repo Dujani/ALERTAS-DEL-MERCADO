@@ -3808,7 +3808,7 @@ fun PantallaDetalleActivo(
         item {
             Button(
                 onClick = crearAlerta,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().altoContorno69(52f),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Verde, contentColor = Fondo
                 ),
@@ -3840,7 +3840,7 @@ fun PantallaDetalleActivo(
                         vm.alternarSeguido(def)
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                modifier = Modifier.fillMaxWidth().altoContorno69(50f),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Tarjeta2,
                     contentColor = if (seguido) Ambar else Cian

@@ -1025,7 +1025,7 @@ import kotlin.math.sin
     }
 }
 
-@Composable fun P042(state: UiState, nav: Nav43, def: AssetDef) {
+@Composable fun P042(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiar: (AssetDef) -> Unit) {
     val serie = cierres43(state, def.id)
     val volatilidad = volatilidadPct(serie)
     val rango = if (serie.size >= 20) {
@@ -1033,6 +1033,8 @@ import kotlin.math.sin
         (ultimos.max() - ultimos.min()) / ultimos.average() * 100
     } else null
     Cuerpo43 {
+        SelectorMercado71(state, vm, def, cambiar,
+            precio43(def, state.quotes[def.id]), "/USDT", mostrarInfo = true)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
@@ -1329,8 +1331,8 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
                     alertaId: Long, expedienteId: String) {
     when (numero) {
         "001" -> P001(state, nav); "002" -> P002(state, nav, vm)
-        "003" -> P003(state, nav); "004" -> P004(state, nav, def)
-        "005" -> P005(state, nav, def, cambiarDef)
+        "003" -> P003(state, nav); "004" -> P004(state, vm, nav, def, cambiarDef)
+        "005" -> P005(state, vm, nav, def, cambiarDef)
         "006" -> P006(state, vm, nav)
         "007" -> P007(state, vm, nav, def, cambiarDef)
         "008" -> P008(state, vm, nav, alertaId)
@@ -1351,7 +1353,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "036" -> P036(state, vm, nav); "037" -> P037(state, vm, nav)
         "038" -> P038(state, vm, nav); "039" -> P039(state, nav)
         "040" -> P040(state, nav); "041" -> P041(state, nav)
-        "042" -> P042(state, nav, def); "043" -> P043(state, nav)
+        "042" -> P042(state, vm, nav, def, cambiarDef); "043" -> P043(state, nav)
         "044" -> P044(state, nav); "045" -> P045(state, nav)
         "046" -> P046(state, nav); "047" -> P047(state, nav); "048" -> P048(state, nav)
         "049" -> PantallaAutoTrading52(state, nav)

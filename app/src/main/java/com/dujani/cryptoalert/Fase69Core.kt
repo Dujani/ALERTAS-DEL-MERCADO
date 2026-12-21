@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 object Fase69Core {
     /** Dp extra por lado segun la barra 0-100 (50 = 0). */
     fun extra69(valor: Int): Float =
-        (valor.coerceIn(0, 100) - 50) / 50f * 14f
+        (valor.coerceIn(0, 100) - 50) / 50f * 18f
 
     /** Relleno vertical real de un contorno de [baseDp]. */
     fun relleno69(baseDp: Float, valor: Int): Float =

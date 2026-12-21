@@ -14,7 +14,7 @@ class Fase69Test {
 
     @Test fun en100CadaContornoMasAltoDeVerdad() {
         // 14 dp por lado: una placa gana 28 dp de alto.
-        assertEquals(25f, Fase69Core.relleno69(11f, 100), 0.001f)
+        assertEquals(29f, Fase69Core.relleno69(11f, 100), 0.001f)
         assertTrue(Fase69Core.relleno69(7f, 100) > 7f)
         assertTrue(Fase69Core.altoIcono69(46f, 100) > 46f)
     }

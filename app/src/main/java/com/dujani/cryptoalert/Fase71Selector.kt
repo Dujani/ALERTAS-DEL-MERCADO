@@ -41,7 +41,8 @@ object Fase71SelectorCore {
 @Composable
 fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                       def: AssetDef, cambiarDef: (AssetDef) -> Unit,
-                      etiquetaDerecha: String) {
+                      etiquetaDerecha: String, sufijo: String = "/USD",
+                      mostrarInfo: Boolean = false) {
     var verLista by remember { mutableStateOf(false) }
     var busqueda by remember { mutableStateOf("") }
     var mercadoFiltro by remember { mutableStateOf("") }
@@ -76,7 +77,7 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text("${def.simbolo}/USD", color = Crema42, fontSize = 24.sp,
+                Text("${def.simbolo}$sufijo", color = Crema42, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
                 Text(def.nombre + " · " + precio43(def, q) +
@@ -132,6 +133,8 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
             }
         }
     }
+    if (mostrarInfo) state.iaAnalisis?.takeIf { it.assetId == def.id }
+        ?.let { InfoAnalisis71(it) }
     if (analizando) SinDato43(
         "LA IA ESTÁ ANALIZANDO ${def.simbolo} CON DATOS REALES…")
     error?.let { SinDato43("ERROR DE ANÁLISIS: $it") }

@@ -256,11 +256,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P004(state: UiState, nav: Nav43, def: AssetDef) {
+@Composable fun P004(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiar: (AssetDef) -> Unit) {
     val q = state.quotes[def.id]
     val serie = cierres43(state, def.id)
     val rsiValor = rsi(serie)
     Cuerpo43 {
+        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 56); Spacer(Modifier.width(12.dp))
@@ -308,16 +309,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P005(state: UiState, nav: Nav43, def: AssetDef,
+@Composable fun P005(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,
                    cambiar: (AssetDef) -> Unit) {
     val q = state.quotes[def.id]
     val senal = senalIA39(def, q)
     Cuerpo43 {
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf(ACTIVOS[0], ACTIVOS[1], ACTIVOS[2], ACTIVOS[3], ACTIVOS[4]).forEach { d ->
-                Chip43(d.simbolo, elegido = d.id == def.id, modifier = Modifier.weight(1f)) { cambiar(d) }
-            }
-        }
+        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
@@ -481,20 +478,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     var vibracion by remember { mutableStateOf(state.ajustes.vibracionAlertas) }
     var guardada by remember { mutableStateOf(false) }
     Cuerpo43 {
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf(ACTIVOS[0], ACTIVOS[1], ACTIVOS[2], ACTIVOS[3], ACTIVOS[4]).forEach { d ->
-                Chip43(d.simbolo, elegido = d.id == def.id, modifier = Modifier.weight(1f)) { cambiar(d) }
-            }
-        }
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivo43(def.simbolo, 56); Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text(def.nombre.uppercase(), color = Suave43, fontSize = 13.sp)
-            }
-            Text(precio43(def, q), color = Crema42, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-        } }
+        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
+        
         Etiqueta43("CONDICIÓN", Ambar41, 13)
         val precio = q?.precio ?: 0.0
         listOf(

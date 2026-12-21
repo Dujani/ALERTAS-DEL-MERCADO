@@ -250,7 +250,7 @@ fun HeroFase24(clave: String, state: UiState, irA: (Seccion) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(subtituloFase20(clave), color = TextoSuave, fontSize = 12.5.sp,
                 modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("actualizado " + hace24(state.ultimaActualizacion),
+            Text("ACTUALIZADO " + hace24(state.ultimaActualizacion),
                 color = Cian, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(10.dp))
@@ -375,7 +375,7 @@ private fun PanelRadar24(state: UiState, nivel: Int, ordenados: List<Pair<AssetD
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Regiones geográficas", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("REGIONES GEOGRÁFICAS", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
             val reciente = state.anomalias.firstOrNull()
@@ -429,7 +429,7 @@ private fun PanelMercados24(state: UiState, nivel: Int, ordenados: List<Pair<Ass
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text("Índice global", color = TextoSuave, fontSize = 11.5.sp)
+                Text("ÍNDICE GLOBAL", color = TextoSuave, fontSize = 11.5.sp)
                 Text(if (ordenados.isEmpty()) "sin dato" else fv24(media),
                     color = colorVar24(media), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 Text("$suben de ${ordenados.size} activos en verde · 24 h",
@@ -510,7 +510,7 @@ private fun PanelAlertas24(state: UiState, nivel: Int, historial: Boolean, irA: 
                         if (historial) "${state.seguimientos.size} seguimientos registrados"
                         else "${state.reglas.size} reglas · sin alertas disparadas",
                         color = Texto, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("Puntuación desde la volatilidad real de tus activos.",
+                    Text("PUNTUACIÓN DESDE LA VOLATILIDAD REAL DE TUS ACTIVOS.",
                         color = TextoSuave, fontSize = 12.sp, lineHeight = 16.sp)
                     Spacer(Modifier.height(7.dp))
                     Chip24(if (historial) "Ver evaluación ›" else "Ver historial ›", Cian) {
@@ -608,7 +608,7 @@ private fun PanelNoticias24(state: UiState, irA: (Seccion) -> Unit) {
         Spacer(Modifier.height(11.dp))
         val primera = state.news.firstOrNull()
         if (primera == null) {
-            Text("Cargando titulares reales de tus fuentes…",
+            Text("CARGANDO TITULARES REALES DE TUS FUENTES…",
                 color = TextoSuave, fontSize = 13.sp)
         } else {
             Row {
@@ -621,7 +621,7 @@ private fun PanelNoticias24(state: UiState, irA: (Seccion) -> Unit) {
                         fontWeight = FontWeight.ExtraBold, lineHeight = 21.sp,
                         maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (primera.estaTraducido) {
-                        Text("Traducido · original en el cuerpo",
+                        Text("TRADUCIDO · ORIGINAL EN EL CUERPO",
                             color = Cian, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -801,7 +801,7 @@ private fun PanelIa24(state: UiState, irA: (Seccion) -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         if (a == null) {
-            Text("Escenarios alcista, bajista y neutral con evidencias, " +
+            Text("ESCENARIOS ALCISTA, BAJISTA Y NEUTRAL CON EVIDENCIAS, " +
                 "invalidación y explicación. Sin análisis todavía: no se inventa ninguno.",
                 color = TextoSuave, fontSize = 13.sp, lineHeight = 18.sp)
         } else {
@@ -872,7 +872,7 @@ private fun PanelIa24(state: UiState, irA: (Seccion) -> Unit) {
             }
             if (a.riesgos.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text("Riesgos: " + a.riesgos.take(2).joinToString(" · "),
+                Text("RIESGOS: " + a.riesgos.take(2).joinToString(" · "),
                     color = Ambar, fontSize = 11.5.sp, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
             }
@@ -942,9 +942,9 @@ private fun PanelFlujos24(state: UiState, ballenas: Boolean, irA: (Seccion) -> U
         Spacer(Modifier.height(10.dp))
         TituloPanel24("Liquidez por destino", "Dato público real · sin inventar importes") {
             Row {
-                Text("● Entrada", color = Verde, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                Text("● ENTRADA", color = Verde, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
-                Text("● Salida", color = Rojo, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                Text("● SALIDA", color = Rojo, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(7.dp))
@@ -969,7 +969,7 @@ private fun PanelFlujos24(state: UiState, ballenas: Boolean, irA: (Seccion) -> U
         Spacer(Modifier.height(9.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Flujo ETF", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("FLUJO ETF", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
             Chip24(if (ballenas) "Ver flujos ›" else "Ver ballenas ›", Cian) { irA(Seccion.FLUJOS) }
@@ -1046,7 +1046,7 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Evidencias a favor", color = Verde, fontSize = 12.sp,
+                    Text("EVIDENCIAS A FAVOR", color = Verde, fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold)
                     aFavor.forEach {
                         Text("✓ ${it.titulo}", color = TextoSuave, fontSize = 11.5.sp,
@@ -1054,7 +1054,7 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
                     }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("En contra", color = Rojo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("EN CONTRA", color = Rojo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     enContra.forEach {
                         Text("✕ ${it.titulo}", color = TextoSuave, fontSize = 11.5.sp,
                             lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1071,7 +1071,7 @@ private fun PanelOportunidades24(state: UiState, ordenados: List<Pair<AssetDef, 
                     Text("${segundo.first.nombre} · ${fv24(segundo.second.variacion24h)} 24 h",
                         color = Texto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("Siguiente por movimiento real", color = TextoSuave, fontSize = 11.sp)
+                    Text("SIGUIENTE POR MOVIMIENTO REAL", color = TextoSuave, fontSize = 11.sp)
                 }
                 Spark24(segundo.second.serie, colorVar24(segundo.second.variacion24h),
                     Modifier.width(72.dp).height(30.dp))
@@ -1112,7 +1112,7 @@ private fun PanelRiesgos24(state: UiState, nivel: Int, ordenados: List<Pair<Asse
         }
         val filas = ordenados.take(6)
         if (filas.isEmpty()) {
-            Text("Esperando variaciones reales…", color = TextoSuave, fontSize = 13.sp)
+            Text("ESPERANDO VARIACIONES REALES…", color = TextoSuave, fontSize = 13.sp)
         } else filas.forEach { (def, q) ->
             val anomalia = state.anomalias.firstOrNull { it.assetId == def.id }
             val base = max(nivelRiesgo20(listOf(q.variacion24h)),
@@ -1199,7 +1199,7 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
                 color = TextoSuave, fontSize = 13.sp, lineHeight = 18.sp)
             Spacer(Modifier.height(8.dp))
             Column {
-                Text("Banxico / BLS / INEGI", color = Texto, fontSize = 12.sp,
+                Text("BANXICO / BLS / INEGI", color = Texto, fontSize = 12.sp,
                     fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
@@ -1232,7 +1232,7 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("▂▄▆", color = Rojo, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Impacto", color = TextoSuave, fontSize = 10.sp)
+                    Text("IMPACTO", color = TextoSuave, fontSize = 10.sp)
                     Text(proximo.impacto.etiqueta, color = Rojo, fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
@@ -1246,7 +1246,7 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
                         Text("${e.organismo} · ${e.tituloTraducido.ifBlank { e.titulo }}",
                             color = Texto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("en ${((e.instanteEn - ahora) / 3600000L)} h · hora de México abajo",
+                        Text("EN ${((e.instanteEn - ahora) / 3600000L)} h · hora de México abajo",
                             color = TextoSuave, fontSize = 11.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -1278,11 +1278,11 @@ private fun PanelSimulador24(state: UiState, ordenados: List<Pair<AssetDef, Quot
     Panel24(Verde) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text("Valor de la inversión", color = TextoSuave, fontSize = 11.5.sp)
+                Text("VALOR DE LA INVERSIÓN", color = TextoSuave, fontSize = 11.5.sp)
                 Text(btc?.let { fv24(it.variacion24h) } ?: "—",
                     color = colorVar24(btc?.variacion24h ?: 0.0),
                     fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("BTC 24 h real · simulación histórica completa abajo",
+                Text("BTC 24 H REAL · SIMULACIÓN HISTÓRICA COMPLETA ABAJO",
                     color = TextoSuave, fontSize = 11.sp)
             }
             btc?.let {
@@ -1322,7 +1322,7 @@ private fun PanelSimulador24(state: UiState, ordenados: List<Pair<AssetDef, Quot
             }
         }
         Spacer(Modifier.height(11.dp))
-        Text("Escenario", color = Texto, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+        Text("ESCENARIO", color = Texto, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(7.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip24("Pesimista", Rojo) { }
@@ -1369,7 +1369,7 @@ private fun PanelEvaluacion24(state: UiState, irA: (Seccion) -> Unit) {
         Spacer(Modifier.height(7.dp))
         val porTipo = precisionPorTipo(casos)
         if (porTipo.isEmpty()) {
-            Text("Todavía no hay alertas evaluables: la precisión no se inventa.",
+            Text("TODAVÍA NO HAY ALERTAS EVALUABLES: LA PRECISIÓN NO SE INVENTA.",
                 color = TextoSuave, fontSize = 12.5.sp, lineHeight = 17.sp)
         } else porTipo.take(5).forEach { pt ->
             Row(verticalAlignment = Alignment.CenterVertically,
@@ -1388,7 +1388,7 @@ private fun PanelEvaluacion24(state: UiState, irA: (Seccion) -> Unit) {
         val enElTiempo = precisionEnElTiempo(casos)
         if (enElTiempo.size >= 2) {
             Spacer(Modifier.height(9.dp))
-            Text("Precisión acumulada", color = TextoSuave, fontSize = 11.sp,
+            Text("PRECISIÓN ACUMULADA", color = TextoSuave, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
             Spark24(enElTiempo, Verde, Modifier.fillMaxWidth().height(52.dp))
         }
@@ -1453,7 +1453,7 @@ private fun PanelInformes24(state: UiState, irA: (Seccion) -> Unit) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(resumen.precisionPct?.let { String.format("%.1f", it) + " %" } ?: "—",
                         color = Texto, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Precisión", color = TextoSuave, fontSize = 10.sp)
+                    Text("PRECISIÓN", color = TextoSuave, fontSize = 10.sp)
                 }
             }
             Spacer(Modifier.width(16.dp))
@@ -1484,7 +1484,7 @@ private fun PanelInformes24(state: UiState, irA: (Seccion) -> Unit) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text("Exportar informe abajo, sin fingir PDF si no se genera.",
+        Text("EXPORTAR INFORME ABAJO, SIN FINGIR PDF SI NO SE GENERA.",
             color = TextoSuave, fontSize = 11.sp)
     }
 }
@@ -1525,14 +1525,14 @@ private fun PanelFuentes24(state: UiState, vigilancia: Boolean, irA: (Seccion) -
                 Text("$ok de $total fuentes activas", color = TextoSuave, fontSize = 12.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Salud", color = TextoSuave, fontSize = 11.sp)
+                Text("SALUD", color = TextoSuave, fontSize = 11.sp)
                 Text("$salud %", color = if (salud >= 60) Verde else Ambar,
                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
         Spacer(Modifier.height(11.dp))
         if (state.estados.isEmpty()) {
-            Text("Comprobando proveedores…", color = TextoSuave, fontSize = 13.sp)
+            Text("COMPROBANDO PROVEEDORES…", color = TextoSuave, fontSize = 13.sp)
         } else state.estados.take(4).forEach { e ->
             Row(verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
@@ -1571,7 +1571,7 @@ private fun PanelFuentes24(state: UiState, vigilancia: Boolean, irA: (Seccion) -
                 Text(motor, color = Texto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f), maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
-                Text("● Activo", color = Verde, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("● ACTIVO", color = Verde, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Text(uso, color = TextoSuave, fontSize = 11.sp)
             }
@@ -1579,7 +1579,7 @@ private fun PanelFuentes24(state: UiState, vigilancia: Boolean, irA: (Seccion) -
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Sentimiento social", color = Texto, fontSize = 12.sp,
+                Text("SENTIMIENTO SOCIAL", color = Texto, fontSize = 12.sp,
                     fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
@@ -1637,7 +1637,7 @@ private fun PanelConsolidacion24(state: UiState, irA: (Seccion) -> Unit) {
 @Composable
 private fun PanelAjustes24(state: UiState, irA: (Seccion) -> Unit) {
     Panel24 {
-        Text("Modo de operación", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+        Text("MODO DE OPERACIÓN", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(9.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Modo24(Modifier.weight(1f), "▣ LOCAL ●", "En este dispositivo", true) { }
@@ -1651,7 +1651,7 @@ private fun PanelAjustes24(state: UiState, irA: (Seccion) -> Unit) {
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Activos prioritarios", color = Texto, fontSize = 13.5.sp,
+                Text("ACTIVOS PRIORITARIOS", color = Texto, fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold)
                 Text("${state.ajustes.activosActivos.size} activos · cada ${state.ajustes.intervaloMin} min",
                     color = TextoSuave, fontSize = 11.5.sp)
@@ -1718,7 +1718,7 @@ private fun PanelSecciones24(irA: (Seccion) -> Unit) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Toca una sección o baja para verlas todas con su descripción.",
+        Text("TOCA UNA SECCIÓN O BAJA PARA VERLAS TODAS CON SU DESCRIPCIÓN.",
             color = TextoSuave, fontSize = 12.sp)
     }
 }

@@ -139,8 +139,8 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             ).forEach { (icono, nombre, detalle) ->
                 Fila39(icono, nombre, detalle) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("● Sin clave", color = TextoSuave, fontSize = 10.sp)
-                        Text("🔗 Conectar", color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                        Text("● SIN CLAVE", color = TextoSuave, fontSize = 10.sp)
+                        Text("🔗 CONECTAR", color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.clickable { irA(Seccion.FLUJOS) }.padding(4.dp))
                     }
                 }
@@ -150,7 +150,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
                 Text("••••••••••", color = TextoSuave, fontSize = 13.sp)
             }
             BotonPrincipal39("🛡 Guardar y probar conexión") { irA(Seccion.FLUJOS) }
-            Text("🛡 Tu clave se guarda solo en tu teléfono", color = TextoSuave, fontSize = 11.sp)
+            Text("🛡 TU CLAVE SE GUARDA SOLO EN TU TELÉFONO", color = TextoSuave, fontSize = 11.sp)
         }
         // 02 Vigilancia 24/7 backend
         PanelApartado39("02", "VIGILANCIA 24/7", "Backend siempre activo", "EN VIVO",
@@ -168,7 +168,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
                 Text("○", color = TextoSuave, fontSize = 20.sp)
             }
             Fila39("📱", "Sin servidor", "Solo con la app abierta") { ProximamenteRojo39() }
-            Text("⚠ Sin servidor no hay vigilancia 24/7 real", color = Rojo39, fontSize = 11.sp)
+            Text("⚠ SIN SERVIDOR NO HAY VIGILANCIA 24/7 REAL", color = Rojo39, fontSize = 11.sp)
             Fila39("🖥", "Estado del backend",
                 if (state.servidor != null) "Conectado" else "Desconectado") {
                 Text("●", color = if (state.servidor != null) Verde39 else Rojo39, fontSize = 14.sp)
@@ -193,13 +193,13 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             Fila39("📰", "Noticias que mueven el mercado", "Análisis y eventos relevantes") { Interruptor39(noticias) { noticias = it } }
             Fila39("🗓", "Resumen diario", "Recibe cada mañana a las 08:00") { Interruptor39(resumen) { resumen = it } }
             Fila39("🔔", "Permiso de notificaciones", "Estado en tu teléfono") {
-                Text("◷ Pendiente", color = Ambar39, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text("◷ PENDIENTE", color = Ambar39, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             }
             Fila39("🔑", "Token del dispositivo", "Nunca se muestra completo") {
-                Text("Oculto 👁", color = TextoSuave, fontSize = 12.sp)
+                Text("OCULTO 👁", color = TextoSuave, fontSize = 12.sp)
             }
             BotonPrincipal39("🔔 Probar notificación") { irA(Seccion.VIGILANCIA) }
-            Text("ⓘ La prueba real llega solo con FCM configurado", color = TextoSuave, fontSize = 11.sp)
+            Text("Ⓘ LA PRUEBA REAL LLEGA SOLO CON FCM CONFIGURADO", color = TextoSuave, fontSize = 11.sp)
         }
         // 04 IA en la nube
         PanelApartado39("04", "IA EN LA NUBE", "Análisis con tu proveedor y tu clave",
@@ -234,14 +234,14 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
         // 05 Flujo billeteras y ETF
         PanelApartado39("05", "FLUJO BILLETERAS Y ETF", "Entradas y salidas de capital en tiempo real",
             "EN VIVO", "👛", "FLUJO NETO · Esperando fuente verificada") {
-            Fila39("↘", "Entradas ETF", "Últimas 24h") { Text("Sin dato", color = TextoSuave, fontSize = 12.sp) }
-            Fila39("↗", "Salidas ETF", "Últimas 24h") { Text("Sin dato", color = TextoSuave, fontSize = 12.sp) }
-            Fila39("🐋", "Billeteras ballena", "Acumulación neta") { Text("Sin dato", color = TextoSuave, fontSize = 12.sp) }
-            Fila39("⇄", "Exchanges", "Saldo neto") { Text("Sin dato", color = TextoSuave, fontSize = 12.sp) }
+            Fila39("↘", "Entradas ETF", "Últimas 24h") { Text("SIN DATO", color = TextoSuave, fontSize = 12.sp) }
+            Fila39("↗", "Salidas ETF", "Últimas 24h") { Text("SIN DATO", color = TextoSuave, fontSize = 12.sp) }
+            Fila39("🐋", "Billeteras ballena", "Acumulación neta") { Text("SIN DATO", color = TextoSuave, fontSize = 12.sp) }
+            Fila39("⇄", "Exchanges", "Saldo neto") { Text("SIN DATO", color = TextoSuave, fontSize = 12.sp) }
             Fila39("₿", "Flujo neto ETF BTC", "Spot BTC · USA") { ProximamenteRojo39() }
             Fila39("◆", "Flujo neto ETF ETH", "Spot ETH · USA") { ProximamenteRojo39() }
             Fila39("🐋", "Movimientos de ballenas", "Carteras > 1.000 BTC") {
-                Text("Ver ›", color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                Text("VER ›", color = Cian39, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.clickable { irA(Seccion.FLUJOS) }.padding(4.dp))
             }
             Fila39("⇄", "Saldo en exchanges", "BTC + ETH · Principales") { ProximamenteRojo39() }
@@ -337,13 +337,13 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
                     .background(Brush.horizontalGradient(listOf(Color(0xFF5F0E14), Color(0xFFB81E2A))))
                     .border(1.2.dp, Rojo39, forma42)
                     .clickable { irA(Seccion.ALERTAS) }, contentAlignment = Alignment.Center) {
-                    Text("⏹ Detener", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("⏹ DETENER", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Box(Modifier.weight(1f).height(46.dp).clip(forma42)
                     .background(Brush.horizontalGradient(listOf(Color(0xFF8A5A00), Ambar39)))
                     .border(1.2.dp, Ambar39, forma42)
                     .clickable { irA(Seccion.CONSOLIDACION) }, contentAlignment = Alignment.Center) {
-                    Text("♛ Premium  ›", color = Color(0xFF2A1A00), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("♛ PREMIUM  ›", color = Color(0xFF2A1A00), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
             Fila39("✥", "Auto Trading", "Compraventa automática: no se implementa") { ProximamenteRojo39() }

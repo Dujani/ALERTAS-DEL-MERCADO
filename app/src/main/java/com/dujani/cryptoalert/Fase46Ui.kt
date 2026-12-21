@@ -50,7 +50,7 @@ fun Submenu46(apartadoNumero: String, nav: Nav43) {
         ?: return
     val funciones = apartado.funciones.filter { it.numero != apartadoNumero }
     if (funciones.isEmpty()) return
-    Etiqueta43("FUNCIONES DE ${apartado.titulo.uppercase()}", Ambar41, 13)
+    Etiqueta43("FUNCIONES DE ${apartado.titulo.uppercase()}", Fase48Core.naranja, 13)
     funciones.forEach { f ->
         Fila43(icono46(f.numero), f.nombre, f.detalle,
             if (f.proximamente) "PRÓXIMAMENTE" else "",
@@ -67,19 +67,20 @@ fun Secciones46(nav: Nav43) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 par.forEach { a ->
                     val destacada = a.titulo == "Señales"
+                    // Fase 48: mismo naranja/negro-gris, sin azul.
                     Placa43(Modifier.weight(1f).height(158.dp),
-                        acento = if (destacada) Ambar41 else Cobre41,
+                        acento = Fase48Core.naranja,
                         alTocar = { nav.ir(a.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
                             Icon(icono46(a.numero), null,
-                                tint = if (destacada) Ambar41 else Cobre41,
+                                tint = Fase48Core.naranja,
                                 modifier = Modifier.size(46.dp))
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(a.titulo, color = Crema42, fontSize = 19.sp,
+                                Text(a.titulo.uppercase(), color = Crema42, fontSize = 19.sp,
                                     fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                                Text(a.subtitulo, color = Suave43, fontSize = 11.sp,
+                                Text(a.subtitulo.uppercase(), color = Suave43, fontSize = 11.sp,
                                     maxLines = 2)
                             }
                             Text("›", color = Ambar41, fontSize = 24.sp,

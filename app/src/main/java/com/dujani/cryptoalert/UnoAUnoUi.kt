@@ -204,7 +204,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                     color = if ((v ?: 0.0) >= 0) VerdeRef else RojoRef,
                     fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
                 )
-                Text("Precio actual", color = TextoSuave, fontSize = 9.5.sp)
+                Text("PRECIO ACTUAL", color = TextoSuave, fontSize = 9.5.sp)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         qBtc?.let { "$" + formatoPrecio(it.precio, 0) } ?: "sin dato",
@@ -264,7 +264,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             Text("▥", color = CianRef, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.width(7.dp))
             Column(Modifier.weight(1f)) {
-                Text("Gráfico en vivo", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
+                Text("GRÁFICO EN VIVO", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
                 Text("${btc?.simbolo ?: "BTC"} / USDT   ● EN VIVO", color = VerdeRef, fontSize = 10.sp, maxLines = 1)
             }
             Row(
@@ -309,10 +309,10 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 val fmt = SimpleDateFormat("HH:mm", Locale("es", "MX"))
                 val idx = listOf(0, velasMarco.size / 4, velasMarco.size / 2, velasMarco.size * 3 / 4)
                 idx.forEach { Text(fmt.format(Date(velasMarco[it].tiempoEn)), color = TextoSuave, fontSize = 8.5.sp) }
-                Text("Ahora", color = TextoSuave, fontSize = 8.5.sp)
+                Text("AHORA", color = TextoSuave, fontSize = 8.5.sp)
             }
         } else {
-            Text("Sin velas reales todavía.", color = Ambar, fontSize = 12.sp)
+            Text("SIN VELAS REALES TODAVÍA.", color = Ambar, fontSize = 12.sp)
             Spacer(Modifier.height(70.dp))
         }
         Spacer(Modifier.height(6.dp))

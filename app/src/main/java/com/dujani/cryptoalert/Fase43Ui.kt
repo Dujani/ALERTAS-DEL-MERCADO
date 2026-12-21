@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -67,10 +68,12 @@ val Suave43 = Fase47Core.textoSecundario
 @Composable
 fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
             alTocar: (() -> Unit)? = null, contenido: @Composable () -> Unit) {
+    // Fase 48 TEMAS: contorno 0-100 aplicado de verdad al borde.
+    val borde48 = Fase48Core.bordeDp(LocalTema48.current.contorno)
     var m = modifier.shadow(Fase47Core.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(Fase47Core.bordePanel, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Fase47Core.bordeMetalico, Color.Black)), forma42)
+        .border(borde48, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Fase47Core.bordeMetalico, Color.Black)), forma42)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         TexturaMetal44()
@@ -82,7 +85,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
 
 @Composable
 fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
-    Text(texto, color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
+    Text(texto.uppercase(), color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -98,7 +101,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44(if (elegido) .35f else .65f)
         MarcoMetal44(forma42Chica)
-        Text(texto, color = if (elegido) Ambar41 else color,
+        Text(texto.uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
@@ -277,6 +280,26 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
 fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
               alto: Int = 190) {
     Box(modifier.fillMaxWidth().height(alto.dp), contentAlignment = Alignment.Center) {
+        // Fase 48: informacion en el fondo, DETRAS de la aguja,
+        // sin fondo negro transparente encima del velocimetro.
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 17.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$valor", style = TextStyle(
+                    brush = Brush.verticalGradient(listOf(
+                        Color(0xFFFFF3E0), Color(0xFFFFB35C))),
+                    shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
+                        Offset(0f, 0f), 22f)),
+                fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+            Text(etiqueta.uppercase(), color = if (valor >= 55) Verde43 else Ambar41,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(when {
+                    valor >= 75 -> "SENTIMIENTO MUY POSITIVO EN EL MERCADO"
+                    valor >= 55 -> "SENTIMIENTO POSITIVO EN EL MERCADO"
+                    valor >= 45 -> "SENTIMIENTO NEUTRAL EN EL MERCADO"
+                    valor >= 25 -> "SENTIMIENTO NEGATIVO EN EL MERCADO"
+                    else -> "SENTIMIENTO MUY NEGATIVO EN EL MERCADO"
+                }, color = Suave43, fontSize = 10.sp, maxLines = 1)
+        }
         Canvas(Modifier.fillMaxSize()) {
             val centro = Offset(size.width / 2f, size.height * .92f)
             // Fase 45: deja sitio a MIEDO/CODICIA sin recortarlas,
@@ -384,29 +407,8 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                 cap = StrokeCap.Round)
             tornillo44(centro, 16f)
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 17.dp)
-            .clip(forma42Chica).background(Color.Black.copy(alpha = .52f))
-            .padding(horizontal = 14.dp, vertical = 2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$valor", style = TextStyle(
-                    brush = Brush.verticalGradient(listOf(
-                        Color(0xFFFFF3E0), Color(0xFFFFB35C))),
-                    shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
-                        Offset(0f, 0f), 22f)),
-                fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-            Text(etiqueta, color = if (valor >= 55) Verde43 else Ambar41,
-                fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(when {
-                    valor >= 75 -> "Sentimiento muy positivo en el mercado"
-                    valor >= 55 -> "Sentimiento positivo en el mercado"
-                    valor >= 45 -> "Sentimiento neutral en el mercado"
-                    valor >= 25 -> "Sentimiento negativo en el mercado"
-                    else -> "Sentimiento muy negativo en el mercado"
-                }, color = Suave43, fontSize = 10.sp, maxLines = 1)
-        }
     }
 }
-
 @Composable
 fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     Box(Modifier.size(tam.dp), contentAlignment = Alignment.Center) {
@@ -564,12 +566,12 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(titulo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (detalle.isNotBlank()) Text(detalle, color = Suave43, fontSize = 12.sp,
+                if (detalle.isNotBlank()) Text(detalle.uppercase(), color = Suave43, fontSize = 12.sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (valor.isNotBlank()) Text(valor, color = colorValor, fontSize = 15.sp,
+            if (valor.isNotBlank()) Text(valor.uppercase(), color = colorValor, fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold)
             if (extra != null) extra()
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
@@ -580,7 +582,9 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
 
 @Composable
 fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
+    // Fase 48 TEMAS: ancho de controles 0-100 aplicado de verdad.
     Switch(checked = activo, onCheckedChange = alCambiar,
+        modifier = Modifier.scale(Fase48Core.escalaControles(LocalTema48.current.anchoControles)),
         colors = SwitchDefaults.colors(
             checkedThumbColor = Fase47Core.fondo, checkedTrackColor = Ambar41,
             uncheckedThumbColor = Suave43, uncheckedTrackColor = Fase47Core.metalOscuro,
@@ -591,6 +595,8 @@ fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
 fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
                  alCambiar: (Float) -> Unit) {
     Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
+        modifier = Modifier.fillMaxWidth()
+            .scale(scaleX = 1f, scaleY = Fase48Core.escalaControles(LocalTema48.current.anchoControles)),
         colors = SliderDefaults.colors(thumbColor = Ambar41,
             activeTrackColor = Ambar41, inactiveTrackColor = Fase47Core.metalOscuro))
 }

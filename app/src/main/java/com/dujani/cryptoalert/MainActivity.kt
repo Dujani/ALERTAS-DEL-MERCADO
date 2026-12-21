@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Hub
@@ -78,6 +80,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -2064,6 +2067,16 @@ fun App(
                 )
         )
     }
+    // Fase 48: historial para retroceder dentro de la app.
+    val historial48 = remember { mutableStateListOf<String>() }
+    fun ir48(destino: String) {
+        if (destino != pantalla43) { historial48.add(pantalla43); pantalla43 = destino }
+    }
+    BackHandler {
+        // Retrocede dentro de la app; nunca sale de la aplicacion.
+        pantalla43 = if (historial48.isNotEmpty())
+            historial48.removeAt(historial48.lastIndex) else "001"
+    }
     var def43Sel by remember { mutableStateOf(ACTIVOS[0]) }
     var alertaSel43 by remember { mutableStateOf(alertaInicialId ?: 0L) }
     var expedienteSel43 by remember { mutableStateOf(expedienteInicialId ?: "") }
@@ -2075,14 +2088,20 @@ fun App(
         if (pantalla43 == "021") vm.cargarFlujos("XXBTZUSD", "BTC/USD")
     }
     val nav43 = Nav43(
-        ir = { pantalla43 = it },
-        abrirActivo = { def43Sel = it; pantalla43 = "004" },
-        crearAlerta = { def43Sel = it; pantalla43 = "007" },
-        verExpediente = { expedienteSel43 = it; pantalla43 = "011" },
-        verAlerta = { alertaSel43 = it; pantalla43 = "008" }
+        ir = { ir48(it) },
+        abrirActivo = { def43Sel = it; ir48("004") },
+        crearAlerta = { def43Sel = it; ir48("007") },
+        verExpediente = { expedienteSel43 = it; ir48("011") },
+        verAlerta = { alertaSel43 = it; ir48("008") }
     )
     // Fase 45: cada pantalla usa la piel exacta de su imagen 001-048.
-    CompositionLocalProvider(LocalPiel45 provides Fase45Core.porNumero(pantalla43)) {
+    val tema48 = Tema48(state.ajustes.temaFuente,
+        state.ajustes.temaContorno, state.ajustes.temaAnchoControles)
+    CompositionLocalProvider(LocalPiel45 provides Fase45Core.porNumero(pantalla43),
+        LocalTema48 provides tema48,
+        androidx.compose.material3.LocalTextStyle provides
+            androidx.compose.material3.LocalTextStyle.current.copy(
+                fontFamily = Fase48Core.familiaFuente(tema48.fuente))) {
     Scaffold(
         containerColor = Fondo,
         topBar = {
@@ -2090,7 +2109,7 @@ fun App(
                 numero = pantalla43,
                 alertas = state.alertas.size, cargando = state.cargando,
                 alActualizar = { vm.actualizar() },
-                irAlertas = { pantalla43 = "006" }
+                irAlertas = { ir48("006") }
             )
         },
         bottomBar = {
@@ -2109,39 +2128,26 @@ fun App(
                 TexturaMetal44(.7f)
                 MarcoMetal44()
                 Row(Modifier.fillMaxWidth()) {
-                    val navActual = Fase43Core.porNumero(pantalla43).nav
-                    val apartados = when (pantalla43) {
-                        "001" -> listOf(
-                            Triple("Inicio", Icons.Filled.Home, "001"),
-                            Triple("Radar", Icons.Filled.Radar, "002"),
-                            Triple("Mercados", Icons.Filled.BarChart, "003"),
-                            Triple("Alertas", Icons.Filled.Notifications, "006"),
-                            Triple("Ajustes", Icons.Filled.Settings, "038")
-                        )
-                        "002" -> listOf(
-                            Triple("Inicio", Icons.Filled.Home, "001"),
-                            Triple("Radar", Icons.Filled.Radar, "002"),
-                            Triple("Alertas", Icons.Filled.Notifications, "006"),
-                            Triple("Ajustes", Icons.Filled.Settings, "038")
-                        )
-                        "003", "004" -> listOf(
-                            Triple("Inicio", Icons.Filled.Home, "001"),
-                            Triple("Mercados", Icons.Filled.BarChart, "003"),
-                            Triple("Alertas", Icons.Filled.Notifications, "006"),
-                            Triple("Ajustes", Icons.Filled.Settings, "038")
-                        )
-                        else -> listOf(
-                            Triple("Inicio", Icons.Filled.Home, "001"),
-                            Triple("Señales", Icons.Filled.Psychology, "027"),
-                            Triple("Alertas", Icons.Filled.Notifications, "006"),
-                            Triple("Ajustes", Icons.Filled.Settings, "038")
-                        )
+                    // Fase 48: SECCIONES al centro entre SENALES y
+                    // ALERTAS en todas las pantallas.
+                    val navActual = when (pantalla43) {
+                        "001" -> "INICIO"; "043" -> "SECCIONES"
+                        "006" -> "ALERTAS"; "038" -> "AJUSTES"
+                        else -> Fase43Core.porNumero(pantalla43).nav.uppercase()
+                            .let { if (it in Fase48Core.barraInferior) it else "SEÑALES" }
                     }
+                    val apartados = listOf(
+                        Triple("INICIO", Icons.Filled.Home, "001"),
+                        Triple("SEÑALES", Icons.Filled.Psychology, "027"),
+                        Triple("SECCIONES", Icons.Filled.GridView, "043"),
+                        Triple("ALERTAS", Icons.Filled.Notifications, "006"),
+                        Triple("AJUSTES", Icons.Filled.Settings, "038")
+                    )
                     apartados.forEach { (titulo, icono, destino) ->
                         val elegido = navActual == titulo
                         Box(
                             Modifier.weight(1f).height(56.dp)
-                                .clickable { pantalla43 = destino },
+                                .clickable { ir48(destino) },
                             contentAlignment = Alignment.Center
                         ) {
                             if (elegido) Box(
@@ -2159,7 +2165,7 @@ fun App(
                                     Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
-                                    if (titulo == "Alertas" && state.alertas.isNotEmpty()) {
+                                    if (titulo == "ALERTAS" && state.alertas.isNotEmpty()) {
                                         Box(Modifier.size(16.dp).clip(CircleShape)
                                             .background(Rojo),
                                             contentAlignment = Alignment.Center) {
@@ -2232,7 +2238,7 @@ fun AvisoError(state: UiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = Cian, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(10.dp))
-                Text("Consultando fuentes reales…", color = TextoSuave)
+                Text("CONSULTANDO FUENTES REALES…", color = TextoSuave)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -2242,7 +2248,7 @@ fun AvisoError(state: UiState) {
 @Composable
 fun Sparkline(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
     if (serie.size < 2) {
-        Text("sin serie", color = TextoSuave, fontSize = 11.sp, modifier = modifier)
+        Text("SIN SERIE", color = TextoSuave, fontSize = 11.sp, modifier = modifier)
         return
     }
     val color = if (positivo) Verde else Rojo
@@ -2368,7 +2374,7 @@ fun IndicadorCompacto23(def: AssetDef, q: Quote?, modifier: Modifier = Modifier,
         }
         Spacer(Modifier.height(4.dp))
         if (q == null) {
-            Text("sin dato todavía", color = Ambar, fontSize = 11.sp, maxLines = 1)
+            Text("SIN DATO TODAVÍA", color = Ambar, fontSize = 11.sp, maxLines = 1)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -2499,7 +2505,7 @@ fun PantallaRadar(
             TituloCuerpo26("Activos en el radar", "Mapa de calor · variación 24 h")
         }
         if (conDatos.isEmpty()) {
-            item { Tarjeta { Text("Sin datos todavía. Actualiza con el botón ↻.", color = Ambar) } }
+            item { Tarjeta { Text("SIN DATOS TODAVÍA. ACTUALIZA CON EL BOTÓN ↻.", color = Ambar) } }
         }
         if (conDatos.isNotEmpty()) {
             item {
@@ -2576,7 +2582,7 @@ fun PantallaMercados(
         item {
             OutlinedTextField(
                 value = busqueda, onValueChange = { busqueda = it },
-                label = { Text("Buscar activo…") }, singleLine = true,
+                label = { Text("BUSCAR ACTIVO…") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
@@ -2786,7 +2792,7 @@ fun PantallaFuentes(state: UiState) {
         item { TituloCuerpo26("Atribución y límites", "Cobertura real y fuentes descartadas") }
         item {
             Tarjeta {
-                Text("Atribución y límites", color = Texto, fontWeight = FontWeight.Bold)
+                Text("ATRIBUCIÓN Y LÍMITES", color = Texto, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "• Kraken: API pública sin clave, precios, velas y WebSocket " +
@@ -2825,7 +2831,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         item { TituloCuerpo26("Traducción", "Noticias en español en el teléfono") }
         item {
             Tarjeta {
-                Text("Traducción automática de noticias", color = Texto,
+                Text("TRADUCCIÓN AUTOMÁTICA DE NOTICIAS", color = Texto,
                     fontWeight = FontWeight.Bold)
                 Text(
                     "Titulares y resúmenes en otro idioma se traducen " +
@@ -2962,7 +2968,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
         item {
             Text("ALERTAS", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            Text("Nivel mínimo que notifica", color = Texto, fontSize = 13.sp)
+            Text("NIVEL MÍNIMO QUE NOTIFICA", color = Texto, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             Rejilla22(
                 2,
@@ -2998,8 +3004,8 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                     IconoVolumen22("♪", Cian, 32)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Sonido de alertas", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("Tono de notificación del sistema por nivel", color = TextoSuave, fontSize = 12.sp)
+                        Text("SONIDO DE ALERTAS", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("TONO DE NOTIFICACIÓN DEL SISTEMA POR NIVEL", color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(
                         checked = ajustes.sonidoAlertas,
@@ -3027,8 +3033,8 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                     IconoVolumen22("≋", Cian, 32)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Vibración de alertas", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("Patrón de vibración al notificar", color = TextoSuave, fontSize = 12.sp)
+                        Text("VIBRACIÓN DE ALERTAS", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("PATRÓN DE VIBRACIÓN AL NOTIFICAR", color = TextoSuave, fontSize = 12.sp)
                     }
                     Switch(
                         checked = ajustes.vibracionAlertas,
@@ -3040,7 +3046,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("Enfriamiento por defecto de reglas nuevas", color = Texto, fontSize = 13.sp)
+            Text("ENFRIAMIENTO POR DEFECTO DE REGLAS NUEVAS", color = Texto, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             Rejilla22(
                 2,
@@ -3071,7 +3077,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(8.dp))
             Tarjeta {
-                Text("Vigilancia en segundo plano", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("VIGILANCIA EN SEGUNDO PLANO", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Con la app cerrada revisa cada 15 minutos si hay conexión (mínimo real " +
                         "de Android, sin despertar exacto). No es tiempo real ni 24/7: eso " +
@@ -3158,7 +3164,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
             )
             Spacer(Modifier.height(10.dp))
             Tarjeta {
-                Text("Versión 0.5.0-fase5", color = Texto, fontWeight = FontWeight.SemiBold)
+                Text("VERSIÓN 0.5.0-FASE5", color = Texto, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Fase 5 de 10 (0.5.0): anomalías, flujos/liquidez, calendario macro, " +
                         "ballenas, declaraciones y todo el mercado sin preferencia. " +
@@ -3533,7 +3539,7 @@ fun PantallaDetalleActivo(
                             strokeWidth = 2.dp
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text("Cargando gráfico…", color = TextoSuave)
+                        Text("CARGANDO GRÁFICO…", color = TextoSuave)
                     }
                     errorSerie != null && puntos.isEmpty() -> Column {
                         Text(errorSerie!!, color = Ambar, fontSize = 13.sp)
@@ -3544,7 +3550,7 @@ fun PantallaDetalleActivo(
                                 containerColor = Cian, contentColor = Fondo
                             ),
                             shape = RoundedCornerShape(12.dp)
-                        ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                        ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
                     }
                     else -> {
                         Row(
@@ -3555,7 +3561,7 @@ fun PantallaDetalleActivo(
                     modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                                 selected = verVelas,
                                 onClick = { verVelas = true },
-                                label = { Text("Velas") },
+                                label = { Text("VELAS") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Verde,
                                     selectedLabelColor = Fondo,
@@ -3566,7 +3572,7 @@ fun PantallaDetalleActivo(
                     modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                                 selected = !verVelas,
                                 onClick = { verVelas = false },
-                                label = { Text("Línea") },
+                                label = { Text("LÍNEA") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Cian,
                                     selectedLabelColor = Fondo,

@@ -180,7 +180,7 @@ fun PantallaAnomalias(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Puntuación Z mínima", color = Texto)
+                        Text("PUNTUACIÓN Z MÍNIMA", color = Texto)
                         Text("|Z| ≥", color = TextoSuave, fontSize = 12.sp)
                     }
                     Text(
@@ -269,8 +269,8 @@ fun PantallaAnomalias(
                             Column {
                                 IconoVolumen22("Σ", Cian, 30)
                                 Spacer(Modifier.height(5.dp))
-                                Text("Puntuación Z", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text("Desviación respecto al comportamiento habitual.", color = TextoSuave, fontSize = 11.sp)
+                                Text("PUNTUACIÓN Z", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("DESVIACIÓN RESPECTO AL COMPORTAMIENTO HABITUAL.", color = TextoSuave, fontSize = 11.sp)
                             }
                         }
                     },
@@ -279,8 +279,8 @@ fun PantallaAnomalias(
                             Column {
                                 IconoVolumen22("≋", Verde, 30)
                                 Spacer(Modifier.height(5.dp))
-                                Text("Volatilidad", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text("Expansión del rango y volumen reciente.", color = TextoSuave, fontSize = 11.sp)
+                                Text("VOLATILIDAD", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("EXPANSIÓN DEL RANGO Y VOLUMEN RECIENTE.", color = TextoSuave, fontSize = 11.sp)
                             }
                         }
                     },
@@ -289,8 +289,8 @@ fun PantallaAnomalias(
                             Column {
                                 IconoVolumen22("⚠", Ambar, 30)
                                 Spacer(Modifier.height(5.dp))
-                                Text("Movimiento sin noticia", color = Ambar, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text("Sin noticia localizada en fuentes rastreadas.", color = TextoSuave, fontSize = 11.sp)
+                                Text("MOVIMIENTO SIN NOTICIA", color = Ambar, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("SIN NOTICIA LOCALIZADA EN FUENTES RASTREADAS.", color = TextoSuave, fontSize = 11.sp)
                             }
                         }
                     }
@@ -345,7 +345,7 @@ fun PantallaAnomalias(
                 Subtarjetas22(
                     izquierda = {
                         Column {
-                            Text("Volatilidad", color = TextoSuave, fontSize = 11.sp)
+                            Text("VOLATILIDAD", color = TextoSuave, fontSize = 11.sp)
                             Text(
                                 anomalia.volatilidadDeltaPct?.let {
                                     formatoVariacion(it)

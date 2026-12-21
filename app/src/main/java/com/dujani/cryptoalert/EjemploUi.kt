@@ -201,7 +201,7 @@ fun SparkEjemplo(
     color: Color? = null
 ) {
     if (serie.size < 2) {
-        Text("Sin serie real", color = MotorDiseno.textoSuave, fontSize = 10.sp)
+        Text("SIN SERIE REAL", color = MotorDiseno.textoSuave, fontSize = 10.sp)
         return
     }
     val sube = serie.last() >= serie.first()
@@ -235,7 +235,7 @@ fun SparkEjemplo(
 @Composable
 fun VelasEjemplo(velas: List<Vela>, modifier: Modifier = Modifier) {
     if (velas.isEmpty()) {
-        Text("Sin velas reales", color = MotorDiseno.textoSuave, fontSize = 10.sp)
+        Text("SIN VELAS REALES", color = MotorDiseno.textoSuave, fontSize = 10.sp)
         return
     }
     Canvas(modifier.fillMaxWidth().height(96.dp)) {

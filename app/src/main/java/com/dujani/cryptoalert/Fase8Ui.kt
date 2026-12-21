@@ -144,7 +144,7 @@ private fun TarjetaEscenario(e: EscenarioF8) {
                     Text("${e.probabilidadPct}%", color = color, fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold)
                     Text("PROBABILIDAD", color = TextoSuave, fontSize = 9.sp)
-                    Text("estimada", color = TextoSuave, fontSize = 9.sp)
+                    Text("ESTIMADA", color = TextoSuave, fontSize = 9.sp)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -163,7 +163,7 @@ private fun TarjetaEscenario(e: EscenarioF8) {
             Subtarjetas22(
                 izquierda = {
                     Column {
-                        Text("✓ Evidencias", color = Texto, fontSize = 13.sp,
+                        Text("✓ EVIDENCIAS", color = Texto, fontSize = 13.sp,
                             fontWeight = FontWeight.Bold)
                         e.evidencias.forEach {
                             Text("✓ $it", color = TextoSuave, fontSize = 11.sp)
@@ -172,7 +172,7 @@ private fun TarjetaEscenario(e: EscenarioF8) {
                 },
                 derecha = {
                     Column {
-                        Text("⊘ Invalidación", color = Texto, fontSize = 13.sp,
+                        Text("⊘ INVALIDACIÓN", color = Texto, fontSize = 13.sp,
                             fontWeight = FontWeight.Bold)
                         Text(e.invalidacion, color = TextoSuave, fontSize = 11.sp)
                         Spacer(Modifier.height(6.dp))
@@ -289,9 +289,9 @@ fun PantallaOportunidades(
         if (defs.isEmpty()) {
             item {
                 Tarjeta {
-                    Text("Esperando precios reales…", color = Texto,
+                    Text("ESPERANDO PRECIOS REALES…", color = Texto,
                         fontWeight = FontWeight.Bold)
-                    Text("Sin precio de fuente no se inventa ningún escenario.",
+                    Text("SIN PRECIO DE FUENTE NO SE INVENTA NINGÚN ESCENARIO.",
                         color = TextoSuave, fontSize = 12.sp)
                 }
             }
@@ -409,14 +409,14 @@ fun PantallaOportunidades(
                 Column(Modifier.weight(1f)) {
                     Text("OPORTUNIDADES", color = Verde, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold)
-                    Text("Mayor probabilidad alcista estimada",
+                    Text("MAYOR PROBABILIDAD ALCISTA ESTIMADA",
                         color = TextoSuave, fontSize = 11.sp)
                 }
                 ChipRelieve("${oportunidades.size} DETECTADAS ↗", Verde)
             }
         }
         if (oportunidades.isEmpty()) item {
-            Tarjeta { Text("Ningún activo seguido supera 55/100 de oportunidad ahora. Sin rellenar con ejemplos.",
+            Tarjeta { Text("NINGÚN ACTIVO SEGUIDO SUPERA 55/100 DE OPORTUNIDAD AHORA. SIN RELLENAR CON EJEMPLOS.",
                 color = TextoSuave, fontSize = 12.sp) }
         }
         if (oportunidades.isNotEmpty()) {
@@ -430,14 +430,14 @@ fun PantallaOportunidades(
                 Column(Modifier.weight(1f)) {
                     Text("RIESGOS", color = Rojo, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold)
-                    Text("Mayor probabilidad bajista estimada",
+                    Text("MAYOR PROBABILIDAD BAJISTA ESTIMADA",
                         color = TextoSuave, fontSize = 11.sp)
                 }
                 ChipRelieve("${riesgos.size} ACTIVOS", Rojo)
             }
         }
         if (riesgos.isEmpty()) item {
-            Tarjeta { Text("Ningún activo seguido supera 55/100 de riesgo ahora.",
+            Tarjeta { Text("NINGÚN ACTIVO SEGUIDO SUPERA 55/100 DE RIESGO AHORA.",
                 color = TextoSuave, fontSize = 12.sp) }
         }
         if (riesgos.isNotEmpty()) {
@@ -502,7 +502,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
         if (defs.isNotEmpty()) item { SelectorActivo8(defs, def) { elegido = it } }
         item {
             Tarjeta {
-                Text("Parámetros", color = Texto, fontSize = 17.sp,
+                Text("PARÁMETROS", color = Texto, fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold)
                 TrioStats22(
                     listOf(
@@ -516,11 +516,11 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    Text("Capital", color = Texto, modifier = Modifier.weight(1f))
+                    Text("CAPITAL", color = Texto, modifier = Modifier.weight(1f))
                     Text("${formatoPrecio(capital.toDouble(), 0)} USD",
                         color = Texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Text("Mín. 100 USD · Máx. 50.000 USD", color = TextoSuave, fontSize = 11.sp)
+                Text("MÍN. 100 USD · MÁX. 50.000 USD", color = TextoSuave, fontSize = 11.sp)
                 Slider(
                     value = capital, onValueChange = { capital = it },
                     valueRange = 100f..50000f,
@@ -535,7 +535,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                     Text("50.000 USD", color = TextoSuave, fontSize = 10.sp)
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Riesgo", color = Texto, fontWeight = FontWeight.Bold)
+                Text("RIESGO", color = Texto, fontWeight = FontWeight.Bold)
                 // Riesgo en rejilla de 3 columnas (espec22 SIMULADOR).
                 val bloquesRiesgo: List<@Composable () -> Unit> =
                     RiesgoSimulador.entries.map { r ->
@@ -558,11 +558,11 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    Text("Horizonte", color = Texto, modifier = Modifier.weight(1f))
+                    Text("HORIZONTE", color = Texto, modifier = Modifier.weight(1f))
                     Text("${horizonte.toInt()} meses", color = Texto, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
-                Text("1 a 24 meses (limitado a la serie real cargada)",
+                Text("1 A 24 MESES (LIMITADO A LA SERIE REAL CARGADA)",
                     color = TextoSuave, fontSize = 11.sp)
                 Slider(
                     value = horizonte, onValueChange = { horizonte = it },
@@ -573,9 +573,9 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                     )
                 )
                 Row(Modifier.fillMaxWidth()) {
-                    Text("1 mes", color = TextoSuave, fontSize = 10.sp,
+                    Text("1 MES", color = TextoSuave, fontSize = 10.sp,
                         modifier = Modifier.weight(1f))
-                    Text("24 meses", color = TextoSuave, fontSize = 10.sp)
+                    Text("24 MESES", color = TextoSuave, fontSize = 10.sp)
                 }
             }
         }
@@ -595,9 +595,9 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                         Spacer(Modifier.height(8.dp))
                         GraficoVelas(q.velas)
                         Row {
-                            Text("● Alcista", color = Verde, fontSize = 11.sp)
+                            Text("● ALCISTA", color = Verde, fontSize = 11.sp)
                             Spacer(Modifier.width(14.dp))
-                            Text("● Bajista", color = Rojo, fontSize = 11.sp)
+                            Text("● BAJISTA", color = Rojo, fontSize = 11.sp)
                         }
                     }
                 }
@@ -653,7 +653,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
             item {
                 Tarjeta {
                     Row(Modifier.fillMaxWidth()) {
-                        Text("Resultado por escenario", color = Texto, fontSize = 16.sp,
+                        Text("RESULTADO POR ESCENARIO", color = Texto, fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.weight(1f))
                         ChipRelieve("Capital: ${formatoPrecio(r.capital, 0)} USD", Cian)
@@ -715,7 +715,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                                 Text("${formatoPrecio(r.valorNeutral, 0)} USD",
                                     color = Verde, fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold)
-                                Text("Escenario neutral (mediana histórica)",
+                                Text("ESCENARIO NEUTRAL (MEDIANA HISTÓRICA)",
                                     color = TextoSuave, fontSize = 10.sp)
                             }
                         }
@@ -791,7 +791,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
             )
         }
         item {
-            Text("Informes", color = Texto, fontSize = 18.sp,
+            Text("INFORMES", color = Texto, fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold)
         }
         val tiposInforme = listOf(
@@ -814,7 +814,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
                                 ChipRelieve(chip, if (chip == "DIARIO") Verde else Cian)
                                 Text(titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 Text(detalle, color = TextoSuave, fontSize = 11.sp)
-                                Text("Texto exportable · se guarda en memoria",
+                                Text("TEXTO EXPORTABLE · SE GUARDA EN MEMORIA",
                                     color = TextoSuave, fontSize = 10.sp)
                                 Spacer(Modifier.height(8.dp))
                                 BotonNeon("Ver informe", Modifier.fillMaxWidth()) {
@@ -830,7 +830,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(Icons.Filled.History, Cian, 42)
                 Spacer(Modifier.width(10.dp))
-                Text("Historial de escenarios", color = Texto, fontSize = 17.sp,
+                Text("HISTORIAL DE ESCENARIOS", color = Texto, fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 ChipRelieve("${state.memoriaFase8.size} guardados", Cian)
             }
@@ -905,7 +905,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoHexagonoDetalle(Icons.Filled.Search, Verde, 42)
                 Spacer(Modifier.width(10.dp))
-                Text("Investigación profunda", color = Texto, fontSize = 17.sp,
+                Text("INVESTIGACIÓN PROFUNDA", color = Texto, fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 ChipRelieve("IA AVANZADA", Verde)
             }
@@ -913,7 +913,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
         if (defs.isNotEmpty()) item { SelectorActivo8(defs, def) { elegido = it } }
         item {
             Tarjeta {
-                Text("Análisis a demanda", color = Texto, fontSize = 16.sp,
+                Text("ANÁLISIS A DEMANDA", color = Texto, fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold)
                 Text(
                     "Genera un informe completo con datos históricos, " +
@@ -994,13 +994,13 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
             },
             confirmButton = {
                 TextButton(onClick = { compartir(titulo, texto) }) {
-                    Text("Exportar / compartir", color = Verde,
+                    Text("EXPORTAR / COMPARTIR", color = Verde,
                         fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { textoVisible = null }) {
-                    Text("Cerrar", color = Cian)
+                    Text("CERRAR", color = Cian)
                 }
             }
         )

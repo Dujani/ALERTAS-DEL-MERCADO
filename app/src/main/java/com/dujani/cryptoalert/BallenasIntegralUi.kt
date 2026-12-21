@@ -71,7 +71,7 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
             .entries.sortedByDescending { it.value.size }
         if (clases.isNotEmpty()) {
             Tarjeta {
-                Text("Clasificación integral (23 categorías)",
+                Text("CLASIFICACIÓN INTEGRAL (23 CATEGORÍAS)",
                     color = Texto, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 clases.take(6).forEach { (clase, lista) ->
@@ -85,11 +85,11 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
                         Text("${lista.size}", color = Texto, fontSize = 12.5.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.width(8.dp))
-                        Text("conf. ${lista.maxOf { it.confianza }} %",
+                        Text("CONF. ${lista.maxOf { it.confianza }} %",
                             color = Verde, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text("Las categorías sin dato real no se rellenan: " +
+                Text("LAS CATEGORÍAS SIN DATO REAL NO SE RELLENAN: " +
                     "ETF/smart money/fría-caliente exigen proveedor o " +
                     "dirección conocida con fuente.",
                     color = TextoSuave, fontSize = 11.sp, lineHeight = 15.sp)
@@ -103,7 +103,7 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
             .sortedByDescending { it.value }.take(5)
         if (wallets.isNotEmpty()) {
             Tarjeta {
-                Text("Wallets observadas", color = Texto, fontWeight = FontWeight.Bold)
+                Text("WALLETS OBSERVADAS", color = Texto, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 wallets.forEach { (direccion, veces) ->
                     Row(verticalAlignment = Alignment.CenterVertically,
@@ -126,9 +126,9 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
 
         // Panel de proveedores.
         Tarjeta {
-            Text("Proveedores ballenas / on-chain",
+            Text("PROVEEDORES BALLENAS / ON-CHAIN",
                 color = Texto, fontWeight = FontWeight.Bold)
-            Text("API oficial con tu clave cifrada en este teléfono " +
+            Text("API OFICIAL CON TU CLAVE CIFRADA EN ESTE TELÉFONO " +
                 "(AES-256-GCM + Keystore, nunca en código ni APK). " +
                 "Sin clave: PRÓXIMAMENTE rojo y no se consulta nada. " +
                 "Planes y precios verificados en docs/FASE-24.md.",
@@ -208,13 +208,13 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
                                     }
                                 }
                             }
-                            Text("La clave no sale del teléfono salvo en la " +
+                            Text("LA CLAVE NO SALE DEL TELÉFONO SALVO EN LA " +
                                 "petición oficial al proveedor cuando el " +
                                 "conector se active; nunca va en logs.",
                                 color = TextoSuave, fontSize = 10.5.sp,
                                 lineHeight = 14.sp)
                         } else {
-                            Text("Sin API pública oficial verificada para este " +
+                            Text("SIN API PÚBLICA OFICIAL VERIFICADA PARA ESTE " +
                                 "uso: no se hace scraping contra sus términos.",
                                 color = Ambar, fontSize = 11.sp, lineHeight = 15.sp)
                         }
@@ -234,9 +234,9 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
                 Text("⚠", color = Ambar, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("Interpretación prudente: no confirma intención",
+                    Text("INTERPRETACIÓN PRUDENTE: NO CONFIRMA INTENCIÓN",
                         color = Texto, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Un movimiento grande no implica compra o venta futura. " +
+                    Text("UN MOVIMIENTO GRANDE NO IMPLICA COMPRA O VENTA FUTURA. " +
                         "Úsalo como contexto, no como orden.",
                         color = TextoSuave, fontSize = 12.sp, lineHeight = 16.sp)
                 }

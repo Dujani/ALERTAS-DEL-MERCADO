@@ -170,8 +170,8 @@ private fun PestanaConsolidacion(state: UiState) {
     val salud = puntuacionSalud(chequeos)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Versión final", color = Texto, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
-            Text("lista para usar", color = Cian, fontSize = 20.sp)
+            Text("VERSIÓN FINAL", color = Texto, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
+            Text("LISTA PARA USAR", color = Cian, fontSize = 20.sp)
             Text(
                 "Pendiente tu comprobación en el RedMagic: no se declara validada sin ella.",
                 color = TextoSuave, fontSize = 12.sp
@@ -210,7 +210,7 @@ private fun PestanaConsolidacion(state: UiState) {
                         Icon(Icons.Filled.CheckCircle, null, tint = Verde, modifier = Modifier.size(38.dp))
                         Text(if (salud >= 80) "ÓPTIMO" else "REVISAR",
                             color = Verde, fontWeight = FontWeight.ExtraBold)
-                        Text("Medido en este teléfono", color = TextoSuave, fontSize = 11.sp)
+                        Text("MEDIDO EN ESTE TELÉFONO", color = TextoSuave, fontSize = 11.sp)
                     }
                     },
                     {
@@ -218,7 +218,7 @@ private fun PestanaConsolidacion(state: UiState) {
                         Text("LISTO PARA USAR", color = TextoSuave, fontSize = 11.sp)
                         Icon(Icons.Filled.Shield, null, tint = Cian, modifier = Modifier.size(38.dp))
                         Text("APROBADO", color = Texto, fontWeight = FontWeight.ExtraBold)
-                        Text("Sin pendientes críticos en código", color = TextoSuave, fontSize = 11.sp)
+                        Text("SIN PENDIENTES CRÍTICOS EN CÓDIGO", color = TextoSuave, fontSize = 11.sp)
                     }
                     }
                 )
@@ -227,7 +227,7 @@ private fun PestanaConsolidacion(state: UiState) {
         item {
             Tarjeta10 {
                 Row {
-                    Text("Lista de verificación", color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("LISTA DE VERIFICACIÓN", color = Texto, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Spacer(Modifier.weight(1f))
                     Chip("${chequeos.count { it.ok }} / ${chequeos.size} COMPLETADA", Verde)
                 }
@@ -293,7 +293,7 @@ private fun PestanaSeguridad(state: UiState) {
                     Column(Modifier.padding(start = 10.dp)) {
                         Text("FASE 10 · SEGURIDAD Y RENDIMIENTO", color = Texto,
                             fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                        Text("Protección, privacidad y óptimo funcionamiento",
+                        Text("PROTECCIÓN, PRIVACIDAD Y ÓPTIMO FUNCIONAMIENTO",
                             color = TextoSuave, fontSize = 12.sp)
                     }
                     Spacer(Modifier.weight(1f)); Chip("ÓPTIMO", Verde)
@@ -326,20 +326,20 @@ private fun PestanaSeguridad(state: UiState) {
                     Text("CONEXIÓN CIFRADA", color = Texto, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f)); Chip("● ACTIVA", Verde)
                 }
-                Text("Fuentes públicas por HTTPS (TLS). Tu clave IA y token de servidor " +
+                Text("FUENTES PÚBLICAS POR HTTPS (TLS). TU CLAVE IA Y TOKEN DE SERVIDOR " +
                     "se guardan cifrados AES-256-GCM con Android Keystore.",
                     color = TextoSuave, fontSize = 12.sp)
-                Text("AES-256 · Cifrado de extremo a extremo en tus secretos",
+                Text("AES-256 · CIFRADO DE EXTREMO A EXTREMO EN TUS SECRETOS",
                     color = Texto, fontSize = 12.sp)
-                Text("Servidor Casa en red local: único caso HTTP declarado, solo si tú lo configuras.",
+                Text("SERVIDOR CASA EN RED LOCAL: ÚNICO CASO HTTP DECLARADO, SOLO SI TÚ LO CONFIGURAS.",
                     color = Ambar, fontSize = 12.sp)
-                Text("Nivel de seguridad: ALTO", color = Verde, fontSize = 12.sp)
+                Text("NIVEL DE SEGURIDAD: ALTO", color = Verde, fontSize = 12.sp)
             }
         }
         item {
             Tarjeta10 {
                 Text("PERMISOS MÍNIMOS", color = Texto, fontWeight = FontWeight.ExtraBold)
-                Text("Solo lo necesario para funcionar: internet, estado de red, " +
+                Text("SOLO LO NECESARIO PARA FUNCIONAR: INTERNET, ESTADO DE RED, " +
                     "notificaciones e instalar actualizaciones que tú aceptes.",
                     color = TextoSuave, fontSize = 12.sp)
                 CabeceraTabla22(listOf("PERMISO / CHEQUEO", "DETALLE", "ESTADO"))
@@ -354,7 +354,7 @@ private fun PestanaSeguridad(state: UiState) {
                         color = if (c.ok) Verde else Ambar
                     )
                 }
-                Text("Sin acceso a contactos, cámara ni ubicación.",
+                Text("SIN ACCESO A CONTACTOS, CÁMARA NI UBICACIÓN.",
                     color = TextoSuave, fontSize = 12.sp)
             }
         }
@@ -369,7 +369,7 @@ private fun PestanaSeguridad(state: UiState) {
                     color = Verde, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold
                 )
                 BarraSegmentada22((bateria ?: 0) / 100f, Verde)
-                Text("El icono animado solo anima en primer plano; el sondeo se pausa " +
+                Text("EL ICONO ANIMADO SOLO ANIMA EN PRIMER PLANO; EL SONDEO SE PAUSA " +
                     "en segundo plano y WorkManager respeta los límites de Android.",
                     color = TextoSuave, fontSize = 12.sp)
             }
@@ -388,15 +388,15 @@ private fun PestanaManual() {
         item {
             Tarjeta10(Cian) {
                 Chip("FASE 10 · MANUAL", Cian)
-                Text("Manual Guía de uso", color = Texto, fontSize = 26.sp,
+                Text("MANUAL GUÍA DE USO", color = Texto, fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold)
-                Text("Guía de uso por apartados. Consulta rápida para aprovechar " +
+                Text("GUÍA DE USO POR APARTADOS. CONSULTA RÁPIDA PARA APROVECHAR " +
                     "cada función de la app.", color = TextoSuave, fontSize = 13.sp)
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = consulta, onValueChange = { consulta = it },
-                label = { Text("Buscar en la ayuda") },
+                label = { Text("BUSCAR EN LA AYUDA") },
                 leadingIcon = { Icon(Icons.Filled.Search, null, tint = Cian) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true
             )
@@ -435,8 +435,8 @@ private fun PestanaManual() {
         }
         item {
             Tarjeta10 {
-                Text("¿Necesitas ayuda?", color = Texto, fontWeight = FontWeight.Bold)
-                Text("Consulta preguntas frecuentes en el filtro FAQ de arriba. " +
+                Text("¿NECESITAS AYUDA?", color = Texto, fontWeight = FontWeight.Bold)
+                Text("CONSULTA PREGUNTAS FRECUENTES EN EL FILTRO FAQ DE ARRIBA. " +
                     "Sin datos inventados: cada función declara su fuente y sus límites.",
                     color = TextoSuave, fontSize = 12.sp)
             }
@@ -563,7 +563,7 @@ fun AvisoActualizacion(seccion: String) {
     if (dialogoVisible) {
         AlertDialog(
             onDismissRequest = { if (progreso < 0) dialogoVisible = false },
-            title = { Text("Actualización disponible") },
+            title = { Text("ACTUALIZACIÓN DISPONIBLE") },
             text = {
                 Column {
                     Text("${rel.nombre} (${rel.etiqueta}) desde el repositorio oficial.")
@@ -667,7 +667,7 @@ private fun PestanaActualizacion() {
             Chip("FASE 10  ›  REPOSITORIO", Cian)
             Text("FASE 10 · ACTUALIZACIÓN DESDE REPOSITORIO", color = Texto,
                 fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Obtén la última versión desde el repositorio oficial y mantén " +
+            Text("OBTÉN LA ÚLTIMA VERSIÓN DESDE EL REPOSITORIO OFICIAL Y MANTÉN " +
                 "tus alertas siempre activas.", color = TextoSuave, fontSize = 13.sp)
         }
         item {
@@ -695,13 +695,13 @@ private fun PestanaActualizacion() {
                                     color = TextoSuave, fontSize = 12.sp
                                 )
                             }
-                            null -> Text("Consultando…", color = TextoSuave)
+                            null -> Text("CONSULTANDO…", color = TextoSuave)
                             is ResultadoActualizacion.AlDia ->
-                                Text("Ya estás al día", color = Texto)
+                                Text("YA ESTÁS AL DÍA", color = Texto)
                             is ResultadoActualizacion.SinRelease ->
-                                Text("Sin release publicada", color = Ambar)
+                                Text("SIN RELEASE PUBLICADA", color = Ambar)
                             is ResultadoActualizacion.Error ->
-                                Text("No se pudo consultar", color = Ambar)
+                                Text("NO SE PUDO CONSULTAR", color = Ambar)
                         }
                     }
                 }

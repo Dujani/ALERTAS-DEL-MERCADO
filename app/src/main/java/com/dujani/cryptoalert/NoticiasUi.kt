@@ -864,12 +864,12 @@ private fun DetalleExpediente(expediente: Expediente, vm: CryptoViewModel, volve
                         } else "",
                     color = TextoSuave, fontSize = 12.sp
                 )
-                Text("Abrir original ›", color = Verde, fontSize = 13.sp)
+                Text("ABRIR ORIGINAL ›", color = Verde, fontSize = 13.sp)
             }
         }
         item {
             Tarjeta {
-                Text("Qué significa cada estado", color = Texto, fontWeight = FontWeight.Bold)
+                Text("QUÉ SIGNIFICA CADA ESTADO", color = Texto, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 EstadoVerificacion.entries.forEach { estado ->
                     Text(
@@ -940,7 +940,7 @@ private fun PantallaReglasNoticias(
                     Spacer(Modifier.height(6.dp))
                     OutlinedButton(onClick = {
                         lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }) { Text("Dar permiso de notificaciones", color = Cian) }
+                    }) { Text("DAR PERMISO DE NOTIFICACIONES", color = Cian) }
                 }
             }
         }
@@ -1012,7 +1012,7 @@ private fun PantallaReglasNoticias(
                 ) {
                     Icon(Icons.Filled.Add, null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Nueva alerta de noticias", fontWeight = FontWeight.Bold)
+                    Text("NUEVA ALERTA DE NOTICIAS", fontWeight = FontWeight.Bold)
                 }
             } else {
                 Card(
@@ -1023,7 +1023,7 @@ private fun PantallaReglasNoticias(
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(Modifier.padding(14.dp)) {
-                        Text("Nueva alerta", color = Texto, fontWeight = FontWeight.Bold)
+                        Text("NUEVA ALERTA", color = Texto, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ChipFiltro("Por activo", esActivo) { esActivo = true }
@@ -1045,7 +1045,7 @@ private fun PantallaReglasNoticias(
                             OutlinedTextField(
                                 value = palabraClave,
                                 onValueChange = { palabraClave = it },
-                                label = { Text("Palabra clave (ej.: ETF, Banxico, hackeo)") },
+                                label = { Text("PALABRA CLAVE (EJ.: ETF, BANXICO, HACKEO)") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1079,7 +1079,7 @@ private fun PantallaReglasNoticias(
                             color = TextoSuave, fontSize = 12.sp
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text("Enfriamiento entre avisos", color = Texto, fontSize = 13.sp)
+                        Text("ENFRIAMIENTO ENTRE AVISOS", color = Texto, fontSize = 13.sp)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(60 to "1 h", 240 to "4 h", 720 to "12 h", 1440 to "24 h")
@@ -1095,7 +1095,7 @@ private fun PantallaReglasNoticias(
                             OutlinedButton(
                                 onClick = { creando = false },
                                 modifier = Modifier.weight(1f)
-                            ) { Text("Cancelar", color = TextoSuave) }
+                            ) { Text("CANCELAR", color = TextoSuave) }
                             Button(
                                 onClick = {
                                     vm.guardarReglaNoticia(
@@ -1121,7 +1121,7 @@ private fun PantallaReglasNoticias(
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Verde, contentColor = Fondo
                                 )
-                            ) { Text("Guardar alerta", fontWeight = FontWeight.Bold) }
+                            ) { Text("GUARDAR ALERTA", fontWeight = FontWeight.Bold) }
                         }
                     }
                 }

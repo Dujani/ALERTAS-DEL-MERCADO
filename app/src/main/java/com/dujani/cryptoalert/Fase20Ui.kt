@@ -392,11 +392,11 @@ private fun HeroRadar(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef,
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${state.quotes.size}", color = Texto, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Activos vigilados", color = TextoSuave, fontSize = 11.sp)
+                Text("ACTIVOS VIGILADOS", color = TextoSuave, fontSize = 11.sp)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${state.anomalias.size}", color = Cian, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Señales activas", color = TextoSuave, fontSize = 11.sp)
+                Text("SEÑALES ACTIVAS", color = TextoSuave, fontSize = 11.sp)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$nivel", color = colorNivel20(nivel), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
@@ -408,7 +408,7 @@ private fun HeroRadar(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef,
             Chip20("Ver mercados ›", Cian) { irA(Seccion.MERCADOS) }
             Spacer(Modifier.width(8.dp))
             Column {
-                Text("Regiones", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("REGIONES", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
         }
@@ -428,7 +428,7 @@ private fun HeroNoticias(state: UiState, irA: (Seccion) -> Unit) {
         Spacer(Modifier.height(10.dp))
         val primera = state.news.firstOrNull()
         if (primera == null) {
-            Text("Cargando titulares reales de tus fuentes…", color = TextoSuave, fontSize = 13.sp)
+            Text("CARGANDO TITULARES REALES DE TUS FUENTES…", color = TextoSuave, fontSize = 13.sp)
         } else {
             Text("Fuente: ${primera.fuente} · ${haceCuanto(primera.publicadoEn)}",
                 color = TextoSuave, fontSize = 11.sp)
@@ -453,7 +453,7 @@ private fun HeroAlertas(state: UiState, nivel: Int, historial: Boolean, irA: (Se
             Text("CRÍTICO", color = Rojo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             Text("ALTO", color = Color(0xFFFB923C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             Text("MODERADO", color = Ambar, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Todas", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("TODAS", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -517,12 +517,12 @@ private fun HeroOportunidades(state: UiState, ordenados: List<Pair<AssetDef, Quo
 private fun HeroRiesgos(state: UiState, nivel: Int, ordenados: List<Pair<AssetDef, Quote>>, irA: (Seccion) -> Unit) {
     Column {
         Text("MAPA DE CALOR", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Variación 24 h por activo · dato real", color = TextoSuave, fontSize = 11.5.sp)
+        Text("VARIACIÓN 24 H POR ACTIVO · DATO REAL", color = TextoSuave, fontSize = 11.5.sp)
         Spacer(Modifier.height(9.dp))
         // Rejilla de calor como la lámina: filas por activo, color por nivel.
         val filas = ordenados.take(6)
         if (filas.isEmpty()) {
-            Text("Esperando variaciones reales…", color = TextoSuave, fontSize = 13.sp)
+            Text("ESPERANDO VARIACIONES REALES…", color = TextoSuave, fontSize = 13.sp)
         } else filas.forEach { (def, q) ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.5.dp)) {
                 Text(def.simbolo, color = TextoSuave, fontSize = 11.sp, fontWeight = FontWeight.Bold,
@@ -620,7 +620,7 @@ private fun HeroIa(state: UiState, irA: (Seccion) -> Unit) {
         }
         Spacer(Modifier.height(9.dp))
         if (a == null) {
-            Text("Genera el análisis abajo: escenarios alcista, bajista y neutral con evidencias reales.",
+            Text("GENERA EL ANÁLISIS ABAJO: ESCENARIOS ALCISTA, BAJISTA Y NEUTRAL CON EVIDENCIAS REALES.",
                 color = TextoSuave, fontSize = 13.sp, lineHeight = 18.sp)
         } else {
             val alcista = if (a.sesgo.contains("alcista", true)) a.confianza else (100 - a.confianza) / 2
@@ -661,7 +661,7 @@ private fun HeroMercados(state: UiState, ordenados: List<Pair<AssetDef, Quote>>,
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Índice global (media de tus activos)", color = TextoSuave, fontSize = 11.5.sp)
+                Text("ÍNDICE GLOBAL (MEDIA DE TUS ACTIVOS)", color = TextoSuave, fontSize = 11.5.sp)
                 Text(if (ordenados.isEmpty()) "sin dato" else fmtVar(media),
                     color = if (media >= 0) Verde else Rojo,
                     fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
@@ -697,7 +697,7 @@ private fun HeroFlujos(state: UiState, ballenas: Boolean, irA: (Seccion) -> Unit
             NodoFlujo20(if (ballenas) "BALLENAS" else "LIBRO", state.flujos != null, Ambar)
         }
         Spacer(Modifier.height(12.dp))
-        Text("Liquidez por destino · dato público real abajo", color = Texto, fontSize = 13.sp,
+        Text("LIQUIDEZ POR DESTINO · DATO PÚBLICO REAL ABAJO", color = Texto, fontSize = 13.sp,
             fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         val filas = listOf(
@@ -791,19 +791,19 @@ private fun HeroSimulador(state: UiState, ordenados: List<Pair<AssetDef, Quote>>
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Valor de la inversión", color = TextoSuave, fontSize = 11.5.sp)
+                Text("VALOR DE LA INVERSIÓN", color = TextoSuave, fontSize = 11.5.sp)
                 Text(
                     btc?.let { fmtVar(it.variacion24h) } ?: "—",
                     color = if ((btc?.variacion24h ?: 0.0) >= 0) Verde else Rojo,
                     fontSize = 24.sp, fontWeight = FontWeight.ExtraBold
                 )
-                Text("BTC 24 h real · simulación completa abajo", color = TextoSuave, fontSize = 11.sp)
+                Text("BTC 24 H REAL · SIMULACIÓN COMPLETA ABAJO", color = TextoSuave, fontSize = 11.sp)
             }
             Chip20("Base", Cian, relleno = true) { }
         }
         Spacer(Modifier.height(8.dp))
         if (btc != null) Spark20(btc.serie, Verde, Modifier.fillMaxWidth().height(96.dp))
-        else Text("Cargando serie real de BTC…", color = TextoSuave, fontSize = 13.sp)
+        else Text("CARGANDO SERIE REAL DE BTC…", color = TextoSuave, fontSize = 13.sp)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Chip20("Pesimista", Rojo) { }
@@ -844,7 +844,7 @@ private fun HeroEvaluacion(state: UiState, informes: Boolean, irA: (Seccion) -> 
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("$total", color = Texto, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("evaluadas", color = TextoSuave, fontSize = 10.5.sp)
+                    Text("EVALUADAS", color = TextoSuave, fontSize = 10.5.sp)
                 }
             }
             Spacer(Modifier.width(16.dp))
@@ -878,7 +878,7 @@ private fun HeroFuentes(state: UiState, vigilancia: Boolean, irA: (Seccion) -> U
                 Text("$ok de $total fuentes activas", color = TextoSuave, fontSize = 12.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Salud", color = TextoSuave, fontSize = 11.sp)
+                Text("SALUD", color = TextoSuave, fontSize = 11.sp)
                 Text("$salud %", color = if (salud >= 60) Verde else Ambar,
                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -898,12 +898,12 @@ private fun HeroFuentes(state: UiState, vigilancia: Boolean, irA: (Seccion) -> U
             }
         }
         if (state.estados.isEmpty()) {
-            Text("Comprobando proveedores…", color = TextoSuave, fontSize = 13.sp)
+            Text("COMPROBANDO PROVEEDORES…", color = TextoSuave, fontSize = 13.sp)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Sentimiento social", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("SENTIMIENTO SOCIAL", color = Texto, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LeyendaProximamente()
             }
             Chip20(if (vigilancia) "Ver fuentes ›" else "Vigilancia 24/7 ›", Cian) {
@@ -950,7 +950,7 @@ private fun HeroConsolidacion(state: UiState, irA: (Seccion) -> Unit) {
 @Composable
 private fun HeroAjustes(state: UiState, irA: (Seccion) -> Unit) {
     Column {
-        Text("Modo de operación", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+        Text("MODO DE OPERACIÓN", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(9.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Column(
@@ -959,7 +959,7 @@ private fun HeroAjustes(state: UiState, irA: (Seccion) -> Unit) {
                     .border(1.5.dp, Cian, RoundedCornerShape(14.dp)).padding(11.dp)
             ) {
                 Text("LOCAL ●", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                Text("En este dispositivo", color = TextoSuave, fontSize = 11.5.sp)
+                Text("EN ESTE DISPOSITIVO", color = TextoSuave, fontSize = 11.5.sp)
             }
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
@@ -968,13 +968,13 @@ private fun HeroAjustes(state: UiState, irA: (Seccion) -> Unit) {
                     .clickable { irA(Seccion.IA) }.padding(11.dp)
             ) {
                 Text("AUTOMÁTICO", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Recomendado · IA", color = TextoSuave, fontSize = 11.5.sp)
+                Text("RECOMENDADO · IA", color = TextoSuave, fontSize = 11.5.sp)
             }
         }
         Spacer(Modifier.height(11.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Activos prioritarios", color = Texto, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                Text("ACTIVOS PRIORITARIOS", color = Texto, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Text("${state.ajustes.activosActivos.size} activos · cada ${state.ajustes.intervaloMin} min",
                     color = TextoSuave, fontSize = 11.5.sp)
             }
@@ -1008,7 +1008,7 @@ private fun HeroSecciones(irA: (Seccion) -> Unit) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Toca una sección o baja para verlas todas con su descripción.",
+        Text("TOCA UNA SECCIÓN O BAJA PARA VERLAS TODAS CON SU DESCRIPCIÓN.",
             color = TextoSuave, fontSize = 12.sp)
     }
 }

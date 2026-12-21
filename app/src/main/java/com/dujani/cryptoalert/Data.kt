@@ -806,7 +806,11 @@ data class Ajustes(
     val pushResumenHora: Int = 8,
     val pushSilencioNocturno: Boolean = false,
     /** Prioridades push activas: "CRITICA,ALTA,MEDIA". */
-    val pushPrioridades: String = "CRITICA,ALTA,MEDIA"
+    val pushPrioridades: String = "CRITICA,ALTA,MEDIA",
+    /** Fase 48 TEMAS: fuente, contorno 0-100 y ancho controles 0-100. */
+    val temaFuente: String = "SISTEMA",
+    val temaContorno: Int = 60,
+    val temaAnchoControles: Int = 50
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -866,6 +870,9 @@ class AjustesRepo(private val context: Context) {
     private val clavePushResumenHora = intPreferencesKey("push_resumen_hora")
     private val clavePushSilencio = booleanPreferencesKey("push_silencio_nocturno")
     private val clavePushPrioridades = stringPreferencesKey("push_prioridades")
+    private val claveTemaFuente = stringPreferencesKey("tema_fuente48")
+    private val claveTemaContorno = intPreferencesKey("tema_contorno48")
+    private val claveTemaAncho = intPreferencesKey("tema_ancho48")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -914,7 +921,10 @@ class AjustesRepo(private val context: Context) {
             pushResumenDiario = p[clavePushResumen] ?: false,
             pushResumenHora = p[clavePushResumenHora] ?: 8,
             pushSilencioNocturno = p[clavePushSilencio] ?: false,
-            pushPrioridades = p[clavePushPrioridades] ?: "CRITICA,ALTA,MEDIA"
+            pushPrioridades = p[clavePushPrioridades] ?: "CRITICA,ALTA,MEDIA",
+            temaFuente = p[claveTemaFuente] ?: "SISTEMA",
+            temaContorno = p[claveTemaContorno] ?: 60,
+            temaAnchoControles = p[claveTemaAncho] ?: 50
         )
     }
 
@@ -966,6 +976,9 @@ class AjustesRepo(private val context: Context) {
             p[clavePushResumenHora] = a.pushResumenHora
             p[clavePushSilencio] = a.pushSilencioNocturno
             p[clavePushPrioridades] = a.pushPrioridades
+            p[claveTemaFuente] = a.temaFuente
+            p[claveTemaContorno] = a.temaContorno.coerceIn(0, 100)
+            p[claveTemaAncho] = a.temaAnchoControles.coerceIn(0, 100)
         }
     }
 

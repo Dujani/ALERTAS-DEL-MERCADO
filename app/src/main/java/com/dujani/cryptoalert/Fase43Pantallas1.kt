@@ -36,14 +36,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
     val miedo = state.miedoCodicia
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("Índice de sentimiento", color = Suave43, fontSize = 11.sp) }
+            Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("ÍNDICE DE SENTIMIENTO", color = Suave43, fontSize = 11.sp) }
             Medidor43(miedo?.valor ?: puntuacion43(state),
                 miedo?.clasificacion ?: "sin dato de alternative.me", alto = 158)
             Row { Text(if (miedo != null) "Actualizado · dato ${hora43(miedo.datoEn)} CDMX"
                  else "Sin dato: no se inventa el índice",
                 color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
-                Text("Actualización diaria", color = Suave43, fontSize = 11.sp)
+                Text("ACTUALIZACIÓN DIARIA", color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
                 Text(if (miedo != null) "Ayer ${miedo.valorAyer}" else "",
                     color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
@@ -75,7 +75,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                     ?: "SIN DATOS", elegido = senal != null)
             }
             if (senal == null) {
-                Text("Sin cotización BTC para calcular la señal",
+                Text("SIN COTIZACIÓN BTC PARA CALCULAR LA SEÑAL",
                     color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,7 +95,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                         Text("${senal.confianza}%", color = Ambar41, fontSize = 30.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Barra43(senal.confianza / 100f)
-                        Text("Hipótesis, no recomendación", color = Suave43, fontSize = 10.sp)
+                        Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp)
                     }
                 }
                 Spacer(Modifier.height(7.dp))
@@ -114,14 +114,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Row(verticalAlignment = Alignment.CenterVertically) {
             Etiqueta43("ALERTAS RECIENTES", Ambar41, 13)
             Spacer(Modifier.weight(1f))
-            Text("Ver todas ›", color = Suave43, fontSize = 12.sp,
+            Text("VER TODAS ›", color = Suave43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clip(forma42Chica)
                     .background(Color.Transparent)
                     .clickable { nav.ir("006") }
                     .padding(horizontal = 8.dp, vertical = 4.dp))
         }
-        if (state.alertas.isEmpty()) SinDato43("Sin alertas disparadas todavía. Crea una regla y la vigilancia real la evaluará.")
+        if (state.alertas.isEmpty()) SinDato43("SIN ALERTAS DISPARADAS TODAVÍA. CREA UNA REGLA Y LA VIGILANCIA REAL LA EVALUARÁ.")
         state.alertas.distinctBy { it.descripcion + "|" + it.puntuacion }
             .take(3).forEach { a ->
             val def = def43(state, a.assetId)
@@ -130,7 +130,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 "${a.puntuacion}/100", if (a.puntuacion >= 75) Rojo43 else Ambar41,
                 alTocar = { nav.verAlerta(a.id) })
         }
-        Boton43("Ver radar") { nav.ir("002") }
+        Boton43("VER RADAR") { nav.ir("002") }
             Submenu46("001", nav)
     }
 }
@@ -158,9 +158,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Etiqueta43("MOVIMIENTOS DETECTADOS", Ambar41, 13)
         val movs = activos43(state).filter { state.quotes[it.id] != null }
             .sortedByDescending { kotlin.math.abs(state.quotes[it.id]!!.variacion24h) }.take(4)
-        if (movs.isEmpty()) SinDato43("Sin cotizaciones todavía: el radar no inventa movimientos.")
+        if (movs.isEmpty()) SinDato43("SIN COTIZACIONES TODAVÍA: EL RADAR NO INVENTA MOVIMIENTOS.")
         movs.forEach { def -> FilaActivo43(def, state.quotes[def.id]) { nav.abrirActivo(def) } }
-        Boton43("Activar radar") { nav.ir("020") }
+        Boton43("ACTIVAR RADAR") { nav.ir("020") }
     }
 }
 
@@ -186,14 +186,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
             }
         }
-        if (lista.isEmpty()) SinDato43("Ningún activo coincide con el filtro o aún no hay cotizaciones.")
+        if (lista.isEmpty()) SinDato43("NINGÚN ACTIVO COINCIDE CON EL FILTRO O AÚN NO HAY COTIZACIONES.")
         lista.forEach { def -> FilaActivo43(def, state.quotes[def.id]) { nav.abrirActivo(def) } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("ACTIVOS SEGUIDOS", "${activos43(state).size}", Modifier.weight(1f))
             Dato43("FUENTES ACTIVAS", "${state.estados.count { it.ok }}/${state.estados.size}",
                 Verde43, Modifier.weight(1f))
         }
-        Boton43("Ver todos los mercados") { todos = true; filtro = "Todos"; busqueda = "" }
+        Boton43("VER TODOS LOS MERCADOS") { todos = true; filtro = "Todos"; busqueda = "" }
             Submenu46("003", nav)
     }
 }
@@ -252,7 +252,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
                 color = Crema42, fontSize = 15.sp)
         } }
-        Boton43("Crear alerta de precio") { nav.crearAlerta(def) }
+        Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
     }
 }
 
@@ -309,11 +309,11 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                     Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS") }
                 Text(resumenSenal43(senal), color = Crema42, fontSize = 15.sp)
-                Text("Hipótesis con invalidación en el stop; no es recomendación de compra o venta.",
+                Text("HIPÓTESIS CON INVALIDACIÓN EN EL STOP; NO ES RECOMENDACIÓN DE COMPRA O VENTA.",
                     color = Suave43, fontSize = 12.sp)
             } }
         }
-        Boton43("Crear alerta") { nav.crearAlerta(def) }
+        Boton43("CREAR ALERTA") { nav.crearAlerta(def) }
             Submenu46("005", nav)
     }
 }
@@ -339,7 +339,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("CRÍTICAS", "${state.alertas.count { it.nivel == "CRITICO" }}",
                 Rojo43, Modifier.weight(1f), Icons.Filled.Warning)
         }
-        if (reglas.isEmpty()) SinDato43("Sin reglas en este filtro. Crea la primera con Nueva alerta.")
+        if (reglas.isEmpty()) SinDato43("SIN REGLAS EN ESTE FILTRO. CREA LA PRIMERA CON NUEVA ALERTA.")
         reglas.forEach { r ->
             val def = def43(state, r.assetId)
             val q = state.quotes[r.assetId]
@@ -354,7 +354,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Interruptor43(r.activa) { vm.guardarRegla(r.copy(activa = it)) }
             } }
         }
-        Boton43("Nueva alerta") { nav.crearAlerta(ACTIVOS[0]) }
+        Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
             Submenu46("006", nav)
     }
 }
@@ -408,13 +408,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Confirmación IA", color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("Solo avisa si la confianza supera el umbral", color = Suave43, fontSize = 12.sp)
+                    Text("CONFIRMACIÓN IA", color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("SOLO AVISA SI LA CONFIANZA SUPERA EL UMBRAL", color = Suave43, fontSize = 12.sp)
                 }
                 Interruptor43(confirmacion) { confirmacion = it }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Confianza mínima", color = Suave43, fontSize = 13.sp,
+                Text("CONFIANZA MÍNIMA", color = Suave43, fontSize = 13.sp,
                     modifier = Modifier.weight(1f))
                 Text("${confianza.toInt()}%", color = Ambar41, fontWeight = FontWeight.ExtraBold)
             }
@@ -443,9 +443,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("REPETIR CADA", "15 min", Modifier.weight(1f))
             Dato43("SILENCIO", "${state.ajustes.enfriamientoDefectoMin} min", Modifier.weight(1f))
         }
-        if (guardada) Text("Regla guardada en la vigilancia real.", color = Verde43,
+        if (guardada) Text("REGLA GUARDADA EN LA VIGILANCIA REAL.", color = Verde43,
             fontWeight = FontWeight.Bold)
-        Boton43("Guardar regla") {
+        Boton43("GUARDAR REGLA") {
             val regla = when (condicion) {
                 "supera" -> Regla(assetId = def.id, tipo = TipoRegla.PRECIO,
                     direccion = Direccion.ENCIMA, umbral = precio * 1.02,
@@ -470,8 +470,8 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
     val a = state.alertas.firstOrNull { it.id == alertaId } ?: state.alertas.firstOrNull()
     Cuerpo43 {
         if (a == null) {
-            SinDato43("Sin alertas disparadas todavía: aquí verás la evidencia cuando una regla se dispare.")
-            Boton43("Ver señal") { nav.ir("005") }
+            SinDato43("SIN ALERTAS DISPARADAS TODAVÍA: AQUÍ VERÁS LA EVIDENCIA CUANDO UNA REGLA SE DISPARE.")
+            Boton43("VER SEÑAL") { nav.ir("005") }
             return@Cuerpo43
         }
         val def = def43(state, a.assetId)
@@ -512,7 +512,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         }
         Etiqueta43("HISTORIAL", Ambar41, 13)
         val segs = state.seguimientos.filter { it.alertaId == a.id }
-        if (segs.isEmpty()) SinDato43("Seguimiento programado a +5/15/30/60 min, +4 h y +24 h.")
+        if (segs.isEmpty()) SinDato43("SEGUIMIENTO PROGRAMADO A +5/15/30/60 MIN, +4 H Y +24 H.")
         segs.take(4).forEach { s ->
             Fila43(Icons.Filled.History, "+${s.minutosObjetivo} min · ${s.estado}",
                 s.variacionDesdeAlerta?.let { formatoVariacion(it) } ?: "pendiente",
@@ -521,13 +521,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
-            Text("Desglose de puntuación: " + a.desglose.substringAfter("|", a.desglose),
+            Text("DESGLOSE DE PUNTUACIÓN: " + a.desglose.substringAfter("|", a.desglose),
                 color = Crema42, fontSize = 14.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Box(Modifier.weight(1f)) { Boton43(if (regla?.activa == true) "Pausar alerta" else "Activar alerta") {
                 if (regla != null) vm.guardarRegla(regla.copy(activa = !regla.activa)) } }
-            Box(Modifier.weight(1f)) { Boton43("Ver señal") { nav.ir("005") } }
+            Box(Modifier.weight(1f)) { Boton43("VER SEÑAL") { nav.ir("005") } }
         }
     }
 }
@@ -544,7 +544,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Modifier.weight(1f), Icons.Filled.NotificationsActive)
         }
         if (state.alertas.isEmpty())
-            SinDato43("Sin alertas en seguimiento: al dispararse una regla se mide la reacción a +5/15/30/60 min, +4 h y +24 h.")
+            SinDato43("SIN ALERTAS EN SEGUIMIENTO: AL DISPARARSE UNA REGLA SE MIDE LA REACCIÓN A +5/15/30/60 MIN, +4 H Y +24 H.")
         state.alertas.take(6).forEach { a ->
             val def = def43(state, a.assetId)
             val seg = state.seguimientos.filter { it.alertaId == a.id }
@@ -564,7 +564,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                         Text(formatoVariacion(variacion),
                             color = if (variacion >= 0) Verde43 else Rojo43,
                             fontWeight = FontWeight.ExtraBold)
-                        Text("confianza ${a.puntuacion}%", color = Suave43, fontSize = 11.sp)
+                        Text("CONFIANZA ${a.puntuacion}%", color = Suave43, fontSize = 11.sp)
                     }
                 }
                 Spacer(Modifier.height(7.dp))
@@ -575,13 +575,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Schedule, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Próxima comprobación", color = Crema42, fontWeight = FontWeight.Bold)
+                Text("PRÓXIMA COMPROBACIÓN", color = Crema42, fontWeight = FontWeight.Bold)
                 Text(proxima?.let { descripcionRegla43(it) } ?: "Sin reglas activas",
                     color = Suave43, fontSize = 12.sp)
             }
-            Text("sondeo ${state.ajustes.sondeoSegundos} s", color = Ambar41, fontWeight = FontWeight.Bold)
+            Text("SONDEO ${state.ajustes.sondeoSegundos} s", color = Ambar41, fontWeight = FontWeight.Bold)
         } }
-        Boton43("Añadir a seguimiento") { nav.crearAlerta(ACTIVOS[0]) }
+        Boton43("AÑADIR A SEGUIMIENTO") { nav.crearAlerta(ACTIVOS[0]) }
     }
 }
 
@@ -601,7 +601,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             }
         }
         val principal = lista.firstOrNull()
-        if (principal == null) SinDato43("Sin titulares verificados en este filtro todavía.")
+        if (principal == null) SinDato43("SIN TITULARES VERIFICADOS EN ESTE FILTRO TODAVÍA.")
         else {
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.verExpediente(principal.id) }) { Column {
                 Row { Chip43("IMPACTO " + if (principal.hayPrimaria) "ALTO" else "MEDIO",
@@ -626,9 +626,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Text("Tono ${principal.tono.lowercase()} · ${principal.motivoEstado}",
                     color = Crema42, fontSize = 14.sp)
                 Barra43(puntuacion43(state) / 100f)
-                Row { Text("Negativo", color = Rojo43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f)); Text("Neutral", color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f)); Text("Positivo", color = Verde43, fontSize = 11.sp) }
+                Row { Text("NEGATIVO", color = Rojo43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
             } }
         }
         lista.drop(1).take(5).forEach { e ->
@@ -640,7 +640,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Etiqueta43("SENTIMIENTO DEL MERCADO")
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
-        Boton43("Activar alertas de noticias") { nav.ir("006") }
+        Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
             Submenu46("010", nav)
     }
 }
@@ -679,7 +679,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                     fontWeight = FontWeight.Bold, fontSize = 12.sp) }
             Text(e?.motivoEstado ?: "Sin expediente: no se inventa un resumen.",
                 color = Crema42, fontSize = 15.sp)
-            Text("Tono: " + (e?.tono ?: "sin dato") + " · Fuentes: " +
+            Text("TONO: " + (e?.tono ?: "sin dato") + " · Fuentes: " +
                 (e?.fuentes?.joinToString(", ") ?: "ninguna"),
                 color = Suave43, fontSize = 12.sp)
         } }
@@ -697,13 +697,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
         }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
-        if (e == null || e.items.isEmpty()) SinDato43("Sin registros: el expediente se llena con titulares reales verificados.")
+        if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")
         e?.items?.take(5)?.forEach { item ->
             Fila43(Icons.Filled.Article, item.tituloTraducido.ifBlank { item.titulo },
                 item.fuente + " · " + hora43(item.publicadoEn) + " CDMX",
                 if (item.primaria) "PRIMARIA" else "", Verde43)
         }
-        Boton43("Abrir expediente completo") { nav.ir("010") }
+        Boton43("ABRIR EXPEDIENTE COMPLETO") { nav.ir("010") }
     }
 }
 
@@ -714,7 +714,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             it.titulo.contains(k, true) } }
     Cuerpo43 {
         if (declaraciones.isEmpty())
-            SinDato43("Sin declaraciones localizadas en los titulares reales de esta sesión; no se inventan citas.")
+            SinDato43("SIN DECLARACIONES LOCALIZADAS EN LOS TITULARES REALES DE ESTA SESIÓN; NO SE INVENTAN CITAS.")
         declaraciones.take(4).forEach { e ->
             val def = e.activos.firstOrNull()?.let { def43(state, it) } ?: ACTIVOS[0]
             val q = state.quotes[def.id]
@@ -742,7 +742,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                     Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                         fontWeight = FontWeight.ExtraBold) }
-                Text("Reacción medida, no causalidad demostrada.",
+                Text("REACCIÓN MEDIDA, NO CAUSALIDAD DEMOSTRADA.",
                     color = Suave43, fontSize = 11.sp)
             } }
         }
@@ -750,7 +750,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Etiqueta43("SENTIMIENTO TRAS DECLARACIONES")
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
-        Boton43("Crear alerta de declaraciones") { nav.ir("006") }
+        Boton43("CREAR ALERTA DE DECLARACIONES") { nav.ir("006") }
     }
 }
 
@@ -760,7 +760,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("MOVIMIENTOS GRANDES")
             Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41)
-            Text("Sin proveedor conectado no se muestran movimientos de ballenas inventados.",
+            Text("SIN PROVEEDOR CONECTADO NO SE MUESTRAN MOVIMIENTOS DE BALLENAS INVENTADOS.",
                 color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -776,10 +776,10 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Info, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ETIQUETADO HONESTO") }
-            Text("Un movimiento grande no dice por sí solo si es compra, venta o traspaso interno. Sin fuente verificada se declara PRÓXIMAMENTE.",
+            Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. SIN FUENTE VERIFICADA SE DECLARA PRÓXIMAMENTE.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("Conectar proveedor") { nav.ir("014") }
+        Boton43("CONECTAR PROVEEDOR") { nav.ir("014") }
             Submenu46("013", nav)
     }
 }
@@ -808,7 +808,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                         Text("PRÓXIMAMENTE", color = Rojo43, fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold)
                     }
-                    Chip43("Ver", elegido = abierto == nombre) {
+                    Chip43("VER", elegido = abierto == nombre) {
                         abierto = if (abierto == nombre) "" else nombre }
                 }
                 if (abierto == nombre) Text("$nota. La clave se guarda cifrada solo en tu teléfono y nunca se sube a ningún repositorio.",
@@ -817,10 +817,10 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         }
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Lock, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
-            Text("No se inventan datos de ballenas: sin tu clave, ningún proveedor se consulta.",
+            Text("NO SE INVENTAN DATOS DE BALLENAS: SIN TU CLAVE, NINGÚN PROVEEDOR SE CONSULTA.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("Añadir clave API") { nav.ir("038") }
+        Boton43("AÑADIR CLAVE API") { nav.ir("038") }
     }
 }
 
@@ -831,17 +831,17 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("BTC · ORO · DÓLAR · NASDAQ · 30 DÍAS")
             Grafico43(cierres43(state, "btc"))
-            Text("Serie real de BTC; las correlaciones de abajo se calculan con las series descargadas.",
+            Text("SERIE REAL DE BTC; LAS CORRELACIONES DE ABAJO SE CALCULAN CON LAS SERIES DESCARGADAS.",
                 color = Suave43, fontSize = 12.sp)
         } }
         if (correlaciones.isEmpty())
-            SinDato43("Series insuficientes para correlacionar: se necesitan cierres reales de ambos activos.")
+            SinDato43("SERIES INSUFICIENTES PARA CORRELACIONAR: SE NECESITAN CIERRES REALES DE AMBOS ACTIVOS.")
         correlaciones.forEach { c ->
             val a = def43(state, c.a); val b = def43(state, c.b)
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("016") }) { Column {
                 Row { Text("${a.simbolo} / ${b.simbolo}", color = Crema42, fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                    Text("%+.2f".format(c.coeficiente),
+                    Text("%+.2F".format(c.coeficiente),
                         color = if (c.coeficiente >= 0) Verde43 else Rojo43,
                         fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
                 Barra43(((c.coeficiente + 1) / 2).toFloat(),
@@ -857,7 +857,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 "La relación más fuerte medida es ${def43(state, it.a).simbolo}/${def43(state, it.b).simbolo} con coeficiente ${"%.2f".format(it.coeficiente)} en 30 días."
             } ?: "Sin correlaciones calculables todavía.", color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("Ver matriz completa") { nav.ir("016") }
+        Boton43("VER MATRIZ COMPLETA") { nav.ir("016") }
     }
 }
 
@@ -903,12 +903,12 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             }
             Spacer(Modifier.height(8.dp))
             Barra43(.5f, Verde43)
-            Row { Text("-1 inversa", color = Rojo43, fontSize = 11.sp)
-                Spacer(Modifier.weight(1f)); Text("0 sin relación", color = Suave43, fontSize = 11.sp)
-                Spacer(Modifier.weight(1f)); Text("+1 directa", color = Verde43, fontSize = 11.sp) }
+            Row { Text("-1 INVERSA", color = Rojo43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f)); Text("0 SIN RELACIÓN", color = Suave43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f)); Text("+1 DIRECTA", color = Verde43, fontSize = 11.sp) }
         } }
         SinDato43("Coeficientes Pearson de cierres reales en $ventana días. «—» significa muestras insuficientes, no cero.")
-        Boton43("Ver divergencias") { nav.ir("017") }
+        Boton43("VER DIVERGENCIAS") { nav.ir("017") }
     }
 }
 
@@ -933,7 +933,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                     elegido = divergencias.isNotEmpty())
             }
             Grafico43(serie, velas = true)
-            Text("Precio contra indicadores calculados de la serie real.",
+            Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -958,12 +958,12 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             } }
         }
         Etiqueta43("OTRAS DIVERGENCIAS", Ambar41, 13)
-        if (divergencias.size <= 1) SinDato43("Sin más divergencias sobre el umbral configurado.")
+        if (divergencias.size <= 1) SinDato43("SIN MÁS DIVERGENCIAS SOBRE EL UMBRAL CONFIGURADO.")
         divergencias.drop(1).take(3).forEach { d ->
             Fila43(Icons.Filled.ShowChart, def43(state, d.a).simbolo + " / " + def43(state, d.b).simbolo,
                 "Correlación ${"%.2f".format(d.coeficiente30)}; movimientos contrarios hoy", "${(kotlin.math.abs(d.coeficiente30) * 100).toInt()}%")
         }
-        Boton43("Crear alerta de divergencia") { nav.crearAlerta(def) }
+        Boton43("CREAR ALERTA DE DIVERGENCIA") { nav.crearAlerta(def) }
     }
 }
 
@@ -1021,14 +1021,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("ARISTAS", "${aristas.size}", Modifier.weight(1f))
         }
         Etiqueta43("RUTAS DE CONTAGIO", Ambar41, 13)
-        if (aristas.isEmpty()) SinDato43("Sin aristas calculables: faltan series reales suficientes.")
+        if (aristas.isEmpty()) SinDato43("SIN ARISTAS CALCULABLES: FALTAN SERIES REALES SUFICIENTES.")
         aristas.sortedByDescending { it.intensidad }.take(4).forEach { a ->
             Fila43(Icons.Filled.Hub,
                 def43(state, a.desde).simbolo + " → " + def43(state, a.hasta).simbolo,
                 a.evidencia,
                 "%.2f".format(a.intensidad), Verde43)
         }
-        Boton43("Activar alerta de contagio") { nav.ir("006") }
+        Boton43("ACTIVAR ALERTA DE CONTAGIO") { nav.ir("006") }
     }
 }
 
@@ -1041,7 +1041,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Etiqueta43("RIESGO GLOBAL")
             Medidor43(riesgo, when { riesgo >= 70 -> "ELEVADO"; riesgo >= 45 -> "MODERADO"
                 else -> "BAJO" })
-            Text("Calculado de la puntuación global medida, no de una cifra inventada.",
+            Text("CALCULADO DE LA PUNTUACIÓN GLOBAL MEDIDA, NO DE UNA CIFRA INVENTADA.",
                 color = Suave43, fontSize = 12.sp)
         } }
         val filas = listOf(
@@ -1086,7 +1086,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 ?: "Sin análisis IA generado: ejecútalo en Inteligencia IA con datos reales.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("Crear alerta de riesgo") { nav.crearAlerta(ACTIVOS[0]) }
+        Boton43("CREAR ALERTA DE RIESGO") { nav.crearAlerta(ACTIVOS[0]) }
     }
 }
 
@@ -1099,7 +1099,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Radar43(state, Modifier.height(230.dp))
         } }
         if (state.anomalias.isEmpty())
-            SinDato43("Sin anomalías sobre el umbral Z en esta sesión; el detector sigue evaluando con datos reales.")
+            SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->
             val severidad = when { kotlin.math.abs(a.zRendimiento ?: 0.0) >= 3 -> "CRÍTICA" to Rojo43
                 kotlin.math.abs(a.zRendimiento ?: 0.0) >= 2 -> "ALTA" to Ambar41
@@ -1125,7 +1125,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("RIESGO MERCADO", "${100 - puntuacion43(state)}/100",
                 Modifier.weight(1f))
         }
-        Boton43("Crear alerta de anomalía") { nav.crearAlerta(ACTIVOS[0]) }
+        Boton43("CREAR ALERTA DE ANOMALÍA") { nav.crearAlerta(ACTIVOS[0]) }
     }
 }
 
@@ -1140,7 +1140,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 "$" + formatoPrecio(it.cambioDiaUsd / 1_000_000, 0) + " M" }
                 ?: "sin dato", color = if ((stable?.cambioDiaUsd ?: 0.0) >= 0) Verde43 else Rojo43,
                 fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text("DefiLlama · total en circulación " +
+            Text("DEFILLAMA · TOTAL EN CIRCULACIÓN " +
                 (stable?.let { "$" + formatoPrecio(it.totalUsd / 1_000_000_000, 1) + " mil M" }
                     ?: "sin dato"), color = Suave43, fontSize = 12.sp)
             Grafico43(state.quotes["btc"]?.serie ?: emptyList())
@@ -1156,14 +1156,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("LIBRO KRAKEN · PROFUNDIDAD")
             val p = flujos?.profundidad
-            if (p == null) Text("Sin profundidad descargada todavía; pulsa Ver flujos en vivo.",
+            if (p == null) Text("SIN PROFUNDIDAD DESCARGADA TODAVÍA; PULSA VER FLUJOS EN VIVO.",
                 color = Suave43, fontSize = 13.sp)
             else {
-                Row { Text("Compras ±2%", color = Suave43, modifier = Modifier.weight(1f))
+                Row { Text("COMPRAS ±2%", color = Suave43, modifier = Modifier.weight(1f))
                     Text("$" + formatoPrecio(p.compras2Pct / 1_000_000, 1) + " M",
                         color = Verde43, fontWeight = FontWeight.Bold) }
                 Barra43((p.compras2Pct / p.liquidezTotal.coerceAtLeast(1.0)).toFloat(), Verde43)
-                Row { Text("Ventas ±2%", color = Suave43, modifier = Modifier.weight(1f))
+                Row { Text("VENTAS ±2%", color = Suave43, modifier = Modifier.weight(1f))
                     Text("$" + formatoPrecio(p.ventas2Pct / 1_000_000, 1) + " M",
                         color = Rojo43, fontWeight = FontWeight.Bold) }
                 Barra43((p.ventas2Pct / p.liquidezTotal.coerceAtLeast(1.0)).toFloat(), Rojo43)
@@ -1173,13 +1173,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         } }
         Etiqueta43("INTERÉS ABIERTO · KRAKEN FUTUROS", Ambar41, 13)
         if (flujos?.interesAbierto.isNullOrEmpty())
-            SinDato43("Sin interés abierto descargado todavía.")
+            SinDato43("SIN INTERÉS ABIERTO DESCARGADO TODAVÍA.")
         flujos?.interesAbierto?.take(3)?.forEach { oi ->
             Fila43(Icons.Filled.CandlestickChart, oi.simbolo,
                 "Interés abierto $" + formatoPrecio(oi.interesAbiertoUsd / 1_000_000, 0) + " M",
                 oi.fundingRate?.let { "%.4f%%".format(it * 100) } ?: "")
         }
-        Boton43("Ver flujos en vivo") { vm.cargarFlujos("XXBTZUSD", "BTC/USD") }
+        Boton43("VER FLUJOS EN VIVO") { vm.cargarFlujos("XXBTZUSD", "BTC/USD") }
     }
 }
 
@@ -1194,7 +1194,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             }
         }
         if (eventos.isEmpty())
-            SinDato43("Sin eventos macro descargados todavía (Fed, BCE, BEA en hora de México).")
+            SinDato43("SIN EVENTOS MACRO DESCARGADOS TODAVÍA (FED, BCE, BEA EN HORA DE MÉXICO).")
         eventos.take(5).forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(52.dp).clip(forma42Chica)
@@ -1214,7 +1214,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Schedule, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Próximo evento", color = Crema42, fontWeight = FontWeight.Bold)
+                Text("PRÓXIMO EVENTO", color = Crema42, fontWeight = FontWeight.Bold)
                 Text(proximo?.titulo ?: "Sin evento próximo confirmado",
                     color = Suave43, fontSize = 12.sp)
             }
@@ -1223,7 +1223,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 if (horas >= 24) "${horas / 24} d ${horas % 24} h" else "$horas h"
             } ?: "—", color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         } }
-        Boton43("Activar recordatorio") {
+        Boton43("ACTIVAR RECORDATORIO") {
             vm.guardarAjustes(state.ajustes.copy(recordatorioMacro = true)); nav.ir("006") }
     }
 }
@@ -1284,7 +1284,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("ACIERTOS", "${resumen.aciertos}/${resumen.total}", Verde43,
                 Modifier.weight(1f))
         }
-        Boton43("Preguntar a la IA") { nav.ir("025") }
+        Boton43("PREGUNTAR A LA IA") { nav.ir("025") }
     }
 }
 
@@ -1329,7 +1329,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Modifier.weight(1f))
         }
         if (guardado) Text("Modo guardado: $modo.", color = Verde43, fontWeight = FontWeight.Bold)
-        Boton43("Guardar modo") {
+        Boton43("GUARDAR MODO") {
             vm.guardarAjustes(state.ajustes.copy(modoIA = modo.uppercase().replace("Á", "A"))); guardado = true }
     }
 }

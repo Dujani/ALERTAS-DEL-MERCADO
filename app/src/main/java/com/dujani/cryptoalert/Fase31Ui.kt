@@ -97,7 +97,7 @@ fun PanelVigilancia31(state: UiState, abrirBackend: () -> Unit) {
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Vigilancia", color = Texto, fontSize = 12.sp)
+                    Text("VIGILANCIA", color = Texto, fontSize = 12.sp)
                     Switch(
                         checked = servidor != null,
                         onCheckedChange = { abrirBackend() },
@@ -288,7 +288,7 @@ fun PanelVigilancia31(state: UiState, abrirBackend: () -> Unit) {
                         "15:00", color = Cian, fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
-                    Text("min", color = TextoSuave, fontSize = 11.sp)
+                    Text("MIN", color = TextoSuave, fontSize = 11.sp)
                 }
             }
             Spacer(Modifier.height(8.dp))

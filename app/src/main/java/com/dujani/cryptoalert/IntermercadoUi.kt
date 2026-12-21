@@ -858,7 +858,7 @@ fun PantallaIntermercado(
                             containerColor = Cian, contentColor = Fondo
                         ),
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("Permitir notificaciones", fontWeight = FontWeight.Bold) }
+                    ) { Text("PERMITIR NOTIFICACIONES", fontWeight = FontWeight.Bold) }
                 }
             }
         }

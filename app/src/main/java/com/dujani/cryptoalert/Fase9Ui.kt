@@ -445,7 +445,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 item {
                     Tarjeta9 {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Rendimiento", color = Texto,
+                            Text("RENDIMIENTO", color = Texto,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f))
                             ChipRelieve("Total evaluadas: ${resumen.total}", Cian)
@@ -488,10 +488,10 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Últimos casos", color = Texto, fontSize = 17.sp,
+                        Text("ÚLTIMOS CASOS", color = Texto, fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.weight(1f))
-                        Text("Ver todos ›", color = Cian, fontSize = 13.sp)
+                        Text("VER TODOS ›", color = Cian, fontSize = 13.sp)
                     }
                 }
                 if (casos.isEmpty()) {
@@ -538,9 +538,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 }
                 item {
                     Tarjeta9(Verde) {
-                        Text("Sin maquillar: se muestran también los fallos",
+                        Text("SIN MAQUILLAR: SE MUESTRAN TAMBIÉN LOS FALLOS",
                             color = Verde, fontWeight = FontWeight.Bold)
-                        Text("Transparencia real. Sin resultados ocultos.",
+                        Text("TRANSPARENCIA REAL. SIN RESULTADOS OCULTOS.",
                             color = TextoSuave, fontSize = 12.sp)
                     }
                 }
@@ -558,14 +558,14 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     Tarjeta9 {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Gráfico de calibración", color = Texto,
+                                Text("GRÁFICO DE CALIBRACIÓN", color = Texto,
                                     fontWeight = FontWeight.Bold)
-                                Text("Probabilidad predicha vs. frecuencia real",
+                                Text("PROBABILIDAD PREDICHA VS. FRECUENCIA REAL",
                                     color = TextoSuave, fontSize = 12.sp)
                             }
                             Column {
-                                Text("┄ Ideal", color = Cian, fontSize = 11.sp)
-                                Text("— Real (IA)", color = Verde, fontSize = 11.sp)
+                                Text("┄ IDEAL", color = Cian, fontSize = 11.sp)
+                                Text("— REAL (IA)", color = Verde, fontSize = 11.sp)
                             }
                         }
                         if (tramos.all { it.n == 0 }) {
@@ -575,7 +575,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                             )
                         } else {
                             GraficoCalibracion(tramos)
-                            Text("Diagonal ideal · Frecuencia real ↑ / " +
+                            Text("DIAGONAL IDEAL · FRECUENCIA REAL ↑ / " +
                                 "Probabilidad predicha →",
                                 color = TextoSuave, fontSize = 11.sp)
                         }
@@ -585,7 +585,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     Subtarjetas22(
                         izquierda = {
                             Column {
-                                Text("Error de calibración", color = TextoSuave,
+                                Text("ERROR DE CALIBRACIÓN", color = TextoSuave,
                                     fontSize = 12.sp)
                                 Text(pct9(errorCal), color = Verde, fontSize = 34.sp,
                                     fontWeight = FontWeight.ExtraBold)
@@ -602,7 +602,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                         derecha = {
                             Column {
                                 IconoHexagonoDetalle(Icons.Filled.Shield, Cian, 44)
-                                Text("Fiable", color = Texto,
+                                Text("FIABLE", color = Texto,
                                     fontWeight = FontWeight.Bold)
                                 Text(
                                     if (resumen.cerrados < 10)
@@ -618,7 +618,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 item {
                     Tarjeta9 {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Tabla por tramos", color = Texto,
+                            Text("TABLA POR TRAMOS", color = Texto,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f))
                             ChipRelieve("Predicho → Real", Cian)
@@ -642,9 +642,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 }
                 item {
                     Tarjeta9(Verde) {
-                        Text("Si dice 70 %, debe acertar cerca del 70 %.",
+                        Text("SI DICE 70 %, DEBE ACERTAR CERCA DEL 70 %.",
                             color = Texto, fontWeight = FontWeight.Bold)
-                        Text("Así la confianza es real, no inflada.",
+                        Text("ASÍ LA CONFIANZA ES REAL, NO INFLADA.",
                             color = TextoSuave, fontSize = 12.sp)
                     }
                 }
@@ -656,9 +656,9 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     Tarjeta9 {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Aprendizaje", color = Texto, fontSize = 22.sp,
+                                Text("APRENDIZAJE", color = Texto, fontSize = 22.sp,
                                     fontWeight = FontWeight.ExtraBold)
-                                Text("sin fingir resultados", color = Cian,
+                                Text("SIN FINGIR RESULTADOS", color = Cian,
                                     fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(
                                     "Solo cuentan los cambios que mejoran en datos reales.",
@@ -707,25 +707,25 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                 }
                 item {
                     Tarjeta9 {
-                        Text("Evolución de precisión", color = Texto,
+                        Text("EVOLUCIÓN DE PRECISIÓN", color = Texto,
                             fontWeight = FontWeight.Bold)
-                        Text("Precisión de alertas · 90 días",
+                        Text("PRECISIÓN DE ALERTAS · 90 DÍAS",
                             color = TextoSuave, fontSize = 12.sp)
                         val puntos = precisionEnElTiempo(
                             casosEnPeriodo(casos, 90, ahora)
                         )
                         if (puntos.size < 2) {
-                            Text("Sin curva sin casos cerrados suficientes.",
+                            Text("SIN CURVA SIN CASOS CERRADOS SUFICIENTES.",
                                 color = TextoSuave, fontSize = 12.sp)
                         } else LineaPrecision(puntos)
                     }
                 }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Registro completo", color = Texto, fontSize = 17.sp,
+                        Text("REGISTRO COMPLETO", color = Texto, fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.weight(1f))
-                        Text("Ver todo ›", color = Cian, fontSize = 13.sp)
+                        Text("VER TODO ›", color = Cian, fontSize = 13.sp)
                     }
                 }
                 if (propuestas.isEmpty() && ajustes.isEmpty()) {
@@ -828,7 +828,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                     Tarjeta9(Verde) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Mejora continua", color = Texto,
+                                Text("MEJORA CONTINUA", color = Texto,
                                     fontWeight = FontWeight.Bold)
                                 Text(
                                     "Cada cambio se mide antes de quedarse. " +

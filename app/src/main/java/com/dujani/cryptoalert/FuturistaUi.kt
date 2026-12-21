@@ -154,7 +154,7 @@ fun MiniVelas(velas: List<Vela>, modifier: Modifier = Modifier) {
 @Composable
 fun GraficoVelas(velas: List<Vela>) {
     if (velas.size < 2) {
-        Text("Sin velas suficientes de la fuente todavía.", color = Ambar, fontSize = 13.sp)
+        Text("SIN VELAS SUFICIENTES DE LA FUENTE TODAVÍA.", color = Ambar, fontSize = 13.sp)
         return
     }
     Canvas(Modifier.fillMaxWidth().height(230.dp)) {
@@ -233,7 +233,7 @@ fun VelocimetroMiedoCodicia(
                         containerColor = Cian, contentColor = Fondo
                     ),
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
             }
             return@Tarjeta
         }
@@ -329,7 +329,7 @@ fun VelocimetroMiedoCodicia(
                     },
                     fontSize = 52.sp, fontWeight = FontWeight.Bold
                 )
-                Text("de 100 puntos", color = TextoSuave, fontSize = 12.sp)
+                Text("DE 100 PUNTOS", color = TextoSuave, fontSize = 12.sp)
             }
         }
         Row(Modifier.fillMaxWidth()) {
@@ -566,7 +566,7 @@ fun PantallaBallenas(
                     modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                     selected = filtroActivo == null,
                     onClick = { filtroActivo = null },
-                    label = { Text("Todo activo", fontSize = 12.sp) },
+                    label = { Text("TODO ACTIVO", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Cian, selectedLabelColor = Fondo,
                         labelColor = TextoSuave
@@ -594,7 +594,7 @@ fun PantallaBallenas(
                     modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                     selected = filtroTipo == null,
                     onClick = { filtroTipo = null },
-                    label = { Text("Todo tipo", fontSize = 12.sp) },
+                    label = { Text("TODO TIPO", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Verde, selectedLabelColor = Fondo,
                         labelColor = TextoSuave
@@ -643,7 +643,7 @@ fun PantallaBallenas(
                             containerColor = Cian, contentColor = Fondo
                         ),
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                    ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -1012,7 +1012,7 @@ fun PantallaMercadoCompleto(
                         containerColor = Cian, contentColor = Fondo
                     ),
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("Buscar", fontWeight = FontWeight.Bold) }
+                ) { Text("BUSCAR", fontWeight = FontWeight.Bold) }
             }
             Spacer(Modifier.height(8.dp))
             if (pestana == "Acciones" && busqueda.isBlank()) {
@@ -1105,7 +1105,7 @@ fun PantallaMercadoCompleto(
                             containerColor = Cian, contentColor = Fondo
                         ),
                         shape = RoundedCornerShape(12.dp)
-                    ) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                    ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
                 }
             }
         }

@@ -81,7 +81,9 @@ fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
     }
 }
 
-/** Cabecera placa de las 48: icono exacto, titulo, campana, PANTALLA NNN. */
+/** Fase 48 cabecera: ALERTAS DE MERCADO, icono pequeno completo
+ *  impregnado en el relieve, campana a la derecha donde estaba
+ *  PANTALLA NNN (retirado de todos los apartados). */
 @Composable
 fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                     alActualizar: () -> Unit, irAlertas: () -> Unit) {
@@ -93,41 +95,50 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.icono_cobre_fase41), null,
-                Modifier.size(54.dp).clickable { alActualizar() })
+            // Icono impregnado: hundido en placa del mismo relieve
+            // gris/negro, completo y sin verse por encima.
+            Box(Modifier.size(46.dp).clip(forma42Chica)
+                .background(Brush.verticalGradient(listOf(
+                    Fase47Core.fondoSecundario, Fase47Core.metalOscuro)))
+                .border(1.dp, Fase47Core.bordeMetalico, forma42Chica)
+                .clickable { alActualizar() },
+                contentAlignment = Alignment.Center) {
+                TexturaMetal44(.55f)
+                Image(painterResource(R.drawable.icono_cobre_fase41), null,
+                    Modifier.size(38.dp))
+                MarcoMetal44(forma42Chica)
+            }
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Row {
-                    Text("Crypto Alert ", color = Crema42, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
-                    Text("AI", color = Ambar41, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                }
-                Text("SEÑALES INTELIGENTES", color = Cobre41, fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1)
-                if (cargando) Text("Actualizando…", color = Ambar41, fontSize = 10.sp)
+                Text(Fase48Core.nombreApp, color = Crema42,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
+                Text(Fase48Core.subtituloApp, color = Fase48Core.naranja,
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp, maxLines = 1)
+                if (cargando) Text("ACTUALIZANDO…", color = Ambar41, fontSize = 10.sp)
             }
-            Box(Modifier.size(48.dp).clip(forma42Chica)
+            // Campana en el sitio de PANTALLA NNN, letra centrada debajo.
+            Box(Modifier.width(64.dp).clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
                 .border(Fase47Core.bordeControl, Fase47Core.bordeMetalico, forma42Chica)
                 .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
                 TexturaMetal44(.7f)
                 MarcoMetal44(forma42Chica)
-                Icon(Icons.Filled.Notifications, "Alertas", tint = Ambar41, modifier = Modifier.size(26.dp))
-                if (alertas > 0) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(15.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape).background(Rojo),
-                    contentAlignment = Alignment.Center) {
-                    Text("${alertas.coerceAtMost(9)}", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            Spacer(Modifier.width(7.dp))
-            Box(Modifier.clip(forma42Chica)
-                .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
-                .border(Fase47Core.bordeControl, Fase47Core.bordeMetalico, forma42Chica)) {
-                TexturaMetal44(.7f)
-                MarcoMetal44(forma42Chica)
-                Column(Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                Column(Modifier.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("PANTALLA", color = Cobre41, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text(numero, color = Ambar41, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(Icons.Filled.Notifications, "ALERTAS", tint = Ambar41,
+                            modifier = Modifier.size(24.dp))
+                        if (alertas > 0) Box(Modifier.size(15.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(Rojo), contentAlignment = Alignment.Center) {
+                            Text("${alertas.coerceAtMost(9)}", color = Color.White,
+                                fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text("ALERTAS", color = Fase48Core.naranja, fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                        textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
         }
@@ -141,7 +152,7 @@ fun TituloPantalla42(p: Pantalla42) {
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ornamento42(Modifier.weight(1f))
-            Text(p.titulo, style = TextStyle(
+            Text(p.titulo.uppercase(), style = TextStyle(
                     brush = Brush.verticalGradient(listOf(
                         Fase47Core.texto, Fase47Core.textoSecundario,
                         Fase47Core.biselIluminado, Fase47Core.texto)),
@@ -152,7 +163,7 @@ fun TituloPantalla42(p: Pantalla42) {
                 modifier = Modifier.padding(horizontal = 10.dp))
             Ornamento42(Modifier.weight(1f))
         }
-        Text(p.subtitulo, color = Cobre41, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
+        Text(p.subtitulo.uppercase(), color = Fase48Core.naranja, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth(.55f).height(1.5.dp)
             .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41, Color.Transparent))))
@@ -188,7 +199,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Un
         }
         MarcoMetal44()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(texto, color = Fase47Core.texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(texto.uppercase(), color = Fase47Core.texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.width(14.dp))
             Text("›", color = Ambar41, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         }

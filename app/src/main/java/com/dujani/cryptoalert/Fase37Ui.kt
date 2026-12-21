@@ -198,7 +198,7 @@ fun CentroAlertas37(state: UiState, alTocar: (AlertaEntity) -> Unit) {
         }
         val visibles = state.alertas.filter { filtro == null || it.nivel == filtro?.name }
         if (visibles.isEmpty()) {
-            Panel37 { Text("Ninguna alerta disparada todavía con este filtro. Las reglas se evalúan al abrir y cada 15 minutos con conexión.", color = TextoSuave, fontSize = 13.sp) }
+            Panel37 { Text("NINGUNA ALERTA DISPARADA TODAVÍA CON ESTE FILTRO. LAS REGLAS SE EVALÚAN AL ABRIR Y CADA 15 MINUTOS CON CONEXIÓN.", color = TextoSuave, fontSize = 13.sp) }
         }
         visibles.forEach { alerta -> TarjetaAlerta37(state, alerta) { alTocar(alerta) } }
     }
@@ -303,15 +303,15 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
                     Text("◷", color = Cian37, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Enfriamiento entre alertas", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                        Text("Evita alertas repetidas y ruido", color = TextoSuave, fontSize = 12.sp)
+                        Text("ENFRIAMIENTO ENTRE ALERTAS", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text("EVITA ALERTAS REPETIDAS Y RUIDO", color = TextoSuave, fontSize = 12.sp)
                     }
                     Chip37("● ACTIVO", Verde37)
                 }
                 val enf = state.reglas.map { it.enfriamientoMin }
                 Spacer(Modifier.height(8.dp))
                 Text("Enfriamiento global: ${enf.minOrNull() ?: 15} min · Por activo: ${enf.maxOrNull() ?: 30} min", color = Texto, fontSize = 13.sp)
-                Text("Misma señal no se repite hasta cumplir el tiempo", color = TextoSuave, fontSize = 11.sp)
+                Text("MISMA SEÑAL NO SE REPITE HASTA CUMPLIR EL TIEMPO", color = TextoSuave, fontSize = 11.sp)
             }
         }
         Box(
@@ -320,8 +320,8 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
                 .border(1.4.dp, Verde37, forma42)
                 .clickable { nueva() }.padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
-        ) { Text("🛡  Guardar reglas", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
-        Text("«Guardar reglas» crea una regla nueva; cada regla existente se activa, edita o borra en su bloque.", color = TextoSuave, fontSize = 11.sp)
+        ) { Text("🛡  GUARDAR REGLAS", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+        Text("«GUARDAR REGLAS» CREA UNA REGLA NUEVA; CADA REGLA EXISTENTE SE ACTIVA, EDITA O BORRA EN SU BLOQUE.", color = TextoSuave, fontSize = 11.sp)
     }
 }
 
@@ -340,7 +340,7 @@ private fun BloqueRegla37(icono: String, titulo: String, subtitulo: String, regl
                     colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Verde37))
             }
             if (reglas.isEmpty()) {
-                Text("Sin reglas de este tipo todavía. Crea una con «Guardar reglas».", color = TextoSuave, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("SIN REGLAS DE ESTE TIPO TODAVÍA. CREA UNA CON «GUARDAR REGLAS».", color = TextoSuave, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
             }
             reglas.forEach { regla ->
                 val def = (ACTIVOS + state.ajustes.seguidosExtraDefs()).firstOrNull { it.id == regla.assetId }
@@ -404,7 +404,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                         Dato37("Objetivo 2", formatoPrecio(alerta.precio * if (alcista) 1.045 else 0.955, 2), Verde37)
                         Dato37("Stop Loss", formatoPrecio(alerta.precio * if (alcista) 0.97 else 1.03, 2), Rojo37)
                     }
-                    Text("Objetivos y stop calculados desde el precio de la alerta; no son recomendación.", color = TextoSuave, fontSize = 10.sp)
+                    Text("OBJETIVOS Y STOP CALCULADOS DESDE EL PRECIO DE LA ALERTA; NO SON RECOMENDACIÓN.", color = TextoSuave, fontSize = 10.sp)
                 }
             }
         }
@@ -412,7 +412,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
             Panel37 {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("▥ Gráfico", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("▥ GRÁFICO", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                         Chip37("Velas · 15m ⌄", Cian37)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 6.dp)) {
@@ -422,8 +422,8 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                     }
                     if (quote != null && quote.velas.size >= 2) {
                         MiniVelas(quote.velas, Modifier.fillMaxWidth().height(170.dp))
-                        Text("Volumen " + (quote.volumenRatio?.let { String.format(Locale.US, "%.2f× media", it) } ?: "sin dato"), color = TextoSuave, fontSize = 11.sp)
-                    } else Text("Sin velas de la fuente todavía.", color = TextoSuave, fontSize = 12.sp)
+                        Text("VOLUMEN " + (quote.volumenRatio?.let { String.format(Locale.US, "%.2f× media", it) } ?: "sin dato"), color = TextoSuave, fontSize = 11.sp)
+                    } else Text("SIN VELAS DE LA FUENTE TODAVÍA.", color = TextoSuave, fontSize = 12.sp)
                 }
             }
         }
@@ -431,8 +431,8 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
             Panel37 {
                 Column {
                     Row {
-                        Text("▤ Evidencias", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        Text("Ver todas ›", color = Cian37, fontSize = 12.sp)
+                        Text("▤ EVIDENCIAS", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("VER TODAS ›", color = Cian37, fontSize = 12.sp)
                     }
                     val notas = desglose.notas.ifEmpty { listOf(alerta.descripcion) }
                     notas.forEachIndexed { i, nota ->
@@ -450,7 +450,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
             Panel37 {
                 Column {
                     Row {
-                        Text("◔ Desglose de puntuación", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("◔ DESGLOSE DE PUNTUACIÓN", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                         Text("0 — 100", color = TextoSuave, fontSize = 11.sp)
                     }
                     Barra37("Tendencia", desglose.magnitud / 40 * 100)
@@ -467,7 +467,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                         .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
                         .border(1.2.dp, Cian37, forma42)
                         .clickable { seguimiento = true }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                        Text("Ver seguimiento ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text("VER SEGUIMIENTO ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }
                 }
             }
@@ -516,7 +516,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 Text("FASE 2 · ", color = Texto, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 Text("SEGUIMIENTO", color = Cian37, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Text("Rendimiento de la alerta tras su emisión", color = TextoSuave, fontSize = 13.sp)
+            Text("RENDIMIENTO DE LA ALERTA TRAS SU EMISIÓN", color = TextoSuave, fontSize = 13.sp)
         }
         item {
             Panel37(acento = Verde37) {
@@ -526,7 +526,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text((def?.simbolo ?: alerta.assetId.uppercase()) + "/USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
-                            Text("Temporalidad 15m · Cripto", color = TextoSuave, fontSize = 11.sp)
+                            Text("TEMPORALIDAD 15M · CRIPTO", color = TextoSuave, fontSize = 11.sp)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Chip37(if (alerta.variacion24h >= 0) "▲ LONG" else "▼ SHORT", if (alerta.variacion24h >= 0) Verde37 else Rojo37)
@@ -557,7 +557,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 Chip37("${hitos.size} HITOS", Cian37)
             }
         }
-        if (hitos.isEmpty()) item { Panel37 { Text("Sin seguimiento programado para esta alerta.", color = TextoSuave, fontSize = 13.sp) } }
+        if (hitos.isEmpty()) item { Panel37 { Text("SIN SEGUIMIENTO PROGRAMADO PARA ESTA ALERTA.", color = TextoSuave, fontSize = 13.sp) } }
         items(hitos) { hito ->
             val estado = estadoHito37(hito, ahora)
             val color = when (estado) { "COMPLETADO" -> Verde37; "EN CURSO" -> Cian37; else -> TextoSuave }
@@ -588,7 +588,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
         }
         item {
             Panel37 {
-                Text("ⓘ Los precios se registran automáticamente al cumplirse cada hito. Si aún no hay dato, se mostrará «sin dato».",
+                Text("Ⓘ LOS PRECIOS SE REGISTRAN AUTOMÁTICAMENTE AL CUMPLIRSE CADA HITO. SI AÚN NO HAY DATO, SE MOSTRARÁ «SIN DATO».",
                     color = TextoSuave, fontSize = 12.sp)
             }
         }

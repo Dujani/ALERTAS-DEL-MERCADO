@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -52,7 +53,7 @@ import kotlin.math.sin
             }
             Chip43("${evidencias.size} evidencias", elegido = true)
         } }
-        if (evidencias.isEmpty()) SinDato43("Sin cotización ni análisis: no hay evidencias que mostrar.")
+        if (evidencias.isEmpty()) SinDato43("SIN COTIZACIÓN NI ANÁLISIS: NO HAY EVIDENCIAS QUE MOSTRAR.")
         evidencias.forEach { (texto, estado, pct) ->
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Row { Text(texto, color = Crema42, fontSize = 16.sp,
@@ -73,10 +74,10 @@ import kotlin.math.sin
             Text(state.estados.filter { it.ok }.joinToString(" · ") { it.nombre }
                 .ifBlank { "Sin fuentes comprobadas en esta sesión" },
                 color = Crema42, fontSize = 14.sp)
-            if (ia != null) Text("Invalidación: " + ia.invalidacion,
+            if (ia != null) Text("INVALIDACIÓN: " + ia.invalidacion,
                 color = Suave43, fontSize = 12.sp)
         } }
-        Boton43("Ver análisis completo") { nav.ir("023") }
+        Boton43("VER ANÁLISIS COMPLETO") { nav.ir("023") }
     }
 }
 
@@ -93,10 +94,10 @@ import kotlin.math.sin
                     fontWeight = FontWeight.ExtraBold)
                 Text(precio43(def, state.quotes[def.id]), color = Suave43, fontSize = 14.sp)
             }
-            Chip43("suman 100%", elegido = conjunto != null)
+            Chip43("SUMAN 100%", elegido = conjunto != null)
         } }
         if (conjunto == null)
-            SinDato43("Serie insuficiente (30 cierres reales) para escenarios con probabilidad por reglas visibles.")
+            SinDato43("SERIE INSUFICIENTE (30 CIERRES REALES) PARA ESCENARIOS CON PROBABILIDAD POR REGLAS VISIBLES.")
         conjunto?.escenarios?.forEach { e ->
             val color = when (e.nombre) { "ALCISTA" -> Verde43; "BAJISTA" -> Rojo43
                 else -> Ambar41 }
@@ -120,10 +121,10 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("PROYECCIÓN DE PRECIO")
             Grafico43(cierres43(state, def.id), velas = true)
-            Text("Probabilidad estimada por reglas visibles; no es una promesa de resultado.",
+            Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
                 color = Suave43, fontSize = 12.sp)
         } }
-        Boton43("Crear alerta de escenario") { nav.crearAlerta(def) }
+        Boton43("CREAR ALERTA DE ESCENARIO") { nav.crearAlerta(def) }
     }
 }
 
@@ -146,7 +147,7 @@ import kotlin.math.sin
             }
         }
         if (puntuaciones.isEmpty())
-            SinDato43("Sin cotizaciones para puntuar oportunidades en este filtro.")
+            SinDato43("SIN COTIZACIONES PARA PUNTUAR OPORTUNIDADES EN ESTE FILTRO.")
         puntuaciones.forEachIndexed { i, p ->
             val def = def43(state, p.def.id)
             val q = state.quotes[p.def.id]
@@ -166,7 +167,7 @@ import kotlin.math.sin
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${p.oportunidad}%", color = Verde43, fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold)
-                        Text("confianza", color = Suave43, fontSize = 11.sp)
+                        Text("CONFIANZA", color = Suave43, fontSize = 11.sp)
                     }
                 }
                 Spacer(Modifier.height(7.dp))
@@ -175,7 +176,7 @@ import kotlin.math.sin
                     color = Suave43, fontSize = 11.sp)
             } }
         }
-        Boton43("Activar radar IA") { nav.ir("002") }
+        Boton43("ACTIVAR RADAR IA") { nav.ir("002") }
     }
 }
 
@@ -192,7 +193,7 @@ import kotlin.math.sin
             Column(Modifier.weight(1f)) {
                 Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold)
-                Text("Simulación sin dinero real", color = Suave43, fontSize = 12.sp)
+                Text("SIMULACIÓN SIN DINERO REAL", color = Suave43, fontSize = 12.sp)
             }
             Text(precio43(def, q), color = Crema42, fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold)
@@ -209,14 +210,14 @@ import kotlin.math.sin
                 Rojo43, Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("Capital", color = Suave43, modifier = Modifier.weight(1f))
+            Row { Text("CAPITAL", color = Suave43, modifier = Modifier.weight(1f))
                 Text("$${capital.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(capital, 100f..10000f) { capital = it }
-            Row { Text("Riesgo por operación", color = Suave43, modifier = Modifier.weight(1f))
+            Row { Text("RIESGO POR OPERACIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${"%.1f".format(riesgo)}%", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(riesgo, 0.5f..5f) { riesgo = it }
-            Row { Text("Apalancamiento", color = Suave43, modifier = Modifier.weight(1f))
-                Text("x${apalancamiento.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+            Row { Text("APALANCAMIENTO", color = Suave43, modifier = Modifier.weight(1f))
+                Text("X${apalancamiento.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(apalancamiento, 1f..10f) { apalancamiento = it }
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -231,7 +232,7 @@ import kotlin.math.sin
             }
             SinDato43(r.aviso)
         }
-        Boton43("Simular operación") {
+        Boton43("SIMULAR OPERACIÓN") {
             resultado = simularHistorico(def.simbolo, cierres43(state, def.id),
                 capital.toDouble(), RiesgoSimulador.MODERADO, 3,
                 q?.fuente ?: "serie real")
@@ -264,14 +265,14 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("RENDIMIENTO POR PERIODO")
             val serie = precisionEnElTiempo(casos)
-            if (serie.size < 2) Text("Sin casos cerrados suficientes para la curva de precisión.",
+            if (serie.size < 2) Text("SIN CASOS CERRADOS SUFICIENTES PARA LA CURVA DE PRECISIÓN.",
                 color = Suave43, fontSize = 13.sp)
             else Grafico43(serie)
         } }
         Fila43(Icons.Filled.Assessment, "Última evaluación",
             "Casos de alertas e IA contra precios reales posteriores",
             hora43(state.ultimaActualizacion), alTocar = { nav.ir("030") })
-        Boton43("Ver informe completo") { nav.ir("042") }
+        Boton43("VER INFORME COMPLETO") { nav.ir("042") }
     }
 }
 
@@ -298,7 +299,7 @@ import kotlin.math.sin
             }
         } }
         if (casos.isEmpty())
-            SinDato43("Sin casos cerrados: la precisión se mide solo contra precios reales posteriores.")
+            SinDato43("SIN CASOS CERRADOS: LA PRECISIÓN SE MIDE SOLO CONTRA PRECIOS REALES POSTERIORES.")
         Etiqueta43("ÚLTIMOS RESULTADOS", Ambar41, 13)
         casos.take(5).forEach { c ->
             Fila43(if (c.resultado == ResultadoCaso.ACIERTO) Icons.Filled.CheckCircle
@@ -311,11 +312,11 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("PRECISIÓN EN EL TIEMPO")
             val serie = precisionEnElTiempo(casos)
-            if (serie.size < 2) Text("Curva disponible al cerrar más casos reales.",
+            if (serie.size < 2) Text("CURVA DISPONIBLE AL CERRAR MÁS CASOS REALES.",
                 color = Suave43, fontSize = 13.sp)
             else Grafico43(serie)
         } }
-        Boton43("Ver historial completo") { nav.ir("029") }
+        Boton43("VER HISTORIAL COMPLETO") { nav.ir("029") }
     }
 }
 
@@ -336,11 +337,11 @@ import kotlin.math.sin
                 color = Suave43, fontSize = 12.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("Umbral de notificación", color = Suave43, modifier = Modifier.weight(1f))
+            Row { Text("UMBRAL DE NOTIFICACIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${umbral.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(umbral, 0f..100f) { umbral = it }
-            Row { Text("Sensibilidad anomalías Z", color = Suave43, modifier = Modifier.weight(1f))
-                Text("%.1f".format(sensibilidad), color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+            Row { Text("SENSIBILIDAD ANOMALÍAS Z", color = Suave43, modifier = Modifier.weight(1f))
+                Text("%.1F".format(sensibilidad), color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
         } }
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
@@ -354,12 +355,14 @@ import kotlin.math.sin
                     if ((t.errorPct ?: 0.0) <= 10) Verde43 else Rojo43)
             } }
         }
-        if (guardado) Text("Calibración guardada en ajustes.", color = Verde43,
+        if (guardado) Text("CALIBRACIÓN GUARDADA EN AJUSTES.", color = Verde43,
             fontWeight = FontWeight.Bold)
-        Boton43("Recalibrar ahora") {
+        Boton43("RECALIBRAR AHORA") {
             vm.guardarAjustes(state.ajustes.copy(
                 nivelMinimoNotificacion = umbral.toInt(),
-                umbralZAnomalia = sensibilidad.toDouble()))
+                umbralZAnomalia = sensibilidad.toDouble(),
+                temaFuente = temaFuente, temaContorno = temaContorno.toInt(),
+                temaAnchoControles = temaAncho.toInt()))
             guardado = true
         }
     }
@@ -402,11 +405,11 @@ import kotlin.math.sin
         }
         Etiqueta43("LO QUE HA APRENDIDO", Ambar41, 13)
         if (propuestas.isEmpty())
-            SinDato43("Sin propuestas: hacen falta al menos 10 casos cerrados por tramo y error ≥10 puntos.")
+            SinDato43("SIN PROPUESTAS: HACEN FALTA AL MENOS 10 CASOS CERRADOS POR TRAMO Y ERROR ≥10 PUNTOS.")
         propuestas.take(4).forEach { p ->
             Fila43(Icons.Filled.School, p.titulo, p.detalle, "propuesta")
         }
-        Boton43("Actualizar aprendizaje") { nav.ir("031") }
+        Boton43("ACTUALIZAR APRENDIZAJE") { nav.ir("031") }
     }
 }
 
@@ -435,8 +438,8 @@ import kotlin.math.sin
                 if (servidor.conectado) "ACTIVO" else "PRÓXIMAMENTE",
                 if (servidor.conectado) Verde43 else Rojo43)
         }
-        SinDato43("Respaldo declarado: WorkManager revisa cada 15 min en el teléfono; sin servidor no hay 24/7 real con la app cerrada.")
-        Boton43("Conectar servidor") { nav.ir("034") }
+        SinDato43("RESPALDO DECLARADO: WORKMANAGER REVISA CADA 15 MIN EN EL TELÉFONO; SIN SERVIDOR NO HAY 24/7 REAL CON LA APP CERRADA.")
+        Boton43("CONECTAR SERVIDOR") { nav.ir("034") }
     }
 }
 
@@ -463,10 +466,10 @@ import kotlin.math.sin
             Dato43("HISTORIAL", "${state.alertas.size} alertas", Modifier.weight(1f))
             Dato43("USUARIOS", "solo tú", Modifier.weight(1f))
         }
-        SinDato43("Backend FastAPI + PostgreSQL incluido en el repositorio (backend/): se despliega en tu Casa o Rentado con tu token y HTTPS. Sin desplegarlo no hay 24/7 real.")
-        if (comprobando) Text("Comprobando servidor…", color = Ambar41,
+        SinDato43("BACKEND FASTAPI + POSTGRESQL INCLUIDO EN EL REPOSITORIO (BACKEND/): SE DESPLIEGA EN TU CASA O RENTADO CON TU TOKEN Y HTTPS. SIN DESPLEGARLO NO HAY 24/7 REAL.")
+        if (comprobando) Text("COMPROBANDO SERVIDOR…", color = Ambar41,
             fontWeight = FontWeight.Bold)
-        Boton43("Configurar servidor") { comprobando = true; vm.comprobarServidor() }
+        Boton43("CONFIGURAR SERVIDOR") { comprobando = true; vm.comprobarServidor() }
     }
 }
 
@@ -489,7 +492,7 @@ import kotlin.math.sin
             Text(if ((state.servidor?.fcmConfigurado == true || state.fcmTokenRegistrado)) "Firebase configurado"
                  else "Sin proyecto Firebase conectado",
                 color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("El token push solo existe con tu proyecto Firebase; no se inventa.",
+            Text("EL TOKEN PUSH SOLO EXISTE CON TU PROYECTO FIREBASE; NO SE INVENTA.",
                 color = Suave43, fontSize = 12.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -513,7 +516,7 @@ import kotlin.math.sin
                 Interruptor43(activo, cambiar)
             } }
         }
-        Boton43("Guardar avisos") {
+        Boton43("GUARDAR AVISOS") {
             vm.guardarAjustes(state.ajustes.copy(
                 pushCriticasInmediatas = push, pushResumenDiario = resumen,
                 pushSilencioNocturno = silencio))
@@ -532,7 +535,7 @@ import kotlin.math.sin
                 color = Suave43, fontSize = 12.sp)
         } }
         if (state.diagnosticos.isEmpty())
-            SinDato43("Ejecuta el diagnóstico para medir cada fuente con su latencia real.")
+            SinDato43("EJECUTA EL DIAGNÓSTICO PARA MEDIR CADA FUENTE CON SU LATENCIA REAL.")
         state.diagnosticos.take(6).forEach { d ->
             Fila43(Icons.Filled.MonitorHeart, d.nombre, d.detalle,
                 d.estado, when (d.estado) { "OPERATIVA" -> Verde43
@@ -548,7 +551,7 @@ import kotlin.math.sin
             Triple(Icons.Filled.SystemUpdate, "Actualizaciones",
                 "solo con release real publicada")
         ).forEach { (icono, titulo, detalle) -> Fila43(icono, titulo, detalle) }
-        Boton43("Ejecutar diagnóstico") { vm.ejecutarDiagnostico() }
+        Boton43("EJECUTAR DIAGNÓSTICO") { vm.ejecutarDiagnostico() }
     }
 }
 
@@ -564,7 +567,7 @@ import kotlin.math.sin
             Dato43("ACTUALIZADO", hora43(state.ultimaActualizacion), Modifier.weight(1f))
         }
         if (state.estados.isEmpty())
-            SinDato43("Sin fuentes comprobadas en esta sesión: pulsa Probar conexión.")
+            SinDato43("SIN FUENTES COMPROBADAS EN ESTA SESIÓN: PULSA PROBAR CONEXIÓN.")
         state.estados.forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(50.dp).clip(CircleShape)
@@ -587,7 +590,7 @@ import kotlin.math.sin
                 }
             } }
         }
-        Boton43("Probar conexión") { vm.actualizar() }
+        Boton43("PROBAR CONEXIÓN") { vm.actualizar() }
     }
 }
 
@@ -598,6 +601,10 @@ import kotlin.math.sin
     var intervalo by remember { mutableFloatStateOf(state.ajustes.intervaloMin.toFloat()) }
     var sensibilidad by remember { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
     var guardado by remember { mutableStateOf(false) }
+    var verTemas by remember { mutableStateOf(false) }
+    var temaFuente by remember { mutableStateOf(state.ajustes.temaFuente) }
+    var temaContorno by remember { mutableFloatStateOf(state.ajustes.temaContorno.toFloat()) }
+    var temaAncho by remember { mutableFloatStateOf(state.ajustes.temaAnchoControles.toFloat()) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -608,37 +615,71 @@ import kotlin.math.sin
                 when (titulo) { "Notificaciones" -> notificaciones = v
                     "Sonido" -> sonido = v; else -> vibracion = v } }
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icono, null, tint = Ambar41); Spacer(Modifier.width(11.dp))
-                Text(titulo, color = Crema42, fontSize = 17.sp,
+                // Fase 48: mismo contorno que IDIOMA/MONEDA/TEMA.
+                Box(Modifier.size(46.dp).shadow(7.dp, forma42Chica,
+                        spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
+                    .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario)))
+                    .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica),
+                    contentAlignment = Alignment.Center) {
+                    TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
+                    Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(11.dp))
+                Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Interruptor43(activo, cambiar)
             } }
         }
         Fila43(Icons.Filled.Language, "Idioma", "Español (México)", "ES")
         Fila43(Icons.Filled.AttachMoney, "Moneda", "Dólar estadounidense", "USD")
-        Fila43(Icons.Filled.Palette, "Tema", "Cobre industrial 001–048", "COBRE")
+        Fila43(Icons.Filled.Palette, "TEMA", "COBRE INDUSTRIAL", "COBRE",
+            alTocar = { verTemas = !verTemas })
+        if (verTemas) Placa43(Modifier.fillMaxWidth()) { Column {
+            Etiqueta43("TEMAS · COBRE INDUSTRIAL", Fase48Core.naranja, 13)
+            Spacer(Modifier.height(8.dp))
+            Etiqueta43("TIPO DE FUENTE", Ambar41, 12)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Fase48Core.fuentes.forEach { f ->
+                    Chip43(f, elegido = temaFuente == f,
+                        modifier = Modifier.weight(1f)) { temaFuente = f }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row { Text("CONTORNO", color = Suave43, modifier = Modifier.weight(1f))
+                Text("${temaContorno.toInt()} / 100", color = Ambar41,
+                    fontWeight = FontWeight.ExtraBold) }
+            Deslizador43(temaContorno, 0f..100f) { temaContorno = it }
+            Row { Text("ANCHO DE CONTROLES Y CONTORNOS", color = Suave43,
+                    modifier = Modifier.weight(1f))
+                Text("${temaAncho.toInt()} / 100", color = Ambar41,
+                    fontWeight = FontWeight.ExtraBold) }
+            Deslizador43(temaAncho, 0f..100f) { temaAncho = it }
+            Text("SE APLICA AL GUARDAR AJUSTES Y PERSISTE AL REABRIR.",
+                color = Suave43, fontSize = 11.sp)
+        } }
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("Intervalo de revisión", color = Suave43, modifier = Modifier.weight(1f))
+            Row { Text("INTERVALO DE REVISIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${intervalo.toInt()} min", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(intervalo, 1f..60f) { intervalo = it }
-            Row { Text("Sensibilidad IA / anomalías Z", color = Suave43,
+            Row { Text("SENSIBILIDAD IA / ANOMALÍAS Z", color = Suave43,
                     modifier = Modifier.weight(1f))
-                Text("%.1f".format(sensibilidad), color = Ambar41,
+                Text("%.1F".format(sensibilidad), color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }
             Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
         } }
-        Fila43(Icons.Filled.GridView, "Secciones", "Todas las herramientas en un solo lugar",
-            alTocar = { nav.ir("043") })
+        // Fase 48: SECCIONES movida al centro de la barra inferior.
         Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
             alTocar = { nav.ir("039") })
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
-        if (guardado) Text("Ajustes guardados.", color = Verde43, fontWeight = FontWeight.Bold)
-        Boton43("Guardar ajustes") {
+        if (guardado) Text("AJUSTES GUARDADOS.", color = Verde43, fontWeight = FontWeight.Bold)
+        Boton43("GUARDAR AJUSTES") {
             vm.guardarAjustes(state.ajustes.copy(
                 pushCriticasInmediatas = notificaciones, sonidoAlertas = sonido,
                 vibracionAlertas = vibracion, intervaloMin = intervalo.toInt(),
-                umbralZAnomalia = sensibilidad.toDouble()))
+                umbralZAnomalia = sensibilidad.toDouble(),
+                temaFuente = temaFuente, temaContorno = temaContorno.toInt(),
+                temaAnchoControles = temaAncho.toInt()))
             guardado = true
         }
             Submenu46("038", nav)
@@ -653,37 +694,37 @@ import kotlin.math.sin
             horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.SystemUpdate, null, tint = Ambar41,
                 modifier = Modifier.size(72.dp))
-            Text("Actualización", color = Crema42, fontSize = 24.sp,
+            Text("ACTUALIZACIÓN", color = Crema42, fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold)
-            Text("Solo se ofrece con una release real publicada; sin release no se inventa ninguna versión.",
+            Text("SOLO SE OFRECE CON UNA RELEASE REAL PUBLICADA; SIN RELEASE NO SE INVENTA NINGUNA VERSIÓN.",
                 color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("INSTALADA", "1.1.31-fase46", Modifier.weight(1f))
+            Dato43("INSTALADA", "1.1.33-FASE48", Modifier.weight(1f))
             Dato43("NUEVA", "sin release", Modifier.weight(1f))
             Dato43("TAMAÑO", "—", Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("NOVEDADES DE ESTA VERSIÓN")
-            Text("Cada función en su apartado: Secciones tal cual su imagen y submenús con nombre, sin rejilla numerada.",
+            Text("CADA FUNCIÓN EN SU APARTADO: SECCIONES TAL CUAL SU IMAGEN Y SUBMENÚS CON NOMBRE, SIN REJILLA NUMERADA.",
                 color = Crema42, fontSize = 14.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("Progreso de descarga", color = Suave43, modifier = Modifier.weight(1f))
+            Row { Text("PROGRESO DE DESCARGA", color = Suave43, modifier = Modifier.weight(1f))
                 Text("0%", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Barra43(0f)
-            Text("La descarga 0–100 solo corre si aceptas una actualización real.",
+            Text("LA DESCARGA 0–100 SOLO CORRE SI ACEPTAS UNA ACTUALIZACIÓN REAL.",
                 color = Suave43, fontSize = 12.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Avisarme de nuevas versiones", color = Crema42, fontSize = 16.sp,
+            Text("AVISARME DE NUEVAS VERSIONES", color = Crema42, fontSize = 16.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Interruptor43(avisarme) { avisarme = it }
         } }
-        if (comprobando) Text("Comprobando releases… si no hay release real, no aparece ningún diálogo.",
+        if (comprobando) Text("COMPROBANDO RELEASES… SI NO HAY RELEASE REAL, NO APARECE NINGÚN DIÁLOGO.",
             color = Ambar41, fontWeight = FontWeight.Bold)
-        Boton43("Comprobar actualización") { comprobando = true; nav.ir("039") }
-        Chip43("Ahora no", modifier = Modifier.fillMaxWidth()) { nav.ir("038") }
+        Boton43("COMPROBAR ACTUALIZACIÓN") { comprobando = true; nav.ir("039") }
+        Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) { nav.ir("038") }
     }
 }
 
@@ -699,9 +740,9 @@ import kotlin.math.sin
                 Icon(Icons.Filled.Shield, null, tint = Ambar41,
                     modifier = Modifier.size(72.dp))
             }
-            Text("Protección activa", color = Crema42, fontSize = 22.sp,
+            Text("PROTECCIÓN ACTIVA", color = Crema42, fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold)
-            Text("Nivel alto · claves cifradas AES-256-GCM con Keystore",
+            Text("NIVEL ALTO · CLAVES CIFRADAS AES-256-GCM CON KEYSTORE",
                 color = Suave43, fontSize = 13.sp)
         } }
         listOf(
@@ -714,8 +755,8 @@ import kotlin.math.sin
             Fila43(icono, titulo, estado, estado,
                 if (estado == "PRÓXIMAMENTE") Rojo43 else Verde43)
         }
-        SinDato43("Tus claves nunca salen del teléfono ni se suben a ningún repositorio. Lo no implementado se declara PRÓXIMAMENTE, no se finge.")
-        Boton43("Revisar seguridad") { nav.ir("036") }
+        SinDato43("TUS CLAVES NUNCA SALEN DEL TELÉFONO NI SE SUBEN A NINGÚN REPOSITORIO. LO NO IMPLEMENTADO SE DECLARA PRÓXIMAMENTE, NO SE FINGE.")
+        Boton43("REVISAR SEGURIDAD") { nav.ir("036") }
     }
 }
 
@@ -736,10 +777,10 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.MenuBook, null, tint = Ambar41)
                 Spacer(Modifier.width(9.dp)); Etiqueta43("GUÍA DE USO") }
-            Text("Crypto Alert AI vigila el mercado con datos reales, explica cada alerta y declara PRÓXIMAMENTE lo que falta.",
+            Text("CRYPTO ALERT AI VIGILA EL MERCADO CON DATOS REALES, EXPLICA CADA ALERTA Y DECLARA PRÓXIMAMENTE LO QUE FALTA.",
                 color = Crema42, fontSize = 15.sp)
         } }
-        if (temas.isEmpty()) SinDato43("Ningún tema coincide con la búsqueda.")
+        if (temas.isEmpty()) SinDato43("NINGÚN TEMA COINCIDE CON LA BÚSQUEDA.")
         temas.forEach { (icono, titulo, detalle) ->
             Fila43(icono, titulo, detalle, alTocar = { nav.ir(when (titulo) {
                 "Crear alertas" -> "007"; "Interpretar señales IA" -> "005"
@@ -753,7 +794,7 @@ import kotlin.math.sin
                         fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                 }
         }
-        Boton43("Ver guía completa") { nav.ir("001") }
+        Boton43("VER GUÍA COMPLETA") { nav.ir("001") }
     }
 }
 
@@ -797,7 +838,7 @@ import kotlin.math.sin
                 ?: "Consolidación medida del rango real de 20 días; sin compresión no se anuncia ruptura.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("Crear alerta de ruptura") { nav.crearAlerta(def) }
+        Boton43("CREAR ALERTA DE RUPTURA") { nav.crearAlerta(def) }
     }
 }
 
@@ -828,7 +869,7 @@ import kotlin.math.sin
             Text(if (configurada) "Endpoint propio configurado"
                  else "IA en la nube en preparación",
                 color = Crema42, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Sin tu servidor Casa/Rentado no se promete análisis en la nube.",
+            Text("SIN TU SERVIDOR CASA/RENTADO NO SE PROMETE ANÁLISIS EN LA NUBE.",
                 color = Suave43, fontSize = 13.sp)
         } }
         listOf(
@@ -857,7 +898,7 @@ import kotlin.math.sin
                             fontWeight = FontWeight.ExtraBold) }
                     Text(precio43(def, state.quotes[def.id]), color = Suave43, fontSize = 13.sp)
                     Barra43(0f, Rojo43); Barra43(0f, Verde43)
-                    Text("sin fuente verificada", color = Rojo43, fontSize = 11.sp,
+                    Text("SIN FUENTE VERIFICADA", color = Rojo43, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
                 } }
             }
@@ -869,8 +910,8 @@ import kotlin.math.sin
         }
         Fila43(Icons.Filled.AccountBalance, "Billeteras institucionales",
             "Sin proveedor verificado no se etiquetan billeteras", "PRÓXIMAMENTE", Rojo43)
-        SinDato43("El flujo ETF no se inventa: se activará con una fuente verificada y su coste presentado antes.")
-        Boton43("Avísame al activarse") { nav.ir("006") }
+        SinDato43("EL FLUJO ETF NO SE INVENTA: SE ACTIVARÁ CON UNA FUENTE VERIFICADA Y SU COSTE PRESENTADO ANTES.")
+        Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("006") }
     }
 }
 
@@ -906,7 +947,7 @@ import kotlin.math.sin
         }
         Fila43(Icons.Filled.Forum, "Sentimiento social",
             "Sin fuente social verificada no se mide sentimiento", "PRÓXIMAMENTE", Rojo43)
-        Boton43("Avísame al activarse") { nav.ir("006") }
+        Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("006") }
     }
 }
 
@@ -914,9 +955,9 @@ import kotlin.math.sin
     Cuerpo43 {
         Proximamente43()
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("Calendario económico", color = Crema42, fontSize = 18.sp,
+            Row { Text("CALENDARIO ECONÓMICO", color = Crema42, fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                Chip43("hora CDMX", elegido = true) }
+                Chip43("HORA CDMX", elegido = true) }
             Spacer(Modifier.height(8.dp))
             (0 until 5).forEach { semana ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -938,8 +979,8 @@ import kotlin.math.sin
             Fila43(Icons.Filled.AccountBalance, organismo,
                 "Eventos por confirmar con fuente oficial", "PRÓXIMAMENTE", Rojo43)
         }
-        SinDato43("El calendario Fed/BCE/BEA real está en Calendario 022; Banxico/BLS/INEGI se activará con fuente oficial verificada.")
-        Boton43("Avísame al activarse") { nav.ir("022") }
+        SinDato43("EL CALENDARIO FED/BCE/BEA REAL ESTÁ EN CALENDARIO 022; BANXICO/BLS/INEGI SE ACTIVARÁ CON FUENTE OFICIAL VERIFICADA.")
+        Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("022") }
     }
 }
 
@@ -954,7 +995,7 @@ import kotlin.math.sin
                 Icon(Icons.Filled.Radar, null, tint = Ambar41,
                     modifier = Modifier.size(62.dp))
             }
-            Text("Crypto Alert AI", color = Crema42, fontSize = 26.sp,
+            Text("CRYPTO ALERT AI", color = Crema42, fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold)
             Text("SEÑALES INTELIGENTES", color = Cobre41, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -987,7 +1028,7 @@ import kotlin.math.sin
                 }
             }
         }
-        Boton43("Avísame al activarse") { nav.ir("006") }
+        Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("006") }
     }
 }
 

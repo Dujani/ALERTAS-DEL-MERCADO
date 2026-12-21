@@ -644,7 +644,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
             onDismissRequest = { mostrarPrevia = false },
             containerColor = MotorDiseno.tarjeta,
             title = {
-                Text("Vista previa de sincronización", color = Texto,
+                Text("VISTA PREVIA DE SINCRONIZACIÓN", color = Texto,
                     fontWeight = FontWeight.Bold)
             },
             text = {

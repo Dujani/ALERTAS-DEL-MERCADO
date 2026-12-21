@@ -128,9 +128,9 @@ fun SenalDestacadaIA39(
                 }
                 Spacer(Modifier.height(7.dp))
                 val colVar = if (senal.variacion24h >= 0) Verde39 else Rojo39
-                Text("%+.2f%% %s".format(senal.variacion24h, if (senal.variacion24h >= 0) "▲" else "▼"),
+                Text("%+.2F%% %S".format(senal.variacion24h, if (senal.variacion24h >= 0) "▲" else "▼"),
                     color = colVar, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Precio actual", color = TextoSuave, fontSize = 11.sp)
+                Text("PRECIO ACTUAL", color = TextoSuave, fontSize = 11.sp)
                 Text(dinero39(senal.precioActual, def.decimales), color = Texto,
                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
@@ -188,7 +188,7 @@ fun SenalDestacadaIA39(
             Text("VER ANÁLISIS COMPLETO  →  ✦", color = Texto, fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold)
         }
-        Text("Niveles calculados desde precio, tendencia y volatilidad reales; no es recomendación de compra o venta.",
+        Text("NIVELES CALCULADOS DESDE PRECIO, TENDENCIA Y VOLATILIDAD REALES; NO ES RECOMENDACIÓN DE COMPRA O VENTA.",
             color = TextoSuave, fontSize = 10.sp)
     }
 }

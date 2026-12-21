@@ -202,7 +202,7 @@ fun PantallaAlertas(
                 PestanaAlertas.REGLAS -> Reglas37(state, vm, { creando = true }, { editando = it })
                 PestanaAlertas.HISTORIAL -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("ALERTAS CON SU EVOLUCIÓN", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    if (state.alertas.isEmpty()) Text("Sin alertas en el historial todavía.", color = TextoSuave)
+                    if (state.alertas.isEmpty()) Text("SIN ALERTAS EN EL HISTORIAL TODAVÍA.", color = TextoSuave)
                     state.alertas.forEach { a -> TarjetaAlerta37(state, a) { detalleId = a.id } }
                     state.evaluaciones.forEach { e ->
                         Text("${formatoHora(e.evaluadaEn)} · ${e.origen} · ${e.detalle} · disparadas: ${e.disparadas}",
@@ -428,7 +428,7 @@ fun PantallaAlertas(
                     modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
                             selected = filtroNivel == null,
                             onClick = { filtroNivel = null },
-                            label = { Text("Todas") },
+                            label = { Text("TODAS") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Cian, selectedLabelColor = Fondo,
                                 labelColor = TextoSuave
@@ -487,7 +487,7 @@ fun PantallaAlertas(
                     ) {
                         Icon(Icons.Filled.Add, "Nueva regla")
                         Spacer(Modifier.width(6.dp))
-                        Text("Nueva regla de alerta", fontWeight = FontWeight.Bold)
+                        Text("NUEVA REGLA DE ALERTA", fontWeight = FontWeight.Bold)
                     }
                 }
                 if (state.reglas.isEmpty()) {
@@ -565,7 +565,7 @@ fun PantallaAlertas(
                 if (state.alertas.isEmpty()) {
                     item {
                         Tarjeta {
-                            Text("Sin alertas en el historial todavía.", color = TextoSuave)
+                            Text("SIN ALERTAS EN EL HISTORIAL TODAVÍA.", color = TextoSuave)
                         }
                     }
                 }
@@ -737,7 +737,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                 IconButton(onClick = alVolver) {
                     Icon(Icons.Filled.ArrowBack, "Volver a alertas", tint = Cian)
                 }
-                Text("Detalle de la alerta", color = Texto, fontWeight = FontWeight.Bold)
+                Text("DETALLE DE LA ALERTA", color = Texto, fontWeight = FontWeight.Bold)
             }
         }
         item {
@@ -1182,10 +1182,10 @@ fun EditorRegla(
                 onClick = { umbralTexto = sugerencia(assetId, tipo, direccion) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
-            ) { Text("Usar el valor actual como punto de partida", color = Cian) }
+            ) { Text("USAR EL VALOR ACTUAL COMO PUNTO DE PARTIDA", color = Cian) }
         }
         item {
-            Text("ENFRIAMIENTO (anti-spam)", color = TextoSuave,
+            Text("ENFRIAMIENTO (ANTI-SPAM)", color = TextoSuave,
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(
                 "Tiempo mínimo antes de que esta regla pueda volver a disparar.",
@@ -1261,7 +1261,7 @@ fun EditorRegla(
                 onClick = alCancelar,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
-            ) { Text("Cancelar", color = TextoSuave) }
+            ) { Text("CANCELAR", color = TextoSuave) }
         }
     }
 }

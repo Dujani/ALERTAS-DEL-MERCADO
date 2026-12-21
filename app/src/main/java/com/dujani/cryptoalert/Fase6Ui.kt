@@ -277,7 +277,7 @@ private fun VistaAnalisisIA(
                 }
                 if (analisis != null && analisis.assetId == defSel.id) {
                     Spacer(Modifier.height(10.dp))
-                    Text("Resumen", color = Cian, fontWeight = FontWeight.Bold)
+                    Text("RESUMEN", color = Cian, fontWeight = FontWeight.Bold)
                     Text(analisis.resumen, color = Texto, fontSize = 14.sp)
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -390,7 +390,7 @@ private fun VistaAnalisisIA(
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { irA("Evidencias") }) {
-                        Text("Ver evidencias, confianza y riesgos")
+                        Text("VER EVIDENCIAS, CONFIANZA Y RIESGOS")
                     }
                 }
             }
@@ -468,7 +468,7 @@ private fun VistaAnalisisIA(
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    label = { Text("Buscar en todo el mercado") },
+                    label = { Text("BUSCAR EN TODO EL MERCADO") },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -491,7 +491,7 @@ private fun VistaAnalisisIA(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Cian, contentColor = Fondo
                     )
-                ) { Text("Buscar") }
+                ) { Text("BUSCAR") }
             }
             if (buscando) {
                 Spacer(Modifier.height(6.dp))
@@ -533,7 +533,7 @@ private fun VistaAnalisisIA(
             onDismissRequest = { preparacion = null },
             containerColor = Tarjeta,
             title = {
-                Text("Vista previa exacta del envío", color = Texto)
+                Text("VISTA PREVIA EXACTA DEL ENVÍO", color = Texto)
             },
             text = {
                 Column(
@@ -594,7 +594,7 @@ private fun VistaAnalisisIA(
             },
             dismissButton = {
                 TextButton(onClick = { preparacion = null }) {
-                    Text("Cancelar", color = TextoSuave)
+                    Text("CANCELAR", color = TextoSuave)
                 }
             }
         )
@@ -756,7 +756,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                     OutlinedTextField(
                         value = modeloNube,
                         onValueChange = { modeloNube = it },
-                        label = { Text("Modelo del servidor") },
+                        label = { Text("MODELO DEL SERVIDOR") },
                         singleLine = true, modifier = Modifier.fillMaxWidth()
                     )
                     Button(
@@ -771,7 +771,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Cian, contentColor = Fondo
                         )
-                    ) { Text("Guardar servidor") }
+                    ) { Text("GUARDAR SERVIDOR") }
                 }
             }
                 }
@@ -840,7 +840,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Cian, contentColor = Fondo
                     )
-                ) { Text("Guardar proveedor") }
+                ) { Text("GUARDAR PROVEEDOR") }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (state.iaHayClave) {
@@ -924,7 +924,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Clave API", color = TextoSuave, fontSize = 13.sp)
+                Text("CLAVE API", color = TextoSuave, fontSize = 13.sp)
                 OutlinedTextField(
                     value = claveNueva,
                     onValueChange = { claveNueva = it },
@@ -953,15 +953,15 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                 Subtarjetas22(
                     izquierda = {
                         Column {
-                            Text("Cifrado", color = TextoSuave, fontSize = 11.sp)
+                            Text("CIFRADO", color = TextoSuave, fontSize = 11.sp)
                             Text("AES-256-GCM", color = Verde, fontWeight = FontWeight.Bold)
                             BarraSegmentada22(1f, Verde, 10)
                         }
                     },
                     derecha = {
                         Column {
-                            Text("Ubicación", color = TextoSuave, fontSize = 11.sp)
-                            Text("Solo en tu móvil", color = Cian, fontWeight = FontWeight.Bold)
+                            Text("UBICACIÓN", color = TextoSuave, fontSize = 11.sp)
+                            Text("SOLO EN TU MÓVIL", color = Cian, fontWeight = FontWeight.Bold)
                             Text(
                                 if (state.iaHayClave) "Clave activa" else "Sin clave",
                                 color = if (state.iaHayClave) Verde else Ambar,
@@ -1002,7 +1002,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Verde, contentColor = Fondo
                         )
-                    ) { Text("✓ Guardar", fontWeight = FontWeight.Bold) }
+                    ) { Text("✓ GUARDAR", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
                         onClick = {
                             vm.borrarClaveIA()
@@ -1012,7 +1012,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                         },
                         modifier = Modifier.weight(1f).height(50.dp),
                         shape = RoundedCornerShape(14.dp)
-                    ) { Text("Cambiar clave", color = Texto) }
+                    ) { Text("CAMBIAR CLAVE", color = Texto) }
                 }
             }
         }
@@ -1054,7 +1054,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                     )
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Gasto usado", color = TextoSuave, fontSize = 13.sp)
+                    Text("GASTO USADO", color = TextoSuave, fontSize = 13.sp)
                     Spacer(Modifier.weight(1f))
                     Text(
                         "${fmtUsd(gasto)} de ${fmtUsd(ajustes.limiteGastoIAUsd)} USD",
@@ -1146,7 +1146,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Verde, contentColor = Fondo
                     )
-                ) { Text("✓ Guardar límite", fontWeight = FontWeight.Bold) }
+                ) { Text("✓ GUARDAR LÍMITE", fontWeight = FontWeight.Bold) }
             }
         }
     }

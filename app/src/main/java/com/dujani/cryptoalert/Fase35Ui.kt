@@ -161,7 +161,7 @@ private fun BarraFase1Inicio35(state: UiState) {
                     Text("FASE 1 · ", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, maxLines = 1)
                     Text("INICIO", color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, maxLines = 1)
                 }
-                Text("Panel general del ecosistema", color = TextoSuave, fontSize = 11.5.sp, maxLines = 1)
+                Text("PANEL GENERAL DEL ECOSISTEMA", color = TextoSuave, fontSize = 11.5.sp, maxLines = 1)
             }
             Chip35(if (state.wsConectado) "● EN VIVO" else "● SONDEO", Verde35)
         }
@@ -185,7 +185,7 @@ private fun RadarMercado35(
                         Text("RADAR DE ", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
                         Text("MERCADO", color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
                     }
-                    Text("Escaneo en tiempo real de activos", color = TextoSuave, fontSize = 11.sp, maxLines = 1)
+                    Text("ESCANEO EN TIEMPO REAL DE ACTIVOS", color = TextoSuave, fontSize = 11.sp, maxLines = 1)
                 }
                 Chip35("◎ ACTIVO", Cian35)
             }
@@ -638,7 +638,7 @@ fun PantallaRadar35(
             }
         }
         if (visibles.isEmpty()) {
-            item { Panel35 { Text("Sin datos todavía. Actualiza tocando el icono de la cabecera.", color = Ambar) } }
+            item { Panel35 { Text("SIN DATOS TODAVÍA. ACTUALIZA TOCANDO EL ICONO DE LA CABECERA.", color = Ambar) } }
         }
         items(visibles) { (def, q) ->
             val alcista = q.variacion24h >= 0
@@ -696,7 +696,7 @@ fun PantallaRadar35(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$senal", color = acento, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Señal", color = TextoSuave, fontSize = 8.sp)
+                            Text("SEÑAL", color = TextoSuave, fontSize = 8.sp)
                         }
                     }
                 }
@@ -706,7 +706,7 @@ fun PantallaRadar35(
             Panel35 {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Escaneo completo", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text("ESCANEO COMPLETO", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         Text(
                             "Criptomonedas, acciones, materias primas y divisas analizados en tiempo real.",
                             color = TextoSuave, fontSize = 11.5.sp
@@ -719,7 +719,7 @@ fun PantallaRadar35(
                             .clickable { abrirBallenas() }
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
-                        Text("Ver todo el radar  ›", color = Cian35, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("VER TODO EL RADAR  ›", color = Cian35, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
@@ -797,7 +797,7 @@ fun PantallaMercados35(
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f)) {
                         if (busqueda.isEmpty()) {
-                            Text("Buscar activo, símbolo...", color = TextoSuave, fontSize = 14.sp)
+                            Text("BUSCAR ACTIVO, SÍMBOLO...", color = TextoSuave, fontSize = 14.sp)
                         }
                         BasicTextField(busqueda, { busqueda = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Texto, fontSize = 14.sp), modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
                     }
@@ -824,7 +824,7 @@ fun PantallaMercados35(
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Ordenar por:", color = TextoSuave, fontSize = 13.sp)
+                Text("ORDENAR POR:", color = TextoSuave, fontSize = 13.sp)
                 ChipFiltro35("Subidas ▲", orden == "Subidas") { orden = "Subidas" }
                 ChipFiltro35("Bajadas ▼", orden == "Bajadas") { orden = "Bajadas" }
                 ChipFiltro35("▥ Volumen", orden == "Volumen") { orden = "Volumen" }
@@ -1037,7 +1037,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                                 )
                             }
                         }
-                        Text("● Velas 1m · En vivo", color = TextoSuave, fontSize = 10.5.sp)
+                        Text("● VELAS 1M · EN VIVO", color = TextoSuave, fontSize = 10.5.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     if (qBtc != null && qBtc.velas.size >= 2) {

@@ -190,7 +190,7 @@ fun NotaEjemplo(texto: String) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("ⓘ", color = MotorDiseno.cianSuave, fontSize = 16.sp)
+        Text("Ⓘ", color = MotorDiseno.cianSuave, fontSize = 16.sp)
         Spacer(Modifier.width(9.dp))
         Text(texto, color = MotorDiseno.texto2, fontSize = 12.sp)
     }

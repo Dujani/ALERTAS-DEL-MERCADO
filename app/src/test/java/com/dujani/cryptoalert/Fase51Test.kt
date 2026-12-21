@@ -27,7 +27,7 @@ class Fase51Test {
         assertEquals("BETA", Fase51Core.canal51("v1.2.0", "Beta publica"))
         assertEquals("ESTABLE", Fase51Core.canal51("v1.2.0-estable"))
         assertEquals("RELEASE", Fase51Core.canal51("v1.2.0-fase51"))
-        assertEquals("137.4 MB", Fase51Core.tamano51(144_000_000L))
+        assertEquals("137.3 MB", Fase51Core.tamano51(144_000_000L))
         assertEquals("SIN DATO", Fase51Core.tamano51(0L))
     }
 

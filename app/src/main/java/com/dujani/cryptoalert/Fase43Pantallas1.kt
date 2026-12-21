@@ -54,15 +54,24 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             activos43(state)).distinctBy { it.id }
             .filter { state.quotes.containsKey(it.id) }
             .ifEmpty { listOf(ACTIVOS[0], ACTIVOS[1], sol43()) }
+        // Fase 63: orden aleatorio por todo el mercado seguido
+        // (S&P 500, NVDA, oro, divisas...), no solo cripto: se
+        // baraja el pool y al agotarse se vuelve a barajar.
+        var orden63 by remember(pool62.map { it.id }) {
+            mutableStateOf(pool62.shuffled()) }
         var desplazamiento62 by remember { mutableIntStateOf(0) }
         LaunchedEffect(pool62.size) {
             while (pool62.size > 3) {
-                delay(10_000L)
-                desplazamiento62 = (desplazamiento62 + 3) % pool62.size
+                delay(Fase63Core.rotacionTarjetasMs)
+                val siguiente = desplazamiento62 + 3
+                if (siguiente >= pool62.size) {
+                    orden63 = pool62.shuffled()
+                    desplazamiento62 = 0
+                } else desplazamiento62 = siguiente
             }
         }
         val tarjetas62 = (0 until 3).map {
-            pool62[(desplazamiento62 + it) % pool62.size] }
+            orden63[(desplazamiento62 + it) % orden63.size] }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             tarjetas62.forEach { def ->
                 val q = state.quotes[def.id]

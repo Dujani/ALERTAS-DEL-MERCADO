@@ -1041,10 +1041,14 @@ fun PanelIaLocal58() {
         Text("MEMORIA DEL TELEFONO: %.1f GB LIBRES DE %.1f GB · ".format(libre, total) +
             "${descargados.size} MODELOS DESCARGADOS EN PRIVADO",
             color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Text("UN MODELO DESCARGADO NO SE MARCA EJECUTABLE SIN PRUEBA " +
-            "REAL DE INFERENCIA: EL MOTOR LOCAL DE EJECUCION QUEDA " +
-            "PRÓXIMAMENTE EN ROJO, SIN FINGIR RESPUESTAS.",
+        Text("ADMINISTRADOR UNIVERSAL: DETECTA, INSTALA DENTRO DE " +
+            "LA APP Y ADMINISTRA REPOSITORIOS, RUNTIMES Y MODELOS. " +
+            "UN MODELO DESCARGADO NO SE MARCA EJECUTABLE SIN PRUEBA " +
+            "REAL DE INFERENCIA: LOS RUNTIMES LOCALES AUN NO " +
+            "INTEGRADOS QUEDAN PRÓXIMAMENTE EN ROJO, SIN FINGIR.",
             color = Suave43, fontSize = 11.sp)
+        Text(remember(tick) { UniversalAIManager.diagnostico71(ctx) },
+            color = Suave43, fontSize = 10.sp)
         mensaje?.let { Text(it, color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold) }
         progreso?.let { (nombre, pct) ->
@@ -1167,11 +1171,24 @@ fun PanelIaLocal58() {
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("REPOSITORIOS EXTERNOS DE IA", color = Crema42,
             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Text("PEGA LA URL DE TU SERVIDOR O EL ENLACE GITHUB DE " +
-            "FREELLMAPI: SE CONECTA AL SERVIDOR DE TU APP FREELLMAPI " +
-            "EN ESTE TELEFONO (PUERTO 3001) Y TRAE SUS MODELOS " +
-            "REALES. OTRO ENLACE GITHUB SOLO IDENTIFICA EL CODIGO.",
+        Text("PEGA CUALQUIER URL: GITHUB, HUGGING FACE, OLLAMA, " +
+            "OPENAI-COMPATIBLE O FREELLMAPI. EL DETECTOR UNIVERSAL " +
+            "IDENTIFICA PROVEEDOR, TECNOLOGIA, FORMATOS Y RUNTIME; " +
+            "LOS MODELOS SE INSTALAN DENTRO DE LA APP. UN ENLACE " +
+            "GITHUB SOLO IDENTIFICA EL CODIGO, NO SE EJECUTA.",
             color = Suave43, fontSize = 11.sp)
+        UniversalAIManager.adaptadores.forEach { a ->
+            if (a.runtimeEnApk) Text(
+                a.tecnologia.etiqueta.uppercase() + " · OPERATIVO · " +
+                a.capacidades.joinToString(),
+                color = Verde43, fontSize = 10.sp,
+                fontWeight = FontWeight.Bold)
+            else Text(
+                "PRÓXIMAMENTE · " + a.tecnologia.etiqueta.uppercase() +
+                " · " + a.motivoProximamente,
+                color = Rojo43, fontSize = 10.sp,
+                fontWeight = FontWeight.Bold)
+        }
         Campo52(urlRepo, { urlRepo = it },
             "URL DEL SERVIDOR O REPOSITORIO")
         Boton43("DETECTAR Y AGREGAR REPOSITORIO") {
@@ -1180,8 +1197,12 @@ fun PanelIaLocal58() {
             else {
                 Fase58Ia.guardarRepositorio(ctx, repo)
                 urlRepo = ""; repoAbierto = repo.id; tick++
+                val det71 = UniversalAIManager.detectar71(repo.urlBase)
                 mensaje = "DETECTADO: ${repo.tipo} · " +
-                    "${repo.nombre.uppercase()} · ACTIVANDO…"
+                    "${repo.nombre.uppercase()}" +
+                    (det71?.let { " · " + it.tipoRecurso +
+                        " · RUNTIME: " + it.runtimeNecesario } ?: "") +
+                    " · ACTIVANDO…"
                 // Fase 62: se activa de verdad al agregarlo, trayendo
                 // los modelos reales sin pasos extra.
                 if (ocupado == null) {
@@ -1218,6 +1239,22 @@ fun PanelIaLocal58() {
                         if (elegido.isNotBlank()) " · ELEGIDO: $elegido" else "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
+                    val det71 = remember(tick) {
+                        UniversalAIManager.detectar71(repo.urlBase) }
+                    det71?.let { d ->
+                        Text(d.proveedor.uppercase() + " · " +
+                            d.tecnologia.etiqueta.uppercase() + " · " +
+                            d.tipoRecurso,
+                            color = Suave43, fontSize = 10.sp)
+                        Text("RUNTIME: " + d.runtimeNecesario +
+                            " · LICENCIA: " + d.licencia.uppercase(),
+                            color = Suave43, fontSize = 10.sp)
+                        val ad = UniversalAIManager.adaptadorDe(d.tecnologia)
+                        if (ad != null && !ad.runtimeEnApk) Text(
+                            "PRÓXIMAMENTE · " + ad.motivoProximamente,
+                            color = Rojo43, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
                     val causa69 = remember(tick) {
                         Fase58Ia.mensaje69(ctx, repo.id) }
                     if (causa69.isNotBlank()) Text(causa69,
@@ -1245,7 +1282,7 @@ fun PanelIaLocal58() {
                             ocupado = repo.id
                             alcance.launch {
                                 mensaje = withContext(Dispatchers.IO) {
-                                    Fase58Ia.actualizarModelosRepo(ctx, repo) }
+                                    UniversalAIManager.analizarRemoto71(ctx, repo) }
                                 ocupado = null; tick++
                             }
                         } },
@@ -1260,21 +1297,58 @@ fun PanelIaLocal58() {
                         } },
                     "ELIMINAR REPOSITORIO" to {
                         Fase58Ia.borrarRepositorio(ctx, repo.id)
+                        UniversalAIManager.borrarManifiesto71(ctx, repo.id)
                         repoAbierto = null; tick++
-                        mensaje = "REPOSITORIO ELIMINADO" }
+                        mensaje = "REPOSITORIO ELIMINADO; LOS MODELOS " +
+                            "INSTALADOS NO SE BORRAN SIN TU ORDEN" }
                 ))
-                Controles58(ctx, repo.id, tick, { tick++ },
-                    alIniciarReal = {
+                // Fase 71: INICIAR/PAUSAR/REANUDAR/DETENER del
+                // controlador universal (sin simular pausa de un
+                // runtime local no integrado) y GUARDAR, el
+                // undecimo boton: persiste repositorio, modelo
+                // elegido y manifiesto de instalacion.
+                Botones52(listOf(
+                    "INICIAR" to {
                         if (ocupado == null) {
                             ocupado = repo.id
-                            mensaje = "ACTIVANDO ${repo.nombre.uppercase()}…"
+                            mensaje = "INICIANDO ${repo.nombre.uppercase()}…"
                             alcance.launch {
                                 mensaje = withContext(Dispatchers.IO) {
-                                    Fase58Ia.activarRepo62(ctx, repo) }
+                                    UniversalAIManager.controlarRuntime71(
+                                        ctx, repo, "INICIAR") }
                                 ocupado = null; tick++
                             }
-                        }
-                    })
+                        } },
+                    "PAUSAR" to {
+                        mensaje = UniversalAIManager.controlarRuntime71(
+                            ctx, repo, "PAUSAR"); tick++ },
+                    "REANUDAR" to {
+                        if (ocupado == null) {
+                            ocupado = repo.id
+                            alcance.launch {
+                                mensaje = withContext(Dispatchers.IO) {
+                                    UniversalAIManager.controlarRuntime71(
+                                        ctx, repo, "REANUDAR") }
+                                ocupado = null; tick++
+                            }
+                        } },
+                    "DETENER" to {
+                        mensaje = UniversalAIManager.controlarRuntime71(
+                            ctx, repo, "DETENER"); tick++ },
+                    "GUARDAR" to {
+                        Fase58Ia.guardarRepositorio(ctx, repo)
+                        UniversalAIManager.guardarManifiesto71(ctx, repo.id,
+                            org.json.JSONObject()
+                                .put("repoId", repo.id)
+                                .put("nombre", repo.nombre)
+                                .put("url", repo.urlBase)
+                                .put("tipo", repo.tipo)
+                                .put("modeloElegido", elegido)
+                                .put("estado", estado))
+                        tick++
+                        mensaje = "GUARDADO: REPOSITORIO, MODELO " +
+                            "ELEGIDO Y CONFIGURACION PERSISTIDOS" }
+                ))
                 modelos.take(40).forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(m.id, color = Crema42, fontSize = 12.sp,

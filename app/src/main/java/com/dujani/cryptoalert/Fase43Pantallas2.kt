@@ -327,7 +327,7 @@ import kotlin.math.sin
     val tramos = calibracionPorTramos(casos)
     val error = errorCalibracion(tramos)
     var umbral by remember { mutableFloatStateOf(state.ajustes.nivelMinimoNotificacion.toFloat()) }
-    var sensibilidad by remember { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
+    var sensibilidad by remember(state.ajustes.umbralZAnomalia) { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
     var guardado by remember { mutableStateOf(false) }
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -595,13 +595,14 @@ import kotlin.math.sin
     var notificaciones by remember { mutableStateOf(state.ajustes.pushCriticasInmediatas) }
     var sonido by remember { mutableStateOf(state.ajustes.sonidoAlertas) }
     var vibracion by remember { mutableStateOf(state.ajustes.vibracionAlertas) }
-    var intervalo by remember { mutableFloatStateOf(state.ajustes.intervaloMin.toFloat()) }
-    var sensibilidad by remember { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
+    var intervalo by remember(state.ajustes.intervaloMin) { mutableFloatStateOf(state.ajustes.intervaloMin.toFloat()) }
+    var sensibilidad by remember(state.ajustes.umbralZAnomalia) { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
     var guardado by remember { mutableStateOf(false) }
     var verTemas by remember { mutableStateOf(false) }
-    var temaFuente by remember { mutableStateOf(state.ajustes.temaFuente) }
-    var temaContorno by remember { mutableFloatStateOf(state.ajustes.temaContorno.toFloat()) }
-    var temaAncho by remember { mutableFloatStateOf(state.ajustes.temaAnchoControles.toFloat()) }
+    var temaFuente by remember(state.ajustes.temaFuente) { mutableStateOf(state.ajustes.temaFuente) }
+    var temaContorno by remember(state.ajustes.temaContorno) { mutableFloatStateOf(state.ajustes.temaContorno.toFloat()) }
+    var temaAncho by remember(state.ajustes.temaAnchoControles) { mutableFloatStateOf(state.ajustes.temaAnchoControles.toFloat()) }
+    var verModificarFuentes by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -638,31 +639,52 @@ import kotlin.math.sin
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Fase48Core.fuentes.forEach { f ->
                     Chip43(f, elegido = temaFuente == f,
-                        modifier = Modifier.weight(1f)) { temaFuente = f }
+                        modifier = Modifier.weight(1f)) {
+                        temaFuente = f
+                        vm.guardarAjustes(state.ajustes.copy(temaFuente = f))
+                    }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            // Fase 54: debajo de los botones de fuentes.
+            Chip43("MODIFICAR FUENTES", elegido = verModificarFuentes,
+                modifier = Modifier.fillMaxWidth()) {
+                verModificarFuentes = !verModificarFuentes }
+            if (verModificarFuentes) PanelModificarFuentes54(state, vm)
             Spacer(Modifier.height(10.dp))
             Row { Text("CONTORNO", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${temaContorno.toInt()} / 100", color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(temaContorno, 0f..100f) { temaContorno = it }
+            Deslizador43(temaContorno, 0f..100f) {
+                temaContorno = it
+                vm.guardarAjustes(state.ajustes.copy(
+                    temaContorno = Fase54Core.contorno54(it.toInt()))) }
             Row { Text("ANCHO DE CONTROLES Y CONTORNOS", color = Suave43,
                     modifier = Modifier.weight(1f))
                 Text("${temaAncho.toInt()} / 100", color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(temaAncho, 0f..100f) { temaAncho = it }
-            Text("SE APLICA AL GUARDAR AJUSTES Y PERSISTE AL REABRIR.",
+            Deslizador43(temaAncho, 0f..100f) {
+                temaAncho = it
+                vm.guardarAjustes(state.ajustes.copy(
+                    temaAnchoControles = Fase54Core.ancho54(it.toInt()))) }
+            Text("SE APLICA AL MOMENTO Y PERSISTE AL REABRIR.",
                 color = Suave43, fontSize = 11.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Text("INTERVALO DE REVISIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${intervalo.toInt()} min", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(intervalo, 1f..60f) { intervalo = it }
+            Deslizador43(intervalo, 1f..60f) {
+                intervalo = it
+                vm.guardarAjustes(state.ajustes.copy(
+                    intervaloMin = Fase54Core.intervalo54(it.toInt()))) }
             Row { Text("SENSIBILIDAD IA / ANOMALÍAS Z", color = Suave43,
                     modifier = Modifier.weight(1f))
                 Text("%.1f".format(sensibilidad), color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
+            Deslizador43(sensibilidad, 1.5f..4f) {
+                sensibilidad = it
+                vm.guardarAjustes(state.ajustes.copy(
+                    umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }
         } }
         // Fase 48: SECCIONES movida al centro de la barra inferior.
         Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",

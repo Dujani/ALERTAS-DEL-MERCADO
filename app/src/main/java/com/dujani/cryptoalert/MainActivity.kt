@@ -254,10 +254,17 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (!ModoCaptura.activo) cargarCache()
             if (!ModoCaptura.activo) actualizar()
+            // Fase 54: el intervalo nuevo manda al momento, sin
+            // esperar a que termine la espera anterior.
+            var ultimaRevision54 = System.currentTimeMillis()
             while (true) {
+                delay(5_000L)
                 val min = _state.value.ajustes.intervaloMin
-                delay((if (min <= 0) 15 else min) * 60_000L)
-                if (_state.value.ajustes.intervaloMin > 0) actualizar()
+                val espera = (if (min <= 0) 15 else min) * 60_000L
+                if (System.currentTimeMillis() - ultimaRevision54 >= espera) {
+                    ultimaRevision54 = System.currentTimeMillis()
+                    if (min > 0) actualizar()
+                }
             }
         }
         // Las series históricas ya no bloquean el arranque: solo se
@@ -1602,9 +1609,18 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val mutexAjustes54 = kotlinx.coroutines.sync.Mutex()
     fun guardarAjustes(a: Ajustes) {
+        // Fase 54: aplicacion inmediata en la UI y guardado
+        // en orden (sin que un deslizador pise al anterior).
         _state.update { it.copy(ajustes = a) }
-        viewModelScope.launch { ajustesRepo.guardar(a) }
+        Fuentes54.espejo(appRef, a.temaFuente,
+            a.fuentePersonalizadaArchivo)
+        viewModelScope.launch {
+            mutexAjustes54.lock()
+            try { ajustesRepo.guardar(a) }
+            finally { mutexAjustes54.unlock() }
+        }
     }
 
     private suspend fun recargarAlertas() {
@@ -1708,13 +1724,18 @@ class MainActivity : ComponentActivity() {
                     large = RoundedCornerShape(10.dp)
                 )
             ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalTextStyle provides
+                        androidx.compose.material3.LocalTextStyle.current.copy(
+                            fontFamily = Fuentes54.familiaEspejo(this@MainActivity)
+                                ?: androidx.compose.ui.text.font.FontFamily.Default)) {
                 PuertaSeguridad52 { App(
                     alertaInicialId = alertaInicialId,
                     expedienteInicialId = expedienteInicialId,
                     seccionInicial = seccionInicial,
                     pestanaInicial = pestanaInicial,
                     ejemploInicial = ejemploInicial
-                ) }
+                ) } }
             }
         }
     }
@@ -2100,11 +2121,39 @@ fun App(
     // Fase 45: cada pantalla usa la piel exacta de su imagen 001-048.
     val tema48 = Tema48(state.ajustes.temaFuente,
         state.ajustes.temaContorno, state.ajustes.temaAnchoControles)
+    // Fase 54: fuente personalizada descargada/subida aplicada
+    // a todas las letras (LocalTextStyle + tipografia Material).
+    val ctx54 = androidx.compose.ui.platform.LocalContext.current
+    val familia54 = if (tema48.fuente == "PERSONALIZADA")
+        Fuentes54.familia(ctx54, state.ajustes.fuentePersonalizadaArchivo)
+            ?: Fase48Core.familiaFuente("SISTEMA")
+        else Fase48Core.familiaFuente(tema48.fuente)
+    if (tema48.fuente != "PERSONALIZADA") Fuentes54.typefaceActual = null
+    val tipografia54 = androidx.compose.material3.Typography().let { t ->
+        t.copy(
+            displayLarge = t.displayLarge.copy(fontFamily = familia54),
+            displayMedium = t.displayMedium.copy(fontFamily = familia54),
+            displaySmall = t.displaySmall.copy(fontFamily = familia54),
+            headlineLarge = t.headlineLarge.copy(fontFamily = familia54),
+            headlineMedium = t.headlineMedium.copy(fontFamily = familia54),
+            headlineSmall = t.headlineSmall.copy(fontFamily = familia54),
+            titleLarge = t.titleLarge.copy(fontFamily = familia54),
+            titleMedium = t.titleMedium.copy(fontFamily = familia54),
+            titleSmall = t.titleSmall.copy(fontFamily = familia54),
+            bodyLarge = t.bodyLarge.copy(fontFamily = familia54),
+            bodyMedium = t.bodyMedium.copy(fontFamily = familia54),
+            bodySmall = t.bodySmall.copy(fontFamily = familia54),
+            labelLarge = t.labelLarge.copy(fontFamily = familia54),
+            labelMedium = t.labelMedium.copy(fontFamily = familia54),
+            labelSmall = t.labelSmall.copy(fontFamily = familia54))
+    }
     CompositionLocalProvider(LocalPiel45 provides Fase45Core.porNumero(pantalla43),
         LocalTema48 provides tema48,
         androidx.compose.material3.LocalTextStyle provides
             androidx.compose.material3.LocalTextStyle.current.copy(
-                fontFamily = Fase48Core.familiaFuente(tema48.fuente))) {
+                fontFamily = familia54)) {
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme,
+        typography = tipografia54, shapes = MaterialTheme.shapes) {
     Scaffold(
         containerColor = Fondo,
         topBar = {
@@ -2212,6 +2261,7 @@ fun App(
     }
     // Fase 15: aviso de actualización encima de todo, como MicMask.
     AvisoActualizacion(pantalla43) { pantalla43 = "039" }
+    }
 }
 
 @Composable

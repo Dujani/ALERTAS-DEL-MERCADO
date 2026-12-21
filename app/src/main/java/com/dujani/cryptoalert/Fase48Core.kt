@@ -25,14 +25,15 @@ object Fase48Core {
     fun familiaFuente(nombre: String): FontFamily = when (nombre.uppercase()) {
         "SERIF" -> FontFamily.Serif
         "MONO" -> FontFamily.Monospace
-        "REDONDA" -> FontFamily.SansSerif
+        "REDONDA" -> FontFamily(android.graphics.Typeface.create(
+            "sans-serif-rounded", android.graphics.Typeface.NORMAL))
         else -> FontFamily.Default
     }
     /** Contorno 0-100 -> ancho de borde real en dp (0 = sin borde). */
-    fun bordeDp(contorno: Int) = (contorno.coerceIn(0, 100) / 50f).dp
+    fun bordeDp(contorno: Int) = (contorno.coerceIn(0, 100) / 40f).dp
     /** Ancho de controles 0-100 -> escala real 0.7-1.3. */
     fun escalaControles(ancho: Int): Float =
-        0.7f + ancho.coerceIn(0, 100) / 100f * 0.6f
+        0.65f + ancho.coerceIn(0, 100) / 100f * 0.7f
     val puntos = listOf(
         "ALERTAS DEL MERCADO conservando SEÑALES INTELIGENTES",
         "icono mas pequeno completo impregnado en el relieve",

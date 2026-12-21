@@ -810,7 +810,10 @@ data class Ajustes(
     /** Fase 48 TEMAS: fuente, contorno 0-100 y ancho controles 0-100. */
     val temaFuente: String = "SISTEMA",
     val temaContorno: Int = 60,
-    val temaAnchoControles: Int = 50
+    val temaAnchoControles: Int = 50,
+    /** Fase 54: fuente descargada/subida (nombre y archivo). */
+    val fuentePersonalizada: String = "",
+    val fuentePersonalizadaArchivo: String = 
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -873,6 +876,8 @@ class AjustesRepo(private val context: Context) {
     private val claveTemaFuente = stringPreferencesKey("tema_fuente48")
     private val claveTemaContorno = intPreferencesKey("tema_contorno48")
     private val claveTemaAncho = intPreferencesKey("tema_ancho48")
+    private val claveFuentePers = stringPreferencesKey("fuente_pers54")
+    private val claveFuentePersArchivo = stringPreferencesKey("fuente_pers_archivo54")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -924,7 +929,9 @@ class AjustesRepo(private val context: Context) {
             pushPrioridades = p[clavePushPrioridades] ?: "CRITICA,ALTA,MEDIA",
             temaFuente = p[claveTemaFuente] ?: "SISTEMA",
             temaContorno = p[claveTemaContorno] ?: 60,
-            temaAnchoControles = p[claveTemaAncho] ?: 50
+            temaAnchoControles = p[claveTemaAncho] ?: 50,
+            fuentePersonalizada = p[claveFuentePers] ?: "",
+            fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: 
         )
     }
 
@@ -979,6 +986,8 @@ class AjustesRepo(private val context: Context) {
             p[claveTemaFuente] = a.temaFuente
             p[claveTemaContorno] = a.temaContorno.coerceIn(0, 100)
             p[claveTemaAncho] = a.temaAnchoControles.coerceIn(0, 100)
+            p[claveFuentePers] = a.fuentePersonalizada
+            p[claveFuentePersArchivo] = a.fuentePersonalizadaArchivo
         }
     }
 

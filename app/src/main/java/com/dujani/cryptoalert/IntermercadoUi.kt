@@ -1001,7 +1001,7 @@ private fun GrafoCanvas(
                     val medio = Offset((a.x + b.x) / 2, (a.y + b.y) / 2)
                     drawContext.canvas.nativeCanvas.drawText(
                         coef, medio.x, medio.y - 6f,
-                        android.graphics.Paint().apply {
+                        android.graphics.Paint().apply { typeface = Fuentes54.typefaceActual
                             color = if (coef.startsWith("-")) android.graphics.Color.rgb(255, 90, 110)
                                 else android.graphics.Color.rgb(80, 255, 170)
                             textSize = textoPx * 0.85f
@@ -1038,7 +1038,7 @@ private fun GrafoCanvas(
                 drawCircle(color = Fondo, radius = radioNodoPx * 0.30f, center = pos)
                 drawCircle(colN, radius = radioNodoPx * 0.16f, center = pos)
                 val esCentral = (etiquetas[id] == "BTC" || id == "btc")
-                val pintura = android.graphics.Paint().apply {
+                val pintura = android.graphics.Paint().apply { typeface = Fuentes54.typefaceActual
                     color = android.graphics.Color.rgb(240, 252, 255)
                     textAlign = android.graphics.Paint.Align.CENTER
                     isFakeBoldText = true

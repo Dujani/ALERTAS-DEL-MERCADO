@@ -183,11 +183,12 @@ private fun Ornamento42(modifier: Modifier = Modifier) {
 /** Boton principal ambar octogonal ancho de las imagenes. */
 @Composable
 fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Unit) {
-    Box(modifier.fillMaxWidth().height(58.dp)
+    Box(modifier.fillMaxWidth().height(
+        (58 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp)
         .shadow(Fase47Core.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(1.4.dp, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Ambar41.copy(alpha=.75f), Color.Black)), forma42)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Ambar41.copy(alpha=.75f), Color.Black)), forma42)
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
         TexturaAcero47(.8f)
         Canvas(Modifier.matchParentSize()) {

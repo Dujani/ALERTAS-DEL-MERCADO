@@ -95,7 +95,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
     var m = modifier.clip(forma42Chica)
         .background(if (elegido) Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario))
                     else Brush.verticalGradient(listOf(Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(1.dp, if (elegido) Ambar41 else Fase47Core.bordeMetalico, forma42Chica)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), if (elegido) Ambar41 else Fase47Core.bordeMetalico, forma42Chica)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m, contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.
@@ -111,7 +111,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
 fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
     Box(Modifier.fillMaxWidth().clip(forma42Chica)
         .background(Brush.horizontalGradient(listOf(Color(0xFF3A0D08), Color(0xFF5E1408), Color(0xFF3A0D08))))
-        .border(1.3.dp, Rojo43, forma42Chica),
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Rojo43, forma42Chica),
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.45f)
         MarcoMetal44(forma42Chica)
@@ -321,7 +321,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
             with(drawContext.canvas.nativeCanvas) {
                 val paint = android.graphics.Paint().apply {
                     isAntiAlias = true; textSize = 29f
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    typeface = Fuentes54.typefaceActual?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
                 }
                 paint.color = android.graphics.Color.rgb(240, 90, 60)
                 drawText("MIEDO", 4f, centro.y - radio * .42f, paint)
@@ -407,7 +407,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
         label = "barrido43")
     val activos = activos43(state).take(8)
     val naranja49 = Color(0xFFFF8A1E)
-    Box(modifier.fillMaxWidth().heightIn(min = 330.dp)
+    Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
             Color(0xFF14212E), Color(0xFF0A1118), Color(0xFF050403)))),
@@ -445,11 +445,22 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
             // elipticos de borde a borde y cruz completa.
             val rx53 = size.width / 2f - 6f
             val ry53 = size.height / 2f - 6f
-            for (f in Fase53Core.anillos) drawOval(
-                Color(0xFFB46A28).copy(alpha = .42f),
-                topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
-                size = Size(rx53 * 2f * f, ry53 * 2f * f),
-                style = Stroke(1.3f))
+            // Fase 54: circulos mas coloridos, cada anillo con
+            // su color y halo, en todos los radares.
+            val coloresAnillos54 = listOf(
+                Color(0xFFFF8A1E), Color(0xFFFFC65C), Color(0xFF36D17A),
+                Color(0xFFF05B61), Color(0xFF22C8EE), Color(0xFFE88434))
+            Fase53Core.anillos.forEachIndexed { i, f ->
+                val col = coloresAnillos54[i % coloresAnillos54.size]
+                drawOval(col.copy(alpha = .16f),
+                    topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
+                    size = Size(rx53 * 2f * f, ry53 * 2f * f),
+                    style = Stroke(4.5f))
+                drawOval(col.copy(alpha = .72f),
+                    topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
+                    size = Size(rx53 * 2f * f, ry53 * 2f * f),
+                    style = Stroke(1.8f))
+            }
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
                 Offset(6f, centro.y), Offset(size.width - 6f, centro.y), 1.3f)
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
@@ -476,37 +487,8 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 val (lx, ly, _) = Fase53Core.luz53(i + 1, t53)
                 Offset(centro.x + lx * rx53, centro.y + ly * ry53)
             }
-            if (puntosRadar.size > 1) {
-                // Recorrido completo tenue entre todos los puntos.
-                for (i in 0 until puntosRadar.lastIndex) {
-                    drawLine(naranja49.copy(alpha = .28f),
-                        puntosRadar[i], puntosRadar[i + 1], 2.2f,
-                        cap = StrokeCap.Round)
-                }
-                // Tramo luminoso que avanza punto por punto con el
-                // mismo giro del barrido, con pulso en la punta.
-                val avance = (giro / 360f) * puntosRadar.lastIndex
-                val tramo = avance.toInt().coerceAtMost(puntosRadar.lastIndex - 1)
-                val fraccion = (avance - tramo).coerceIn(0f, 1f)
-                val desde = puntosRadar[tramo]
-                val hasta = puntosRadar[tramo + 1]
-                val pulso = Offset(
-                    desde.x + (hasta.x - desde.x) * fraccion,
-                    desde.y + (hasta.y - desde.y) * fraccion)
-                for (i in 0 until tramo) {
-                    drawLine(naranja49.copy(alpha = .75f),
-                        puntosRadar[i], puntosRadar[i + 1], 3.4f,
-                        cap = StrokeCap.Round)
-                }
-                drawLine(naranja49.copy(alpha = .35f), desde, pulso, 10f,
-                    cap = StrokeCap.Round)
-                drawLine(naranja49, desde, pulso, 4.2f, cap = StrokeCap.Round)
-                drawLine(Color(0xFFFFE2B8), desde, pulso, 1.6f,
-                    cap = StrokeCap.Round)
-                drawCircle(naranja49.copy(alpha = .35f), 15f, pulso)
-                drawCircle(naranja49, 7f, pulso)
-                drawCircle(Color.White.copy(alpha = .95f), 2.8f, pulso)
-            }
+            // Fase 54: sin lineas que conecten los puntos
+            // brillantes; solo barrido, anillos y luces.
             activos.forEachIndexed { i, def ->
                 val q = state.quotes[def.id]
                 val p = puntosRadar[i]
@@ -558,7 +540,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                     .border(1.1.dp, Color(0xFFB46A28), forma42Chica)
                     .padding(horizontal = 7.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 30)
+                IconoActivo43(def.simbolo, 24)
                 Spacer(Modifier.width(6.dp))
                 Column {
                     Text(def.simbolo, color = Color.White, fontSize = 13.sp,
@@ -723,7 +705,7 @@ fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
     Box(Modifier.fillMaxWidth().shadow(Fase47Core.elevacionControl, forma42Chica,
             spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
         .background(Fase47Core.fondoSecundario)
-        .border(1.2.dp, Fase47Core.bordeMetalico, forma42Chica)) {
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase47Core.bordeMetalico, forma42Chica)) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)
         TextField(value = texto, onValueChange = alCambiar, singleLine = true,

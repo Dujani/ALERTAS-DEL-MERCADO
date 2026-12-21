@@ -26,14 +26,19 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
                  colorDerecha: Color = Ambar41) {
-    Box(Modifier.fillMaxWidth().height(370.dp)
+    // Fase 54: todos los radares 30 % menos ancho y alto,
+    // centrados en su apartado.
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth(Fase54Core.escalaRadar)
+        .height(Fase54Core.altoRadarDp.dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
             Color(0xFF1D1712), Color(0xFF100C09), Color(0xFF050403))))
-        .border(Fase47Core.bordePanel,
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
             Brush.verticalGradient(listOf(Fase47Core.biselIluminado,
                 Fase47Core.bordeMetalico, Color.Black)), forma42)) {
-        Radar43(state, Modifier.fillMaxSize(), margenChipsTop = 48)
+        Radar43(state, Modifier.fillMaxSize(),
+            margenChipsTop = Fase54Core.margenChipsRadarDp)
         Row(Modifier.align(Alignment.TopStart).fillMaxWidth()
             .padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -43,6 +48,7 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
                 fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         MarcoMetal44()
+    }
     }
 }
 

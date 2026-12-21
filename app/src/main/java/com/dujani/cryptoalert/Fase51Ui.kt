@@ -33,9 +33,12 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
             Color(0xFF1D1712), Color(0xFF100C09), Color(0xFF050403))))
+        // Fase 63: radar industrial, placas relieve y colores:
+        // fondo grafito, textura metalica y solo contorno naranja.
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.verticalGradient(listOf(Fase47Core.biselIluminado,
-                Fase47Core.bordeMetalico, Color.Black)), forma42)) {
+            Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A),
+                Color(0xFF7A3E0E))), forma42)) {
+        TexturaMetal44(.45f)
         Radar43(state, Modifier.fillMaxSize(),
             margenChipsTop = Fase54Core.margenChipsRadarDp)
         Row(Modifier.align(Alignment.TopStart).fillMaxWidth()

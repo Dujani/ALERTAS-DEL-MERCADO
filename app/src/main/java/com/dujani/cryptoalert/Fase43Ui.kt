@@ -456,7 +456,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
         label = "barrido43")
     val activos = activos43(state).take(8)
     val naranja49 = Color(0xFFFF8A1E)
-    Box(modifier.fillMaxWidth().height(340.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().heightIn(min = 330.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
             val radio = minOf(size.width, size.height) * .47f
@@ -587,7 +587,7 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
     Placa43(modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {
-            if (icono != null) Icon(icono, null, tint = Ambar41, modifier = Modifier.size(22.dp))
+            if (icono != null) IconoDiseno49(icono, 34)
             Etiqueta43(etiqueta, Suave43, 10)
             Text(valor.uppercase(), color = color, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -601,20 +601,38 @@ fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
     Dato43(etiqueta, valor, Crema42, modifier, icono)
 }
 
+/** Icono de diseno de la app (fase 49): moneda metalica
+ *  oscura con aro cobre y brillo, mismo estilo que BTC/ETH/SOL,
+ *  para filas, datos y apartados de toda la aplicacion. */
+@Composable
+fun IconoDiseno49(icono: ImageVector, tam: Int = 46) {
+    Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
+            spotColor = Ambar41.copy(alpha = .55f)).clip(CircleShape)
+        .background(Brush.radialGradient(listOf(
+            Color(0xFF3A2A18), Color(0xFF16100A))))
+        .border(1.6.dp, Brush.verticalGradient(
+            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape),
+        contentAlignment = Alignment.Center) {
+        TexturaMetal44(.5f)
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(Color.White.copy(alpha = .28f),
+                size.minDimension * .16f,
+                Offset(size.width * .32f, size.height * .24f))
+            drawCircle(Color.Black.copy(alpha = .35f),
+                size.minDimension * .46f, center, style = Stroke(2f))
+        }
+        Icon(icono, null, tint = Color(0xFFFFB35C),
+            modifier = Modifier.size((tam * .52f).dp))
+    }
+}
+
 @Composable
 fun Fila43(icono: ImageVector, titulo: String, detalle: String,
            valor: String = "", colorValor: Color = Ambar41,
            alTocar: (() -> Unit)? = null, extra: @Composable (() -> Unit)? = null) {
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).shadow(7.dp, forma42Chica,
-                    spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
-                .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario)))
-                .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica), contentAlignment = Alignment.Center) {
-                TexturaMetal44(.65f)
-                MarcoMetal44(forma42Chica)
-                Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
-            }
+            IconoDiseno49(icono, 46)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,

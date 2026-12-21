@@ -24,7 +24,8 @@ object Fase49Core {
         "NUMERO Y MIEDO EXTREMO CON COLOR SEGUN LA BARRA",
         "ICONOS ORIGINALES AUTOMATICOS ESTILO BTC ETH SOL",
         "GRAFICAS EN BARRAS ROJAS BAJISTAS Y VERDES ALCISTAS",
-        "RADAR COMO LA IMAGEN DE REFERENCIA"
+        "RADAR COMO LA IMAGEN DE REFERENCIA",
+        "ICONOS DE DISENO METALICOS EN TODA LA APLICACION"
     )
 }
 
@@ -56,6 +57,7 @@ fun iconoActivo49(simboloONombre: String): IconoActivo49 {
         "USDC" -> IconoActivo49(clave, "$", Color(0xFF2775CA))
         "XRP" -> IconoActivo49(clave, "✕", Color(0xFFE7EDF3))
         "XLM" -> IconoActivo49(clave, "✦", Color(0xFF7D00FF))
+        "ADA", "CARDANO" -> IconoActivo49("ADA", "✳", Color(0xFF3468D1))
         "HBAR" -> IconoActivo49(clave, "ℏ", Color(0xFF00E5A0))
         "NVDA" -> IconoActivo49(clave, "", Color(0xFF76B900), ojoNvidia = true)
         "AAPL", "APPLE" -> IconoActivo49("AAPL", "", Color(0xFFE7EDF3))

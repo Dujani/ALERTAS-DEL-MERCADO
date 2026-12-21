@@ -23,7 +23,7 @@ class Fase49Test {
         assertEquals(Color(0xFF36D17A), colorBarra49(true))
     }
     @Test fun puntos49() {
-        assertEquals(9, Fase49Core.puntos.size)
+        assertEquals(10, Fase49Core.puntos.size)
         assertTrue(Fase49Core.puntos.all { it == it.uppercase() })
     }
 }

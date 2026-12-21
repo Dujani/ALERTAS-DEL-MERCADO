@@ -767,13 +767,6 @@ import kotlin.math.sin
                 vm.guardarAjustes(state.ajustes.copy(
                     umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }
         } }
-        // Fase 48: SECCIONES movida al centro de la barra inferior.
-        // Orden en Ajustes: Seguridad, Actualizacion y Acerca
-        // de al final (debajo de Seguridad en el orden general).
-        Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
-            alTocar = { nav.ir("040") })
-        Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
-            alTocar = { nav.ir("039") })
         // Fase 55: Administracion de APIs universal en Ajustes.
         Fila43(Icons.Filled.Api, "Administración de APIs",
             "Identificación · verificación · seguridad · monitoreo",
@@ -814,8 +807,12 @@ import kotlin.math.sin
             guardado = true
         }
             Submenu46("038", nav)
-        // Fase 57: Acerca de al final de Ajustes, centrado,
-        // licencias justificadas, diseno industrial.
+        // Fase 62: orden final consecutivo en Ajustes:
+        // Seguridad, Actualizacion y Acerca de al final.
+        Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
+            alTocar = { nav.ir("040") })
+        Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
+            alTocar = { nav.ir("039") })
         Fila43(Icons.Filled.Info, "Acerca de",
             "Versión y licencias justificadas",
             if (verAcercaDe) "ABIERTO" else "INFO",

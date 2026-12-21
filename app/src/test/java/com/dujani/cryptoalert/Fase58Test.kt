@@ -49,9 +49,12 @@ class Fase58Test {
     }
 
     @Test fun detectarRepositorioExterno() {
+        // Fase 62: el enlace GitHub de FreeLLMAPI se conecta al
+        // servidor de su app en el telefono, no queda 0 modelos.
         val github = Fase58Ia.detectarRepositorio58(
             "https://github.com/tashfeenahmed/freellmapi")
-        assertEquals("REPOSITORIO GITHUB", github?.tipo)
+        assertEquals("FREELLMAPI", github?.tipo)
+        assertEquals(Fase62Core.URL_FREELLMAPI_LOCAL, github?.urlBase)
         val servidor = Fase58Ia.detectarRepositorio58(
             "https://mi-servidor.example.com/v1")
         assertEquals("COMPATIBLE CON OPENAI", servidor?.tipo)

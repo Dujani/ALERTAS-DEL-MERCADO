@@ -1572,8 +1572,13 @@ object Red {
                     emptyList()
                 }
             }
+            // Fase 73: maximo 16 peticiones Yahoo a la vez; los
+            // diez mercados son 82 simbolos y lanzarlos todos a
+            // la vez dejaba cotizaciones sin cargar.
+            val semaforoYahoo73 = Semaphore(16)
             val loteTradicional = tradicional.map { def ->
                 async {
+                  semaforoYahoo73.withPermit {
                     try {
                         val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
                         val (json, ms) = getYahoo(
@@ -1590,6 +1595,7 @@ object Red {
                         )
                         q
                     } catch (_: Exception) { null }
+                  }
                 }
             }
             quotes += loteCripto.await()

@@ -1,0 +1,142 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.cryptoalert
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Fase 73: fondo de puntitos verdes/rojos por mitades,
+ *  50 botones sin repetir y movimiento 50 % mas lento que
+ *  la fase 72, en todos los radares. */
+class Fase73Test {
+
+    @Test fun fondoPuntitosPorMitades() {
+        assertTrue(Fase73Core.puntitoVerde73(0f))
+        assertTrue(Fase73Core.puntitoVerde73(0.49f))
+        assertFalse(Fase73Core.puntitoVerde73(0.5f))
+        assertFalse(Fase73Core.puntitoVerde73(0.99f))
+        // Textura: hueco sin puntito y alfa visible en el resto.
+        assertEquals(0f, Fase73Core.alfaPuntito73(0), 0.001f)
+        for (s in 1..4) assertTrue(Fase73Core.alfaPuntito73(s) > 0.1f)
+        assertTrue(Fase73Core.radioPuntito73 > 0f)
+        assertTrue(Fase73Core.separacionPuntitos73 >
+            Fase73Core.radioPuntito73 * 2)
+    }
+
+    @Test fun cincuentaBotonesYRotacion() {
+        assertEquals(50, Fase73Core.botonesRadar73)
+        assertEquals(10_000L, Fase73Core.rotacionBotonesRadarMs73)
+        // Ventana de 50 sin repetir sobre un pool mayor, y la
+        // siguiente ventana rota a otros mercados.
+        val pool = (1..80).toList()
+        val v0 = Fase66Core.ventana(pool, 0,
+            Fase73Core.botonesRadar73)
+        assertEquals(50, v0.size)
+        assertEquals(50, v0.distinct().size)
+        val v1 = Fase66Core.ventana(pool, 50,
+            Fase73Core.botonesRadar73)
+        assertEquals(50, v1.size)
+        assertEquals(50, v1.distinct().size)
+        assertTrue(v1.any { it !in v0 })
+        // Pool menor que 50: los que hay, sin repetir ni
+        // inventar mercados.
+        assertEquals(37, Fase66Core.ventana((1..37).toList(), 0,
+            Fase73Core.botonesRadar73).size)
+    }
+
+    @Test fun poolSinRepetirSimboloNiClaveYSoloConCotizacion() {
+        fun def(id: String, simbolo: String, clave: String) =
+            AssetDef(id, simbolo, simbolo, Categoria.ACCIONES,
+                "Yahoo Finance", clave)
+        val defs = listOf(
+            def("a", "BTC", "BTC-USD"),
+            def("b", "BTC", "XXBTZUSD"),   // simbolo repetido
+            def("c", "ORO", "GC=F"),
+            def("d", "GC", "GC=F"),        // clave repetida
+            def("e", "ETH", "ETH-USD"),
+            def("f", "SOL", "SOL-USD"))    // sin cotizacion
+        val pool = Fase73Core.poolRadar73(defs,
+            setOf("a", "b", "c", "d", "e"))
+        assertEquals(listOf("a", "c", "e"), pool.map { it.id })
+    }
+
+    @Test fun universoDiezMercadosAlcanzaPara50SinRepetir() {
+        // Los diez mercados cargados al abrir el apartado dan
+        // mas de 50 mercados unicos (simbolo y clave) para los
+        // botones, sin repetir ni inventar.
+        val defs = Mercados54.lista.flatMap { it.activos }
+        assertEquals(10, Mercados54.lista.size)
+        val pool = Fase73Core.poolRadar73(defs,
+            defs.map { it.id }.toSet())
+        assertTrue("pool=${pool.size}",
+            pool.size >= Fase73Core.botonesRadar73)
+        assertEquals(pool.size,
+            pool.map { it.simbolo.uppercase() }.distinct().size)
+        assertEquals(pool.size,
+            pool.map { it.claveFuente.uppercase() }.distinct().size)
+    }
+
+    @Test fun movimientoMitadDeVelocidadQueFase72() {
+        assertEquals(0.5f, Fase73Core.factorSobreFase72, 0.001f)
+        assertEquals(0.35f, Fase73Core.factorVelocidadRadar73,
+            0.001f)
+        // En 20 s reales el rebote avanza lo que la fase 72
+        // avanzaba en 10 s reales (su factor era 0.7).
+        assertEquals(Fase71Extra.factorVelocidadRadar71 * 10f,
+            Fase73Core.tiempoRadar73(20f), 0.001f)
+        for (semilla in 1..50) {
+            assertEquals(
+                Fase72Core.reboteRectangular72(semilla,
+                    Fase73Core.tiempoRadar73(20f)),
+                Fase73Core.rebote73(semilla, 20f))
+        }
+        // Velocidad media medida: la mitad que en fase 72.
+        var dist73 = 0.0
+        var dist72 = 0.0
+        for (semilla in 1..50) {
+            var t = 0f
+            while (t < 30f) {
+                val a73 = Fase73Core.rebote73(semilla, t)
+                val b73 = Fase73Core.rebote73(semilla, t + 0.1f)
+                dist73 += kotlin.math.abs(b73.first - a73.first) +
+                    kotlin.math.abs(b73.second - a73.second)
+                val t72 = t * Fase71Extra.factorVelocidadRadar71
+                val a72 = Fase72Core.reboteRectangular72(
+                    semilla, t72)
+                val b72 = Fase72Core.reboteRectangular72(semilla,
+                    t72 + 0.1f *
+                        Fase71Extra.factorVelocidadRadar71)
+                dist72 += kotlin.math.abs(b72.first - a72.first) +
+                    kotlin.math.abs(b72.second - a72.second)
+                t += 0.37f
+            }
+        }
+        val razon = dist73 / dist72
+        assertTrue("razon=$razon", razon in 0.45..0.55)
+    }
+
+    @Test fun rebote50SinDetenerseDentroDelRectangulo() {
+        for (semilla in 1..50) {
+            var anterior = Fase73Core.rebote73(semilla, 0f)
+            var recorrido = 0f
+            var t = 0f
+            while (t < 120f) {
+                t += 0.25f
+                val p = Fase73Core.rebote73(semilla, t)
+                assertTrue(kotlin.math.abs(p.first) <= 0.92f)
+                assertTrue(kotlin.math.abs(p.second) <= 0.92f)
+                recorrido += kotlin.math.abs(p.first - anterior.first) +
+                    kotlin.math.abs(p.second - anterior.second)
+                anterior = p
+            }
+            // En bucle sin detenerse: recorre de verdad.
+            assertTrue("semilla=$semilla recorrido=$recorrido",
+                recorrido > 2f)
+        }
+        // Se mantiene lo de la fase 72.
+        assertFalse(Fase72Core.aroGrisRadar72)
+        assertEquals(0, Fase72Core.botonesFijosRadar72)
+        assertEquals(0, Fase72Core.puntitosSueltosRadar72)
+    }
+}

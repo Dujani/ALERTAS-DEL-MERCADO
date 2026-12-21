@@ -1617,18 +1617,26 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Fase 54: precios reales de un modulo de mercado completo. */
+    /** Fase 54: precios reales de un modulo de mercado completo.
+     *  Fase 73: se aplican conforme llegan (los 50 botones del
+     *  radar no esperan al lote completo de los diez mercados). */
     fun cargarMercado54(defs: List<AssetDef>) {
         if (ModoCaptura.activo || defs.isEmpty()) return
+        fun aplicar73(quotes: List<Quote>) {
+            if (quotes.isEmpty()) return
+            _state.update { st ->
+                val mapa = st.quotes.toMutableMap()
+                quotes.forEach { mapa[it.assetId] = it }
+                st.copy(quotes = mapa)
+            }
+        }
         viewModelScope.launch {
             try {
                 val (quotes, _) = Red.quotesSeguidos(
-                    defs, System.currentTimeMillis())
-                if (quotes.isNotEmpty()) _state.update { st ->
-                    val mapa = st.quotes.toMutableMap()
-                    quotes.forEach { mapa[it.assetId] = it }
-                    st.copy(quotes = mapa)
+                    defs, System.currentTimeMillis()) { parcial, _ ->
+                    aplicar73(parcial)
                 }
+                aplicar73(quotes)
             } catch (_: Exception) { }
         }
     }

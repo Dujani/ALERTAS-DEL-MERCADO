@@ -507,55 +507,68 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     }
 }
 
-/** Radar rectangular (fase 72, orden de Dujani 2026-12-21):
- *  sin el circulo gris que lo rodeaba; lineas y circulos
- *  abarcan todo el interior del rectangulo, lineas verticales
- *  incluidas, y el barrido escanea todo el rectangulo
- *  llegando a todos los puntos. Sin botones fijos laterales
- *  ni puntitos sueltos: unos 20 botones en movimiento con el
- *  icono oficial de cada mercado y su punto verde alcista o
- *  rojo bajista segun la variacion real, rotando
- *  aleatoriamente cada 10 segundos por todo el mercado.
- *  Fondo de matriz de puntos verdes a la izquierda y rojos a
- *  la derecha y EN VIVO al pie, como antes. */
+/** Radar rectangular (fases 72-73, orden de Dujani
+ *  2026-12-21): sin el circulo gris que lo rodeaba; lineas y
+ *  circulos abarcan todo el interior del rectangulo, lineas
+ *  verticales incluidas, y el barrido escanea todo el
+ *  rectangulo llegando a todos los puntos. Sin botones
+ *  fijos laterales ni puntitos sueltos: 50 botones en
+ *  movimiento dentro del rectangulo con el icono oficial de
+ *  cada mercado y su punto verde alcista o rojo bajista
+ *  segun la variacion real (gris honesto sin cotizacion),
+ *  rotando aleatoriamente cada 10 segundos por todo el
+ *  mercado y rebotando 50 % mas lento que en la fase 72.
+ *  Fondo de puntitos verdes en la mitad izquierda y rojos
+ *  en la mitad derecha dentro del rectangulo (textura, no
+ *  puntitos sueltos) y EN VIVO al pie, como antes. */
 @Composable
 fun Radar43(state: UiState, modifier: Modifier = Modifier,
             margenChipsTop: Int = 12, vm: CryptoViewModel? = null) {
-    val transicion = rememberInfiniteTransition(label = "radar72")
+    val transicion = rememberInfiniteTransition(label = "radar73")
     val giro by transicion.animateFloat(0f, 360f,
         infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "barrido72")
-    // Fase 72: cotizaciones reales de los diez mercados para
-    // los 20 botones (mismo mecanismo que Inteligencia IA).
+        label = "barrido73")
+    // Fase 73: cotizaciones reales de los diez mercados para
+    // los 50 botones (mismo mecanismo que Inteligencia IA).
     LaunchedEffect(vm) {
         vm?.cargarMercado54(Mercados54.lista.flatMap { it.activos })
     }
-    // Pool: todo el mercado con cotizacion real, sin repetir.
-    val pool72 = (Fase71SelectorCore.universo71().map { it.second } +
-        activos43(state))
-        .distinctBy { it.id }
-        .filter { state.quotes.containsKey(it.id) }
+    // Pool: todo el mercado con cotizacion real, sin repetir
+    // simbolo ni clave de fuente; si hay menos de 50 se
+    // muestran los que hay, sin inventar.
+    val pool73 = Fase73Core.poolRadar73(
+        Fase71SelectorCore.universo71().map { it.second } +
+            activos43(state), state.quotes.keys)
         .ifEmpty { activos43(state) }
-    var orden72 by remember(pool72.map { it.id }) {
-        mutableStateOf(pool72.shuffled()) }
-    var desplazamiento72 by remember { mutableIntStateOf(0) }
-    LaunchedEffect(pool72.size) {
-        while (pool72.size > Fase72Core.botonesRadar72) {
-            delay(Fase72Core.rotacionBotonesRadarMs72)
+    var orden73 by remember(pool73.map { it.id }) {
+        mutableStateOf(pool73.shuffled()) }
+    var desplazamiento73 by remember { mutableIntStateOf(0) }
+    LaunchedEffect(pool73.size) {
+        while (pool73.size > Fase73Core.botonesRadar73) {
+            delay(Fase73Core.rotacionBotonesRadarMs73)
             val siguiente = Fase66Core.siguienteDesplazamiento(
-                pool72.size, desplazamiento72,
-                Fase72Core.botonesRadar72)
-            if (siguiente == 0) orden72 = pool72.shuffled()
-            desplazamiento72 = siguiente
+                pool73.size, desplazamiento73,
+                Fase73Core.botonesRadar73)
+            if (siguiente == 0) orden73 = pool73.shuffled()
+            desplazamiento73 = siguiente
         }
     }
-    val botones72 = Fase66Core.ventana(orden72, desplazamiento72,
-        Fase72Core.botonesRadar72)
-    // Fase 71: rebote en bucle sin detenerse, 30 % mas lento.
-    val ciclo71 by transicion.animateFloat(0f, 1f,
-        infiniteRepeatable(tween(60_000, easing = LinearEasing),
-            RepeatMode.Restart), label = "rebote72")
-    val t71 = ciclo71 * 60f * Fase71Extra.factorVelocidadRadar71
+    val botones73 = Fase66Core.ventana(orden73, desplazamiento73,
+        Fase73Core.botonesRadar73)
+    // Fase 73: rebote en bucle sin detenerse, 50 % mas lento
+    // que la fase 72. Reloj de fotogramas acumulando segundos
+    // reales: sin el salto al reiniciar un ciclo fijo.
+    var tReal73 by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var ultimo73 = -1L
+        while (true) {
+            withFrameMillis { ahora73 ->
+                if (ultimo73 >= 0L)
+                    tReal73 += (ahora73 - ultimo73) / 1000f
+                ultimo73 = ahora73
+            }
+        }
+    }
     val verde64 = Color(Fase64Core.verdeRadar)
     val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
@@ -569,8 +582,16 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             // rectangulo (mitad de la diagonal).
             val radioBarrido = Fase72Core.radioBarrido72(
                 size.width, size.height)
-            // Fondo: matriz de puntos, verdes a la izquierda y
-            // rojos a la derecha, como la tercera imagen.
+            // Interior verde oscuro de todo el rectangulo.
+            drawRect(Brush.radialGradient(listOf(
+                Color(0xFF12351C), Color(0xFF081A0E), Color(0xFF020604)),
+                center = centro, radius = radioBarrido), size = size)
+            // Fase 73: fondo de puntitos dentro del rectangulo,
+            // verdes en la mitad izquierda y rojos en la mitad
+            // derecha. Va encima del interior (en la fase 72 se
+            // dibujaba antes y el rectangulo opaco lo tapaba) y
+            // debajo de lineas, barrido y botones: es textura
+            // de fondo, no puntitos sueltos.
             var fila = 0
             var y = 7f
             while (y < size.height) {
@@ -579,24 +600,17 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                 while (x < size.width) {
                     val semilla = (fila * 31 + col * 17) % 5
                     if (semilla != 0) {
-                        val frac = x / size.width
-                        val c = when {
-                            frac < .45f -> verdeSuave64
-                            frac > .62f -> Color(0xFFE02040)
-                            else -> if ((fila + col) % 2 == 0) verdeSuave64
-                                else Color(0xFFE02040)
-                        }
-                        drawCircle(c.copy(alpha = .10f + .07f * semilla),
-                            1.9f, Offset(x, y))
+                        val c = if (Fase73Core.puntitoVerde73(
+                                x / size.width)) verdeSuave64
+                            else Color(0xFFE02040)
+                        drawCircle(c.copy(alpha =
+                            Fase73Core.alfaPuntito73(semilla)),
+                            Fase73Core.radioPuntito73, Offset(x, y))
                     }
-                    x += 14f; col++
+                    x += Fase73Core.separacionPuntitos73; col++
                 }
-                y += 14f; fila++
+                y += Fase73Core.separacionPuntitos73; fila++
             }
-            // Interior verde oscuro de todo el rectangulo.
-            drawRect(Brush.radialGradient(listOf(
-                Color(0xFF12351C), Color(0xFF081A0E), Color(0xFF020604)),
-                center = centro, radius = radioBarrido), size = size)
             // Fase 72: circulos (elipses) de borde a borde del
             // rectangulo, sin el circulo gris exterior.
             for (f in Fase72Core.circulos72) {
@@ -662,17 +676,17 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                 style = Stroke(1.8f))
             drawCircle(Color(0xFFD8FFE2), 4f, centro)
         }
-        // Fase 72: unos 20 botones en movimiento por todo el
+        // Fase 73: 50 botones en movimiento por todo el
         // rectangulo, mismo diseno que los que ya se movian:
         // icono oficial en placa industrial y punto verde
         // alcista o rojo bajista segun la variacion real (gris
         // honesto si aun no hay cotizacion).
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val densidad72 = LocalDensity.current
-            val anchoPx = with(densidad72) { maxWidth.toPx() }
-            val altoPx = with(densidad72) { maxHeight.toPx() }
-            botones72.forEachIndexed { i, def ->
-                val (lx, ly) = Fase72Core.reboteRectangular72(i + 1, t71)
+            val densidad73 = LocalDensity.current
+            val anchoPx = with(densidad73) { maxWidth.toPx() }
+            val altoPx = with(densidad73) { maxHeight.toPx() }
+            botones73.forEachIndexed { i, def ->
+                val (lx, ly) = Fase73Core.rebote73(i + 1, tReal73)
                 val variacion = state.quotes[def.id]?.variacion24h
                 Row(
                     Modifier.offset {

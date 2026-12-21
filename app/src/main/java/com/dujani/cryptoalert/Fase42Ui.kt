@@ -71,7 +71,7 @@ fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
     var m = modifier.shadow(Fase47Core.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha=.85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Metal42, MetalOscuro42)))
-        .border(Fase47Core.bordePanel, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Fase47Core.bordeMetalico, Color.Black)), forma42)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42) // Fase 61: solo contorno naranja
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         TexturaMetal44()
@@ -90,7 +90,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
     Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp)
         .clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
-        .border(Fase47Core.bordePanel, Fase47Core.bordeMetalico, forma42Chica)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
         .padding(horizontal = 10.dp, vertical = 7.dp)) {
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
@@ -100,7 +100,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
             Box(Modifier.size(46.dp).clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(
                     Fase47Core.fondoSecundario, Fase47Core.metalOscuro)))
-                .border(1.dp, Fase47Core.bordeMetalico, forma42Chica)
+                .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
                 .clickable { alActualizar() },
                 contentAlignment = Alignment.Center) {
                 TexturaMetal44(.55f)
@@ -120,7 +120,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
             // Campana en el sitio de PANTALLA NNN, letra centrada debajo.
             Box(Modifier.width(64.dp).clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
-                .border(Fase47Core.bordeControl, Fase47Core.bordeMetalico, forma42Chica)
+                .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
                 .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
                 TexturaMetal44(.7f)
                 MarcoMetal44(forma42Chica)
@@ -188,7 +188,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
         .shadow(Fase47Core.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Ambar41.copy(alpha=.75f), Color.Black)), forma42)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42) // Fase 61: solo contorno naranja
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
         TexturaAcero47(.8f)
         Canvas(Modifier.matchParentSize()) {

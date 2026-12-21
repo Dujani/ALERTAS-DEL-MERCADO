@@ -95,7 +95,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
     var m = modifier.clip(forma42Chica)
         .background(if (elegido) Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario))
                     else Brush.verticalGradient(listOf(Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), if (elegido) Ambar41 else Fase47Core.bordeMetalico, forma42Chica)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61: solo contorno naranja
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m, contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.

@@ -32,16 +32,20 @@ half4 main(float2 coord) {
     float reticula = step(0.97, fract(coord.x / 22.0)) + step(0.97, fract(coord.y / 22.0));
     float puntos = step(0.93, fract(coord.x / 18.0)) * step(0.93, fract(coord.y / 18.0));
     float vineta = smoothstep(1.15, 0.35, distance(uv, float2(0.5, 0.45)));
-    float3 base = mix(float3(0.075, 0.082, 0.092), float3(0.145, 0.155, 0.168), diag);
-    float3 col = base + acento.rgb * (fresnel * 0.10 + banda * 0.05 + foco * 0.08)
-        + float3(0.95, 0.55, 0.18) * focoInf * 0.04
-        + float3(1.0) * banda * 0.05 + acento.rgb * reticula * 0.03
-        + acento.rgb * puntos * 0.04;
-    col *= 0.55 + 0.45 * vineta;
+    // Fase 61: interior gris/negro como antes, sin tinte naranja.
+    // El naranja vive solo en el contorno de la placa (borde
+    // Compose), nunca en el fondo: luz neutra gris azulada.
+    float3 base = mix(float3(0.045, 0.055, 0.070), float3(0.105, 0.125, 0.145), diag);
+    float3 luz = float3(0.85, 0.90, 0.95);
+    float3 col = base + luz * (fresnel * 0.05 + banda * 0.035 + foco * 0.04)
+        + luz * focoInf * 0.02
+        + float3(1.0) * reticula * 0.015
+        + float3(1.0) * puntos * 0.02;
+    col *= 0.60 + 0.40 * vineta;
     float bordeInf = smoothstep(0.90, 1.0, uv.y);
-    col += acento.rgb * bordeInf * 0.16;
+    col += luz * bordeInf * 0.04;
     float bordeSup = smoothstep(0.06, 0.0, uv.y);
-    col += float3(1.0) * bordeSup * 0.10 + acento.rgb * bordeSup * 0.14;
+    col += float3(1.0) * bordeSup * 0.08;
     return half4(col, 0.92);
 }
 """
@@ -53,7 +57,7 @@ private val shaderCompartido49: RuntimeShader? by lazy {
     if (Build.VERSION.SDK_INT >= 33) runCatching {
         RuntimeShader(AGSL_OMEGA).apply {
             setFloatUniform("resolution", 512f, 512f)
-            setFloatUniform("acento", 0.91f, 0.52f, 0.20f, 1f)
+            setFloatUniform("acento", 0.85f, 0.90f, 0.95f, 1f) // Fase 61: neutro
         }
     }.getOrNull() else null
 }

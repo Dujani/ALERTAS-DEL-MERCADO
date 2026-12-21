@@ -397,8 +397,8 @@ object Motor70 {
                 else "$simbolo/USDT", lado = lado,
             entrada = numero(listOf("entrada", "entry", "precio")) ?: 0.0,
             stopLoss = numero(listOf("stop\\s*loss", "stop", "sl")) ?: 0.0,
-            takeProfit1 = numero(listOf("take\\s*profit\\s*1?",
-                "objetivo", "tp\\s*1?")) ?: 0.0,
+            takeProfit1 = numero(listOf("take\\s*profit\\s*1",
+                "take\\s*profit", "objetivo", "tp1", "tp")) ?: 0.0,
             descripcion = t.take(300), venceEn = ahora + 4 * 3600_000L)
         return s to validar(s, ahora)
     }

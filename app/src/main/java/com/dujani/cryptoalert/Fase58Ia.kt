@@ -176,6 +176,13 @@ object Fase58Ia {
             val raiz = JSONObject(json)
             val data = raiz.optJSONArray("data")
             if (data != null) for (i in 0 until data.length()) {
+                val textoSuelto = data.optString(i)
+                if (textoSuelto.isNotBlank() &&
+                    data.optJSONObject(i) == null) {
+                    salida += Modelo58(textoSuelto, textoSuelto,
+                        proveedor, origen, modalidad, en)
+                    continue
+                }
                 val o = data.optJSONObject(i) ?: continue
                 val id = o.optString("id").ifBlank { o.optString("name") }
                 if (id.isNotBlank()) salida += Modelo58(id,
@@ -597,16 +604,29 @@ object Fase58Ia {
                 }
                 r.codigo == 401 || r.codigo == 403 -> {
                     fijarEstado(ctx, repo.id, Estado58.AUTENTICACION)
-                    "ERROR ${r.codigo}: EL SERVIDOR PIDE CLAVE VALIDA"
+                    "ERROR ${r.codigo}: EL SERVIDOR PIDE CLAVE VALIDA" +
+                        if (repo.tipo == "FREELLMAPI")
+                            " · PEGA LA CLAVE DE TU APP FREELLMAPI " +
+                            "EN CLAVE DEL SERVIDOR Y GUARDALA"
+                        else ""
                 }
                 else -> {
                     fijarEstado(ctx, repo.id, Estado58.ERROR)
-                    "ERROR HTTP ${r.codigo} EN /v1/models"
+                    val causa = runCatching {
+                        JSONObject(r.cuerpo).optJSONObject("error")
+                            ?.optString("message").orEmpty()
+                    }.getOrDefault("").take(120)
+                    "ERROR HTTP ${r.codigo} EN /v1/models" +
+                        if (causa.isNotBlank()) " · $causa" else ""
                 }
             }
         } catch (e: Exception) {
             fijarEstado(ctx, repo.id, Estado58.ERROR)
-            "SIN ALCANCE: ${e.javaClass.simpleName}"
+            "SIN ALCANCE: ${e.javaClass.simpleName}" +
+                if (repo.tipo == "FREELLMAPI")
+                    " · ENCIENDE EL MOTOR DE TU APP FREELLMAPI " +
+                    "(PUERTO 3001) Y TOCA INICIAR OTRA VEZ"
+                else ""
         }
     }
 

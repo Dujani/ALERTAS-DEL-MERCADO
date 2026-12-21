@@ -728,6 +728,19 @@ import kotlin.math.sin
                         }
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Etiqueta43("ESTILO DE FUENTE", Ambar41, 12)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Fase62Core.ESTILOS_FUENTE.forEach { estilo ->
+                        Chip43(estilo,
+                            elegido = state.ajustes.estiloFuente == estilo,
+                            modifier = Modifier.weight(1f)) {
+                            vm.guardarAjustes(state.ajustes.copy(
+                                estiloFuente = estilo))
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 PanelModificarFuentes54(state, vm)
             }

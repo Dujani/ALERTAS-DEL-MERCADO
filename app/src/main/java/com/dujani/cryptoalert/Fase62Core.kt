@@ -35,6 +35,13 @@ object Fase62Core {
     ): List<Fase58Ia.ModeloLocal58> =
         modelos.filter { it.archivosGguf.isNotEmpty() }
 
+    /** Fase 62: estilos de fuente elegibles en la ventana FUENTES. */
+    val ESTILOS_FUENTE = listOf("NORMAL", "BOLD", "ITÁLICA")
+
+    fun estiloFuenteValido62(estilo: String): String =
+        if (estilo.uppercase() in ESTILOS_FUENTE) estilo.uppercase()
+        else "NORMAL"
+
     /** Estado legible: EN_EJECUCION se muestra EN EJECUCIÓN. */
     fun etiquetaEstado62(estado: String): String =
         Fase58Ia.Estado58.entries.firstOrNull { it.name == estado }

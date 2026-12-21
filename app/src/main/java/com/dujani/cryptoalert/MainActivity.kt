@@ -2198,7 +2198,13 @@ fun App(
         LocalTema48 provides tema48,
         androidx.compose.material3.LocalTextStyle provides
             androidx.compose.material3.LocalTextStyle.current.copy(
-                fontFamily = familia54)) {
+                fontFamily = familia54,
+                // Fase 62: estilo de fuente elegido en FUENTES.
+                fontWeight = if (state.ajustes.estiloFuente == "BOLD")
+                    FontWeight.Bold else FontWeight.Normal,
+                fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA")
+                    androidx.compose.ui.text.font.FontStyle.Italic
+                else androidx.compose.ui.text.font.FontStyle.Normal)) {
     MaterialTheme(colorScheme = MaterialTheme.colorScheme,
         typography = tipografia54, shapes = MaterialTheme.shapes) {
     Scaffold(

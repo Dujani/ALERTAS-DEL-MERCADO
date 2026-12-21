@@ -817,7 +817,9 @@ data class Ajustes(
     /** Fase 56: divisa elegida que convierte las cifras. */
     val moneda: String = "USD",
     /** Fase 57: idioma elegido (etiqueta BCP 47, cualquier idioma). */
-    val idioma: String = "es-MX"
+    val idioma: String = "es-MX",
+    /** Fase 62: estilo de fuente NORMAL, BOLD o ITÁLICA. */
+    val estiloFuente: String = "NORMAL"
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -884,6 +886,8 @@ class AjustesRepo(private val context: Context) {
     private val claveFuentePersArchivo = stringPreferencesKey("fuente_pers_archivo54")
     private val claveMoneda56 = stringPreferencesKey("moneda56")
     private val claveIdioma57 = stringPreferencesKey("idioma57")
+    private val claveEstiloFuente62 =
+        stringPreferencesKey("estilo_fuente62")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -939,7 +943,9 @@ class AjustesRepo(private val context: Context) {
             fuentePersonalizada = p[claveFuentePers] ?: "",
             fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: "",
             moneda = p[claveMoneda56] ?: "USD",
-            idioma = p[claveIdioma57] ?: "es-MX"
+            idioma = p[claveIdioma57] ?: "es-MX",
+            estiloFuente = Fase62Core.estiloFuenteValido62(
+                p[claveEstiloFuente62] ?: "NORMAL")
         )
     }
 
@@ -998,6 +1004,8 @@ class AjustesRepo(private val context: Context) {
             p[claveFuentePersArchivo] = a.fuentePersonalizadaArchivo
             p[claveMoneda56] = a.moneda.uppercase()
             p[claveIdioma57] = a.idioma
+            p[claveEstiloFuente62] =
+                Fase62Core.estiloFuenteValido62(a.estiloFuente)
         }
     }
 

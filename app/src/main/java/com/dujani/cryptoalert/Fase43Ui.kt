@@ -443,7 +443,11 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     }
 }
 
-/** Radar circular cobre con barrido animado y puntos por activo. */
+/** Radar como la imagen de referencia de Dujani (fase 49):
+ *  disco oscuro azulado, anillos cobre finos, aro exterior
+ *  cobre luminoso con marcas, barrido naranja brillante con
+ *  estela, puntos brillantes y chips con moneda + variacion
+ *  en las esquinas, ALCANCE 360 al pie. Datos reales. */
 @Composable
 fun Radar43(state: UiState, modifier: Modifier = Modifier) {
     val transicion = rememberInfiniteTransition(label = "radar43")
@@ -451,58 +455,106 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
         infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
         label = "barrido43")
     val activos = activos43(state).take(8)
-    Box(modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+    val naranja49 = Color(0xFFFF8A1E)
+    Box(modifier.fillMaxWidth().height(340.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
             val radio = minOf(size.width, size.height) * .47f
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF3A2410), Color(0xFF120D09))), radio, centro)
-            // Fase 45: aro exterior metalico con marcas, como 002/020/033.
+            // Disco oscuro azulado como la referencia.
+            drawCircle(Brush.radialGradient(listOf(
+                Color(0xFF10202F), Color(0xFF0A141F), Color(0xFF05070A))), radio, centro)
+            // Anillos cobre finos concentricos.
+            for (i in 1..6) drawCircle(
+                Color(0xFFB46A28).copy(alpha = if (i == 6) .9f else .45f),
+                radio * i / 6f, centro, style = Stroke(if (i == 6) 2.4f else 1.3f))
+            // Cruz central fina.
+            drawLine(Color(0xFFB46A28).copy(alpha=.5f),
+                Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.3f)
+            drawLine(Color(0xFFB46A28).copy(alpha=.5f),
+                Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.3f)
+            // Aro exterior cobre grueso con glow y marcas.
+            drawCircle(naranja49.copy(alpha=.30f), radio, centro, style = Stroke(16f))
             drawCircle(Brush.linearGradient(listOf(Color(0xFFFFD9A0),
-                Color(0xFF8A4A12), Color(0xFFFFB35C))), radio, centro,
-                style = Stroke(5f))
-            for (i in 0 until 60) {
-                val ang = i * 6.0 * PI / 180.0
-                val r1 = radio * .94f; val r2 = radio * .995f
-                drawLine(CobreClaro44.copy(alpha = .65f),
+                Color(0xFFB45A12), Color(0xFFFF9A3C), Color(0xFF7A3A0C))),
+                radio, centro, style = Stroke(7f))
+            drawCircle(Color(0xFFFFE2B8).copy(alpha=.8f), radio * .985f, centro,
+                style = Stroke(1.6f))
+            for (i in 0 until 72) {
+                val ang = i * 5.0 * PI / 180.0
+                val largo = if (i % 6 == 0) .055f else .028f
+                val r1 = radio * (1f - largo); val r2 = radio * .995f
+                drawLine(Color(0xFFFFC98A).copy(alpha = .75f),
                     Offset(centro.x + (r1 * cos(ang)).toFloat(),
                         centro.y + (r1 * sin(ang)).toFloat()),
                     Offset(centro.x + (r2 * cos(ang)).toFloat(),
-                        centro.y + (r2 * sin(ang)).toFloat()), 2f)
+                        centro.y + (r2 * sin(ang)).toFloat()), 1.8f)
             }
-            for (i in 1..4) drawCircle(Cobre41.copy(alpha=.4f), radio * i / 4f, centro, style = Stroke(1.6f))
-            drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.4f)
-            drawLine(Cobre41.copy(alpha=.35f), Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.4f)
-            // Barrido con estela.
-            for (k in 0 until 26) {
-                val ang = (giro - k * 2.2) * PI / 180.0
+            // Estela del barrido y haz naranja brillante.
+            for (k in 26 downTo 1) {
+                val ang = (giro - k * 1.8) * PI / 180.0
                 val p = Offset(centro.x + (radio * cos(ang)).toFloat(),
                     centro.y + (radio * sin(ang)).toFloat())
-                drawLine(Ambar41.copy(alpha = .55f * (1 - k / 26f)), centro, p, 3f)
+                drawLine(naranja49.copy(alpha = .34f * (1 - k / 27f)), centro, p, 5f)
             }
+            val angHaz = giro * PI / 180.0
+            val punta = Offset(centro.x + (radio * cos(angHaz)).toFloat(),
+                centro.y + (radio * sin(angHaz)).toFloat())
+            drawLine(naranja49.copy(alpha=.35f), centro, punta, 13f, cap = StrokeCap.Round)
+            drawLine(naranja49, centro, punta, 5f, cap = StrokeCap.Round)
+            drawLine(Color(0xFFFFE2B8), centro, punta, 1.8f, cap = StrokeCap.Round)
+            // Puntos brillantes por activo: naranja/rojo o verde.
             activos.forEachIndexed { i, def ->
                 val q = state.quotes[def.id]
                 val ang = (i * 47.0 + 20) * PI / 180.0
                 val dist = radio * (.32f + (i % 4) * .17f)
                 val p = Offset(centro.x + (dist * cos(ang)).toFloat(),
                     centro.y + (dist * sin(ang)).toFloat())
-                val c = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43
-                drawCircle(c.copy(alpha=.35f), 15f, p)
+                val c = if ((q?.variacion24h ?: 0.0) >= 0) naranja49 else RojoGrafica49
+                drawCircle(c.copy(alpha=.30f), 17f, p)
+                drawCircle(c.copy(alpha=.55f), 11f, p)
                 drawCircle(c, 7f, p)
-                drawCircle(Color.White.copy(alpha=.8f), 2.4f, p)
+                drawCircle(Color.White.copy(alpha=.9f), 2.6f, p)
             }
-            drawCircle(Ambar41, 7f, centro)
+            // Centro con anillos como la referencia.
+            drawCircle(naranja49.copy(alpha=.5f), 16f, centro, style = Stroke(2f))
+            drawCircle(naranja49.copy(alpha=.8f), 10f, centro, style = Stroke(2f))
+            drawCircle(Color(0xFFFFC98A), 4.5f, centro)
         }
-        // Etiquetas de los primeros activos sobre el radar.
-        activos.take(4).forEachIndexed { i, def ->
+        // Chips con moneda + variacion en las posiciones de la
+        // imagen: arriba izquierda/derecha, derecha, abajo.
+        val posiciones = listOf(
+            Alignment.TopStart, Alignment.TopEnd, Alignment.CenterEnd,
+            Alignment.BottomStart, Alignment.BottomEnd)
+        activos.take(5).forEachIndexed { i, def ->
             val q = state.quotes[def.id]
-            Text("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"}",
-                color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(when (i) {
-                    0 -> Alignment.TopStart; 1 -> Alignment.TopEnd
-                    2 -> Alignment.BottomStart; else -> Alignment.BottomEnd
-                }).padding(14.dp))
+            Row(
+                Modifier.align(posiciones[i]).padding(
+                    horizontal = 8.dp,
+                    vertical = if (i == 2) 0.dp else 12.dp)
+                    .clip(forma42Chica)
+                    .background(Color(0xFF0D1117).copy(alpha = .92f))
+                    .border(1.1.dp, Color(0xFFB46A28), forma42Chica)
+                    .padding(horizontal = 7.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                IconoActivo43(def.simbolo, 30)
+                Spacer(Modifier.width(6.dp))
+                Column {
+                    Text(def.simbolo, color = Color.White, fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
+                        color = if ((q?.variacion24h ?: 0.0) >= 0)
+                            VerdeGrafica49 else RojoGrafica49,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
+        Text("◎ ALCANCE 360°", color = Color(0xFFC98A4A), fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .clip(forma42Chica)
+                .background(Color(0xFF0D1117).copy(alpha = .9f))
+                .border(1.dp, Color(0xFFB46A28).copy(alpha = .8f), forma42Chica)
+                .padding(horizontal = 10.dp, vertical = 4.dp))
     }
 }
 

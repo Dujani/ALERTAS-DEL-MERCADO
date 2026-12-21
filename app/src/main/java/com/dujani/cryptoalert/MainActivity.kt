@@ -2270,7 +2270,11 @@ fun App(
                     apartados.forEach { (titulo, icono, destino) ->
                         val elegido = navActual == titulo
                         Box(
-                            Modifier.weight(1f).height(56.dp)
+                            // Fase 68: ALTURA DE CONTORNOS
+                            // tambien en la barra inferior.
+                            Modifier.weight(1f).height(
+                                Fase68Core.altura68(56f,
+                                    LocalTema48.current.alturaContornos).dp)
                                 .clickable { ir48(destino) },
                             contentAlignment = Alignment.Center
                         ) {

@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 // campana a la derecha, Secciones al centro de la barra inferior,
 // tarjetas sin azul, velocimetro sin fondo encima y con la info
 // detras de la aguja, retroceso dentro de la app, contornos en
-// Ajustes, tema COBRE INDUSTRIAL con fuente/contorno/ancho 0-100
+// Ajustes, tema COBRE INDUSTRIAL con fuente/contorno/altura 0-100
 // y todas las letras en mayusculas.
 object Fase48Core {
     val nombreApp = "ALERTAS DEL MERCADO"
@@ -31,9 +31,14 @@ object Fase48Core {
     }
     /** Contorno 0-100 -> ancho de borde real en dp (0 = sin borde). */
     fun bordeDp(contorno: Int) = (contorno.coerceIn(0, 100) / 40f).dp
-    /** Ancho de controles 0-100 -> escala real 0.7-1.3. */
-    fun escalaControles(ancho: Int): Float =
-        0.65f + ancho.coerceIn(0, 100) / 100f * 0.7f
+    /** Fase 68: ALTURA DE CONTORNOS 0-100 -> escala vertical
+     *  real (50 = altura actual). Solo altura, nunca ancho. */
+    fun escalaAlturaContornos(valor: Int): Float =
+        Fase68Core.escalaAltura68(valor)
+    /** Nombre anterior de la misma escala; se conserva para
+     *  las pruebas de fases pasadas. */
+    fun escalaControles(valor: Int): Float =
+        escalaAlturaContornos(valor)
     val puntos = listOf(
         "ALERTAS DEL MERCADO conservando SEÑALES INTELIGENTES",
         "icono mas pequeno completo impregnado en el relieve",
@@ -45,7 +50,7 @@ object Fase48Core {
         "retroceder dentro de la app sin salir",
         "NOTIFICACIONES/SONIDO/VIBRACION con contorno de IDIOMA/MONEDA/TEMA",
         "tema solo COBRE INDUSTRIAL sin 001-048",
-        "TEMAS: fuente, contorno 0-100 y ancho de controles 0-100",
+        "TEMAS: fuente, contorno 0-100 y altura de contornos 0-100",
         "todas las letras en mayusculas sin excepcion"
     )
 }
@@ -54,7 +59,9 @@ object Fase48Core {
 data class Tema48(
     val fuente: String = "SISTEMA",
     val contorno: Int = 60,
-    val anchoControles: Int = 50,
+    /** Fase 68: ALTURA DE CONTORNOS (antes ancho de
+     *  controles y contornos); mismo valor guardado. */
+    val alturaContornos: Int = 50,
     /** Fase 67: barras 0-100 de tamano principal/descripcion. */
     val tamanoPrincipal: Int = 50,
     val tamanoDescripcion: Int = 50

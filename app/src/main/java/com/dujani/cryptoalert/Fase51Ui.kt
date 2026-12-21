@@ -29,7 +29,9 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
     // centrados en su apartado.
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
     Box(Modifier.fillMaxWidth(Fase54Core.escalaRadar)
-        .height(Fase54Core.altoRadarDp.dp)
+        // Fase 68: ALTURA DE CONTORNOS tambien en el radar.
+        .height(Fase68Core.altura68(Fase54Core.altoRadarDp.toFloat(),
+            LocalTema48.current.alturaContornos).dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
             Color(0xFF0B120B), Color(0xFF050805), Color(0xFF020302))))

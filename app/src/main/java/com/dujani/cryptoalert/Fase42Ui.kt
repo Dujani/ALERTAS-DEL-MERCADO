@@ -76,7 +76,10 @@ fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
         TexturaMetal44()
         FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
-        Box(Modifier.padding(horizontal = 15.dp, vertical = 13.dp)) { contenido() }
+        // Fase 68: ALTURA DE CONTORNOS en cada placa.
+        Box(Modifier.padding(horizontal = 15.dp,
+            vertical = Fase68Core.altura68(13f,
+                LocalTema48.current.alturaContornos).dp)) { contenido() }
     }
 }
 
@@ -90,7 +93,9 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         .clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
-        .padding(horizontal = 10.dp, vertical = 7.dp)) {
+        .padding(horizontal = 10.dp,
+            vertical = Fase68Core.altura68(7f,
+                LocalTema48.current.alturaContornos).dp)) {
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -182,7 +187,8 @@ private fun Ornamento42(modifier: Modifier = Modifier) {
 fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
                  tamanoSp: Int = 16, alTocar: () -> Unit) {
     Box(modifier.fillMaxWidth().height(
-        (58 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp)
+        Fase68Core.altura68(58f,
+            LocalTema48.current.alturaContornos).dp)
         .shadow(Fase47Core.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))

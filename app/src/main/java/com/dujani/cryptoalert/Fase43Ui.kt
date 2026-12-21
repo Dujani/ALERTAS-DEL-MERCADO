@@ -79,7 +79,12 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         TexturaMetal44()
         FondoShaderOmega(forma42, acento)
         MarcoMetal44()
-        Box(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { contenido() }
+        // Fase 68: ALTURA DE CONTORNOS manda en la altura de
+        // cada placa/tarjeta/fila (relleno vertical), sin
+        // tocar el ancho.
+        Box(Modifier.padding(horizontal = 13.dp,
+            vertical = Fase68Core.altura68(11f,
+                LocalTema48.current.alturaContornos).dp)) { contenido() }
     }
 }
 
@@ -104,7 +109,9 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            modifier = Modifier.padding(horizontal = if (tamanoSp <= 11) 5.dp else 12.dp, vertical = 7.dp))
+            modifier = Modifier.padding(horizontal = if (tamanoSp <= 11) 5.dp else 12.dp,
+                vertical = Fase68Core.altura68(7f,
+                    LocalTema48.current.alturaContornos).dp))
     }
 }
 
@@ -118,7 +125,8 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
-            modifier = Modifier.padding(vertical = 9.dp))
+            modifier = Modifier.padding(vertical = Fase68Core.altura68(9f,
+                LocalTema48.current.alturaContornos).dp))
     }
 }
 
@@ -130,8 +138,8 @@ fun Boton43(texto: String, tamanoSp: Int = 16, alTocar: () -> Unit) =
 @Composable
 fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
             modifier: Modifier = Modifier) {
-    val altoBarra = (alto * Fase48Core.escalaControles(
-        LocalTema48.current.anchoControles)).dp
+    val altoBarra = Fase68Core.altura68(alto.toFloat(),
+        LocalTema48.current.alturaContornos).dp
     Box(modifier.fillMaxWidth().height(altoBarra).clip(CircleShape)
         .background(Fase47Core.fondo)
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
@@ -779,9 +787,12 @@ fun FilaActivo43(simbolo: String, titulo: String, detalle: String,
 
 @Composable
 fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
-    // Fase 48 TEMAS: ancho de controles 0-100 aplicado de verdad.
+    // Fase 68: ALTURA DE CONTORNOS solo en vertical; el
+    // interruptor ya no se ensancha, solo mas alto o bajo.
     Switch(checked = activo, onCheckedChange = alCambiar,
-        modifier = Modifier.scale(Fase48Core.escalaControles(LocalTema48.current.anchoControles)),
+        modifier = Modifier.scale(scaleX = 1f,
+            scaleY = Fase68Core.escalaAltura68(
+                LocalTema48.current.alturaContornos)),
         colors = SwitchDefaults.colors(
             checkedThumbColor = Fase47Core.fondo, checkedTrackColor = Ambar41,
             uncheckedThumbColor = Suave43, uncheckedTrackColor = Fase47Core.metalOscuro,
@@ -791,23 +802,24 @@ fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
 @Composable
 fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
                  alCambiar: (Float) -> Unit) {
-    // Fase 56: sincronia del ancho de controles. Antes el deslizador
-    // se escalaba en Y con el propio ancho que se estaba arrastrando
-    // y el pulgar se desincronizaba del numero y del valor aplicado.
-    // Ahora la altura es real (layout) y los pasos son enteros: el
-    // pulgar, el numero mostrado y el ancho aplicado coinciden.
+    // Fase 56/68: sincronia de la ALTURA DE CONTORNOS. La
+    // altura es real (layout) y los pasos son enteros: el
+    // pulgar, el numero mostrado y la altura aplicada coinciden.
     val pasos = (rango.endInclusive - rango.start).toInt() - 1
     Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
         steps = if (pasos in 9..200) pasos else 0,
         modifier = Modifier.fillMaxWidth().height(
-            (48 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp),
+            Fase68Core.altura68(48f,
+                LocalTema48.current.alturaContornos).dp),
         colors = SliderDefaults.colors(thumbColor = Ambar41,
             activeTrackColor = Ambar41, inactiveTrackColor = Fase47Core.metalOscuro))
 }
 
 @Composable
 fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
-    Box(Modifier.fillMaxWidth().shadow(Fase47Core.elevacionControl, forma42Chica,
+    Box(Modifier.fillMaxWidth().heightIn(min = Fase68Core.altura68(56f,
+            LocalTema48.current.alturaContornos).dp)
+        .shadow(Fase47Core.elevacionControl, forma42Chica,
             spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
         .background(Fase47Core.fondoSecundario)
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase47Core.bordeMetalico, forma42Chica)) {

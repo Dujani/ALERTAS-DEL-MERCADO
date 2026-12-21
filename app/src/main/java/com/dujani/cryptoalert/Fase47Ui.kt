@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -144,6 +145,8 @@ fun Placa47(modifier: Modifier = Modifier,
             Color(0xFF7A3E0E))), forma42)) { // Fase 61: solo contorno naranja
         TexturaAcero47()
         MarcoMecanizado47()
-        contenido()
+        // Fase 68: ALTURA DE CONTORNOS tambien en Placa47.
+        Box(Modifier.padding(vertical = Fase68Core.altura68(4f,
+            LocalTema48.current.alturaContornos).dp)) { contenido() }
     }
 }

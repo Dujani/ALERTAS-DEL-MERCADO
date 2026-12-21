@@ -818,7 +818,8 @@ data class Ajustes(
     val pushSilencioNocturno: Boolean = false,
     /** Prioridades push activas: "CRITICA,ALTA,MEDIA". */
     val pushPrioridades: String = "CRITICA,ALTA,MEDIA",
-    /** Fase 48 TEMAS: fuente, contorno 0-100 y ancho controles 0-100. */
+    /** Fase 48/68 TEMAS: fuente, contorno 0-100 y ALTURA DE
+     *  CONTORNOS 0-100 (misma clave guardada de antes). */
     val temaFuente: String = "SISTEMA",
     val temaContorno: Int = 60,
     val temaAnchoControles: Int = 50,

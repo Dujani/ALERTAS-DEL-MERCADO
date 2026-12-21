@@ -770,10 +770,10 @@ import kotlin.math.sin
                 PanelModificarFuentes54(state, vm)
             }
             Spacer(Modifier.height(10.dp))
-            // Fase 56: sincronia total. El deslizador lee de
+            // Fase 56/68: sincronia total. El deslizador lee de
             // state.ajustes (unica fuente de verdad) y cada paso
             // entero se aplica y persiste al momento: pulgar,
-            // numero y ancho real de los controles coinciden,
+            // numero y altura real de los contornos coinciden,
             // sin estado local que salte al recomponer.
             Row { Text("CONTORNO", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${state.ajustes.temaContorno} / 100", color = Ambar41,
@@ -782,7 +782,7 @@ import kotlin.math.sin
                 temaContorno = it
                 vm.guardarAjustes(state.ajustes.copy(
                     temaContorno = Fase54Core.contorno54(it.toInt()))) }
-            Row { Text("ANCHO DE CONTROLES Y CONTORNOS", color = Suave43,
+            Row { Text(Fase68Core.etiqueta68, color = Suave43,
                     modifier = Modifier.weight(1f))
                 Text("${state.ajustes.temaAnchoControles} / 100", color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }

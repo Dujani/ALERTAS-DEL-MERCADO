@@ -612,6 +612,7 @@ import kotlin.math.sin
     var temaAncho by remember(state.ajustes.temaAnchoControles) { mutableFloatStateOf(state.ajustes.temaAnchoControles.toFloat()) }
     var verModificarFuentes by remember { mutableStateOf(false) }
     var verApis by remember { mutableStateOf(false) }
+    var verApisGratuitas by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -707,6 +708,12 @@ import kotlin.math.sin
             if (verApis) "ABIERTO" else "UNIVERSAL",
             alTocar = { verApis = !verApis })
         if (verApis) PanelApis55()
+        // Fase 56: Administrador de APIs Gratuitas, independiente.
+        Fila43(Icons.Filled.Api, "Administrador de APIs Gratuitas",
+            "Descubrir · clasificar · comparar · optimizar · ahorrar",
+            if (verApisGratuitas) "ABIERTO" else "GRATUITAS",
+            alTocar = { verApisGratuitas = !verApisGratuitas })
+        if (verApisGratuitas) PanelApisGratuitas56()
         if (guardado) Text("AJUSTES GUARDADOS.", color = Verde43, fontWeight = FontWeight.Bold)
         Boton43("GUARDAR AJUSTES") {
             vm.guardarAjustes(state.ajustes.copy(

@@ -632,22 +632,23 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     hora43(principal.ultimaPublicacionEn) + " CDMX",
                     color = Cobre41, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             } }
-            Placa43(Modifier.fillMaxWidth()) { Column {
-                Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                    Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA · SENTIMIENTO") }
-                Text("Tono ${principal.tono.lowercase()} · ${principal.motivoEstado}",
-                    color = Crema42, fontSize = 14.sp)
-                Barra43(puntuacion43(state) / 100f)
-                Row { Text("NEGATIVO", color = Rojo43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
-                    Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
-            } }
         }
         lista.drop(1).take(5).forEach { e ->
             Fila43(Icons.Filled.Newspaper, e.titulo,
                 e.fuentes.firstOrNull().orEmpty() + " · " + hora43(e.ultimaPublicacionEn) + " CDMX",
                 e.estado.etiqueta, Verde43, alTocar = { nav.verExpediente(e.id) })
         }
+        // Fase 56: Sentimiento y Activar alertas debajo de Noticias.
+        principal?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
+            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
+                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA · SENTIMIENTO") }
+            Text("Tono ${p56.tono.lowercase()} · ${p56.motivoEstado}",
+                color = Crema42, fontSize = 14.sp)
+            Barra43(puntuacion43(state) / 100f)
+            Row { Text("NEGATIVO", color = Rojo43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
+        } } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("SENTIMIENTO DEL MERCADO")
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)

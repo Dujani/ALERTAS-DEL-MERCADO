@@ -1,0 +1,10 @@
+# Fase 56 — Alertas de mercados v1.1.41 Alfa (vc58)
+
+1. Nuevo apartado independiente en Ajustes: ADMINISTRADOR DE APIs GRATUITAS, coexistiendo con Administración de APIs (fase 55) sin reemplazarla ni duplicar credenciales: mismo catálogo y misma bóveda cifrada AES-256-GCM + Keystore.
+2. Paneles con diseño industrial (placas, relieve y colores): Resumen, Descubrimiento, Catálogo gratuito, Comparador, Cambios de tarifas, Optimización, Ahorro potencial e Historial.
+3. Clasificación de gratuidad honesta por proveedor (sin clave / con registro / con límites / freemium / pago / desconocido); lo no verificado se muestra DESCONOCIDO, sin inventar precios ni límites.
+4. Prueba real de conexión (HTTP, latencia, código, fecha), incorporación solo con aprobación de Dujani al administrador universal, descubrimiento de proveedor nuevo solo HTTPS validada y sin activación automática.
+5. Detector de cambios: huella SHA-256 de la página oficial; si cambia, avisa y registra en historial para revisar precios/cuotas/límites.
+6. Optimización persistida: caché inteligente (0–120 min) y eliminación de consultas duplicadas; alternativas compatibles sin combinar datos incompatibles ni eludir límites.
+7. Calculadora de ahorro potencial con cifras de Dujani (costo de pago y equivalencia %): mensual/anual como estimación, nunca ahorro realizado.
+8. Noticias: Sentimiento (análisis IA y sentimiento del mercado) y Activar alertas quedan debajo de la lista de noticias.

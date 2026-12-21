@@ -792,35 +792,7 @@ import kotlin.math.sin
 }
 
 @Composable fun P040(state: UiState, nav: Nav43) {
-    Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(130.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    for (i in 1..3) drawCircle(Cobre41.copy(alpha=.4f),
-                        size.minDimension / 2f * i / 3f, center, style = Stroke(2f))
-                }
-                Icon(Icons.Filled.Shield, null, tint = Ambar41,
-                    modifier = Modifier.size(72.dp))
-            }
-            Text("PROTECCIÓN ACTIVA", color = Crema42, fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold)
-            Text("NIVEL ALTO · CLAVES CIFRADAS AES-256-GCM CON KEYSTORE",
-                color = Suave43, fontSize = 13.sp)
-        } }
-        listOf(
-            Triple(Icons.Filled.Fingerprint, "Huella digital", "PRÓXIMAMENTE"),
-            Triple(Icons.Filled.Pin, "PIN de acceso", "PRÓXIMAMENTE"),
-            Triple(Icons.Filled.Lock, "Bloqueo automático", "PRÓXIMAMENTE"),
-            Triple(Icons.Filled.Key, "Claves API", "cifradas en el teléfono"),
-            Triple(Icons.Filled.Backup, "Copia de seguridad", "PRÓXIMAMENTE")
-        ).forEach { (icono, titulo, estado) ->
-            Fila43(icono, titulo, estado, estado,
-                if (estado == "PRÓXIMAMENTE") Rojo43 else Verde43)
-        }
-        SinDato43("TUS CLAVES NUNCA SALEN DEL TELÉFONO NI SE SUBEN A NINGÚN REPOSITORIO. LO NO IMPLEMENTADO SE DECLARA PRÓXIMAMENTE, NO SE FINGE.")
-        Boton43("REVISAR SEGURIDAD") { nav.ir("036") }
-    }
+    Cuerpo43 { Seguridad52Panel(nav) }
 }
 
 @Composable fun P041(state: UiState, nav: Nav43) {
@@ -1189,7 +1161,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "040" -> P040(state, nav); "041" -> P041(state, nav)
         "042" -> P042(state, nav, def); "043" -> P043(state, nav)
         "044" -> P044(state, nav); "045" -> P045(state, nav)
-        "046" -> P046(state, nav); "047" -> P047(state, nav)
-        else -> P048(state, nav)
+        "046" -> P046(state, nav); "047" -> P047(state, nav); "048" -> P048(state, nav)
+        else -> PantallaAutoTrading52(state, nav)
     }
 }

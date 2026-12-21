@@ -1708,13 +1708,13 @@ class MainActivity : ComponentActivity() {
                     large = RoundedCornerShape(10.dp)
                 )
             ) {
-                App(
+                PuertaSeguridad52 { App(
                     alertaInicialId = alertaInicialId,
                     expedienteInicialId = expedienteInicialId,
                     seccionInicial = seccionInicial,
                     pestanaInicial = pestanaInicial,
                     ejemploInicial = ejemploInicial
-                )
+                ) }
             }
         }
     }
@@ -1733,6 +1733,9 @@ class MainActivity : ComponentActivity() {
             androidx.core.view.WindowInsetsControllerCompat
                 .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
+
+    override fun onStop() { super.onStop(); Seguridad52.alSalir() }
+    override fun onStart() { super.onStart(); Seguridad52.alVolver(this) }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -2191,7 +2194,10 @@ fun App(
             FondoCobre41()
             Column(Modifier.fillMaxSize()) {
                 val p43 = Fase43Core.porNumero(pantalla43)
-                TituloPantalla42(Pantalla42(p43.numero, p43.titulo, p43.subtitulo))
+                TituloPantalla42(if (pantalla43 == "049")
+                    Pantalla42("049", "AUTO TRADING",
+                        "Paper primero · dinero real bloqueado")
+                    else Pantalla42(p43.numero, p43.titulo, p43.subtitulo))
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     PantallaCobre43(
                         numero = pantalla43, state = state, vm = vm, nav = nav43,

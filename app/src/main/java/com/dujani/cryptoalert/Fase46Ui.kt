@@ -40,7 +40,8 @@ fun icono46(numero: String): ImageVector = when (numero) {
     "041" -> Icons.Filled.MenuBook; "042" -> Icons.Filled.Compress
     "043" -> Icons.Filled.GridView; "044" -> Icons.Filled.Cloud
     "045" -> Icons.Filled.AccountBalance; "046" -> Icons.Filled.Public
-    "047" -> Icons.Filled.Event; else -> Icons.Filled.Bolt
+    "047" -> Icons.Filled.Event; "049" -> Icons.Filled.SmartToy
+    else -> Icons.Filled.Bolt
 }
 
 /** Submenu del apartado: sus funciones por nombre, sin la actual. */
@@ -87,6 +88,43 @@ fun Secciones46(nav: Nav43) {
                                 fontWeight = FontWeight.ExtraBold)
                         }
                     }
+                }
+            }
+        }
+        // Fase 52: Auto Trading y Seguridad activados.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Placa43(Modifier.weight(1f).height(120.dp),
+                acento = Fase48Core.naranja, alTocar = { nav.ir("049") }) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize()) {
+                    Icon(Icons.Filled.SmartToy, null, tint = Fase48Core.naranja,
+                        modifier = Modifier.size(46.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("AUTO TRADING", color = Crema42, fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text("PAPER PRIMERO · REAL BLOQUEADO", color = Suave43,
+                            fontSize = 11.sp, maxLines = 2)
+                    }
+                    Text("›", color = Ambar41, fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                }
+            }
+            Placa43(Modifier.weight(1f).height(120.dp),
+                acento = Fase48Core.naranja, alTocar = { nav.ir("040") }) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize()) {
+                    Icon(Icons.Filled.Security, null, tint = Fase48Core.naranja,
+                        modifier = Modifier.size(46.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("SEGURIDAD", color = Crema42, fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text("HUELLA · PIN · COPIA CIFRADA", color = Suave43,
+                            fontSize = 11.sp, maxLines = 2)
+                    }
+                    Text("›", color = Ambar41, fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

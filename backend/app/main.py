@@ -12,6 +12,7 @@ from .models import (AlertaServidor, Dispositivo, EjecucionTarea, EstadoFuente,
 from .schemas import PushTokenIn, SincronizarIn
 from .security import exigir_token
 from .tasks import TAREAS, ejecutar_tarea
+from .trading import crear_router_trading
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("crypto_backend.api")  # nunca token ni payloads
@@ -154,6 +155,7 @@ def create_app(settings: Settings | None = None, session_factory=None) -> FastAP
             raise HTTPException(status_code=404, detail=f"Tarea desconocida; validas: {', '.join(TAREAS)}")
         return ejecutar_tarea(s, settings, nombre)
 
+    app.include_router(crear_router_trading())
     return app
 
 def _guardar_push_token(s, disp: Dispositivo, token: str, plataforma: str) -> None:

@@ -64,9 +64,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 } }
             }
         }
-        val senal = senalIA39(ACTIVOS[0], state.quotes["btc"])
-        // Fase 45: organizacion de la imagen 001, datos reales.
-        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
+        // Fase 56: la destacada es la senal mas fuerte entre todos
+        // los activos seguidos y cambia sola con los datos reales.
+        val destacada = senalMasFuerte56(activos43(state), state.quotes)
+        val defSenal = destacada?.first ?: ACTIVOS[0]
+        val senal = destacada?.second
+        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("SEÑAL DESTACADA IA")
@@ -75,17 +78,19 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     ?: "SIN DATOS", elegido = senal != null)
             }
             if (senal == null) {
-                Text("SIN COTIZACIÓN BTC PARA CALCULAR LA SEÑAL",
+                Text("SIN COTIZACIONES PARA CALCULAR LA SEÑAL MÁS FUERTE",
                     color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoActivo43("BTC", 52); Spacer(Modifier.width(10.dp))
+                    IconoActivo43(defSenal.simbolo, 52); Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1.15f)) {
-                        Text("BTC / USDT", color = Crema42, fontSize = 21.sp,
+                        Text("${defSenal.simbolo} / USDT", color = Crema42, fontSize = 21.sp,
                             fontWeight = FontWeight.ExtraBold)
-                        Text("BITCOIN · " + precio43(ACTIVOS[0], state.quotes["btc"]),
+                        Text(defSenal.nombre.uppercase() + " · " +
+                            precio43(defSenal, state.quotes[defSenal.id]),
                             color = Suave43, fontSize = 11.sp, maxLines = 1)
-                        Text((if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
+                        Text("LA MÁS FUERTE AHORA · CAMBIA SOLA · " +
+                            (if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
                             " · fuerza " + senal.fuerzaEtiqueta.lowercase(),
                             color = if (senal.alcista) Verde43 else Rojo43,
                             fontSize = 12.sp, fontWeight = FontWeight.Bold)

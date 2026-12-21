@@ -52,8 +52,11 @@ fun SenalDestacadaIA39(
 ) {
     val criptos = activos.filter { it.categoria == Categoria.CRIPTO }
     if (criptos.isEmpty()) return
-    var selId by remember { mutableStateOf(criptos.first().id) }
-    val def = criptos.firstOrNull { it.id == selId } ?: criptos.first()
+    // Fase 56: sin seleccion manual, la destacada es la mas fuerte
+    // y cambia sola; tocar una criptomoneda la fija y AUTO vuelve.
+    var selId by remember { mutableStateOf<String?>(null) }
+    val masFuerte = senalMasFuerte56(criptos, state.quotes)?.first
+    val def = criptos.firstOrNull { it.id == selId } ?: masFuerte ?: criptos.first()
     val senal = senalIA39(def, state.quotes[def.id])
     val forma = forma42
     Column(
@@ -93,6 +96,14 @@ fun SenalDestacadaIA39(
         // Selector: cada criptomoneda.
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(50))
+                .background(if (selId == null) Color(0xFF48231B) else Color(0xFF1B0D07))
+                .border(1.2.dp, if (selId == null) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
+                .clickable { selId = null }
+                .padding(horizontal = 12.dp, vertical = 5.dp)) {
+                Text("AUTO · MÁS FUERTE", color = if (selId == null) Cian39 else TextoSuave,
+                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
             criptos.forEach { c ->
                 val sel = c.id == def.id
                 Box(Modifier.clip(RoundedCornerShape(50))

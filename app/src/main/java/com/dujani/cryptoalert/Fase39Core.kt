@@ -50,6 +50,15 @@ fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
         q.variacion24h, entrada, objetivo, stop)
 }
 
+/** Fase 56: la senal destacada es la MAS FUERTE entre los activos
+ *  con cotizacion real y cambia sola cuando otra la supera
+ *  (fuerza y, en empate, confianza). Sin datos no hay destacada. */
+fun senalMasFuerte56(defs: List<AssetDef>,
+                     quotes: Map<String, Quote>): Pair<AssetDef, SenalIA39>? =
+    defs.mapNotNull { def -> senalIA39(def, quotes[def.id])?.let { def to it } }
+        .maxWithOrNull(compareBy<Pair<AssetDef, SenalIA39>> { it.second.fuerza }
+            .thenBy { it.second.confianza })
+
 // Inicio más oscuro y compacto como fase01-inicio (fase 39).
 const val RADAR_ALTO39 = 176
 const val VELOCIMETRO_ALTO39 = 96

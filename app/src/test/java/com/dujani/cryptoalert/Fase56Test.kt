@@ -54,6 +54,17 @@ class Fase56Test {
         assertTrue(bb!!.posicionPct > 50)
         assertEquals(null, bollinger56(cierres.take(10)))
     }
+    @Test fun senalDestacadaEsLaMasFuerteYCambia() {
+        fun q(id: String, precio: Double, var24: Double) = Quote(
+            id, precio, var24, listOf(precio * 0.99, precio), "prueba", 0L)
+        val defs = ACTIVOS.take(3)
+        val floja = mapOf("btc" to q("btc", 100.0, 0.1),
+            "eth" to q("eth", 50.0, 3.0), "xrp" to q("xrp", 2.0, -0.2))
+        assertEquals("eth", senalMasFuerte56(defs, floja)?.first?.id)
+        val cambia = floja + ("xrp" to q("xrp", 2.0, -6.0))
+        assertEquals("xrp", senalMasFuerte56(defs, cambia)?.first?.id)
+        assertEquals(null, senalMasFuerte56(defs, emptyMap()))
+    }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)

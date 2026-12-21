@@ -28,3 +28,8 @@ Causa: el deslizador se escalaba en Y con el propio ancho que se arrastraba, el 
 ## Anadido: sensibilidad y siglas completas
 
 Sensibilidad sin la letra suelta: la letra del nivel cambia al mover el deslizador (MUY SENSIBLE/SENSIBLE/NORMAL/POCO SENSIBLE), aplica al momento y persiste en Ajustes y Calibracion. Siglas completas y funcionales en Detalle y Divergencias con barra amplia industrial: RSI Indice de Fuerza Relativa, MACD Convergencia y Divergencia de Medias Moviles, ATR Rango Verdadero Medio (Wilder, velas reales), EMA 21 Media Movil Exponencial, SMA Media Movil Simple, BB Bandas de Bollinger 20/2 sobre cierres reales; Simple; VWAP Precio Medio Ponderado por Volumen en PRÓXIMAMENTE rojo porque las velas actuales no traen volumen por vela.
+
+
+## Anadido: senal destacada mas fuerte
+
+La senal destacada de Inicio ya no es BTC fija: es la mas fuerte entre los activos seguidos con cotizacion real (fuerza y, en empate, confianza) y cambia sola cuando otra la supera, con su icono, nombre y precio. En el panel de senal, AUTO · MAS FUERTE es el modo por defecto y tocar una criptomoneda la fija.

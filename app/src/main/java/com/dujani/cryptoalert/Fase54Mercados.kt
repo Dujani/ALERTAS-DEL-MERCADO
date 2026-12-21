@@ -477,25 +477,68 @@ object Portafolio54 {
     }
 }
 
-/** IA completa: analisis de senales por activo con evidencias,
- *  invalidacion y enlaces a escenarios/oportunidades. */
+/** Fase 68: analisis completo de TODO el mercado sin
+ *  excepcion. Los botones de activos se reemplazan por
+ *  botones con los nombres de los Mercados (mismo diseno
+ *  Chip43 de Noticias) acomodados en cuatro columnas.
+ *  La tarjeta (antes BTC BAJISTA fija) cambia cada 10
+ *  segundos aleatoriamente por todo el mercado con toda su
+ *  informacion; tocar un mercado acota la rotacion a ese
+ *  mercado y tocarlo otra vez vuelve a todo el mercado. */
 @Composable
-fun CompletarIA54(state: UiState, nav: Nav43) {
-    val activos = activos43(state)
-    var elegido by remember { mutableStateOf(activos.firstOrNull()?.id ?: "btc") }
-    val def = activos.firstOrNull { it.id == elegido } ?: activos.firstOrNull()
-    Etiqueta43("ANALISIS DE SENALES IA COMPLETO", Fase48Core.naranja, 13)
-    activos.chunked(4).forEach { fila ->
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            fila.forEach { d ->
-                Chip43(d.simbolo, elegido = elegido == d.id,
-                    modifier = Modifier.weight(1f)) { elegido = d.id } }
+fun CompletarIA54(state: UiState, vm: CryptoViewModel, nav: Nav43) {
+    val todos68 = (Mercados54.lista.flatMap { m ->
+        m.activos.map { it to m.titulo } } +
+        activos43(state).map { it to "SEGUIDOS" })
+        .distinctBy { it.first.simbolo }
+    // Cotizaciones reales de los diez mercados sin excepcion.
+    LaunchedEffect(Unit) {
+        vm.cargarMercado54(Mercados54.lista.flatMap { it.activos })
+    }
+    var mercado68 by remember { mutableStateOf<String?>(null) }
+    val pool68 = todos68
+        .filter { mercado68 == null || it.second == mercado68 }
+        .filter { state.quotes.containsKey(it.first.id) }
+    var orden68 by remember(pool68.map { it.first.id }) {
+        mutableStateOf(pool68.shuffled()) }
+    var indice68 by remember { mutableStateOf(0) }
+    LaunchedEffect(pool68.size, mercado68) {
+        while (pool68.size > 1) {
+            kotlinx.coroutines.delay(Fase63Core.rotacionTarjetasMs)
+            val siguiente = indice68 + 1
+            if (siguiente >= pool68.size) {
+                orden68 = pool68.shuffled(); indice68 = 0
+            } else indice68 = siguiente
         }
     }
+    val actual68 = orden68.getOrNull(
+        if (orden68.isEmpty()) 0 else indice68 % orden68.size)
+    Etiqueta43("ANALISIS DE SENALES IA COMPLETO", Fase48Core.naranja, 13)
+    Text("TODO EL MERCADO SIN EXCEPCION: " + pool68.size +
+        " ACTIVOS CON COTIZACION REAL DE " + todos68.size +
+        " EN LOS DIEZ MERCADOS" +
+        (mercado68?.let { " · SOLO " + it } ?: ""),
+        color = Suave43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    Mercados54.lista.chunked(Fase68Core.columnasMercados68)
+        .forEach { fila ->
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                fila.forEach { m ->
+                    Chip43(m.titulo, elegido = mercado68 == m.titulo,
+                        modifier = Modifier.weight(1f), tamanoSp = 11) {
+                        mercado68 =
+                            if (mercado68 == m.titulo) null else m.titulo
+                        indice68 = 0
+                    } }
+                repeat(Fase68Core.columnasMercados68 - fila.size) {
+                    Spacer(Modifier.weight(1f)) }
+            }
+        }
+    val def = actual68?.first
     if (def != null) {
         val q = state.quotes[def.id]
         val senal = senalIA39(def, q)
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { nav.abrirActivo(def) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 48)
                 Spacer(Modifier.width(10.dp))
@@ -504,7 +547,9 @@ fun CompletarIA54(state: UiState, nav: Nav43) {
                         if (it.alcista) "ALCISTA" else "BAJISTA" }
                         ?: "SIN DATO"), color = Crema42, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold)
-                    Text(precio43(def, q) + " · " +
+                    Text(def.nombre.uppercase() + " · " +
+                        (actual68?.second ?: "") + " · " +
+                        precio43(def, q) + " · " +
                         (q?.let { formatoVariacion(it.variacion24h) }
                             ?: "SIN DATO"), color = Suave43, fontSize = 12.sp)
                 }
@@ -530,10 +575,12 @@ fun CompletarIA54(state: UiState, nav: Nav43) {
                 Text("EVIDENCIAS: VARIACION 24 H " +
                     formatoVariacion(senal.variacion24h) + ", TENDENCIA DE " +
                     "LA SERIE REAL Y $noticias EXPEDIENTES DE NOTICIAS " +
-                    "RELACIONADOS.", color = Crema42, fontSize = 12.sp)
+                    "RELACIONADOS.",
+                    color = Crema42, fontSize = 12.sp)
             } else SinDato43("SIN COTIZACION REAL PARA ANALIZAR " + def.simbolo)
         } }
-    }
+    } else SinDato43("CARGANDO COTIZACIONES REALES DE TODO EL " +
+        "MERCADO. SI NO RESPONDEN SE DECLARA SIN DATO.")
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Chip43("ESCENARIOS", modifier = Modifier.weight(1f)) { nav.ir("026") }
         Chip43("OPORTUNIDADES", modifier = Modifier.weight(1f)) { nav.ir("027") }

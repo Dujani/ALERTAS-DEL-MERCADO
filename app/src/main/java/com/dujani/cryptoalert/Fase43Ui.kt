@@ -686,12 +686,12 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
 @Composable
 fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
            modifier: Modifier = Modifier, icono: ImageVector? = null,
-           tamanoValorSp: Int = 20) {
+           tamanoValorSp: Int = 20, tamanoEtiquetaSp: Int = 10) {
     Placa43(modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {
             if (icono != null) IconoDiseno49(icono, 34)
-            Etiqueta43(etiqueta, Suave43, 10)
+            Etiqueta43(etiqueta, Suave43, tamanoEtiquetaSp)
             Text(Idioma57.t(valor).uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -701,8 +701,9 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
 @Composable
 fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
            icono: androidx.compose.ui.graphics.vector.ImageVector? = null,
-           tamanoValorSp: Int = 20) {
-    Dato43(etiqueta, valor, Crema42, modifier, icono, tamanoValorSp)
+           tamanoValorSp: Int = 20, tamanoEtiquetaSp: Int = 10) {
+    Dato43(etiqueta, valor, Crema42, modifier, icono, tamanoValorSp,
+        tamanoEtiquetaSp)
 }
 
 /** Icono de diseno de la app (fase 49): moneda metalica

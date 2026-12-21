@@ -1430,13 +1430,13 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P023(state: UiState, nav: Nav43) {
+@Composable fun P023(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     val ia = state.iaAnalisis
     val senal = senalIA39(ACTIVOS[0], state.quotes["btc"])
     Cuerpo43 {
-        // Fase 67: diseno dorado de la primera imagen
-        // reemplazando la lupa de la segunda (Clonacion pro).
-        PanelInteligenciaIA67(state)
+        // Fase 68: fuera el diseno dorado de la primera imagen
+        // que la fase 67 puso sobre la segunda; Inteligencia IA
+        // vuelve a las placas industriales de la aplicacion.
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("SESGO", ia?.sesgo ?: senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "sin análisis",
                 Verde43, Modifier.weight(1f))
@@ -1457,14 +1457,21 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         } }
         val casos = casosDesdeAlertas(state.alertas, state.seguimientos) { id -> def43(state, id).simbolo }
         val resumen = resumirCasos(casos)
+        // Fase 68: PRECISIÓN, SEÑALES y ACIERTOS son titulos
+        // principales (14 sp, barra principal) y SIN CASOS, 0 y
+        // 0/0 son descripciones (12 sp, barra de descripcion)
+        // para el tamano de fuente de FUENTES.
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("PRECISIÓN", resumen.precisionPct?.let { "${it.toInt()}%" }
-                ?: "sin casos", Modifier.weight(1f))
-            Dato43("SEÑALES", "${state.alertas.size}", Modifier.weight(1f))
+                ?: "sin casos", Modifier.weight(1f),
+                tamanoValorSp = 12, tamanoEtiquetaSp = 14)
+            Dato43("SEÑALES", "${state.alertas.size}", Modifier.weight(1f),
+                tamanoValorSp = 12, tamanoEtiquetaSp = 14)
             Dato43("ACIERTOS", "${resumen.aciertos}/${resumen.total}", Verde43,
-                Modifier.weight(1f))
+                Modifier.weight(1f),
+                tamanoValorSp = 12, tamanoEtiquetaSp = 14)
         }
-        CompletarIA54(state, nav)
+        CompletarIA54(state, vm, nav)
         Boton43("PREGUNTAR A LA IA") { nav.ir("025") }
     }
 }

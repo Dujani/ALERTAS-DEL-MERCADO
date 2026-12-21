@@ -19,6 +19,18 @@ package com.dujani.cryptoalert
 object Fase68Core {
     const val etiqueta68 = "ALTURA DE CONTORNOS"
 
+    /** Inteligencia IA: botones con los nombres de los
+     *  Mercados acomodados en cuatro columnas. */
+    const val columnasMercados68 = 4
+
+    /** Titulos principales de Inteligencia IA para la barra
+     *  de tamano principal; sus valores (SIN CASOS, 0, 0/0)
+     *  son descripciones. */
+    val titulosPrincipales68 =
+        listOf("PRECISIÓN", "SEÑALES", "ACIERTOS")
+    const val tamanoTituloPrincipal68 = 14
+    const val tamanoDescripcion68 = 12
+
     /** Altura de contornos 0-100 -> escala vertical real. */
     fun escalaAltura68(valor: Int): Float =
         0.65f + valor.coerceIn(0, 100) / 100f * 0.7f

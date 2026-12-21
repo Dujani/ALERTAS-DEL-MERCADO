@@ -39,6 +39,9 @@ ALERTAS (2026-12-20):
   sin servidor no se finge envío 24/7.
 - Nombre de la aplicación: ALERTAS DEL MERCADO en
   cabecera y ALERTAS DEL MERCADO en el escritorio.
+- Repositorio GitHub renombrado a
+  `Dujani/ALERTAS-DEL-MERCADO` (antes CryptoAlertAI);
+  GitHub redirige la URL anterior.
 
 Versión 1.1.36-fase51 vc53, rama
 `fase51-radar-sin-contorno` desde fase50 `1a9f6b1`.

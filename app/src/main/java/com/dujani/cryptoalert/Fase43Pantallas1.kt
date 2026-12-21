@@ -196,14 +196,14 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P002(state: UiState, nav: Nav43) {
+@Composable fun P002(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     val conDato = activos43(state).mapNotNull { state.quotes[it.id] }
     val verdes = conDato.count { it.variacion24h >= 0 }
     Cuerpo43 {
         // Fase 53: mismo diseno de radar que Contagio.
         PanelRadar51(state, "RADAR EN VIVO",
             if (state.wsConectado) "● EN VIVO" else "○ SONDEO",
-            if (state.wsConectado) Verde43 else Ambar41)
+            if (state.wsConectado) Verde43 else Ambar41, vm = vm)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MIEDO / CODICIA", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
                 Modifier.weight(1f))
@@ -1203,13 +1203,13 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P018(state: UiState, nav: Nav43) {
+@Composable fun P018(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     val aristas = construirAristas(calcularCorrelaciones(state.series, 30, System.currentTimeMillis()), state.expedientes, System.currentTimeMillis())
     val media = aristas.map { it.intensidad }
         .takeIf { it.isNotEmpty() }?.average() ?: 0.0
     val riesgo = (media * 100).toInt().coerceIn(0, 100)
     Cuerpo43 {
-        PanelRadar51(state, "MAPA DE CONTAGIO · CORRELACIONES", "30 DÍAS")
+        PanelRadar51(state, "MAPA DE CONTAGIO · CORRELACIONES", "30 DÍAS", vm = vm)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Placa43(Modifier.weight(1f)) { Column {
                 Etiqueta43("RIESGO DE CONTAGIO", Suave43, 10)
@@ -1290,11 +1290,11 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P020(state: UiState, nav: Nav43) {
+@Composable fun P020(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     Cuerpo43 {
         PanelRadar51(state, "DETECCIÓN EN VIVO",
             "UMBRAL DE ANOMALÍA ≥ ${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
-                nivelSensibilidad56(state.ajustes.umbralZAnomalia))
+                nivelSensibilidad56(state.ajustes.umbralZAnomalia), vm = vm)
         if (state.anomalias.isEmpty())
             SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->

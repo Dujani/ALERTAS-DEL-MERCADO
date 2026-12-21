@@ -507,69 +507,55 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     }
 }
 
-/** Radar clonado de la tercera imagen de Dujani (fase 64,
- *  Clonacion pro universal): disco circular verde con aro
- *  metalico y remaches, anillos y radios verdes, sector de
- *  barrido verde brillante, puntos rojos/verdes con etiqueta,
- *  fondo de matriz de puntos verdes a la izquierda y rojos a
- *  la derecha, chips BTC/ETH/XRP/XLM/HBAR en las esquinas y
- *  ALCANCE 360 al pie. Datos reales en chips y puntos. */
+/** Radar rectangular (fase 72, orden de Dujani 2026-12-21):
+ *  sin el circulo gris que lo rodeaba; lineas y circulos
+ *  abarcan todo el interior del rectangulo, lineas verticales
+ *  incluidas, y el barrido escanea todo el rectangulo
+ *  llegando a todos los puntos. Sin botones fijos laterales
+ *  ni puntitos sueltos: unos 20 botones en movimiento con el
+ *  icono oficial de cada mercado y su punto verde alcista o
+ *  rojo bajista segun la variacion real, rotando
+ *  aleatoriamente cada 10 segundos por todo el mercado.
+ *  Fondo de matriz de puntos verdes a la izquierda y rojos a
+ *  la derecha y EN VIVO al pie, como antes. */
 @Composable
-fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int = 12) {
-    val transicion = rememberInfiniteTransition(label = "radar64")
+fun Radar43(state: UiState, modifier: Modifier = Modifier,
+            margenChipsTop: Int = 12, vm: CryptoViewModel? = null) {
+    val transicion = rememberInfiniteTransition(label = "radar72")
     val giro by transicion.animateFloat(0f, 360f,
         infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "barrido64")
-    val activos = activos43(state).take(8)
-    // Fase 66: los cinco botones del radar cambian cada 10
-    // segundos de forma aleatoria por todo el mercado seguido
-    // con cotizacion real (divisas, criptomonedas, empresas,
-    // indices, materias primas...), como Inicio fase 63: se
-    // baraja el pool y al agotarse se vuelve a barajar.
-    val pool66 = activos43(state)
+        label = "barrido72")
+    // Fase 72: cotizaciones reales de los diez mercados para
+    // los 20 botones (mismo mecanismo que Inteligencia IA).
+    LaunchedEffect(vm) {
+        vm?.cargarMercado54(Mercados54.lista.flatMap { it.activos })
+    }
+    // Pool: todo el mercado con cotizacion real, sin repetir.
+    val pool72 = (Fase71SelectorCore.universo71().map { it.second } +
+        activos43(state))
+        .distinctBy { it.id }
         .filter { state.quotes.containsKey(it.id) }
         .ifEmpty { activos43(state) }
-    var orden66 by remember(pool66.map { it.id }) {
-        mutableStateOf(pool66.shuffled()) }
-    var desplazamiento66 by remember { mutableIntStateOf(0) }
-    LaunchedEffect(pool66.size) {
-        while (pool66.size > Fase66Core.cantidadChips) {
-            delay(Fase66Core.rotacionChipsMs)
+    var orden72 by remember(pool72.map { it.id }) {
+        mutableStateOf(pool72.shuffled()) }
+    var desplazamiento72 by remember { mutableIntStateOf(0) }
+    LaunchedEffect(pool72.size) {
+        while (pool72.size > Fase72Core.botonesRadar72) {
+            delay(Fase72Core.rotacionBotonesRadarMs72)
             val siguiente = Fase66Core.siguienteDesplazamiento(
-                pool66.size, desplazamiento66)
-            if (siguiente == 0) orden66 = pool66.shuffled()
-            desplazamiento66 = siguiente
+                pool72.size, desplazamiento72,
+                Fase72Core.botonesRadar72)
+            if (siguiente == 0) orden72 = pool72.shuffled()
+            desplazamiento72 = siguiente
         }
     }
-    val chips66 = Fase66Core.ventana(orden66, desplazamiento66)
-    // Fase 71: puntos verdes/rojos rebotando aleatoriamente en
-    // bucle sin detenerse, 30 % mas lento que antes (reloj
-    // propio de 60 s; el tiempo de las luces avanza al 70 %).
+    val botones72 = Fase66Core.ventana(orden72, desplazamiento72,
+        Fase72Core.botonesRadar72)
+    // Fase 71: rebote en bucle sin detenerse, 30 % mas lento.
     val ciclo71 by transicion.animateFloat(0f, 1f,
         infiniteRepeatable(tween(60_000, easing = LinearEasing),
-            RepeatMode.Restart), label = "rebote71")
+            RepeatMode.Restart), label = "rebote72")
     val t71 = ciclo71 * 60f * Fase71Extra.factorVelocidadRadar71
-    // Fase 71: en lugar de T-02/T-07, el icono oficial de cada
-    // mercado, rotando aleatoriamente cada 10 segundos por
-    // todo el mercado con cotizacion real.
-    var ordenIconos71 by remember(pool66.map { it.id }) {
-        mutableStateOf(pool66.shuffled()) }
-    var desplazamientoIconos71 by remember { mutableIntStateOf(0) }
-    LaunchedEffect(pool66.size) {
-        while (pool66.size > Fase71Extra.iconosRadar71) {
-            delay(Fase71Extra.rotacionIconosRadarMs71)
-            val siguiente = desplazamientoIconos71 +
-                Fase71Extra.iconosRadar71
-            if (siguiente >= pool66.size) {
-                ordenIconos71 = pool66.shuffled()
-                desplazamientoIconos71 = 0
-            } else desplazamientoIconos71 = siguiente
-        }
-    }
-    val iconos71 = (0 until Fase71Extra.iconosRadar71).mapNotNull {
-        ordenIconos71.getOrNull(
-            (desplazamientoIconos71 + it) % ordenIconos71.size
-                .coerceAtLeast(1)) }
     val verde64 = Color(Fase64Core.verdeRadar)
     val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
@@ -579,7 +565,10 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
         contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
-            val radio = minOf(size.width, size.height) * .415f
+            // Fase 72: el barrido llega a las esquinas del
+            // rectangulo (mitad de la diagonal).
+            val radioBarrido = Fase72Core.radioBarrido72(
+                size.width, size.height)
             // Fondo: matriz de puntos, verdes a la izquierda y
             // rojos a la derecha, como la tercera imagen.
             var fila = 0
@@ -604,81 +593,65 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 }
                 y += 14f; fila++
             }
-            // Disco interior verde oscuro.
-            drawCircle(Brush.radialGradient(listOf(
+            // Interior verde oscuro de todo el rectangulo.
+            drawRect(Brush.radialGradient(listOf(
                 Color(0xFF12351C), Color(0xFF081A0E), Color(0xFF020604)),
-                center = centro, radius = radio), radio, centro)
-            // Anillos concentricos verdes.
-            for (i in 1..6) {
-                drawCircle(verdeSuave64.copy(alpha = if (i == 6) .75f else .38f),
-                    radio * i / 6f, centro, style = Stroke(1.4f))
+                center = centro, radius = radioBarrido), size = size)
+            // Fase 72: circulos (elipses) de borde a borde del
+            // rectangulo, sin el circulo gris exterior.
+            for (f in Fase72Core.circulos72) {
+                drawOval(verdeSuave64.copy(alpha = if (f == 1f) .75f else .38f),
+                    topLeft = Offset(centro.x - size.width / 2f * f,
+                        centro.y - size.height / 2f * f),
+                    size = Size(size.width * f, size.height * f),
+                    style = Stroke(1.4f))
             }
-            // Radios cada 30 grados.
+            // Fase 72: lineas verticales y horizontales que
+            // cruzan todo el rectangulo.
+            for (f in Fase72Core.lineas72) {
+                val x = centro.x + size.width / 2f * f
+                drawLine(verdeSuave64.copy(alpha = .30f),
+                    Offset(x, 0f), Offset(x, size.height), 1.1f)
+                val yy = centro.y + size.height / 2f * f
+                drawLine(verdeSuave64.copy(alpha = .30f),
+                    Offset(0f, yy), Offset(size.width, yy), 1.1f)
+            }
+            // Radios cada 30 grados hasta el borde del
+            // rectangulo (el barrido llega a todos los puntos).
             for (i in 0 until 12) {
                 val ang = i * 30.0 * PI / 180.0
                 drawLine(verdeSuave64.copy(alpha = .30f), centro,
-                    Offset(centro.x + (radio * cos(ang)).toFloat(),
-                        centro.y + (radio * sin(ang)).toFloat()), 1.1f)
+                    Offset(centro.x + (radioBarrido * cos(ang)).toFloat(),
+                        centro.y + (radioBarrido * sin(ang)).toFloat()), 1.1f)
             }
-            // Sector de barrido verde con estela.
+            // Sector de barrido verde con estela escaneando
+            // todo el rectangulo.
             for (k in 5 downTo 1) {
                 drawArc(verde64.copy(alpha = .05f + .045f * (6 - k)),
                     startAngle = giro - 11f * k, sweepAngle = 11f,
                     useCenter = true,
-                    topLeft = Offset(centro.x - radio, centro.y - radio),
-                    size = Size(radio * 2, radio * 2))
+                    topLeft = Offset(centro.x - radioBarrido,
+                        centro.y - radioBarrido),
+                    size = Size(radioBarrido * 2, radioBarrido * 2))
             }
             val angHaz = giro * PI / 180.0
-            val punta = Offset(centro.x + (radio * cos(angHaz)).toFloat(),
-                centro.y + (radio * sin(angHaz)).toFloat())
+            val punta = Offset(
+                centro.x + (radioBarrido * cos(angHaz)).toFloat(),
+                centro.y + (radioBarrido * sin(angHaz)).toFloat())
             drawLine(verde64.copy(alpha = .35f), centro, punta, 9f,
                 cap = StrokeCap.Round)
             drawLine(verde64, centro, punta, 3.2f, cap = StrokeCap.Round)
             drawLine(Color(0xFFD8FFE2), centro, punta, 1.2f,
                 cap = StrokeCap.Round)
-            // Fase 71: los puntos con icono se dibujan como
-            // composables encima (icono oficial + punto verde
-            // alcista o rojo bajista); aqui solo las luces
-            // adicionales pequenas rojas/verdes rebotando.
-            for (i in 0 until Fase53Core.luces) {
-                val (lx, ly) = Fase71Extra.rebote71(100 + i, t71)
-                val verde = Fase53Core.luz53(100 + i, t71).third
-                val p = Offset(centro.x + lx * radio * .88f,
-                    centro.y + ly * radio * .88f)
-                val c = if (verde) verde64 else Color(0xFFFF3040)
-                drawCircle(c.copy(alpha = .28f), 9f, p)
-                drawCircle(c, 3.8f, p)
-                drawCircle(Color.White.copy(alpha = .9f), 1.4f, p)
-            }
-            // Aro metalico exterior con relieve y remaches.
-            drawCircle(Color(0xFF11150F), radio + 17f, centro,
-                style = Stroke(17f))
-            drawCircle(Brush.sweepGradient(listOf(
-                Color(0xFF9AA39A), Color(0xFF2A2E28), Color(0xFFC8D2C4),
-                Color(0xFF22261F), Color(0xFF8A948A), Color(0xFF2A2E28),
-                Color(0xFF9AA39A)), center = centro),
-                radio + 14f, centro, style = Stroke(10f))
-            drawCircle(Color(0xFF050705), radio + 6f, centro,
-                style = Stroke(3f))
-            drawCircle(verdeSuave64.copy(alpha = .8f), radio + 2f, centro,
-                style = Stroke(1.8f))
-            for (i in 0 until 12) {
-                val ang = i * 30.0 * PI / 180.0
-                val p = Offset(centro.x + ((radio + 14f) * cos(ang)).toFloat(),
-                    centro.y + ((radio + 14f) * sin(ang)).toFloat())
-                drawCircle(Color(0xFF0A0C09), 5.2f, p)
-                drawCircle(Color(0xFFB9C4B4), 3.6f, p)
-                drawCircle(Color.White.copy(alpha = .75f), 1.3f,
-                    Offset(p.x - 1.2f, p.y - 1.2f))
-            }
-            // Grados del aro: 0, 90, 180, 270.
-            listOf("0°" to -90.0, "90°" to 0.0, "180°" to 90.0,
-                "270°" to 180.0).forEach { (txt, grados) ->
-                val ang = grados * PI / 180.0
-                val p = Offset(centro.x + ((radio + 30f) * cos(ang)).toFloat(),
-                    centro.y + ((radio + 30f) * sin(ang)).toFloat())
+            // Fase 72: sin puntitos sueltos y sin el aro gris
+            // con remaches; los grados quedan en los bordes
+            // del rectangulo.
+            listOf("0°" to Offset(centro.x, 22f),
+                "90°" to Offset(size.width - 34f, centro.y + 6f),
+                "180°" to Offset(centro.x, size.height - 12f),
+                "270°" to Offset(8f, centro.y + 6f)).forEach { (txt, p) ->
                 drawContext.canvas.nativeCanvas.drawText(txt, p.x - 13f,
-                    p.y + 6f, android.graphics.Paint().apply {
+                    p.y, android.graphics.Paint().apply {
                         color = android.graphics.Color.argb(210, 190, 205, 190)
                         textSize = 20f
                         isAntiAlias = true
@@ -689,24 +662,24 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 style = Stroke(1.8f))
             drawCircle(Color(0xFFD8FFE2), 4f, centro)
         }
-        // Fase 71: icono oficial de cada mercado en placa
-        // industrial, rebotando con su punto verde alcista o
-        // rojo bajista al lado, segun la variacion real.
+        // Fase 72: unos 20 botones en movimiento por todo el
+        // rectangulo, mismo diseno que los que ya se movian:
+        // icono oficial en placa industrial y punto verde
+        // alcista o rojo bajista segun la variacion real (gris
+        // honesto si aun no hay cotizacion).
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val densidad71 = LocalDensity.current
-            val anchoPx = with(densidad71) { maxWidth.toPx() }
-            val altoPx = with(densidad71) { maxHeight.toPx() }
-            val radioPx = minOf(anchoPx, altoPx) * .415f
-            iconos71.forEachIndexed { i, def ->
-                val (lx, ly) = Fase71Extra.rebote71(i + 1, t71)
-                val alcista = (state.quotes[def.id]?.variacion24h
-                    ?: 0.0) >= 0
+            val densidad72 = LocalDensity.current
+            val anchoPx = with(densidad72) { maxWidth.toPx() }
+            val altoPx = with(densidad72) { maxHeight.toPx() }
+            botones72.forEachIndexed { i, def ->
+                val (lx, ly) = Fase72Core.reboteRectangular72(i + 1, t71)
+                val variacion = state.quotes[def.id]?.variacion24h
                 Row(
                     Modifier.offset {
                         IntOffset(
-                            (anchoPx / 2 + lx * radioPx * .84f - 17f)
+                            (anchoPx / 2 + lx * (anchoPx / 2 - 30f) - 22f)
                                 .toInt(),
-                            (altoPx / 2 + ly * radioPx * .84f - 17f)
+                            (altoPx / 2 + ly * (altoPx / 2 - 24f) - 17f)
                                 .toInt())
                     }
                     .clip(forma42Chica)
@@ -714,43 +687,16 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                     .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    IconoActivo43(def.simbolo, 24)
+                    IconoActivo43(def.simbolo, 22)
                     Spacer(Modifier.width(4.dp))
                     Box(Modifier.size(9.dp).clip(CircleShape)
-                        .background(if (alcista) verde64
-                            else Color(0xFFFF3040))
+                        .background(when {
+                            variacion == null -> Color(0xFF8A948A)
+                            variacion >= 0 -> verde64
+                            else -> Color(0xFFFF3040)
+                        })
                         .border(1.dp, Color.White.copy(alpha = .8f),
                             CircleShape))
-                }
-            }
-        }
-        // Chips como la imagen: BTC arriba izquierda, ETH arriba
-        // derecha, XRP centro derecha, XLM abajo izquierda,
-        // HBAR abajo derecha, con el dato real de cada activo.
-        val posiciones = listOf(
-            Alignment.TopStart, Alignment.TopEnd, Alignment.CenterEnd,
-            Alignment.BottomStart, Alignment.BottomEnd)
-        chips66.forEachIndexed { i, def ->
-            val q = state.quotes[def.id]
-            Row(
-                Modifier.align(posiciones[i]).padding(
-                    horizontal = 8.dp,
-                    vertical = if (i == 2) 0.dp else margenChipsTop.dp)
-                    .clip(forma42Chica)
-                    .background(Color(0xFF0B100C).copy(alpha = .94f))
-                    .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
-                    .padding(horizontal = 8.dp).rellenoContorno69(6f),
-                verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 26)
-                Spacer(Modifier.width(7.dp))
-                Column {
-                    Text(def.simbolo, color = Color.White, fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
-                        color = if ((q?.variacion24h ?: 0.0) >= 0)
-                            VerdeGrafica49 else RojoGrafica49,
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        maxLines = 1)
                 }
             }
         }

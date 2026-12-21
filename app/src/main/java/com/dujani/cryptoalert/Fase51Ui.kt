@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.sp
  *  tiene contorno/aro exterior. La cabecera va encima. */
 @Composable
 fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
-                 colorDerecha: Color = Ambar41) {
+                 colorDerecha: Color = Ambar41,
+                 vm: CryptoViewModel? = null) {
     // Fase 54: todos los radares 30 % menos ancho y alto,
     // centrados en su apartado.
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -42,7 +43,7 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
             Brush.verticalGradient(listOf(Color(0xFF9AA39A),
                 Color(0xFF2A2E28), Color(0xFF4A7A5C))), forma42)) {
         Radar43(state, Modifier.fillMaxSize(),
-            margenChipsTop = Fase54Core.margenChipsRadarDp)
+            margenChipsTop = Fase54Core.margenChipsRadarDp, vm = vm)
         // Fase 66: en todos los radares fuera la palabra RADAR
         // EN VIVO en azul de arriba a la izquierda y SONDEO /
         // EN VIVO de arriba a la derecha (EN VIVO va abajo, en

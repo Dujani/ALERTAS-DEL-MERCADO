@@ -437,14 +437,14 @@ import kotlin.math.sin
     }
 }
 
-@Composable fun P033(state: UiState, nav: Nav43) {
+@Composable fun P033(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     val servidor = state.servidor ?: EstadoServidor(false)
     Cuerpo43 {
         if (!servidor.conectado) Proximamente43()
         // Fase 53: mismo diseno de radar que Contagio.
         PanelRadar51(state, "ESTADO DE VIGILANCIA",
             if (servidor.conectado) "● CONECTADO" else "SIN SERVIDOR",
-            if (servidor.conectado) Verde43 else Rojo43)
+            if (servidor.conectado) Verde43 else Rojo43, vm = vm)
         Text(servidor.detalle.uppercase(), color = Suave43, fontSize = 13.sp)
         listOf(
             Triple(Icons.Filled.Cloud, "Vigilancia 24/7 con la app cerrada",
@@ -1328,7 +1328,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
                     nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit,
                     alertaId: Long, expedienteId: String) {
     when (numero) {
-        "001" -> P001(state, nav); "002" -> P002(state, nav)
+        "001" -> P001(state, nav); "002" -> P002(state, nav, vm)
         "003" -> P003(state, nav); "004" -> P004(state, nav, def)
         "005" -> P005(state, nav, def, cambiarDef)
         "006" -> P006(state, vm, nav)
@@ -1339,14 +1339,14 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "012" -> P012(state, nav); "013" -> P013(state, nav)
         "014" -> P014(state, nav); "015" -> P015(state, nav)
         "016" -> P016(state, nav); "017" -> P017(state, nav)
-        "018" -> P018(state, nav); "019" -> P019(state, nav)
-        "020" -> P020(state, nav); "021" -> P021(state, vm, nav)
+        "018" -> P018(state, nav, vm); "019" -> P019(state, nav)
+        "020" -> P020(state, nav, vm); "021" -> P021(state, vm, nav)
         "022" -> P022(state, vm, nav); "023" -> P023(state, vm, nav)
         "024" -> P024(state, vm, nav); "025" -> P025(state, vm, nav, def, cambiarDef)
         "026" -> P026(state, vm, nav, def, cambiarDef); "027" -> P027(state, nav)
         "028" -> Simulador69(state, vm, nav, def); "029" -> P029(state, nav)
         "030" -> P030(state, nav); "031" -> P031(state, vm, nav)
-        "032" -> P032(state, nav); "033" -> P033(state, nav)
+        "032" -> P032(state, nav); "033" -> P033(state, nav, vm)
         "034" -> P034(state, vm, nav); "035" -> P035(state, vm, nav)
         "036" -> P036(state, vm, nav); "037" -> P037(state, vm, nav)
         "038" -> P038(state, vm, nav); "039" -> P039(state, nav)

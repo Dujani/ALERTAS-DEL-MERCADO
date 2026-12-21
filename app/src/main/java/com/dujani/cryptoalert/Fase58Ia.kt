@@ -470,9 +470,12 @@ object Fase58Ia {
     fun buscarHf58(busqueda: String, limite: Int = 20): List<ModeloLocal58> {
         val q = if (busqueda.isBlank()) ""
             else "&search=" + URLEncoder.encode(busqueda, "UTF-8")
+        // Fase 70: sin full=true, que traia la ficha entera de
+        // cada modelo y tardaba mucho; solo los campos usados.
         val url = "https://huggingface.co/api/models" +
             "?pipeline_tag=text-generation&sort=downloads&direction=-1" +
-            "&limit=$limite&full=true$q"
+            "&limit=$limite&expand[]=siblings&expand[]=downloads" +
+            "&expand[]=author&expand[]=cardData&expand[]=gated$q"
         val r = http58(url)
         if (r.codigo !in 200..299)
             throw IllegalStateException("HTTP ${r.codigo}")
@@ -999,6 +1002,7 @@ fun PanelIaLocal58() {
     var mensaje by remember { mutableStateOf<String?>(null) }
     var progreso by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var descargaJob by remember { mutableStateOf<Job?>(null) }
+    var controlDescarga by remember { mutableStateOf<ControlDescarga58?>(null) }
     var urlRepo by remember { mutableStateOf("") }
     var claveRepo by remember { mutableStateOf("") }
     var repoAbierto by remember { mutableStateOf<String?>(null) }
@@ -1049,8 +1053,13 @@ fun PanelIaLocal58() {
             Barra43(pct / 100f, Verde43, alto = 14)
             Chip43("CANCELAR DESCARGA", color = Rojo43,
                 modifier = Modifier.fillMaxWidth()) {
-                descargaJob?.cancel(); progreso = null
-                mensaje = "DESCARGA CANCELADA; EL PARCIAL SE REANUDA AL REINTENTAR"
+                // Fase 70: cancelar de verdad. Antes solo se
+                // cancelaba la corrutina, pero la lectura de red
+                // bloqueante seguia descargando hasta terminar.
+                // Ahora se marca y se desconecta la conexion.
+                controlDescarga?.cancelar()
+                descargaJob?.cancel()
+                mensaje = "CANCELANDO DESCARGA…"
             }
         }
     } }
@@ -1103,16 +1112,27 @@ fun PanelIaLocal58() {
                     if (destino.exists()) Chip43("DESCARGADO", elegido = true)
                     else Chip43("DESCARGAR") {
                         if (descargaJob?.isActive != true) {
+                            val control = ControlDescarga58()
+                            controlDescarga = control
                             progreso = archivo.substringAfterLast("/") to 0
                             descargaJob = alcance.launch {
+                                var ultimoPct = -1
                                 val resultado = withContext(Dispatchers.IO) {
-                                    descargarGguf58(m.repo, archivo, destino) {
-                                        pct -> progreso =
-                                            archivo.substringAfterLast("/") to pct
+                                    descargarGguf58(m.repo, archivo, destino,
+                                        control) { pct ->
+                                        // Solo al cambiar el %: antes
+                                        // cada bloque recomponia todo
+                                        // el panel y frenaba la descarga.
+                                        if (pct != ultimoPct) {
+                                            ultimoPct = pct
+                                            progreso = archivo
+                                                .substringAfterLast("/") to pct
+                                        }
                                     }
                                 }
                                 mensaje = resultado
-                                progreso = null; tick++
+                                progreso = null; controlDescarga = null
+                                tick++
                             }
                         }
                     }
@@ -1279,54 +1299,89 @@ fun PanelIaLocal58() {
     }
 }
 
-/** Descarga GGUF real con reanudacion Range, progreso y SHA-256.
+/** Fase 70: control de cancelacion real de la descarga.
+ *  Cancelar marca la bandera y desconecta la conexion, para
+ *  que la lectura bloqueante se corte al momento y no siga
+ *  descargando en segundo plano como antes. */
+class ControlDescarga58 {
+    @Volatile var cancelada: Boolean = false
+        private set
+    @Volatile var conexion: HttpURLConnection? = null
+    fun cancelar() {
+        cancelada = true
+        runCatching { conexion?.disconnect() }
+    }
+}
+
+/** Descarga GGUF real con reanudacion Range, progreso,
+ *  SHA-256 calculado en el flujo (sin releer gigas al final
+ *  cuando empieza de cero) y cancelacion de verdad.
  *  Cancelar conserva el parcial para reanudar al reintentar. */
 fun descargarGguf58(repo: String, archivo: String, destino: File,
+                    control: ControlDescarga58 = ControlDescarga58(),
                     alProgreso: (Int) -> Unit): String {
     val parcial = File(destino.parentFile, destino.name + ".parcial")
     val url = "https://huggingface.co/$repo/resolve/main/" +
         archivo.split("/").joinToString("/") {
             URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+    var con: HttpURLConnection? = null
     return try {
         val ya = if (parcial.exists()) parcial.length() else 0L
-        val con = URL(url).openConnection() as HttpURLConnection
+        con = URL(url).openConnection() as HttpURLConnection
+        control.conexion = con
         con.connectTimeout = 15000; con.readTimeout = 60000
         con.instanceFollowRedirects = true
         con.setRequestProperty("User-Agent", "ALERTAS-DEL-MERCADO")
+        con.setRequestProperty("Accept-Encoding", "identity")
         if (ya > 0) con.setRequestProperty("Range", "bytes=$ya-")
         val codigo = con.responseCode
+        if (control.cancelada) return "DESCARGA CANCELADA; " +
+            "EL PARCIAL SE REANUDA AL REINTENTAR"
         if (codigo !in 200..299) {
-            con.disconnect()
             return "ERROR HTTP $codigo AL DESCARGAR (¿MODELO CON CONDICIONES?)"
         }
         val reanuda = codigo == 206 && ya > 0
         val total = (if (reanuda) ya else 0L) +
             con.contentLengthLong.coerceAtLeast(0L)
         var hecho = if (reanuda) ya else 0L
+        val digest = if (reanuda) null
+            else MessageDigest.getInstance("SHA-256")
         con.inputStream.use { entrada ->
-            java.io.FileOutputStream(parcial, reanuda).use { salida ->
-                val buf = ByteArray(256 * 1024)
+            java.io.BufferedOutputStream(
+                java.io.FileOutputStream(parcial, reanuda),
+                1024 * 1024).use { salida ->
+                val buf = ByteArray(1024 * 1024)
                 while (true) {
+                    if (control.cancelada) break
                     val n = entrada.read(buf)
                     if (n <= 0) break
                     salida.write(buf, 0, n)
+                    digest?.update(buf, 0, n)
                     hecho += n
                     if (total > 0) alProgreso(
                         ((hecho * 100) / total).toInt().coerceIn(0, 100))
                 }
             }
         }
-        con.disconnect()
+        if (control.cancelada) return "DESCARGA CANCELADA; " +
+            "EL PARCIAL SE REANUDA AL REINTENTAR"
         if (total > 0 && hecho < total)
             return "DESCARGA INCOMPLETA: REINTENTA Y SE REANUDA"
         if (destino.exists()) destino.delete()
         if (!parcial.renameTo(destino))
             return "NO SE PUDO GUARDAR EL MODELO"
-        "MODELO DESCARGADO · SHA-256 " +
-            Fase58Ia.sha256(destino).take(16) + "… · EJECUCION " +
-            "PRÓXIMAMENTE (MOTOR LOCAL)"
+        val sha = digest?.digest()
+            ?.joinToString("") { "%02x".format(it) }
+            ?: Fase58Ia.sha256(destino)
+        "MODELO DESCARGADO · SHA-256 " + sha.take(16) + "… · " +
+            "EJECUCION PRÓXIMAMENTE (MOTOR LOCAL)"
     } catch (e: Exception) {
-        "DESCARGA INTERRUMPIDA (${e.javaClass.simpleName}): " +
+        if (control.cancelada) "DESCARGA CANCELADA; " +
+            "EL PARCIAL SE REANUDA AL REINTENTAR"
+        else "DESCARGA INTERRUMPIDA (${e.javaClass.simpleName}): " +
             "REINTENTA Y SE REANUDA"
+    } finally {
+        runCatching { con?.disconnect() }
+        control.conexion = null
     }
 }

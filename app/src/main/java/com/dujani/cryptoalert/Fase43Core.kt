@@ -67,7 +67,7 @@ object Fase43Core {
         Pantalla43("045","FLUJO ETF","Sin fuente verificada se declara","Avísame al activarse","Señales",listOf("proximamente","BTC ETH barras","entradas salidas neto","billeteras institucionales")),
         Pantalla43("046","REGIONES Y SENTIMIENTO","Sentimiento por región","Avísame al activarse","Señales",listOf("proximamente","mapa mundo","america europa asia","sentimiento social")),
         Pantalla43("047","CALENDARIO ECONÓMICO","Banxico · BLS · INEGI","Avísame al activarse","Alertas",listOf("proximamente","mes calendario","banxico bls inegi","eventos por confirmar")),
-        Pantalla43("048","MARCA Y BOTONES EXTRA","Botones extra en preparación","Avísame al activarse","Señales",listOf("proximamente","marca iconos","compartir favoritos copiar exportar widget acceso")),
+        Pantalla43("048","MARCA Y BOTONES EXTRA","Botones extra en preparación","Avísame al activarse","Ajustes",listOf("proximamente","marca iconos","compartir favoritos copiar exportar widget acceso")),
         Pantalla43("049","AUTO TRADING","Paper primero, dinero real bloqueado","Abrir Auto Trading","Señales",listOf("paper estrategias riesgo kill switch")),
         Pantalla43("050","VULNERABILIDADES","Debilidades medidas del mercado","Ver riesgos","Señales",listOf("miedo dispersion amplitud alertas concentracion liquidez")),
         Pantalla43("051","PORTAFOLIO","Tus posiciones con precios reales","Agregar posicion","Mercado",listOf("valor coste pnl peso posiciones")),

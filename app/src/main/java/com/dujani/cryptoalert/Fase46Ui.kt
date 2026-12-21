@@ -60,7 +60,8 @@ fun Submenu46(apartadoNumero: String, nav: Nav43) {
     // Fase 57: en Ajustes no repetir Actualizacion ni
     // Seguridad, que ya tienen su fila principal.
     val funciones = apartado.funciones.filter {
-        Fase57Core.mostrarEnSubmenu57(apartadoNumero, it.numero) }
+        Fase57Core.mostrarEnSubmenu57(apartadoNumero, it.numero) &&
+            Fase70Core.mostrarEnSubmenu70(apartadoNumero, it.numero) }
     if (funciones.isEmpty()) return
     Etiqueta43("FUNCIONES DE ${apartado.titulo.uppercase()}", Fase48Core.naranja, 13)
     funciones.forEach { f ->

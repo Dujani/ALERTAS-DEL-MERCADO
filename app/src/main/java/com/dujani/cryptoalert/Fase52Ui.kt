@@ -42,6 +42,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var estrategiaSel by remember { mutableStateOf(e.estrategias.firstOrNull()?.id ?: "") }
     var backtest by remember { mutableStateOf<Backtest52?>(null) }
     var capitalTexto by remember { mutableStateOf(e.capitalVirtual.toInt().toString()) }
+    var apartado52 by remember { mutableIntStateOf(0) }
 
     fun actualizar(bloque: () -> Unit) {
         bloque(); Fase52Store.guardar(ctx, e); tick++
@@ -103,8 +104,27 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         }
     }
 
+    // Fase 70: ENVIAR Y COPIAR SEÑALES, apartado independiente
+    // al mismo nivel que Panel general, Estrategias IA,
+    // Ejecución automática y Administrador de riesgo.
+    if (apartado52 == 3) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
+            Box(Modifier.weight(1f)) {
+                PantallaSenales70(state, e) { Fase52Store.guardar(ctx, e) }
+            }
+        }
+        return
+    }
+
     Cuerpo43 {
         key(tick) {
+        MenuApartadosAutoTrading70(apartado52) { apartado52 = it }
+        if (apartado52 != 0) Text(
+            "APARTADO " + Motor70.apartadosAutoTrading[apartado52] +
+            " DENTRO DEL PANEL GENERAL DE AUTO TRADING",
+            color = Ambar41, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         // Resumen
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {

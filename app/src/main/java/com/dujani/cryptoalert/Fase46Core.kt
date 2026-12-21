@@ -43,7 +43,6 @@ object Fase46Core {
             Funcion46("042", "Consolidación", "Estado general de la aplicación"),
             Funcion46("043", "Secciones", "Todas las herramientas en un solo lugar"),
             Funcion46("044", "IA en la nube", "Endpoint propio o PRÓXIMAMENTE", true),
-            Funcion46("048", "Marca y botones extra", "Botones extra en preparación", true),
             Funcion46("049", "Auto Trading", "Paper primero, dinero real bloqueado"),
             Funcion46("050", "Vulnerabilidades", "Debilidades medidas del mercado")
         )),
@@ -90,7 +89,8 @@ object Fase46Core {
             Funcion46("034", "Backend y servidor", "Servidor Casa o Rentado", true),
             Funcion46("036", "Autodiagnóstico", "Latencia real por fuente"),
             Funcion46("039", "Actualización", "Solo con release real"),
-            Funcion46("040", "Seguridad", "Protección, privacidad y rendimiento")
+            Funcion46("040", "Seguridad", "Protección, privacidad y rendimiento"),
+            Funcion46("048", "Marca y botones extra", "Botones extra en preparación", true)
         ))
     )
 

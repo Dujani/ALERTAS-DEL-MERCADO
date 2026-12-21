@@ -112,10 +112,10 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
             Column(Modifier.weight(1f)) {
                 Text(Fase48Core.nombreApp, color = Crema42,
                     fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
-                Text(Fase48Core.subtituloApp, color = Fase48Core.naranja,
+                Text(Idioma57.t(Fase48Core.subtituloApp), color = Fase48Core.naranja,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp, maxLines = 1)
-                if (cargando) Text("ACTUALIZANDO…", color = Ambar41, fontSize = 10.sp)
+                if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41, fontSize = 10.sp)
             }
             // Campana en el sitio de PANTALLA NNN, letra centrada debajo.
             Box(Modifier.width(64.dp).clip(forma42Chica)
@@ -135,7 +135,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                                 fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    Text("ALERTAS", color = Fase48Core.naranja, fontSize = 9.sp,
+                    Text(Idioma57.t("ALERTAS"), color = Fase48Core.naranja, fontSize = 9.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                         textAlign = TextAlign.Center, maxLines = 1)
                 }
@@ -151,7 +151,7 @@ fun TituloPantalla42(p: Pantalla42) {
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ornamento42(Modifier.weight(1f))
-            Text(p.titulo.uppercase(), style = TextStyle(
+            Text(Idioma57.t(p.titulo).uppercase(), style = TextStyle(
                     brush = Brush.verticalGradient(listOf(
                         Fase47Core.texto, Fase47Core.textoSecundario,
                         Fase47Core.biselIluminado, Fase47Core.texto)),
@@ -162,7 +162,7 @@ fun TituloPantalla42(p: Pantalla42) {
                 modifier = Modifier.padding(horizontal = 10.dp))
             Ornamento42(Modifier.weight(1f))
         }
-        Text(p.subtitulo.uppercase(), color = Fase48Core.naranja, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
+        Text(Idioma57.t(p.subtitulo).uppercase(), color = Fase48Core.naranja, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth(.55f).height(1.5.dp)
             .background(Brush.horizontalGradient(listOf(Color.Transparent, Ambar41, Color.Transparent))))
@@ -200,7 +200,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
         }
         MarcoMetal44()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(texto.uppercase(), color = Fase47Core.texto, fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(Idioma57.t(texto).uppercase(), color = Fase47Core.texto, fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.width(14.dp))
             Text("›", color = Ambar41, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         }

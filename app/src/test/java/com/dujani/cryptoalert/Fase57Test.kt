@@ -43,8 +43,18 @@ class Fase57Test {
     @Test fun seguridadNoRepetidaEnAjustes() {
         assertEquals(false, Fase57Core.mostrarEnSubmenu57("038", "040"))
         assertEquals(false, Fase57Core.mostrarEnSubmenu57("038", "039"))
-        assertEquals(true, Fase57Core.mostrarEnSubmenu57("038", "036"))
+        assertEquals(false, Fase57Core.mostrarEnSubmenu57("038", "036"))
         assertEquals(true, Fase57Core.mostrarEnSubmenu57("005", "040"))
+    }
+
+    @Test fun idiomaUniversalCatalogo() {
+        val catalogo = Idioma57.catalogo()
+        assertTrue(catalogo.size > 300)
+        assertTrue(catalogo.any { it.etiqueta == "es-MX" })
+        assertTrue(catalogo.any { it.etiqueta.startsWith("en") })
+        assertTrue(catalogo.any { it.etiqueta.startsWith("ja") })
+        assertTrue(Idioma57.textosUi().contains("AJUSTES"))
+        assertEquals("AJUSTES", Idioma57.t("AJUSTES"))
     }
 
     @Test fun descargaReanudaYProgreso() {

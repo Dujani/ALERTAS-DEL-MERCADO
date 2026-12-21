@@ -12,9 +12,10 @@ object Fase57Core {
     const val TAMANO_AVISARME_SP = 16
 
     /** Actualizacion (039) y Seguridad (040) ya tienen su fila
-     *  principal en Ajustes: no se repiten en Funciones de
-     *  Ajustes. Acerca de va al final de todo el apartado. */
-    val REPETIDAS_EN_AJUSTES57 = setOf("039", "040")
+     *  principal en Ajustes y Autodiagnostico (036) sale de
+     *  Funciones de Ajustes: no se repiten. Acerca de va al
+     *  final de todo el apartado. */
+    val REPETIDAS_EN_AJUSTES57 = setOf("036", "039", "040")
 
     fun mostrarEnSubmenu57(apartadoNumero: String, funcionNumero: String): Boolean =
         funcionNumero != apartadoNumero &&

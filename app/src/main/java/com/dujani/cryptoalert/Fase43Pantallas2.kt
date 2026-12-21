@@ -637,6 +637,7 @@ import kotlin.math.sin
     var verApis by remember { mutableStateOf(false) }
     var verApisGratuitas by remember { mutableStateOf(false) }
     var verMonedas by remember { mutableStateOf(false) }
+    var verIdiomas by remember { mutableStateOf(false) }
     var verAcercaDe by remember { mutableStateOf(false) }
     // Fase 57: retroceder (boton o gesto) cierra primero la
     // ultima opcion abierta y vuelve al momento anterior,
@@ -651,6 +652,7 @@ import kotlin.math.sin
         enabled = ordenOpciones57.isNotEmpty()) {
         when (ordenOpciones57.removeAt(ordenOpciones57.lastIndex)) {
             "monedas" -> verMonedas = false
+            "idiomas" -> verIdiomas = false
             "temas" -> { verTemas = false; verModificarFuentes = false }
             "fuentes" -> verModificarFuentes = false
             "acerca" -> verAcercaDe = false
@@ -684,7 +686,14 @@ import kotlin.math.sin
                 Interruptor43(activo, cambiar)
             } }
         }
-        Fila43(Icons.Filled.Language, "Idioma", "Español (México)", "ES")
+        // Fase 57: Idioma universal, cualquier idioma, lista
+        // industrial completa con busqueda.
+        Fila43(Icons.Filled.Language, "Idioma",
+            Idioma57.nombreDe(state.ajustes.idioma) +
+                " · cualquier idioma",
+            state.ajustes.idioma.uppercase(),
+            alTocar = { alternar57("idiomas", verIdiomas) { verIdiomas = it } })
+        if (verIdiomas) PanelIdiomas57(state, vm)
         Fila43(Icons.Filled.AttachMoney, "Moneda",
             Moneda56.nombreDe(state.ajustes.moneda) + " · convierte todas las cifras",
             state.ajustes.moneda.uppercase(),

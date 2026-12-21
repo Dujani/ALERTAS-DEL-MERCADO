@@ -85,7 +85,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
 
 @Composable
 fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
-    Text(texto.uppercase(), color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
+    Text(Idioma57.t(texto).uppercase(), color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -101,7 +101,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44(if (elegido) .35f else .65f)
         MarcoMetal44(forma42Chica)
-        Text(texto.uppercase(), color = if (elegido) Ambar41 else color,
+        Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
@@ -115,7 +115,7 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.45f)
         MarcoMetal44(forma42Chica)
-        Text(texto.uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
+        Text(Idioma57.t(texto).uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
             modifier = Modifier.padding(vertical = 9.dp))
     }
@@ -599,7 +599,7 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
             modifier = Modifier.fillMaxWidth()) {
             if (icono != null) IconoDiseno49(icono, 34)
             Etiqueta43(etiqueta, Suave43, 10)
-            Text(valor.uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
+            Text(Idioma57.t(valor).uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -652,12 +652,12 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
             IconoDiseno49(icono, 46)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                Text(Idioma57.t(titulo).uppercase(), color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (detalle.isNotBlank()) Text(detalle.uppercase(), color = Suave43, fontSize = 12.sp,
+                if (detalle.isNotBlank()) Text(Idioma57.t(detalle).uppercase(), color = Suave43, fontSize = 12.sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (valor.isNotBlank()) Text(valor.uppercase(), color = colorValor, fontSize = 15.sp,
+            if (valor.isNotBlank()) Text(Idioma57.t(valor).uppercase(), color = colorValor, fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold)
             if (extra != null) extra()
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
@@ -677,14 +677,14 @@ fun FilaActivo43(simbolo: String, titulo: String, detalle: String,
             IconoActivo43(simbolo, 46)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp,
+                Text(Idioma57.t(titulo).uppercase(), color = Crema42, fontSize = 17.sp,
                     fontWeight = FontWeight.Bold, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
                 if (detalle.isNotBlank()) Text(detalle.uppercase(),
                     color = Suave43, fontSize = 12.sp, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
             }
-            if (valor.isNotBlank()) Text(valor.uppercase(), color = colorValor,
+            if (valor.isNotBlank()) Text(Idioma57.t(valor).uppercase(), color = colorValor,
                 fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold)

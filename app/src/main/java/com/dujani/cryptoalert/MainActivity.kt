@@ -236,6 +236,7 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 if (ajustesPorGuardar56 == null)
                     _state.update { it.copy(ajustes = a) }
                 Moneda56.aplicarCache(appRef, a.moneda)
+                Idioma57.aplicar(appRef, a.idioma)
                 if (!ModoCaptura.activo && Moneda56.necesitaDescarga())
                     viewModelScope.launch(Dispatchers.IO) {
                         Moneda56.descargar(appRef, a.moneda) }
@@ -2276,7 +2277,7 @@ fun App(
                                         }
                                     }
                                 }
-                                Text(titulo,
+                                Text(Idioma57.t(titulo),
                                     color = if (elegido) Ambar41 else TextoSuave,
                                     fontSize = 11.sp,
                                     fontWeight = if (elegido) FontWeight.ExtraBold

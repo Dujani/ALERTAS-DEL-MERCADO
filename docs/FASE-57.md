@@ -18,3 +18,13 @@
 - Seguridad (y Actualización) ya no se repiten en Funciones de
   Ajustes: queda su fila principal. Acerca de va al final de
   Ajustes.
+- Idioma universal: la fila Idioma abre la lista industrial
+  completa de todos los idiomas ISO y variantes regionales,
+  con buscador, nombre nativo y en español. El elegido se
+  guarda y manda en el Locale; en los idiomas con modelo
+  ML Kit en el teléfono traduce la interfaz (navegación,
+  títulos, filas, botones y etiquetas) y cachea el
+  diccionario. Sin modelo ML Kit, la traducción de interfaz
+  queda PRÓXIMAMENTE en rojo.
+- Autodiagnóstico sale de Funciones de Ajustes y Actualización
+  no se repite ahí (queda su fila principal).

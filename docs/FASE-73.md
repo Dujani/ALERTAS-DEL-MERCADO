@@ -1,4 +1,5 @@
-# Fase 73: FONDO DE PUNTITOS, 50 BOTONES Y MOVIMIENTO MAS LENTO
+# Fase 73: FONDO DE PUNTITOS, 50 BOTONES, MOVIMIENTO MAS
+LENTO Y TODA LA APLICACION INDUSTRIAL
 
 Orden de Dujani (2026-12-21):
 
@@ -65,3 +66,34 @@ la fase 72 (razon 0.45-0.55) y rebote de las 50 semillas
 sin detenerse dentro del rectangulo. CI y comprobacion de
 Dujani en su RedMagic pendientes al entregar; sin declarar
 perfecto ni 1:1.
+
+## Agregado: toda la aplicacion industrial
+
+Diseno industrial, placas, relieve y colores en toda la
+aplicacion, sin excepcion, sin inventar nuevas funciones o
+apartados: solo capa visual sobre lo que ya existe en el
+codigo, sin quitar funciones.
+
+Auditoria de elementos genericos/planos: el MaterialTheme
+raiz solo fijaba 11 roles de color y 3 formas, asi que los
+demas roles (contenedores, superficies contenedor, tinte,
+inversos, error contenedor) quedaban en el morado/gris por
+defecto de Material. Eso pintaban los controles existentes
+sin colores propios: Button x20, OutlinedButton x7,
+TextButton x5, FilterChip x22, OutlinedTextField x23,
+TextField x1, BasicTextField x1, Switch x16, Slider x6,
+AlertDialog x3, Card x1 y progresos x8, en cualquier
+apartado, menu, submenu, dialogo, lista o control. Los
+Dialog x6 propios ya usan placa Placa43. No hay
+DropdownMenu, Checkbox, RadioButton, TabRow, Snackbar ni
+selectores de fecha/hora en el codigo.
+
+Correccion (`Fase73Industrial`): esquema completo con los
+tokens industriales existentes (Fase47Core grafito/acero +
+naranja de contorno de Fase48Core, ambar, verde de estado
+y rojo critico solo con significado) y formas octogonales
+de placa (forma42/forma42Chica) en todos los tamanos,
+aplicado en el MaterialTheme raiz. Cubre toda la
+aplicacion sin tocar logica, datos, navegacion ni
+funciones. Prueba `todaLaAplicacionIndustrialSinDefectosMaterial`
+en `Fase73Test`.

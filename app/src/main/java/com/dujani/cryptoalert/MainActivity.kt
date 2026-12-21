@@ -75,7 +75,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -1765,25 +1764,14 @@ class MainActivity : ComponentActivity() {
         MotorAlertas.programarPeriodico(this)
         setContent {
             MaterialTheme(
-                // Fase 47: tema industrial global (dialogos incluidos).
-                colorScheme = darkColorScheme(
-                    primary = Fase47Core.azulTecnico,
-                    secondary = Fase47Core.verdeEstado,
-                    background = Fase47Core.fondo,
-                    surface = Fase47Core.superficieElevada,
-                    onBackground = Fase47Core.texto,
-                    onSurface = Fase47Core.texto,
-                    onSurfaceVariant = Fase47Core.textoSecundario,
-                    surfaceVariant = Fase47Core.metalOscuro,
-                    outline = Fase47Core.bordeMetalico,
-                    error = Fase47Core.rojoCritico,
-                    tertiary = Fase47Core.ambarAdvertencia
-                ),
-                shapes = androidx.compose.material3.Shapes(
-                    small = RoundedCornerShape(Fase47Core.radioControl),
-                    medium = RoundedCornerShape(Fase47Core.radioPanel),
-                    large = RoundedCornerShape(10.dp)
-                )
+                // Fase 73: toda la aplicacion industrial. Esquema
+                // completo y formas de placa octogonal en el tema
+                // raiz: apartados, menus, submenus, dialogos,
+                // botones, listas y controles existentes dejan el
+                // morado/gris y la esquina redonda genericos de
+                // Material. Solo capa visual, sin funciones nuevas.
+                colorScheme = Fase73Industrial.esquemaIndustrial73(),
+                shapes = Fase73Industrial.formasIndustriales73()
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.material3.LocalTextStyle provides

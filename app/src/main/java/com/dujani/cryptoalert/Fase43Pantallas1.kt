@@ -339,6 +339,21 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("CRÍTICAS", "${state.alertas.count { it.nivel == "CRITICO" }}",
                 Rojo43, Modifier.weight(1f), Icons.Filled.Warning)
         }
+        // Fase 51: la campana cuenta las disparadas; aqui se
+        // ven y se tocan para abrir su detalle (008).
+        if (Fase51Core.disparadasVisibles51(filtro) && state.alertas.isNotEmpty()) {
+            Etiqueta43("ALERTAS DISPARADAS (${state.alertas.size})", Ambar41, 13)
+            state.alertas.distinctBy { it.descripcion + "|" + it.puntuacion }
+                .forEach { a ->
+                val defA = def43(state, a.assetId)
+                Fila43(Icons.Filled.NotificationsActive,
+                    "${defA.simbolo} · ${a.descripcion}",
+                    hora43(a.disparadaEn) + " CDMX · " + a.nivel,
+                    "${a.puntuacion}/100",
+                    if (a.puntuacion >= 75) Rojo43 else Ambar41,
+                    alTocar = { nav.verAlerta(a.id) })
+            }
+        }
         if (reglas.isEmpty()) SinDato43("SIN REGLAS EN ESTE FILTRO. CREA LA PRIMERA CON NUEVA ALERTA.")
         reglas.forEach { r ->
             val def = def43(state, r.assetId)
@@ -973,43 +988,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         .takeIf { it.isNotEmpty() }?.average() ?: 0.0
     val riesgo = (media * 100).toInt().coerceIn(0, 100)
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("MAPA DE CONTAGIO · CORRELACIONES 30 DÍAS")
-            Box(Modifier.fillMaxWidth().height(300.dp)) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val centro = center
-                    val radio = minOf(size.width, size.height) * .40f
-                    val nodos = ACTIVOS.take(7)
-                    val puntos = nodos.mapIndexed { i, _ ->
-                        if (i == 0) centro else {
-                            val ang = (i - 1) * 60.0 * PI / 180.0
-                            Offset(centro.x + (radio * cos(ang)).toFloat(),
-                                centro.y + (radio * sin(ang)).toFloat())
-                        }
-                    }
-                    aristas.take(14).forEach { a ->
-                        val i = nodos.indexOfFirst { it.id == a.desde }
-                        val j = nodos.indexOfFirst { it.id == a.hasta }
-                        if (i >= 0 && j >= 0) drawLine(
-                            Verde43.copy(alpha=.55f),
-                            puntos[i], puntos[j], 2.4f)
-                    }
-                    puntos.forEachIndexed { i, p ->
-                        drawCircle(Color(0xFF2A211A), if (i == 0) 34f else 26f, p)
-                        drawCircle(Ambar41, if (i == 0) 34f else 26f, p, style = Stroke(2.6f))
-                    }
-                }
-                ACTIVOS.take(7).forEachIndexed { i, def ->
-                    Text(def.simbolo, color = Crema42, fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.align(when (i) {
-                            0 -> Alignment.Center; 1 -> Alignment.CenterEnd
-                            2 -> Alignment.BottomEnd; 3 -> Alignment.BottomStart
-                            4 -> Alignment.CenterStart; 5 -> Alignment.TopStart
-                            else -> Alignment.TopEnd }).padding(26.dp))
-                }
-            }
-        } }
+        PanelRadar51(state, "MAPA DE CONTAGIO · CORRELACIONES", "30 DÍAS")
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Placa43(Modifier.weight(1f)) { Column {
                 Etiqueta43("RIESGO DE CONTAGIO", Suave43, 10)
@@ -1092,12 +1071,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 
 @Composable fun P020(state: UiState, nav: Nav43) {
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Etiqueta43("DETECCIÓN EN VIVO"); Spacer(Modifier.weight(1f))
-                Text("Z ≥ ${state.ajustes.umbralZAnomalia}", color = Ambar41,
-                    fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-            Radar43(state, Modifier.height(230.dp))
-        } }
+        PanelRadar51(state, "DETECCIÓN EN VIVO",
+            "Z ≥ ${state.ajustes.umbralZAnomalia}")
         if (state.anomalias.isEmpty())
             SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->

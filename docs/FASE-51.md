@@ -1,0 +1,36 @@
+# FASE 51 — RADAR SIN CONTORNO Y CAMPANA FUNCIONAL
+
+Orden de Dujani con capturas de CONTAGIO, ANOMALÍAS y
+ALERTAS (2026-12-20):
+
+- CONTAGIO (primera imagen) con el mismo diseño de radar
+  que ANOMALÍAS (segunda imagen): puntos brillantes con
+  halo naranja, fondo con textura, línea naranja recorriendo
+  los puntos y núcleo rojo bajista / verde alcista según la
+  variación real. Sustituye el mapa de nodos plano anterior;
+  riesgo, correlación media, aristas y rutas de contagio
+  reales se conservan debajo.
+- El círculo del radar SIN contorno en ambas: fuera el aro
+  exterior cobre grueso con glow, el anillo brillante y las
+  marcas del borde; quedan los anillos concéntricos finos
+  interiores, la cruz, el barrido y los puntos.
+- La imagen/fondo del radar ampliada a la totalidad del
+  contorno del panel DETECCIÓN EN VIVO (y del mapa de
+  contagio): `PanelRadar51` a sangre, sin el relleno
+  interior de la placa; textura, microlineas y granulado
+  cubren todo el rectángulo del panel, no solo el disco.
+  El mismo radar sin contorno se aplica donde ya había
+  radar (RADAR EN VIVO y VIGILANCIA).
+- Campana de alertas funcional: la insignia contaba las
+  alertas disparadas (2) pero la pantalla ALERTAS solo
+  listaba reglas (0), así que tocarla parecía no funcionar.
+  Ahora ALERTAS lista ALERTAS DISPARADAS (N) con cada
+  alerta tocable hacia su detalle (008), en los filtros
+  Todas y Disparadas. Sin Firebase las alertas dentro de
+  la app y la campana funcionan igual; el push con la app
+  cerrada sigue PRÓXIMAMENTE hasta su proyecto Firebase.
+
+Versión 1.1.36-fase51 vc53, rama
+`fase51-radar-sin-contorno` desde fase50 `1a9f6b1`.
+Sin instalar por Muse y sin release. La captura de
+Dujani en su RedMagic manda.

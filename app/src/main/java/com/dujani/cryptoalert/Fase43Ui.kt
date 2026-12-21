@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -401,7 +400,7 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
  *  estela, puntos brillantes y chips con moneda + variacion
  *  en las esquinas, ALCANCE 360 al pie. Datos reales. */
 @Composable
-fun Radar43(state: UiState, modifier: Modifier = Modifier) {
+fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int = 12) {
     val transicion = rememberInfiniteTransition(label = "radar43")
     val giro by transicion.animateFloat(0f, 360f,
         infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
@@ -417,65 +416,40 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
         TexturaMetal44(.75f)
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
-            val radio = minOf(size.width, size.height) * .47f
-            // Disco oscuro azulado como la referencia.
-            drawCircle(Brush.radialGradient(listOf(
-                Color(0xFF10202F), Color(0xFF0A141F), Color(0xFF05070A))), radio, centro)
-            // Textura dentro del disco: microlineas diagonales y
-            // granulado determinista, recortados al circulo.
-            val textura = Path().apply {
-                addOval(androidx.compose.ui.geometry.Rect(
-                    centro.x - radio, centro.y - radio,
-                    centro.x + radio, centro.y + radio))
+            val radio = minOf(size.width, size.height) * .48f
+            // Fase 51: SIN contorno del circulo del radar. La
+            // imagen/fondo del radar se amplia a la totalidad
+            // del contorno del panel (DETECCION EN VIVO / mapa
+            // de contagio): textura y granulado a todo el rect.
+            drawRect(Brush.radialGradient(listOf(
+                Color(0xFF14212E), Color(0xFF0A141F), Color(0xFF05070A)),
+                center = centro, radius = maxOf(size.width, size.height) * .75f))
+            var d = -size.height
+            while (d < size.width) {
+                drawLine(Color.White.copy(alpha = .035f),
+                    Offset(d, 0f), Offset(d + size.height, size.height), 1f)
+                drawLine(Color.Black.copy(alpha = .16f),
+                    Offset(d + 3f, 0f), Offset(d + size.height + 3f, size.height), 1f)
+                d += 9f
             }
-            withTransform({ clipPath(textura) }) {
-                var d = -radio * 2f
-                while (d < radio * 2f) {
-                    drawLine(Color.White.copy(alpha = .035f),
-                        Offset(centro.x + d, centro.y - radio),
-                        Offset(centro.x + d + radio, centro.y + radio), 1f)
-                    drawLine(Color.Black.copy(alpha = .16f),
-                        Offset(centro.x + d + 3f, centro.y - radio),
-                        Offset(centro.x + d + radio + 3f, centro.y + radio), 1f)
-                    d += 9f
-                }
-                for (i in 0 until 180) {
-                    val a = i * 2.399963
-                    val rr = radio * kotlin.math.sqrt((i + .5) / 180.0).toFloat() * .96f
-                    drawCircle(
-                        if (i % 3 == 0) Color(0xFFFFB35C).copy(alpha = .16f)
-                        else Color.White.copy(alpha = .07f),
-                        1.3f,
-                        Offset(centro.x + (rr * cos(a)).toFloat(),
-                            centro.y + (rr * sin(a)).toFloat()))
-                }
+            for (i in 0 until 260) {
+                val fx = ((i * 37) % 101) / 100f
+                val fy = ((i * 61) % 101) / 100f
+                drawCircle(
+                    if (i % 3 == 0) Color(0xFFFFB35C).copy(alpha = .16f)
+                    else Color.White.copy(alpha = .07f),
+                    1.3f, Offset(size.width * fx, size.height * fy))
             }
             // Anillos cobre finos concentricos.
-            for (i in 1..6) drawCircle(
-                Color(0xFFB46A28).copy(alpha = if (i == 6) .9f else .45f),
-                radio * i / 6f, centro, style = Stroke(if (i == 6) 2.4f else 1.3f))
+            for (i in 1..5) drawCircle(
+                Color(0xFFB46A28).copy(alpha = .40f),
+                radio * i / 6f, centro, style = Stroke(1.3f))
             // Cruz central fina.
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
                 Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.3f)
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
                 Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.3f)
-            // Aro exterior cobre grueso con glow y marcas.
-            drawCircle(naranja49.copy(alpha=.30f), radio, centro, style = Stroke(16f))
-            drawCircle(Brush.linearGradient(listOf(Color(0xFFFFD9A0),
-                Color(0xFFB45A12), Color(0xFFFF9A3C), Color(0xFF7A3A0C))),
-                radio, centro, style = Stroke(7f))
-            drawCircle(Color(0xFFFFE2B8).copy(alpha=.8f), radio * .985f, centro,
-                style = Stroke(1.6f))
-            for (i in 0 until 72) {
-                val ang = i * 5.0 * PI / 180.0
-                val largo = if (i % 6 == 0) .055f else .028f
-                val r1 = radio * (1f - largo); val r2 = radio * .995f
-                drawLine(Color(0xFFFFC98A).copy(alpha = .75f),
-                    Offset(centro.x + (r1 * cos(ang)).toFloat(),
-                        centro.y + (r1 * sin(ang)).toFloat()),
-                    Offset(centro.x + (r2 * cos(ang)).toFloat(),
-                        centro.y + (r2 * sin(ang)).toFloat()), 1.8f)
-            }
+            // Fase 51: sin aro/contorno exterior del radar.
             // Estela del barrido y haz naranja brillante.
             for (k in 26 downTo 1) {
                 val ang = (giro - k * 1.8) * PI / 180.0
@@ -555,7 +529,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
             Row(
                 Modifier.align(posiciones[i]).padding(
                     horizontal = 8.dp,
-                    vertical = if (i == 2) 0.dp else 12.dp)
+                    vertical = if (i == 2) 0.dp else margenChipsTop.dp)
                     .clip(forma42Chica)
                     .background(Color(0xFF0D1117).copy(alpha = .92f))
                     .border(1.1.dp, Color(0xFFB46A28), forma42Chica)

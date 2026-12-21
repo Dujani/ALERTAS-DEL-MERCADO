@@ -67,4 +67,16 @@ class Fase54Test {
         assertEquals(240.0, Portafolio54.valor(pos, 120.0)!!, 0.001)
         assertEquals(40.0, Portafolio54.pnl(pos, 120.0)!!, 0.001)
     }
+    @Test fun iconosOficialesTodosMercados() {
+        // Prioritarios sin excepcion.
+        assertTrue(marcaOficial50("NVDA").oficial)
+        assertEquals(TipoMarca50.NVIDIA, marcaOficial50("NVIDIA").tipo)
+        assertEquals(TipoMarca50.SP500, marcaOficial50("S&P 500").tipo)
+        assertEquals(TipoMarca50.SP500, marcaOficial50("S&P500").tipo)
+        assertTrue(marcaOficial50("HBAR").oficial)
+        assertEquals("ℏ", marcaOficial50("Hedera").glifo)
+        Mercados54.todos.forEach { def ->
+            assertTrue(def.simbolo, marcaOficial50(def.simbolo).oficial)
+        }
+    }
 }

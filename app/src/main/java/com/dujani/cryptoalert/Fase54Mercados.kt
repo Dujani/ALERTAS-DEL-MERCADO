@@ -206,7 +206,7 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
             val seguido = state.ajustes.seguidosExtraDefs().any { it.id == def.id }
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(def) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoDiseno49(mercado.icono, 46)
+                    IconoActivo43(def.simbolo, 46)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(def.simbolo, color = Crema42, fontSize = 17.sp,

@@ -35,15 +35,18 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
     val color = Color(marca.colorArgb)
     Box(
         Modifier.size(tam.dp)
-            .shadow(8.dp, CircleShape, spotColor = color.copy(alpha = .55f))
-            .clip(CircleShape)
+            .shadow(8.dp, forma42Chica, spotColor = color.copy(alpha = .55f))
+            .clip(forma42Chica)
             .background(Brush.radialGradient(
                 listOf(Color(0xFF2B2118), Color(0xFF100D0A), Color(0xFF050403))))
-            .border(1.6.dp, Brush.verticalGradient(
-                listOf(Color(0xFFFFD9A0), Color(0xFFB46A28), Color(0xFF5E340E))),
-                CircleShape),
+            .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
+                Brush.verticalGradient(listOf(Color(0xFFFFD9A0),
+                    Color(0xFFB46A28), Color(0xFF5E340E))), forma42Chica),
         contentAlignment = Alignment.Center
     ) {
+        // Fase 54: placa industrial con relieve y colores.
+        TexturaMetal44(.65f)
+        MarcoMetal44(forma42Chica)
         Canvas(Modifier.matchParentSize()) {
             val c = center
             val r = size.minDimension / 2f

@@ -139,13 +139,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     val conDato = activos43(state).mapNotNull { state.quotes[it.id] }
     val verdes = conDato.count { it.variacion24h >= 0 }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Etiqueta43("RADAR EN VIVO"); Spacer(Modifier.weight(1f))
-                Text(if (state.wsConectado) "● EN VIVO" else "○ sondeo",
-                    color = if (state.wsConectado) Verde43 else Ambar41,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-            Radar43(state)
-        } }
+        // Fase 53: mismo diseno de radar que Contagio.
+        PanelRadar51(state, "RADAR EN VIVO",
+            if (state.wsConectado) "● EN VIVO" else "○ SONDEO",
+            if (state.wsConectado) Verde43 else Ambar41)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MIEDO / CODICIA", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
                 Modifier.weight(1f))

@@ -440,35 +440,41 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                     else Color.White.copy(alpha = .07f),
                     1.3f, Offset(size.width * fx, size.height * fy))
             }
-            // Anillos cobre finos concentricos.
-            for (i in 1..5) drawCircle(
-                Color(0xFFB46A28).copy(alpha = .40f),
-                radio * i / 6f, centro, style = Stroke(1.3f))
-            // Cruz central fina.
+            // Fase 53: circulos del radar en TODO el interior
+            // del contorno del panel, como Contagio: anillos
+            // elipticos de borde a borde y cruz completa.
+            val rx53 = size.width / 2f - 6f
+            val ry53 = size.height / 2f - 6f
+            for (f in Fase53Core.anillos) drawOval(
+                Color(0xFFB46A28).copy(alpha = .42f),
+                topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
+                size = Size(rx53 * 2f * f, ry53 * 2f * f),
+                style = Stroke(1.3f))
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
-                Offset(centro.x - radio, centro.y), Offset(centro.x + radio, centro.y), 1.3f)
+                Offset(6f, centro.y), Offset(size.width - 6f, centro.y), 1.3f)
             drawLine(Color(0xFFB46A28).copy(alpha=.5f),
-                Offset(centro.x, centro.y - radio), Offset(centro.x, centro.y + radio), 1.3f)
+                Offset(centro.x, 6f), Offset(centro.x, size.height - 6f), 1.3f)
             // Fase 51: sin aro/contorno exterior del radar.
             // Estela del barrido y haz naranja brillante.
             for (k in 26 downTo 1) {
                 val ang = (giro - k * 1.8) * PI / 180.0
-                val p = Offset(centro.x + (radio * cos(ang)).toFloat(),
-                    centro.y + (radio * sin(ang)).toFloat())
+                val p = Offset(centro.x + (rx53 * cos(ang)).toFloat(),
+                    centro.y + (ry53 * sin(ang)).toFloat())
                 drawLine(naranja49.copy(alpha = .34f * (1 - k / 27f)), centro, p, 5f)
             }
             val angHaz = giro * PI / 180.0
-            val punta = Offset(centro.x + (radio * cos(angHaz)).toFloat(),
-                centro.y + (radio * sin(angHaz)).toFloat())
+            val punta = Offset(centro.x + (rx53 * cos(angHaz)).toFloat(),
+                centro.y + (ry53 * sin(angHaz)).toFloat())
             drawLine(naranja49.copy(alpha=.35f), centro, punta, 13f, cap = StrokeCap.Round)
             drawLine(naranja49, centro, punta, 5f, cap = StrokeCap.Round)
             drawLine(Color(0xFFFFE2B8), centro, punta, 1.8f, cap = StrokeCap.Round)
             // Puntos por activo y linea naranja recorriendolos.
+            // Fase 53: luces que se mueven de manera aleatoria
+            // por todo el radar (tiempo del barrido en segundos).
+            val t53 = giro / 51.43f
             val puntosRadar = activos.mapIndexed { i, def ->
-                val ang = (i * 47.0 + 20) * PI / 180.0
-                val dist = radio * (.32f + (i % 4) * .17f)
-                Offset(centro.x + (dist * cos(ang)).toFloat(),
-                    centro.y + (dist * sin(ang)).toFloat())
+                val (lx, ly, _) = Fase53Core.luz53(i + 1, t53)
+                Offset(centro.x + lx * rx53, centro.y + ly * ry53)
             }
             if (puntosRadar.size > 1) {
                 // Recorrido completo tenue entre todos los puntos.
@@ -506,13 +512,30 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 val p = puntosRadar[i]
                 // Halo naranja brillante; nucleo verde si sube y
                 // rojo si baja, segun la variacion real.
-                val c = Color(colorPuntoRadar50(q?.variacion24h))
+                // Color rojo/verde aleatorio de la luz (fase 53);
+                // el chip de la esquina conserva el dato real.
+                val c = if (Fase53Core.luz53(i + 1, t53).third)
+                    VerdeGrafica49 else RojoGrafica49
                 drawCircle(naranja49.copy(alpha = .34f), 18f, p)
                 drawCircle(naranja49.copy(alpha = .55f), 12f, p,
                     style = Stroke(2.2f))
                 drawCircle(c.copy(alpha = .45f), 11f, p)
                 drawCircle(c, 7.5f, p)
                 drawCircle(Color.White.copy(alpha = .95f), 2.6f, p)
+            }
+            // Fase 53: luces rojas y verdes adicionales en
+            // movimiento aleatorio por todo el radar, cambiando
+            // de color aleatoriamente, como pidio Dujani.
+            for (i in 0 until Fase53Core.luces) {
+                val (lx, ly, verde) = Fase53Core.luz53(100 + i, t53)
+                val lp = Offset(centro.x + lx * rx53, centro.y + ly * ry53)
+                val lc = if (verde) VerdeGrafica49 else RojoGrafica49
+                drawCircle(naranja49.copy(alpha = .30f), 15f, lp)
+                drawCircle(naranja49.copy(alpha = .50f), 10f, lp,
+                    style = Stroke(2f))
+                drawCircle(lc.copy(alpha = .45f), 9f, lp)
+                drawCircle(lc, 6f, lp)
+                drawCircle(Color.White.copy(alpha = .95f), 2.2f, lp)
             }
             // Centro con anillos como la referencia.
             drawCircle(naranja49.copy(alpha=.5f), 16f, centro, style = Stroke(2f))

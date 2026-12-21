@@ -417,14 +417,11 @@ import kotlin.math.sin
     val servidor = state.servidor ?: EstadoServidor(false)
     Cuerpo43 {
         if (!servidor.conectado) Proximamente43()
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Etiqueta43("ESTADO DE VIGILANCIA"); Spacer(Modifier.weight(1f))
-                Text(if (servidor.conectado) "● CONECTADO" else "SIN SERVIDOR CONECTADO",
-                    color = if (servidor.conectado) Verde43 else Rojo43,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 12.sp) }
-            Radar43(state, Modifier.height(240.dp))
-            Text(servidor.detalle, color = Suave43, fontSize = 13.sp)
-        } }
+        // Fase 53: mismo diseno de radar que Contagio.
+        PanelRadar51(state, "ESTADO DE VIGILANCIA",
+            if (servidor.conectado) "● CONECTADO" else "SIN SERVIDOR",
+            if (servidor.conectado) Verde43 else Rojo43)
+        Text(servidor.detalle.uppercase(), color = Suave43, fontSize = 13.sp)
         listOf(
             Triple(Icons.Filled.Cloud, "Vigilancia 24/7 con la app cerrada",
                 if (servidor.conectado) "activa en tu servidor" else "requiere tu servidor Casa/Rentado"),

@@ -2281,15 +2281,7 @@ fun App(
                                     else Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
-                                    if (titulo == "ALERTAS" && state.alertas.isNotEmpty()) {
-                                        Box(Modifier.size(16.dp).clip(CircleShape)
-                                            .background(Rojo),
-                                            contentAlignment = Alignment.Center) {
-                                            Text("${state.alertas.size.coerceAtMost(9)}",
-                                                color = MotorDiseno.blanco, fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold)
-                                        }
-                                    }
+                                    // Fase 62: sin badge numerico en la campana de la barra.
                                 }
                                 Text(Idioma57.t(titulo),
                                     color = if (elegido) Ambar41 else TextoSuave,

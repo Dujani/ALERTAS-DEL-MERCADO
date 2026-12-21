@@ -126,15 +126,8 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 MarcoMetal44(forma42Chica)
                 Column(Modifier.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        CampanaIndustrial54(30)
-                        if (alertas > 0) Box(Modifier.size(15.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(Rojo), contentAlignment = Alignment.Center) {
-                            Text("${alertas.coerceAtMost(9)}", color = Color.White,
-                                fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    // Fase 62: campana sin badge numerico.
+                    CampanaIndustrial54(30)
                     Text(Idioma57.t("ALERTAS"), color = Fase48Core.naranja, fontSize = 9.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                         textAlign = TextAlign.Center, maxLines = 1)

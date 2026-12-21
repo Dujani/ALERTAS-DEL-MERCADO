@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
             val crearAlerta: (AssetDef) -> Unit, val verExpediente: (String) -> Unit,
@@ -48,8 +49,23 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
                     color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         } }
+        // Fase 62: las tres tarjetas rotan cada 5 segundos por
+        // todos los mercados seguidos con cotizacion real.
+        val pool62 = (listOf(ACTIVOS[0], ACTIVOS[1], sol43()) +
+            activos43(state)).distinctBy { it.id }
+            .filter { state.quotes.containsKey(it.id) }
+            .ifEmpty { listOf(ACTIVOS[0], ACTIVOS[1], sol43()) }
+        var desplazamiento62 by remember { mutableIntStateOf(0) }
+        LaunchedEffect(pool62.size) {
+            while (pool62.size > 3) {
+                delay(5_000L)
+                desplazamiento62 = (desplazamiento62 + 3) % pool62.size
+            }
+        }
+        val tarjetas62 = (0 until 3).map {
+            pool62[(desplazamiento62 + it) % pool62.size] }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(ACTIVOS[0], ACTIVOS[1], sol43()).forEach { def ->
+            tarjetas62.forEach { def ->
                 val q = state.quotes[def.id]
                 // Fase 58: tarjetas iguales (misma altura) y
                 // precio con letra menor para que no se corte.
@@ -122,13 +138,14 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Spacer(Modifier.height(7.dp))
                 Row {
                     Text("ENTRADA ${formatoPrecio(senal.entrada, 0)}",
-                        color = Suave43, fontSize = 11.sp)
+                        color = Suave43, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     Text("OBJETIVO ${formatoPrecio(senal.objetivo, 0)}",
-                        color = Verde43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        color = Verde43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
                     Text("STOP ${formatoPrecio(senal.stopLoss, 0)}",
-                        color = Rojo43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        color = Rojo43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } }

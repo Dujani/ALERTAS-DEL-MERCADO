@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -107,4 +109,15 @@ fun PanelAprendizajeProgresivo56(casos: List<CasoEvaluado>) {
                 "NO PROMESA FUTURA)",
                 color = Suave43, fontSize = 11.sp)
     } }
+}
+
+/** Boton industrial de color con texto centrado (CALIBRAR rojo /
+ *  CALIBRADO verde), placas, relieve y colores de la app. */
+@Composable
+fun BotonColor56(texto: String, color: Color, alTocar: () -> Unit) {
+    Placa43(Modifier.fillMaxWidth(), acento = color, alTocar = alTocar) {
+        Text(texto, color = color, fontSize = 19.sp,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+    }
 }

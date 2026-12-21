@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -338,13 +339,22 @@ import kotlin.math.sin
     var sensibilidad by remember(state.ajustes.umbralZAnomalia) { mutableFloatStateOf(state.ajustes.umbralZAnomalia.toFloat()) }
     var guardado by remember { mutableStateOf(false) }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("CONFIANZA CALIBRADA")
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("CONFIANZA CALIBRADA", color = Ambar41, fontSize = 13.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
             Medidor43(error?.let { (100 - it).toInt().coerceIn(0, 100) } ?: 0,
                 etiquetaFiabilidad(error, tramos.sumOf { it.n }))
-            Text(error?.let { "Error medio de calibración ${"%.1f".format(it)} puntos" }
-                ?: "Sin casos cerrados: no se calibra con datos inventados",
-                color = Suave43, fontSize = 12.sp)
+            // Error medio real centrado, ademas del estado.
+            Text(error?.let {
+                    "ERROR MEDIO REAL ${"%.1f".format(it)} PUNTOS · ESTADO " +
+                    etiquetaFiabilidad(error, tramos.sumOf { t -> t.n }) +
+                    " · n=${tramos.sumOf { t -> t.n }} CASOS CERRADOS" }
+                ?: "SIN CASOS CERRADOS: NO SE CALIBRA CON DATOS INVENTADOS · ESTADO SIN DATOS",
+                color = if (error != null && error <= 10) Verde43 else Rojo43,
+                fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Text("UMBRAL DE NOTIFICACIÓN", color = Suave43, modifier = Modifier.weight(1f))
@@ -372,11 +382,17 @@ import kotlin.math.sin
             } }
         }
         if (guardado) Text("CALIBRACIÓN GUARDADA EN AJUSTES.", color = Verde43,
-            fontWeight = FontWeight.Bold)
-        Boton43("RECALIBRAR AHORA") {
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+        // CALIBRAR en rojo; CALIBRADO en verde al calibrar o si el
+        // error medio real ya es bueno con muestra suficiente.
+        val calibrado = guardado ||
+            (error != null && error <= 10 && tramos.sumOf { it.n } >= 10)
+        BotonColor56(if (calibrado) "CALIBRADO" else "CALIBRAR",
+            if (calibrado) Verde43 else Rojo43) {
             vm.guardarAjustes(state.ajustes.copy(
                 nivelMinimoNotificacion = umbral.toInt(),
-                umbralZAnomalia = sensibilidad.toDouble()))
+                umbralZAnomalia = state.ajustes.umbralZAnomalia))
             guardado = true
         }
     }

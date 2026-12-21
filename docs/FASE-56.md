@@ -47,4 +47,4 @@ Icono de Inteligencia IA (pantalla 023): lupa industrial con lente de cristal, a
 
 ## Anadido: calibracion IA aprendizaje progresivo real
 
-Cada caso cerrado real actualiza la correccion de confianza de su tramo con contraccion n/(n+10): pocos casos corrigen poco, muchos casi todo el error medido. Panel en Calibracion y Aprendizaje con correccion por tramo y error Brier antes/despues en muestra declarado. La confianza calibrada se aplica de verdad en la senal destacada de Inicio. Sin casos cerrados no se corrige nada.
+Cada caso cerrado real actualiza la correccion de confianza de su tramo con contraccion n/(n+10): pocos casos corrigen poco, muchos casi todo el error medido. Panel en Calibracion y Aprendizaje con correccion por tramo y error Brier antes/despues en muestra declarado. La confianza calibrada se aplica de verdad en la senal destacada de Inicio. Sin casos cerrados no se corrige nada. Pantalla de calibracion con texto centrado, error medio real centrado ademas del estado y boton CALIBRAR en rojo / CALIBRADO en verde.

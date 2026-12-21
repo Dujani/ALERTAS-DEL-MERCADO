@@ -611,6 +611,31 @@ object Fase58Ia {
         }
     }
 
+    /** Fase 62: detectar sesion IA Gratuita sin fingir. Comprueba
+     *  de verdad que la pagina oficial responde, pero la sesion del
+     *  navegador no se puede leer desde la app (no se extraen
+     *  cookies) y ningun proveedor ofrece OAuth de inferencia sin
+     *  clave: se declara NO COMPATIBLE con la causa, nunca CONECTADO. */
+    fun detectarSesionGratuita62(ctx: Context, g: Gratuito58): String {
+        val conexion = "gratis-${g.id}"
+        return try {
+            val r = http58(g.urlOficial)
+            fijarEstado(ctx, conexion, Estado58.NO_COMPATIBLE)
+            if (r.codigo in 200..399)
+                "DETECCION ${g.nombre.uppercase()}: PAGINA OFICIAL " +
+                "RESPONDE (HTTP ${r.codigo}), PERO TU SESION DEL " +
+                "NAVEGADOR NO SE PUEDE LEER DESDE LA APP NI USAR " +
+                "PARA INFERENCIA SIN CLAVE: SIGUE PRÓXIMAMENTE"
+            else
+                "DETECCION ${g.nombre.uppercase()}: HTTP ${r.codigo} " +
+                "EN LA PAGINA OFICIAL; SIN SESION UTILIZABLE"
+        } catch (e: Exception) {
+            fijarEstado(ctx, conexion, Estado58.ERROR)
+            "DETECCION ${g.nombre.uppercase()}: SIN ALCANCE " +
+                "(${e.javaClass.simpleName})"
+        }
+    }
+
     /** Fase 62: INICIAR de verdad. Consulta /v1/models real y solo
      *  marca EN EJECUCION si el servidor responde con modelos; si no
      *  responde, el estado queda en ERROR con la causa, sin fingir. */
@@ -853,6 +878,7 @@ fun PanelApisIa58() {
 @Composable
 fun PanelIaGratuita58() {
     val ctx = LocalContext.current
+    val alcance = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
     var mensaje by remember { mutableStateOf<String?>(null) }
     Placa43(Modifier.fillMaxWidth()) { Column(
@@ -883,7 +909,9 @@ fun PanelIaGratuita58() {
                         color = Rojo43, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold)
                     Text(g.causa.uppercase(), color = Suave43, fontSize = 11.sp)
-                    Text("ESTADO: $estado", color = Suave43, fontSize = 10.sp)
+                    Text("ESTADO: " +
+                        Fase62Core.etiquetaEstado62(estado),
+                        color = Suave43, fontSize = 10.sp)
                 }
             }
             Botones52(listOf(
@@ -893,6 +921,14 @@ fun PanelIaGratuita58() {
                     mensaje = "SESION EN LA PAGINA OFICIAL DE " +
                         g.nombre.uppercase() + "; LA INFERENCIA SIN CLAVE " +
                         "SIGUE PRÓXIMAMENTE" },
+                "DETECTAR SESIÓN" to {
+                    mensaje = "DETECTANDO SESION DE " +
+                        g.nombre.uppercase() + "…"
+                    alcance.launch {
+                        mensaje = withContext(Dispatchers.IO) {
+                            Fase58Ia.detectarSesionGratuita62(ctx, g) }
+                        tick++
+                    } },
                 "VERIFICAR" to {
                     Fase58Ia.fijarEstado(ctx, conexion,
                         Fase58Ia.Estado58.NO_COMPATIBLE)

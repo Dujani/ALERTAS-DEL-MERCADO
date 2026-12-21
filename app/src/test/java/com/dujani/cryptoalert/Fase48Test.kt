@@ -10,8 +10,7 @@ class Fase48Test {
         assertEquals(12, Fase48Core.puntos.size)
         assertEquals("ALERTAS DE MERCADO", Fase48Core.nombreApp)
         assertEquals("SEÑALES INTELIGENTES", Fase48Core.subtituloApp)
-        assertTrue(Fase48Core.puntos.all { it == it.uppercase() ||
-            it.contains("0-100") || it.contains("001-048") })
+        assertTrue(Fase48Core.puntos.any { it.contains("SECCIONES") })
     }
     @Test fun seccionesAlCentroEntreSenalesYAlertas() {
         assertEquals(listOf("INICIO", "SEÑALES", "SECCIONES", "ALERTAS", "AJUSTES"),

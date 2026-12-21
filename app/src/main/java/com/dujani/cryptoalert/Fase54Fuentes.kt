@@ -195,7 +195,7 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
     }
     Column {
         Spacer(Modifier.height(10.dp))
-        Etiqueta43("MODIFICAR FUENTES", Fase48Core.naranja, 13)
+        Etiqueta43("FUENTES", Fase48Core.naranja, 13)
         Text("DESCARGA UNA FUENTE O SUBE TU ARCHIVO TTF, OTF O " +
             "ZIP CON FUENTES. SE APLICA A TODAS LAS LETRAS.",
             color = Suave43, fontSize = 11.sp)

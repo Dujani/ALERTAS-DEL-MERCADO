@@ -122,14 +122,20 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
 }
 
 @Composable
-fun Boton43(texto: String, tamanoSp: Int = 16, alTocar: () -> Unit) // Fase 58: letra de botones igual =
+// Fase 58: letra de botones igual en toda la app.
+fun Boton43(texto: String, tamanoSp: Int = 16, alTocar: () -> Unit) =
     BotonAmbar42(texto, tamanoSp = tamanoSp) { alTocar() }
 
 @Composable
 fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
             modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(alto.dp).clip(CircleShape)
-        .background(Fase47Core.fondo).border(.8.dp, Fase47Core.bordeMetalico, CircleShape)) {
+    val altoBarra = (alto * Fase48Core.escalaControles(
+        LocalTema48.current.anchoControles)).dp
+    Box(modifier.fillMaxWidth().height(altoBarra).clip(CircleShape)
+        .background(Fase47Core.fondo)
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
+            Brush.horizontalGradient(listOf(Ambar41, Color(0xFF7A3E0E))),
+            CircleShape)) {
         Box(Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).fillMaxHeight()
             .clip(CircleShape)
             .background(Brush.horizontalGradient(listOf(color.copy(alpha=.65f), color, color.copy(alpha=.85f)))))

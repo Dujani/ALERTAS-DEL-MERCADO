@@ -722,7 +722,7 @@ import kotlin.math.sin
             }
             Spacer(Modifier.height(8.dp))
             // Fase 54: debajo de los botones de fuentes.
-            Chip43("MODIFICAR FUENTES", elegido = verModificarFuentes,
+            Chip43("FUENTES", elegido = verModificarFuentes,
                 modifier = Modifier.fillMaxWidth()) {
                 alternar57("fuentes", verModificarFuentes) { verModificarFuentes = it } }
             if (verModificarFuentes) PanelModificarFuentes54(state, vm)

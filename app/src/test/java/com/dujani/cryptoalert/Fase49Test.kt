@@ -11,8 +11,19 @@ class Fase49Test {
         assertEquals(Color(0xFFF2B84B), colorMiedo49(50))
         assertEquals(Color(0xFF36D17A), colorMiedo49(90))
     }
+    @Test fun iconoAutomatico49() {
+        assertTrue(iconoActivo49("NVDA").ojoNvidia)
+        assertTrue(iconoActivo49("NVIDIA").ojoNvidia)
+        assertEquals(Color(0xFF76B900), iconoActivo49("NVDA").color)
+        assertEquals("₮", iconoActivo49("USDT").glifo)
+        assertEquals("₿", iconoActivo49("BTC/USDT").glifo)
+    }
+    @Test fun barrasRojoVerde49() {
+        assertEquals(Color(0xFFF05B61), colorBarra49(false))
+        assertEquals(Color(0xFF36D17A), colorBarra49(true))
+    }
     @Test fun puntos49() {
-        assertEquals(6, Fase49Core.puntos.size)
+        assertEquals(8, Fase49Core.puntos.size)
         assertTrue(Fase49Core.puntos.all { it == it.uppercase() })
     }
 }

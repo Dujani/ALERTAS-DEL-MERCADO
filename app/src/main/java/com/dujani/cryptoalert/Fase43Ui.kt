@@ -166,9 +166,12 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
         }
         return
     }
+    // Fase 49: icono original automatico en el mismo circulo
+    // metalico de BTC/ETH/SOL (NVDA = ojo NVIDIA verde, etc.).
+    val icono49 = iconoActivo49(simbolo)
     Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
-            spotColor = Ambar41.copy(alpha = .65f)).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Color(0xFF8A4A12), Color(0xFF241610))))
+            spotColor = icono49.color.copy(alpha = .65f)).clip(CircleShape)
+        .background(Brush.radialGradient(listOf(Color(0xFF3A2A18), Color(0xFF16100A))))
         .border(1.6.dp, Brush.verticalGradient(
             listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape),
         contentAlignment = Alignment.Center) {
@@ -178,9 +181,24 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
                 Offset(size.width * .32f, size.height * .24f))
             drawCircle(Color.Black.copy(alpha = .35f), size.minDimension * .46f,
                 center, style = Stroke(2f))
+            if (icono49.ojoNvidia) {
+                // Ojo NVIDIA: espiral verde sobre el circulo metalico.
+                val r = size.minDimension * .30f
+                drawArc(icono49.color, -40f, 300f, false,
+                    Offset(center.x - r, center.y - r), Size(r * 2, r * 2),
+                    style = Stroke(size.minDimension * .13f, cap = StrokeCap.Round))
+                val r2 = size.minDimension * .16f
+                drawArc(icono49.color, 140f, 280f, false,
+                    Offset(center.x - r2, center.y - r2), Size(r2 * 2, r2 * 2),
+                    style = Stroke(size.minDimension * .11f, cap = StrokeCap.Round))
+                drawCircle(icono49.color, size.minDimension * .07f, center)
+            }
         }
-        Text(when (simbolo) { "BTC" -> "₿"; "ETH" -> "◆"; "XRP" -> "✕"; "SOL" -> "≡"; else -> simbolo.take(1) },
-            color = Ambar41, fontSize = (tam * .42f).sp, fontWeight = FontWeight.ExtraBold)
+        if (!icono49.ojoNvidia) {
+            Text(icono49.glifo, color = icono49.color,
+                fontSize = (tam * if (icono49.glifo.length > 1) .30f else .42f).sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -203,12 +221,13 @@ fun cierres43(state: UiState, id: String): List<Double> =
     state.series.firstOrNull { it.assetId == id }?.puntos?.sortedBy { it.diaEn }?.map { it.cierre }
         ?: state.quotes[id]?.serie ?: emptyList()
 
-/** Grafico de linea/area cobre con rejilla, como las imagenes. */
+/** Grafico en BARRAS (fase 49): rojas bajistas y verdes
+ *  alcistas en todas las graficas, grandes y pequenas, con el
+ *  rojo del -2.21 % y el verde del SIN DATO. */
 @Composable
 fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               color: Color = Ambar41, velas: Boolean = false) {
     Canvas(modifier.fillMaxWidth().height(150.dp)) {
-        // Rejilla.
         for (i in 0..4) {
             val y = size.height * i / 4f
             drawLine(Cobre41.copy(alpha=.18f), Offset(0f, y), Offset(size.width, y), 1f)
@@ -223,55 +242,46 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
         }
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
-        fun punto(i: Int): Offset {
-            val x = size.width * i / (serie.size - 1)
-            val y = size.height - ((serie[i] - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
-            return Offset(x, y)
+        fun yDe(v: Double): Float =
+            size.height - ((v - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
+        val paso = size.width / serie.size
+        for (i in 1 until serie.size) {
+            val sube = serie[i] >= serie[i - 1]
+            val c = colorBarra49(sube)
+            val x = paso * i
+            val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
+            // Mecha y cuerpo de la barra, color exacto.
+            drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 8f),
+                Offset(x, maxOf(y1, y2) + 8f), 2f)
+            drawRect(c, Offset(x - paso * .32f, minOf(y1, y2)),
+                Size(paso * .64f, maxOf(4f, abs(y2 - y1))))
+            drawRect(Color.White.copy(alpha=.25f),
+                Offset(x - paso * .32f, minOf(y1, y2)),
+                Size(paso * .64f, 2f))
         }
-        if (velas) {
-            val paso = size.width / serie.size
-            for (i in 1 until serie.size) {
-                val sube = serie[i] >= serie[i - 1]
-                val c = if (sube) Verde43 else Rojo43
-                val x = paso * i
-                val y1 = punto(i - 1).y; val y2 = punto(i).y
-                drawLine(c.copy(alpha=.8f), Offset(x, minOf(y1, y2) - 8f), Offset(x, maxOf(y1, y2) + 8f), 2f)
-                drawRect(c, Offset(x - paso * .32f, minOf(y1, y2)),
-                    Size(paso * .64f, maxOf(4f, abs(y2 - y1))))
-            }
-        }
-        val path = Path()
-        serie.indices.forEach { i ->
-            val p = punto(i)
-            if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
-        }
-        val area = Path().apply {
-            addPath(path); lineTo(size.width, size.height); lineTo(0f, size.height); close()
-        }
-        drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha=.38f), Color.Transparent)))
-        drawPath(path, color, style = Stroke(3.5f, cap = StrokeCap.Round))
-        drawPath(path, Color(0xFFFFD9A0).copy(alpha=.75f), style = Stroke(1.4f, cap = StrokeCap.Round))
-        val ultimo = punto(serie.lastIndex)
-        drawCircle(Color(0xFFFFD9A0), 6f, ultimo)
-        drawCircle(color.copy(alpha=.45f), 13f, ultimo)
     }
 }
 
 @Composable
 fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
+    // Fase 49: tambien las graficas pequenas en barras
+    // rojas bajistas y verdes alcistas, colores exactos.
     Canvas(modifier.size(width = 92.dp, height = 38.dp)) {
         if (serie.size < 2) return@Canvas
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
-        val path = Path()
-        serie.forEachIndexed { i, v ->
-            val x = size.width * i / (serie.size - 1)
-            val y = size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        fun yDe(v: Double): Float =
+            size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
+        val paso = size.width / serie.size
+        for (i in 1 until serie.size) {
+            val c = colorBarra49(serie[i] >= serie[i - 1])
+            val x = paso * i
+            val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
+            drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 3f),
+                Offset(x, maxOf(y1, y2) + 3f), 1.4f)
+            drawRect(c, Offset(x - paso * .34f, minOf(y1, y2)),
+                Size(paso * .68f, maxOf(2.5f, abs(y2 - y1))))
         }
-        val c = if (positivo) Verde43 else Rojo43
-        drawPath(path, c.copy(alpha=.35f), style = Stroke(6f, cap = StrokeCap.Round))
-        drawPath(path, c, style = Stroke(2.6f, cap = StrokeCap.Round))
     }
 }
 
@@ -563,6 +573,32 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
             if (valor.isNotBlank()) Text(valor.uppercase(), color = colorValor, fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold)
             if (extra != null) extra()
+            if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+/** Fila con el icono original del activo (fase 49), en vez
+ *  del icono generico de barritas. */
+@Composable
+fun FilaActivo43(simbolo: String, titulo: String, detalle: String,
+                 valor: String = "", colorValor: Color = Ambar41,
+                 alTocar: (() -> Unit)? = null) {
+    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivo43(simbolo, 46)
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis)
+                if (detalle.isNotBlank()) Text(detalle.uppercase(),
+                    color = Suave43, fontSize = 12.sp, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            if (valor.isNotBlank()) Text(valor.uppercase(), color = colorValor,
+                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold)
         }

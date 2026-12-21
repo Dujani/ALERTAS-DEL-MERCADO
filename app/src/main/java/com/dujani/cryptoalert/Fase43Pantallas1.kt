@@ -770,7 +770,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         }
         Etiqueta43("ÚLTIMOS MOVIMIENTOS", Ambar41, 13)
         listOf("BTC", "ETH", "USDT").forEach { s ->
-            Fila43(Icons.Filled.Waves, "$s · destino no identificado",
+            FilaActivo43(s, "$s · destino no identificado",
                 "Sin proveedor: no se etiqueta ningún destino", "PRÓXIMAMENTE", Rojo43)
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -960,7 +960,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Etiqueta43("OTRAS DIVERGENCIAS", Ambar41, 13)
         if (divergencias.size <= 1) SinDato43("SIN MÁS DIVERGENCIAS SOBRE EL UMBRAL CONFIGURADO.")
         divergencias.drop(1).take(3).forEach { d ->
-            Fila43(Icons.Filled.ShowChart, def43(state, d.a).simbolo + " / " + def43(state, d.b).simbolo,
+            FilaActivo43(def43(state, d.a).simbolo, def43(state, d.a).simbolo + " / " + def43(state, d.b).simbolo,
                 "Correlación ${"%.2f".format(d.coeficiente30)}; movimientos contrarios hoy", "${(kotlin.math.abs(d.coeficiente30) * 100).toInt()}%")
         }
         Boton43("CREAR ALERTA DE DIVERGENCIA") { nav.crearAlerta(def) }
@@ -1175,7 +1175,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         if (flujos?.interesAbierto.isNullOrEmpty())
             SinDato43("SIN INTERÉS ABIERTO DESCARGADO TODAVÍA.")
         flujos?.interesAbierto?.take(3)?.forEach { oi ->
-            Fila43(Icons.Filled.CandlestickChart, oi.simbolo,
+            FilaActivo43(oi.simbolo, oi.simbolo,
                 "Interés abierto $" + formatoPrecio(oi.interesAbiertoUsd / 1_000_000, 0) + " M",
                 oi.fundingRate?.let { "%.4f%%".format(it * 100) } ?: "")
         }

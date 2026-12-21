@@ -192,7 +192,9 @@ private fun normalizarMarca50(texto: String): String = texto.uppercase()
  *  Para un activo nuevo aun no catalogado devuelve su monograma
  *  centrado y oficial=false, sin fingir que es el logo oficial. */
 fun marcaOficial50(simboloONombre: String): MarcaOficial50 {
-    val limpio = normalizarMarca50(simboloONombre)
+    val original = normalizarMarca50(simboloONombre)
+    CATALOGO_MARCAS_50[original]?.let { return it }
+    val limpio = original
         .removeSuffix("/USDT").removeSuffix("/USD")
         .removeSuffix("-USDT").removeSuffix("-USD").trim()
     val clave = ALIAS_MARCA_50[limpio]

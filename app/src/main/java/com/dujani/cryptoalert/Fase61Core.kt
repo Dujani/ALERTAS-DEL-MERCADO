@@ -30,6 +30,6 @@ object Fase61Core {
         val r = (argb shr 16) and 0xFF
         val g = (argb shr 8) and 0xFF
         val b = argb and 0xFF
-        return r > 180 && g in 60..200 && b < 90 && r > g && g > b
+        return r > 90 && g in 40..200 && b < 90 && r > g && g > b
     }
 }

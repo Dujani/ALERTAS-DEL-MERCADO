@@ -1609,6 +1609,22 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Fase 54: precios reales de un modulo de mercado completo. */
+    fun cargarMercado54(defs: List<AssetDef>) {
+        if (ModoCaptura.activo || defs.isEmpty()) return
+        viewModelScope.launch {
+            try {
+                val (quotes, _) = Red.quotesSeguidos(
+                    defs, System.currentTimeMillis())
+                if (quotes.isNotEmpty()) _state.update { st ->
+                    val mapa = st.quotes.toMutableMap()
+                    quotes.forEach { mapa[it.assetId] = it }
+                    st.copy(quotes = mapa)
+                }
+            } catch (_: Exception) { }
+        }
+    }
+
     private val mutexAjustes54 = kotlinx.coroutines.sync.Mutex()
     fun guardarAjustes(a: Ajustes) {
         // Fase 54: aplicacion inmediata en la UI y guardado

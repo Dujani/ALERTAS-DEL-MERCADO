@@ -43,7 +43,9 @@ object Fase46Core {
             Funcion46("042", "Consolidación", "Estado general de la aplicación"),
             Funcion46("043", "Secciones", "Todas las herramientas en un solo lugar"),
             Funcion46("044", "IA en la nube", "Endpoint propio o PRÓXIMAMENTE", true),
-            Funcion46("048", "Marca y botones extra", "Botones extra en preparación", true)
+            Funcion46("048", "Marca y botones extra", "Botones extra en preparación", true),
+            Funcion46("049", "Auto Trading", "Paper primero, dinero real bloqueado"),
+            Funcion46("050", "Vulnerabilidades", "Debilidades medidas del mercado")
         )),
         Apartado46("003", "Mercado", "Precios en vivo", listOf(
             Funcion46("003", "Mercados", "Precios reales de todo el mercado"),
@@ -55,7 +57,14 @@ object Fase46Core {
             Funcion46("037", "Fuentes", "Estado medido de cada proveedor"),
             Funcion46("045", "Flujo ETF", "Sin fuente verificada se declara", true),
             Funcion46("046", "Regiones y sentimiento", "Sentimiento por región", true),
-            Funcion46("047", "Calendario económico", "Banxico · BLS · INEGI", true)
+            Funcion46("047", "Calendario económico", "Banxico · BLS · INEGI", true),
+            Funcion46("051", "Portafolio", "Tus posiciones con precios reales"),
+            Funcion46("052", "Bonos", "Rendimientos y bonos reales"),
+            Funcion46("053", "ETF", "Fondos cotizados reales"),
+            Funcion46("054", "Derivados", "Futuros e indices derivados"),
+            Funcion46("055", "REITs", "Bienes raices cotizados"),
+            Funcion46("056", "Mercado monetario", "Liquidez y letras del tesoro"),
+            Funcion46("057", "Diez mercados", "Modulos completos de todos los mercados")
         )),
         Apartado46("013", "Ballenas", "Grandes movimientos", listOf(
             Funcion46("013", "Ballenas", "Movimientos grandes con etiquetado honesto"),

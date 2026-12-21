@@ -48,3 +48,18 @@ aplicarlas a todas las letras de la aplicacion.
   cian y cobre con halo, en todo el contorno.
 - Sin lineas que conecten los puntos brillantes ni pulso
   recorriendolos; quedan barrido, anillos y luces aleatorias.
+
+## Apartados faltantes y diez mercados
+- 050 Vulnerabilidades, 051 Portafolio, 052 Bonos, 053 ETF,
+  054 Derivados, 055 REITs, 056 Mercado monetario y 057 Diez
+  mercados, todos con diseno industrial y precios reales Yahoo.
+- Modulos completos: Cripto, Acciones, Forex, Materias primas,
+  Indices, Bonos, ETF, Derivados, REITs y Monetario, con resumen,
+  buscador, orden, senal IA por fila, seguir y detalle.
+- Portafolio manual guardado en el telefono, valorado con
+  precios reales, peso y P/L por posicion.
+- IA y analisis de senales completos por activo con entrada,
+  objetivo, stop, fuerza, evidencias e invalidacion;
+  Oportunidades sin recorte y con entrada/objetivo/stop.
+- Campanas con diseno industrial en cabecera, barra inferior,
+  Secciones, Ajustes y filas de alertas.

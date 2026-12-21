@@ -1308,6 +1308,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("ACIERTOS", "${resumen.aciertos}/${resumen.total}", Verde43,
                 Modifier.weight(1f))
         }
+        CompletarIA54(state, nav)
         Boton43("PREGUNTAR A LA IA") { nav.ir("025") }
     }
 }

@@ -67,7 +67,16 @@ object Fase43Core {
         Pantalla43("045","FLUJO ETF","Sin fuente verificada se declara","Avísame al activarse","Señales",listOf("proximamente","BTC ETH barras","entradas salidas neto","billeteras institucionales")),
         Pantalla43("046","REGIONES Y SENTIMIENTO","Sentimiento por región","Avísame al activarse","Señales",listOf("proximamente","mapa mundo","america europa asia","sentimiento social")),
         Pantalla43("047","CALENDARIO ECONÓMICO","Banxico · BLS · INEGI","Avísame al activarse","Alertas",listOf("proximamente","mes calendario","banxico bls inegi","eventos por confirmar")),
-        Pantalla43("048","MARCA Y BOTONES EXTRA","Botones extra en preparación","Avísame al activarse","Señales",listOf("proximamente","marca iconos","compartir favoritos copiar exportar widget acceso"))
+        Pantalla43("048","MARCA Y BOTONES EXTRA","Botones extra en preparación","Avísame al activarse","Señales",listOf("proximamente","marca iconos","compartir favoritos copiar exportar widget acceso")),
+        Pantalla43("049","AUTO TRADING","Paper primero, dinero real bloqueado","Abrir Auto Trading","Señales",listOf("paper estrategias riesgo kill switch")),
+        Pantalla43("050","VULNERABILIDADES","Debilidades medidas del mercado","Ver riesgos","Señales",listOf("miedo dispersion amplitud alertas concentracion liquidez")),
+        Pantalla43("051","PORTAFOLIO","Tus posiciones con precios reales","Agregar posicion","Mercado",listOf("valor coste pnl peso posiciones")),
+        Pantalla43("052","BONOS","Rendimientos y bonos reales","Actualizar bonos","Mercado",listOf("tesoro 10 anos bonos corporativos")),
+        Pantalla43("053","ETF","Fondos cotizados reales","Actualizar ETF","Mercado",listOf("SPY QQQ IBIT ETHA")),
+        Pantalla43("054","DERIVADOS","Futuros e indices derivados","Actualizar derivados","Mercado",listOf("ES NQ YM futuros")),
+        Pantalla43("055","REITS","Bienes raices cotizados","Actualizar REITs","Mercado",listOf("VNQ XLRE Realty Income")),
+        Pantalla43("056","MERCADO MONETARIO","Liquidez y letras del tesoro","Actualizar monetario","Mercado",listOf("BIL SGOV letras tesoro")),
+        Pantalla43("057","DIEZ MERCADOS","Modulos completos de todos los mercados","Ver mercados","Mercado",listOf("cripto acciones forex materias indices bonos ETF derivados REITs monetario"))
     )
     fun porNumero(n: String) = pantallas.firstOrNull { it.numero == n } ?: pantallas[0]
     val salio = listOf(

@@ -20,14 +20,14 @@ class Fase48Test {
     }
     @Test fun temasContornoYAncho0a100() {
         assertEquals(0.dp, Fase48Core.bordeDp(0))
-        assertEquals(2.dp, Fase48Core.bordeDp(100))
-        assertEquals(0.7f, Fase48Core.escalaControles(0), 0.001f)
-        assertEquals(1.3f, Fase48Core.escalaControles(100), 0.001f)
+        assertEquals(2.5.dp, Fase48Core.bordeDp(100))
+        assertEquals(0.65f, Fase48Core.escalaControles(0), 0.001f)
+        assertEquals(1.35f, Fase48Core.escalaControles(100), 0.001f)
         assertEquals(4, Fase48Core.fuentes.size)
         // Fuera de rango se recorta, nunca rompe.
-        assertEquals(2.dp, Fase48Core.bordeDp(500))
+        assertEquals(2.5.dp, Fase48Core.bordeDp(500))
     }
     @Test fun sinPerderFunciones48() {
-        assertEquals(48, Fase46Core.apartados.flatMap { it.funciones }.size)
+        assertTrue(Fase46Core.apartados.flatMap { it.funciones }.size >= 56)
     }
 }

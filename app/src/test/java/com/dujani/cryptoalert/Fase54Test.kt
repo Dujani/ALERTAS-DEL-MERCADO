@@ -52,4 +52,19 @@ class Fase54Test {
                 "leeme.txt" to 9999)))
         assertNull(Fase54Core.elegirEnZip54(listOf("a.txt" to 10)))
     }
+    @Test fun diezMercadosCompletosYApartados() {
+        assertEquals(10, Mercados54.lista.size)
+        assertEquals(listOf("CRIPTO","ACCIONES","FOREX","MATERIAS PRIMAS",
+            "INDICES","BONOS","ETF","DERIVADOS","REITS","MERCADO MONETARIO"),
+            Mercados54.lista.map { it.titulo })
+        assertTrue(Mercados54.lista.all { it.activos.size >= 8 })
+        assertTrue(Mercados54.todos.all { it.claveFuente.isNotBlank() })
+        val numeros = Fase46Core.apartados.flatMap { it.funciones }
+            .map { it.numero }
+        listOf("050","051","052","053","054","055","056","057")
+            .forEach { assertTrue(it, it in numeros) }
+        val pos = Posicion54("SPY", 2.0, 100.0)
+        assertEquals(240.0, Portafolio54.valor(pos, 120.0)!!, 0.001)
+        assertEquals(40.0, Portafolio54.pnl(pos, 120.0)!!, 0.001)
+    }
 }

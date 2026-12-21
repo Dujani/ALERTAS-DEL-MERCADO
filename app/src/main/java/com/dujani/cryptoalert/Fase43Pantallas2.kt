@@ -141,7 +141,7 @@ import kotlin.math.sin
             "Venta" -> p.riesgo > p.oportunidad
             "Alta confianza" -> p.oportunidad >= 65
             else -> true } }
-        .sortedByDescending { it.oportunidad }.take(6)
+        .sortedByDescending { it.oportunidad }
     Cuerpo43 {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Todas", "Compra", "Venta", "Alta confianza").forEach { f ->
@@ -176,6 +176,14 @@ import kotlin.math.sin
                 Barra43(p.oportunidad / 100f, Verde43)
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
+                senalIA39(def, q)?.let { senal ->
+                    Text("ENTRADA $" + formatoPrecio(senal.entrada, 2) +
+                        " · OBJETIVO $" + formatoPrecio(senal.objetivo, 2) +
+                        " · STOP $" + formatoPrecio(senal.stopLoss, 2) +
+                        " · FUERZA " + senal.fuerzaEtiqueta,
+                        color = Ambar41, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold)
+                }
             } }
         }
         Boton43("ACTIVAR RADAR IA") { nav.ir("002") }
@@ -1182,6 +1190,11 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "042" -> P042(state, nav, def); "043" -> P043(state, nav)
         "044" -> P044(state, nav); "045" -> P045(state, nav)
         "046" -> P046(state, nav); "047" -> P047(state, nav); "048" -> P048(state, nav)
+        "049" -> PantallaAutoTrading52(state, nav)
+        "050" -> P050(state, nav); "051" -> P051(state, vm, nav)
+        "052" -> P052(state, vm, nav); "053" -> P053(state, vm, nav)
+        "054" -> P054(state, vm, nav); "055" -> P055(state, vm, nav)
+        "056" -> P056(state, vm, nav); "057" -> P057(state, vm, nav)
         else -> PantallaAutoTrading52(state, nav)
     }
 }

@@ -5,7 +5,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +65,8 @@ object AcercaDe56 {
 @Composable
 fun PanelAcercaDe56() {
     val ctx = LocalContext.current
+    var licenciaAbierta by remember {
+        mutableStateOf<Pair<String, String>?>(null) }
     val version = remember {
         runCatching {
             val p = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
@@ -93,6 +99,26 @@ fun PanelAcercaDe56() {
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Text(texto, color = Suave43, fontSize = 12.sp,
                 textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+            // Fase 62: cada licencia se abre en su ventana industrial.
+            Chip43("VER LICENCIA EN VENTANA",
+                modifier = Modifier.fillMaxWidth()) {
+                licenciaAbierta = nombre to texto }
         } }
+    }
+    licenciaAbierta?.let { (nombre, texto) ->
+        Dialog(onDismissRequest = { licenciaAbierta = null }) {
+            Placa43(Modifier.fillMaxWidth()) { Column(
+                verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text(nombre, color = Crema42, fontSize = 17.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
+                Text(texto, color = Suave43, fontSize = 13.sp,
+                    textAlign = TextAlign.Justify,
+                    modifier = Modifier.fillMaxWidth())
+                Chip43("CERRAR", modifier = Modifier.fillMaxWidth()) {
+                    licenciaAbierta = null }
+            } }
+        }
     }
 }

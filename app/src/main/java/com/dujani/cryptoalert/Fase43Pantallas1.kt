@@ -841,7 +841,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("016") }) { Column {
                 Row { Text("${a.simbolo} / ${b.simbolo}", color = Crema42, fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                    Text("%+.2F".format(c.coeficiente),
+                    Text("%+.2f".format(c.coeficiente),
                         color = if (c.coeficiente >= 0) Verde43 else Rojo43,
                         fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
                 Barra43(((c.coeficiente + 1) / 2).toFloat(),

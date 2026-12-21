@@ -128,7 +128,7 @@ fun SenalDestacadaIA39(
                 }
                 Spacer(Modifier.height(7.dp))
                 val colVar = if (senal.variacion24h >= 0) Verde39 else Rojo39
-                Text("%+.2F%% %S".format(senal.variacion24h, if (senal.variacion24h >= 0) "▲" else "▼"),
+                Text("%+.2f%% %s".format(senal.variacion24h, if (senal.variacion24h >= 0) "▲" else "▼"),
                     color = colVar, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                 Text("PRECIO ACTUAL", color = TextoSuave, fontSize = 11.sp)
                 Text(dinero39(senal.precioActual, def.decimales), color = Texto,

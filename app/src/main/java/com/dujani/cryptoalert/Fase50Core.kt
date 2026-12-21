@@ -1,0 +1,170 @@
+package com.dujani.cryptoalert
+
+import java.util.Locale
+
+/** Fase 50: causa exacta del cierre en AJUSTES y catalogo de
+ *  marcas oficiales por activo detectado o agregado. */
+object Fase50Core {
+    val puntos = listOf(
+        "CORREGIR CIERRE DE AJUSTES POR FORMATO INVALIDO",
+        "AUDITAR FORMATOS ROTOS POR MAYUSCULAS",
+        "ICONOS OFICIALES DE EMPRESA CRIPTO E INDICE",
+        "ICONO OFICIAL CENTRADO DENTRO DEL CIRCULO",
+        "ICONO DE ESCRITORIO MAS PEQUENO ADAPTABLE SIN PERDER CALIDAD"
+    )
+
+    // El registro de Android mostro UnknownFormatConversionException:
+    // Conversion = 'F'. Java acepta %.1f, no %.1F. Estos son los
+    // formatos numericos usados por las pantallas corregidas.
+    val formatosAuditados = listOf("%.1f", "%+.2f", "%+.2f%% %s")
+
+    fun sensibilidadTexto50(valor: Float): String =
+        String.format(Locale.US, "%.1f", valor)
+
+    fun coeficienteTexto50(valor: Double): String =
+        String.format(Locale.US, "%+.2f", valor)
+}
+
+enum class TipoMarca50 {
+    GLIFO, ETHEREUM, SOLANA, NVIDIA, NASDAQ, SP500, PETROLEO,
+    APPLE, MICROSOFT, META, STELLAR, XRP, DOLAR_PESO
+}
+
+data class MarcaOficial50(
+    val clave: String,
+    val glifo: String,
+    val colorArgb: Long,
+    val tipo: TipoMarca50 = TipoMarca50.GLIFO,
+    val oficial: Boolean = true
+)
+
+private fun marca50(clave: String, glifo: String, color: Long,
+                    tipo: TipoMarca50 = TipoMarca50.GLIFO) =
+    MarcaOficial50(clave, glifo, color, tipo)
+
+private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
+    // Cripto y monedas digitales: simbolo oficial de cada red.
+    marca50("BTC", "₿", 0xFFF7931A),
+    marca50("ETH", "", 0xFF8A9CFF, TipoMarca50.ETHEREUM),
+    marca50("SOL", "", 0xFF14F195, TipoMarca50.SOLANA),
+    marca50("XRP", "", 0xFFE7EDF3, TipoMarca50.XRP),
+    marca50("XLM", "", 0xFFFFFFFF, TipoMarca50.STELLAR),
+    marca50("HBAR", "ℏ", 0xFFFFFFFF),
+    marca50("USDT", "₮", 0xFF26A17B),
+    marca50("USDC", "$", 0xFF2775CA),
+    marca50("ADA", "✳", 0xFF3468D1),
+    marca50("DOGE", "Ð", 0xFFC2A633),
+    marca50("LTC", "Ł", 0xFFA6B9D0),
+    marca50("BNB", "◆", 0xFFF0B90B),
+    marca50("DOT", "●", 0xFFE6007A),
+    marca50("LINK", "⬡", 0xFF2A5ADA),
+    marca50("AVAX", "▲", 0xFFE84142),
+    marca50("ATOM", "⚛", 0xFF6F7390),
+    marca50("UNI", "🦄", 0xFFFF007A),
+    marca50("NEAR", "N", 0xFF00EC97),
+    marca50("ARB", "A", 0xFF28A0F0),
+    marca50("OP", "OP", 0xFFFF0420),
+    marca50("SUI", "S", 0xFF4DA2FF),
+    marca50("INJ", "INJ", 0xFF00B4D8),
+    marca50("POL", "⬟", 0xFF8247E5),
+    marca50("MATIC", "⬟", 0xFF8247E5),
+    marca50("TRX", "T", 0xFFEB0029),
+    marca50("TON", "✈", 0xFF0098EA),
+    marca50("SHIB", "S", 0xFFFFA409),
+    marca50("PEPE", "P", 0xFF3D8130),
+    // Metales, energia, indices y divisas del universo.
+    marca50("ORO", "Au", 0xFFF2B84B),
+    marca50("PLATA", "Ag", 0xFFC0C8D4),
+    marca50("WTI", "", 0xFFF2B84B, TipoMarca50.PETROLEO),
+    marca50("NASDAQ", "", 0xFF0096D6, TipoMarca50.NASDAQ),
+    marca50("SP500", "S&P", 0xFFFFFFFF, TipoMarca50.SP500),
+    marca50("DXY", "$", 0xFF36D17A),
+    marca50("USD", "$", 0xFF36D17A),
+    marca50("MXN", "$", 0xFF36D17A),
+    marca50("USD/MXN", "", 0xFF36D17A, TipoMarca50.DOLAR_PESO),
+    // Empresas: marca o monograma oficial reconocible.
+    marca50("NVDA", "", 0xFF76B900, TipoMarca50.NVIDIA),
+    marca50("AAPL", "", 0xFFE7EDF3, TipoMarca50.APPLE),
+    marca50("MSFT", "", 0xFF00A4EF, TipoMarca50.MICROSOFT),
+    marca50("META", "", 0xFF0082FB, TipoMarca50.META),
+    marca50("TSLA", "T", 0xFFE82127),
+    marca50("AMZN", "a", 0xFFFF9900),
+    marca50("GOOGL", "G", 0xFF4285F4),
+    marca50("GOOG", "G", 0xFF4285F4),
+    marca50("AMD", "AMD", 0xFFED1C24),
+    marca50("INTC", "intel", 0xFF0068B5),
+    marca50("NFLX", "N", 0xFFE50914),
+    marca50("DIS", "D", 0xFF113CCF),
+    marca50("JPM", "JPM", 0xFF8A6D3B),
+    marca50("V", "V", 0xFF1A1F71),
+    marca50("MA", "●●", 0xFFEB001B),
+    marca50("PYPL", "P", 0xFF003087),
+    marca50("CRM", "☁", 0xFF00A1E0),
+    marca50("ORCL", "ORACLE", 0xFFC74634),
+    marca50("IBM", "IBM", 0xFF0530AD),
+    marca50("QCOM", "Q", 0xFF3253DC),
+    marca50("AVGO", "A", 0xFFCC092F),
+    marca50("COST", "C", 0xFFE31837),
+    marca50("WMT", "✳", 0xFFFFC220),
+    marca50("HD", "HD", 0xFFF96302),
+    marca50("XOM", "X", 0xFFFE000C),
+    marca50("CVX", "V", 0xFF009DDC),
+    marca50("KO", "Coca", 0xFFF40009),
+    marca50("PEP", "●", 0xFF004B93),
+    marca50("MCD", "M", 0xFFFFC72C),
+    marca50("NKE", "✓", 0xFFFFFFFF),
+    marca50("SBUX", "★", 0xFF00704A),
+    marca50("UBER", "Uber", 0xFFFFFFFF),
+    marca50("ABNB", "A", 0xFFFF5A5F),
+    marca50("PLTR", "P", 0xFFFFFFFF),
+    marca50("COIN", "C", 0xFF0052FF),
+    marca50("MSTR", "M", 0xFFFB4C02),
+    marca50("BA", "B", 0xFF0039A6),
+    marca50("GE", "GE", 0xFF0870D8),
+    marca50("F", "F", 0xFF00274D),
+    marca50("GM", "gm", 0xFF017DB7)
+).associateBy { it.clave }
+
+private val ALIAS_MARCA_50 = mapOf(
+    "BITCOIN" to "BTC", "ETHEREUM" to "ETH", "SOLANA" to "SOL",
+    "STELLAR" to "XLM", "HEDERA" to "HBAR", "TETHER" to "USDT",
+    "CARDANO" to "ADA", "DOGECOIN" to "DOGE", "LITECOIN" to "LTC",
+    "POLKADOT" to "DOT", "CHAINLINK" to "LINK", "AVALANCHE" to "AVAX",
+    "COSMOS" to "ATOM", "UNISWAP" to "UNI", "TRON" to "TRX",
+    "GOLD" to "ORO", "XAU" to "ORO", "GC=F" to "ORO",
+    "SILVER" to "PLATA", "XAG" to "PLATA", "SI=F" to "PLATA",
+    "PETROLEO" to "WTI", "OIL" to "WTI", "CL=F" to "WTI",
+    "NDX" to "NASDAQ", "^IXIC" to "NASDAQ", "NASDAQ COMPOSITE" to "NASDAQ",
+    "S&P 500" to "SP500", "SPX" to "SP500", "^GSPC" to "SP500",
+    "INDICE DOLAR" to "DXY", "DX-Y.NYB" to "DXY",
+    "DOLAR / PESO MEXICANO" to "USD/MXN", "MXN=X" to "USD/MXN",
+    "NVIDIA" to "NVDA", "APPLE" to "AAPL", "MICROSOFT" to "MSFT",
+    "TESLA" to "TSLA", "AMAZON" to "AMZN", "GOOGLE" to "GOOGL",
+    "ALPHABET" to "GOOGL", "NETFLIX" to "NFLX", "DISNEY" to "DIS",
+    "PAYPAL" to "PYPL", "SALESFORCE" to "CRM", "ORACLE" to "ORCL",
+    "QUALCOMM" to "QCOM", "BROADCOM" to "AVGO", "COSTCO" to "COST",
+    "WALMART" to "WMT", "HOME DEPOT" to "HD", "EXXON" to "XOM",
+    "CHEVRON" to "CVX", "COCA-COLA" to "KO", "PEPSICO" to "PEP",
+    "MCDONALD" to "MCD", "NIKE" to "NKE", "STARBUCKS" to "SBUX",
+    "AIRBNB" to "ABNB", "PALANTIR" to "PLTR", "COINBASE" to "COIN",
+    "MICROSTRATEGY" to "MSTR", "BOEING" to "BA", "FORD" to "F"
+)
+
+private fun normalizarMarca50(texto: String): String = texto.uppercase()
+    .replace("Á", "A").replace("É", "E").replace("Í", "I")
+    .replace("Ó", "O").replace("Ú", "U").trim()
+
+/** Detecta la marca por simbolo, par, clave de fuente o nombre.
+ *  Para un activo nuevo aun no catalogado devuelve su monograma
+ *  centrado y oficial=false, sin fingir que es el logo oficial. */
+fun marcaOficial50(simboloONombre: String): MarcaOficial50 {
+    val limpio = normalizarMarca50(simboloONombre)
+        .removeSuffix("/USDT").removeSuffix("/USD")
+        .removeSuffix("-USDT").removeSuffix("-USD").trim()
+    val clave = ALIAS_MARCA_50[limpio]
+        ?: ALIAS_MARCA_50[limpio.substringBefore("·").trim()]
+        ?: limpio.substringBefore(" ").substringBefore("·").trim()
+    return CATALOGO_MARCAS_50[clave]
+        ?: MarcaOficial50(clave, clave.take(2).ifBlank { "?" },
+            0xFFF2B84B, oficial = false)
+}

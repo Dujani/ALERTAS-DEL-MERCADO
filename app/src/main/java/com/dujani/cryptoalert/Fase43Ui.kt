@@ -148,58 +148,9 @@ fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
 
 @Composable
 fun IconoActivo43(simbolo: String, tam: Int = 48) {
-    val moneda = when (simbolo) {
-        "BTC" -> R.drawable.moneda_btc44
-        "ETH" -> R.drawable.moneda_eth44
-        "SOL" -> R.drawable.moneda_sol44
-        else -> null
-    }
-    if (moneda != null) {
-        Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
-                spotColor = Ambar41.copy(alpha = .7f))
-            .clip(CircleShape).border(1.6.dp, Brush.verticalGradient(
-                listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape)) {
-            Image(painterResource(moneda), simbolo,
-                Modifier.fillMaxSize().scale(1.18f),
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.Center)
-        }
-        return
-    }
-    // Fase 49: icono original automatico en el mismo circulo
-    // metalico de BTC/ETH/SOL (NVDA = ojo NVIDIA verde, etc.).
-    val icono49 = iconoActivo49(simbolo)
-    Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
-            spotColor = icono49.color.copy(alpha = .65f)).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Color(0xFF3A2A18), Color(0xFF16100A))))
-        .border(1.6.dp, Brush.verticalGradient(
-            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape),
-        contentAlignment = Alignment.Center) {
-        TexturaMetal44(.5f)
-        Canvas(Modifier.matchParentSize()) {
-            drawCircle(Color.White.copy(alpha = .28f), size.minDimension * .16f,
-                Offset(size.width * .32f, size.height * .24f))
-            drawCircle(Color.Black.copy(alpha = .35f), size.minDimension * .46f,
-                center, style = Stroke(2f))
-            if (icono49.ojoNvidia) {
-                // Ojo NVIDIA: espiral verde sobre el circulo metalico.
-                val r = size.minDimension * .30f
-                drawArc(icono49.color, -40f, 300f, false,
-                    Offset(center.x - r, center.y - r), Size(r * 2, r * 2),
-                    style = Stroke(size.minDimension * .13f, cap = StrokeCap.Round))
-                val r2 = size.minDimension * .16f
-                drawArc(icono49.color, 140f, 280f, false,
-                    Offset(center.x - r2, center.y - r2), Size(r2 * 2, r2 * 2),
-                    style = Stroke(size.minDimension * .11f, cap = StrokeCap.Round))
-                drawCircle(icono49.color, size.minDimension * .07f, center)
-            }
-        }
-        if (!icono49.ojoNvidia) {
-            Text(icono49.glifo, color = icono49.color,
-                fontSize = (tam * if (icono49.glifo.length > 1) .30f else .42f).sp,
-                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        }
-    }
+    // Fase 50: marca oficial centrada; ya no se usan los bitmap
+    // de moneda descentrados ni el brillo desplazado.
+    IconoOficial50(simbolo, tam)
 }
 
 fun precio43(def: AssetDef, q: Quote?): String =

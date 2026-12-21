@@ -341,7 +341,7 @@ import kotlin.math.sin
                 Text("${umbral.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(umbral, 0f..100f) { umbral = it }
             Row { Text("SENSIBILIDAD ANOMALÍAS Z", color = Suave43, modifier = Modifier.weight(1f))
-                Text("%.1F".format(sensibilidad), color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+                Text("%.1f".format(sensibilidad), color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
         } }
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
@@ -661,7 +661,7 @@ import kotlin.math.sin
             Deslizador43(intervalo, 1f..60f) { intervalo = it }
             Row { Text("SENSIBILIDAD IA / ANOMALÍAS Z", color = Suave43,
                     modifier = Modifier.weight(1f))
-                Text("%.1F".format(sensibilidad), color = Ambar41,
+                Text("%.1f".format(sensibilidad), color = Ambar41,
                     fontWeight = FontWeight.ExtraBold) }
             Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
         } }

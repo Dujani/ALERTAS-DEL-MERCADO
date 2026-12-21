@@ -95,3 +95,17 @@ pendientes al entregar; sin declarar perfecto ni 1:1.
   mercado en placa industrial rotando aleatoriamente cada 10 s
   por todo el mercado con cotizacion real, con punto verde
   alcista o rojo bajista al lado segun variacion real.
+
+## Agregados 2026-12-21 (Evidencias IA y Escenarios)
+- Evidencias IA (025): grafico PRECIO Y EVIDENCIAS debajo del
+  boton BTC/USD. Al presionar ese boton, lista de todos los
+  mercados con diseno industrial, placas, relieve y colores
+  (buscador y mercados en columnas de 4, mismo patron del
+  Simulador fase 69); al elegir, la IA analiza automaticamente
+  el elegido (Local solo; Online/Nube con confirmacion de
+  destino y coste antes de enviar) y se muestra toda la
+  informacion: sesgo, puntuacion, confianza, resumen, riesgos,
+  invalidacion, modo/proveedor/modelo y texto remoto si lo hay.
+- Escenarios (026): grafico PROYECCIÓN DE PRECIO debajo del
+  boton BTC/USD y el mismo selector de mercados con analisis
+  automatico e informacion completa del elegido.

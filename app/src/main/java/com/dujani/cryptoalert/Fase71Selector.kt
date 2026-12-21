@@ -1,0 +1,185 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.cryptoalert
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+/**
+ * Fase 71, Evidencias IA y Escenarios: el boton del activo
+ * (BTC/USD y el que toque) abre la lista de todos los
+ * mercados con diseno industrial, placas, relieve y colores;
+ * al elegir, la IA analiza automaticamente el elegido y da
+ * toda la informacion correspondiente. Local se ejecuta solo;
+ * Online/Nube piden confirmacion con destino y coste exactos
+ * antes de enviar nada, como en el resto de la aplicacion.
+ */
+object Fase71SelectorCore {
+    fun universo71(): List<Pair<String, AssetDef>> =
+        (Mercados54.lista.flatMap { m -> m.activos.map { m.titulo to it } } +
+            ACTIVOS.map { it.categoria.name to it })
+            .distinctBy { it.second.id }
+
+    fun filtrar71(universo: List<Pair<String, AssetDef>>,
+                  mercado: String, busqueda: String) =
+        universo.filter { (m, d) ->
+            (mercado.isEmpty() || m == mercado) &&
+            (busqueda.isBlank() || d.simbolo.contains(busqueda, true) ||
+                d.nombre.contains(busqueda, true) ||
+                m.contains(busqueda, true))
+        }
+}
+
+@Composable
+fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
+                      def: AssetDef, cambiarDef: (AssetDef) -> Unit,
+                      etiquetaDerecha: String) {
+    var verLista by remember { mutableStateOf(false) }
+    var busqueda by remember { mutableStateOf("") }
+    var mercadoFiltro by remember { mutableStateOf("") }
+    var analizando by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var preparacion by remember {
+        mutableStateOf<CryptoViewModel.PreparacionIA?>(null) }
+    val alcance = rememberCoroutineScope()
+    val q = state.quotes[def.id]
+    val universo = remember { Fase71SelectorCore.universo71() }
+
+    fun analizar(d: AssetDef) {
+        analizando = true; error = null; preparacion = null
+        alcance.launch {
+            try {
+                vm.cargarMercado54(listOf(d))
+                val prep = vm.prepararIA(d)
+                if (prep.modoResuelto == ModoIA.LOCAL ||
+                    prep.modoResuelto == ModoIA.AUTOMATICO) {
+                    vm.ejecutarIA(prep)
+                } else {
+                    // Online/Nube: nada sale sin su confirmacion.
+                    preparacion = prep
+                }
+            } catch (e: Exception) {
+                error = e.message ?: "No se pudo analizar el elegido."
+            } finally { analizando = false }
+        }
+    }
+
+    Placa43(Modifier.fillMaxWidth(), alTocar = { verLista = !verLista }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${def.simbolo}/USD", color = Crema42, fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                Text(def.nombre + " · " + precio43(def, q) +
+                    " · TOCA PARA ELEGIR MERCADO",
+                    color = Suave43, fontSize = 12.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+            }
+            Chip43(if (analizando) "ANALIZANDO…" else etiquetaDerecha,
+                elegido = true)
+        }
+    }
+    if (verLista) {
+        Buscador43(busqueda, "BUSCAR ACTIVO, EMPRESA, DIVISA…") {
+            busqueda = it }
+        Mercados54.lista.map { it.titulo }.chunked(4).forEach { fila ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                fila.forEach { titulo ->
+                    Chip43(titulo, elegido = mercadoFiltro == titulo,
+                        tamanoSp = 10, modifier = Modifier.weight(1f)) {
+                        mercadoFiltro =
+                            if (mercadoFiltro == titulo) "" else titulo }
+                }
+                repeat(4 - fila.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        val filtrados = Fase71SelectorCore.filtrar71(
+            universo, mercadoFiltro, busqueda)
+        Text("${filtrados.size} ACTIVOS DE TODOS LOS MERCADOS · " +
+            "LA IA ANALIZA EL ELEGIDO AUTOMÁTICAMENTE",
+            color = Suave43, fontSize = 11.sp)
+        Column(Modifier.heightIn(max = 430.dp)
+            .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            filtrados.forEach { (mercado, d) ->
+                Placa43(Modifier.fillMaxWidth(), alTocar = {
+                    cambiarDef(d); verLista = false; analizar(d)
+                }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconoActivo43(d.simbolo, 42)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(d.simbolo + " · " + d.nombre,
+                                color = Crema42, fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                            Text(mercado, color = Suave43, fontSize = 11.sp)
+                        }
+                        Text(precio43(d, state.quotes[d.id]),
+                            color = Crema42, fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+    if (analizando) SinDato43(
+        "LA IA ESTÁ ANALIZANDO ${def.simbolo} CON DATOS REALES…")
+    error?.let { SinDato43("ERROR DE ANÁLISIS: $it") }
+    preparacion?.let { prep ->
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Etiqueta43("CONFIRMAR ENVÍO A LA IA")
+            Text("Destino: " + prep.destino, color = Crema42,
+                fontSize = 14.sp)
+            Text("Coste estimado: " + (prep.costeEstimado?.let {
+                "$" + "%.4f".format(it) + " USD" } ?: "SIN COSTE DECLARADO") +
+                " · " + prep.tokensEstimados + " tokens estimados",
+                color = Suave43, fontSize = 12.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip43("CONFIRMAR Y ANALIZAR", elegido = true,
+                    modifier = Modifier.weight(1f)) {
+                    analizando = true; error = null
+                    alcance.launch {
+                        try { vm.ejecutarIA(prep); preparacion = null }
+                        catch (e: Exception) {
+                            error = e.message ?:
+                                "No se pudo completar el análisis."
+                        } finally { analizando = false }
+                    }
+                }
+                Chip43("CANCELAR", modifier = Modifier.weight(1f)) {
+                    preparacion = null }
+            }
+        } }
+    }
+}
+
+/** Toda la informacion del analisis IA del elegido. */
+@Composable
+fun InfoAnalisis71(ia: AnalisisIA) {
+    Placa43(Modifier.fillMaxWidth()) { Column {
+        Etiqueta43("ANÁLISIS IA · " + ia.simbolo)
+        Text(ia.sesgo + " · PUNTUACIÓN " + ia.puntuacion +
+            " · CONFIANZA " + ia.confianza + "%",
+            color = if (ia.puntuacion >= 0) Verde43 else Rojo43,
+            fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Text(ia.resumen, color = Crema42, fontSize = 14.sp)
+        ia.riesgos.forEach { r ->
+            Text("RIESGO: $r", color = Suave43, fontSize = 12.sp) }
+        Text("INVALIDACIÓN: " + ia.invalidacion,
+            color = Suave43, fontSize = 12.sp)
+        Text("MODO " + ia.modoUsado + " · " + ia.proveedor +
+            " · " + ia.modelo, color = Suave43, fontSize = 11.sp)
+        ia.textoRemoto?.takeIf { it.isNotBlank() }?.let {
+            Text(it, color = Crema42, fontSize = 13.sp) }
+    } }
+}

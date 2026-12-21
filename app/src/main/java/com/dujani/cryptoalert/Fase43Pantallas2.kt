@@ -28,7 +28,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-@Composable fun P025(state: UiState, nav: Nav43, def: AssetDef) {
+@Composable fun P025(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit) {
     val ia = state.iaAnalisis?.takeIf { it.assetId == def.id }
     val q = state.quotes[def.id]
     val serie = cierres43(state, def.id)
@@ -46,15 +46,16 @@ import kotlin.math.sin
             (it * 55).toInt().coerceIn(5, 95)) }
     )
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
-            Column(Modifier.weight(1f)) {
-                Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text(precio43(def, q), color = Suave43, fontSize = 14.sp)
-            }
-            Chip43("${evidencias.size} evidencias", elegido = true)
+        // Fase 71: el boton BTC/USD abre la lista de todos los
+        // mercados y la IA analiza el elegido automaticamente.
+        SelectorMercado71(state, vm, def, cambiarDef,
+            "${evidencias.size} evidencias")
+        // Fase 71: grafico PRECIO Y EVIDENCIAS debajo del boton.
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Etiqueta43("PRECIO Y EVIDENCIAS")
+            Grafico43(q?.serie ?: serie, velas = true)
         } }
+        if (ia != null) InfoAnalisis71(ia)
         if (evidencias.isEmpty()) SinDato43("SIN COTIZACIÓN NI ANÁLISIS: NO HAY EVIDENCIAS QUE MOSTRAR.")
         evidencias.forEach { (texto, estado, pct) ->
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -66,10 +67,6 @@ import kotlin.math.sin
                 Text(estado, color = Suave43, fontSize = 12.sp)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("PRECIO Y EVIDENCIAS")
-            Grafico43(q?.serie ?: serie, velas = true)
-        } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Verified, null, tint = Verde43)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("FUENTES VERIFICADAS") }
@@ -83,21 +80,24 @@ import kotlin.math.sin
     }
 }
 
-@Composable fun P026(state: UiState, nav: Nav43, def: AssetDef) {
+@Composable fun P026(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit) {
     val conjunto = generarEscenarios(def, state.quotes[def.id],
         cierres43(state, def.id),
         state.expedientes.count { def.id in it.activos },
         state.miedoCodicia?.valor, System.currentTimeMillis())
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
-            Column(Modifier.weight(1f)) {
-                Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text(precio43(def, state.quotes[def.id]), color = Suave43, fontSize = 14.sp)
-            }
-            Chip43("SUMAN 100%", elegido = conjunto != null)
+        // Fase 71: el boton BTC/USD abre la lista de todos los
+        // mercados y la IA analiza el elegido automaticamente.
+        SelectorMercado71(state, vm, def, cambiarDef, "SUMAN 100%")
+        // Fase 71: grafico PROYECCIÓN DE PRECIO debajo del boton.
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Etiqueta43("PROYECCIÓN DE PRECIO")
+            Grafico43(cierres43(state, def.id), velas = true)
+            Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
+                color = Suave43, fontSize = 12.sp)
         } }
+        state.iaAnalisis?.takeIf { it.assetId == def.id }
+            ?.let { InfoAnalisis71(it) }
         if (conjunto == null)
             SinDato43("SERIE INSUFICIENTE (30 CIERRES REALES) PARA ESCENARIOS CON PROBABILIDAD POR REGLAS VISIBLES.")
         conjunto?.escenarios?.forEach { e ->
@@ -120,12 +120,6 @@ import kotlin.math.sin
                     color = Suave43, fontSize = 12.sp)
             } }
         }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("PROYECCIÓN DE PRECIO")
-            Grafico43(cierres43(state, def.id), velas = true)
-            Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
-                color = Suave43, fontSize = 12.sp)
-        } }
         Boton43("CREAR ALERTA DE ESCENARIO") { nav.crearAlerta(def) }
     }
 }
@@ -1348,8 +1342,8 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "018" -> P018(state, nav); "019" -> P019(state, nav)
         "020" -> P020(state, nav); "021" -> P021(state, vm, nav)
         "022" -> P022(state, vm, nav); "023" -> P023(state, vm, nav)
-        "024" -> P024(state, vm, nav); "025" -> P025(state, nav, def)
-        "026" -> P026(state, nav, def); "027" -> P027(state, nav)
+        "024" -> P024(state, vm, nav); "025" -> P025(state, vm, nav, def, cambiarDef)
+        "026" -> P026(state, vm, nav, def, cambiarDef); "027" -> P027(state, nav)
         "028" -> Simulador69(state, vm, nav, def); "029" -> P029(state, nav)
         "030" -> P030(state, nav); "031" -> P031(state, vm, nav)
         "032" -> P032(state, nav); "033" -> P033(state, nav)

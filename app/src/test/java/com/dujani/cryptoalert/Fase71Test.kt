@@ -154,4 +154,21 @@ class Fase71Test {
         assertEquals(Fase67Core.catalogoFuentes67.first(),
             lista.first())
     }
+
+    @Test fun selectorTodosLosMercados71() {
+        val universo = Fase71SelectorCore.universo71()
+        assertTrue(universo.size > 50)
+        assertEquals(universo.size,
+            universo.distinctBy { it.second.id }.size)
+        // Todos los mercados de la lista estan representados.
+        val mercados = universo.map { it.first }.toSet()
+        Mercados54.lista.forEach { assertTrue(it.titulo in mercados) }
+        val btc = Fase71SelectorCore.filtrar71(universo, "", "BTC")
+        assertTrue(btc.any { it.second.simbolo == "BTC" })
+        val cripto = Fase71SelectorCore.filtrar71(
+            universo, Mercados54.lista.first().titulo, "")
+        assertTrue(cripto.isNotEmpty())
+        assertTrue(cripto.all {
+            it.first == Mercados54.lista.first().titulo })
+    }
 }

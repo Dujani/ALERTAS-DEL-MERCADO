@@ -316,7 +316,7 @@ fun PantallaIntermercado(
                     val q = state.quotes[id]
                     if (q != null && def != null) {
                         Text(
-                            "${formatoPrecio(q.precio, def.decimales)} ${def.unidad} · " +
+                            "${formatoPrecioActivo(def.unidad, q.precio, def.decimales)} ${codigoActivo(def.unidad)} · " +
                                 formatoVariacion(q.variacion24h) + " (24 h)",
                             color = TextoSuave, fontSize = 12.sp
                         )

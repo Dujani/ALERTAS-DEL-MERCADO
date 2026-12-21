@@ -813,7 +813,9 @@ data class Ajustes(
     val temaAnchoControles: Int = 50,
     /** Fase 54: fuente descargada/subida (nombre y archivo). */
     val fuentePersonalizada: String = "",
-    val fuentePersonalizadaArchivo: String = ""
+    val fuentePersonalizadaArchivo: String = "",
+    /** Fase 56: divisa elegida que convierte las cifras. */
+    val moneda: String = "USD"
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -878,6 +880,7 @@ class AjustesRepo(private val context: Context) {
     private val claveTemaAncho = intPreferencesKey("tema_ancho48")
     private val claveFuentePers = stringPreferencesKey("fuente_pers54")
     private val claveFuentePersArchivo = stringPreferencesKey("fuente_pers_archivo54")
+    private val claveMoneda56 = stringPreferencesKey("moneda56")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -931,7 +934,8 @@ class AjustesRepo(private val context: Context) {
             temaContorno = p[claveTemaContorno] ?: 60,
             temaAnchoControles = p[claveTemaAncho] ?: 50,
             fuentePersonalizada = p[claveFuentePers] ?: "",
-            fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: ""
+            fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: "",
+            moneda = p[claveMoneda56] ?: "USD"
         )
     }
 
@@ -988,6 +992,7 @@ class AjustesRepo(private val context: Context) {
             p[claveTemaAncho] = a.temaAnchoControles.coerceIn(0, 100)
             p[claveFuentePers] = a.fuentePersonalizada
             p[claveFuentePersArchivo] = a.fuentePersonalizadaArchivo
+            p[claveMoneda56] = a.moneda.uppercase()
         }
     }
 

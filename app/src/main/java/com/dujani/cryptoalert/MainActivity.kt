@@ -231,6 +231,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             ajustesRepo.flujo.collect { a ->
                 _state.update { it.copy(ajustes = a) }
+                Moneda56.aplicarCache(appRef, a.moneda)
+                if (!ModoCaptura.activo && Moneda56.necesitaDescarga())
+                    viewModelScope.launch(Dispatchers.IO) {
+                        Moneda56.descargar(appRef, a.moneda) }
             }
         }
         if (!ModoCaptura.activo) {
@@ -2599,7 +2603,7 @@ fun PantallaRadar(
                                 simbolo = def.simbolo,
                                 nombre = "${def.simbolo} · ${def.nombre} ›",
                                 subtitulo = q.fuente,
-                                valor = "${formatoPrecio(q.precio, def.decimales)} ${def.unidad}",
+                                valor = "${formatoPrecioActivo(def.unidad, q.precio, def.decimales)} ${codigoActivo(def.unidad)}",
                                 badge = formatoVariacion(q.variacion24h),
                                 badgePositivo = q.variacion24h >= 0,
                                 color = color,
@@ -3527,7 +3531,7 @@ fun PantallaDetalleActivo(
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "${formatoPrecio(quote.precio, def.decimales)} ${def.unidad}",
+                            "${formatoPrecioActivo(def.unidad, quote.precio, def.decimales)} ${codigoActivo(def.unidad)}",
                             color = Texto, fontWeight = FontWeight.Bold, fontSize = 34.sp
                         )
                         Spacer(Modifier.width(10.dp))

@@ -196,7 +196,7 @@ private fun FilaPuntuacion(
         FilaDensa22(
             simbolo = p.def.simbolo.take(2),
             nombre = p.def.simbolo,
-            subtitulo = "${formatoPrecio(p.quote.precio, p.def.decimales)} ${p.def.unidad} · ${p.quote.fuente}",
+            subtitulo = "${formatoPrecioActivo(p.def.unidad, p.quote.precio, p.def.decimales)} ${codigoActivo(p.def.unidad)} · ${p.quote.fuente}",
             valor = formatoPrecio(p.quote.precio, p.def.decimales),
             badge = formatoVariacion(p.quote.variacion24h) + " 24 h",
             badgePositivo = p.quote.variacion24h >= 0,
@@ -517,7 +517,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth()) {
                     Text("CAPITAL", color = Texto, modifier = Modifier.weight(1f))
-                    Text("${formatoPrecio(capital.toDouble(), 0)} USD",
+                    Text("${formatoPrecio(capital.toDouble(), 0)} ${Moneda56.codigo}",
                         color = Texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Text("MÍN. 100 USD · MÁX. 50.000 USD", color = TextoSuave, fontSize = 11.sp)
@@ -628,7 +628,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                                 tipo = "SIMULACION", assetId = def.id,
                                 simbolo = def.simbolo,
                                 titulo = "Simulación ${def.simbolo} ${r.horizonteMeses} meses",
-                                detalle = "Capital ${formatoPrecio(r.capital, 0)} USD · " +
+                                detalle = "Capital ${formatoPrecio(r.capital, 0)} ${Moneda56.codigo} · " +
                                     "${r.riesgo.etiqueta} · ventanas ${r.ventanas} de " +
                                     "${r.diasVentana} días · bajista " +
                                     "${formatoVariacion(r.retornoBajistaPct)} · neutral " +
@@ -656,7 +656,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                         Text("RESULTADO POR ESCENARIO", color = Texto, fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.weight(1f))
-                        ChipRelieve("Capital: ${formatoPrecio(r.capital, 0)} USD", Cian)
+                        ChipRelieve("Capital: ${formatoPrecio(r.capital, 0)} ${Moneda56.codigo}", Cian)
                     }
                     Text(
                         "Percentiles de ${r.ventanas} ventanas históricas reales " +
@@ -712,7 +712,7 @@ fun PantallaSimulador(state: UiState, vm: CryptoViewModel) {
                             Text("Valor estimado a ${r.horizonteMeses} meses",
                                 color = Texto, modifier = Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("${formatoPrecio(r.valorNeutral, 0)} USD",
+                                Text("${formatoPrecio(r.valorNeutral, 0)} ${Moneda56.codigo}",
                                     color = Verde, fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold)
                                 Text("ESCENARIO NEUTRAL (MEDIANA HISTÓRICA)",

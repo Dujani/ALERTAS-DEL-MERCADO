@@ -452,7 +452,7 @@ private fun PanelMercados24(state: UiState, nivel: Int, ordenados: List<Pair<Ass
                     Text("Mayor movimiento: ${lider.first.nombre}", color = Texto,
                         fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${formatoPrecio(lider.second.precio, lider.first.decimales)} ${lider.first.unidad} · ${lider.second.fuente}",
+                    Text("${formatoPrecioActivo(lider.first.unidad, lider.second.precio, lider.first.decimales)} ${codigoActivo(lider.first.unidad)} · ${lider.second.fuente}",
                         color = TextoSuave, fontSize = 11.sp, maxLines = 1)
                 }
                 Text(fv24(lider.second.variacion24h), color = colorVar24(lider.second.variacion24h),

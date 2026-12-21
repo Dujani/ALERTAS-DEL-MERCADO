@@ -401,10 +401,11 @@ fun movimientoVolumenInusual(
 }
 
 fun formatoUsdGrande(v: Double?): String {
-    if (v == null) return "valor USD sin precio"
+    if (v == null) return "valor sin precio"
+    val c = Moneda56.convertirUsd(v)
     return when {
-        abs(v) >= 1_000_000 -> String.format("%.2f M USD", v / 1_000_000)
-        abs(v) >= 1_000 -> String.format("%.1f mil USD", v / 1_000)
-        else -> String.format("%.0f USD", v)
+        abs(c) >= 1_000_000 -> String.format("%.2f M %s", c / 1_000_000, Moneda56.codigo)
+        abs(c) >= 1_000 -> String.format("%.1f mil %s", c / 1_000, Moneda56.codigo)
+        else -> String.format("%.0f %s", c, Moneda56.codigo)
     }
 }

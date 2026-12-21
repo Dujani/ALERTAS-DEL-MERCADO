@@ -98,12 +98,24 @@ fun etiquetaPuntuacion(p: Int): String = when {
     else -> "Mercado en verde"
 }
 
-fun formatoPrecio(v: Double, decimales: Int): String {
+/** Numero sin convertir (cantidades de monedas, puntos, pares). */
+fun formatoNumero(v: Double, decimales: Int): String {
     val nf = NumberFormat.getNumberInstance(Locale("es", "MX"))
     nf.minimumFractionDigits = decimales
     nf.maximumFractionDigits = decimales
     return nf.format(v)
 }
+
+/** Cifra monetaria en USD convertida a la divisa elegida (fase 56). */
+fun formatoPrecio(v: Double, decimales: Int): String =
+    formatoNumero(Moneda56.convertirUsd(v), decimales)
+
+/** Precio de activo: convierte solo si su unidad es USD. */
+fun formatoPrecioActivo(unidad: String, v: Double, decimales: Int): String =
+    if (unidad == "USD") formatoPrecio(v, decimales) else formatoNumero(v, decimales)
+
+fun codigoActivo(unidad: String): String =
+    if (unidad == "USD") Moneda56.codigo else unidad
 
 fun formatoVariacion(v: Double): String =
     (if (v >= 0) "+" else "") + String.format(Locale.US, "%.2f", v) + " %"

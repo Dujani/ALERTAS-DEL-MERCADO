@@ -632,7 +632,7 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "$" + formatoPrecio(alerta.precio, def?.decimales ?: 2),
+                            Moneda56.simbolo() + formatoPrecio(alerta.precio, def?.decimales ?: 2),
                             color = Texto, fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp, maxLines = 1
                         )
@@ -756,7 +756,7 @@ fun DetalleAlerta(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                         )
                         Text(
                             "Precio al dispararse: " +
-                                "${formatoPrecio(alerta.precio, def?.decimales ?: 2)} ${def?.unidad ?: ""}",
+                                "${formatoPrecioActivo(def?.unidad ?: "", alerta.precio, def?.decimales ?: 2)} ${codigoActivo(def?.unidad ?: "")}",
                             color = TextoSuave, fontSize = 12.sp
                         )
                         Text(
@@ -1033,7 +1033,7 @@ fun EditorRegla(
             if (quote != null) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "${def.nombre}: ${formatoPrecio(quote.precio, def.decimales)} ${def.unidad} · " +
+                    "${def.nombre}: ${formatoPrecioActivo(def.unidad, quote.precio, def.decimales)} ${codigoActivo(def.unidad)} · " +
                         "24 h ${formatoVariacion(quote.variacion24h)}" +
                         (quote.variacion1h?.let { " · 1 h ${formatoVariacion(it)}" } ?: "") +
                         (quote.volumenRatio?.let {

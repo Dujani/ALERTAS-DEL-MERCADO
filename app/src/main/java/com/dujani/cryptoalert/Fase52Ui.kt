@@ -652,5 +652,7 @@ fun TextoSlider52(etiqueta: String, valor: Double,
 }
 
 fun dinero52(v: Double): String =
-    (if (v < 0) "-$" else "$") + "%,.2f".format(kotlin.math.abs(v))
+    (if (v < 0) "-" else "") + Moneda56.simbolo() +
+        "%,.2f".format(kotlin.math.abs(Moneda56.convertirUsd(v))) +
+        if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
 fun si52(v: Boolean): String = if (v) "SÍ" else "NO"

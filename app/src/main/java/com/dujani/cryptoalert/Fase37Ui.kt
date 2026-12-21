@@ -228,7 +228,7 @@ fun TarjetaAlerta37(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
                     Text((def?.simbolo ?: alerta.assetId.uppercase()) + "/USDT", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, maxLines = 1)
                     Text(def?.nombre ?: alerta.assetId, color = TextoSuave, fontSize = 11.sp, maxLines = 1)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("$" + formatoPrecio(alerta.precio, def?.decimales ?: 2), color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
+                        Text(Moneda56.simbolo() + formatoPrecio(alerta.precio, def?.decimales ?: 2), color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
                         Spacer(Modifier.width(6.dp))
                         Text(formatoVariacion(alerta.variacion24h) + if (alerta.variacion24h >= 0) " ▲" else " ▼",
                             color = if (alerta.variacion24h >= 0) Verde37 else Rojo37, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -535,7 +535,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                     }
                     if (quote != null && quote.velas.size >= 2) MiniVelas(quote.velas, Modifier.fillMaxWidth().height(110.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Dato37("PRECIO ENTRADA", formatoPrecio(alerta.precio, 2) + " $", Texto)
+                        Dato37("PRECIO ENTRADA", Moneda56.simbolo() + formatoPrecio(alerta.precio, 2) + " " + Moneda56.codigo, Texto)
                         Dato37("HORA SEÑAL", formatoHora(alerta.disparadaEn), Texto)
                         Dato37("ESTADO", "● EN SEGUIMIENTO", Verde37)
                     }
@@ -575,7 +575,7 @@ fun Seguimiento37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) {
                                 Text(SimpleDateFormat("HH:mm · d MMM", Locale("es")).format(Date(hito.programadaPara)), color = TextoSuave, fontSize = 11.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(hito.precio?.let { formatoPrecio(it, 2) + " $" } ?: "sin dato", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                Text(hito.precio?.let { Moneda56.simbolo() + formatoPrecio(it, 2) + " " + Moneda56.codigo } ?: "sin dato", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                                 Text(hito.variacionDesdeAlerta?.let { formatoVariacion(it) } ?: "—",
                                     color = if ((hito.variacionDesdeAlerta ?: 0.0) >= 0) Verde37 else Rojo37, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }

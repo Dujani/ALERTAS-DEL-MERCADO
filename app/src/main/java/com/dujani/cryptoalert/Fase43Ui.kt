@@ -153,8 +153,13 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
     IconoOficial50(simbolo, tam)
 }
 
-fun precio43(def: AssetDef, q: Quote?): String =
-    if (q == null) "SIN DATO" else "$" + formatoPrecio(q.precio, def.decimales.coerceAtMost(2))
+fun precio43(def: AssetDef, q: Quote?): String = when {
+    q == null -> "SIN DATO"
+    // Indices (pts) y par USD/MXN no son cifras en USD: sin convertir.
+    def.unidad != "USD" -> formatoNumero(q.precio, def.decimales) + " " + def.unidad
+    else -> Moneda56.simbolo() + formatoPrecio(q.precio, def.decimales.coerceAtMost(2)) +
+        if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
+}
 
 fun hora43(ms: Long): String {
     if (ms <= 0) return "SIN HORA"
@@ -748,7 +753,7 @@ fun puntuacion43(state: UiState): Int =
 
 fun descripcionRegla43(r: Regla): String = when (r.tipo) {
     TipoRegla.PRECIO -> "Precio " + (if (r.direccion == Direccion.ENCIMA) "supera" else "cae bajo") +
-        " $" + formatoPrecio(r.umbral, 0)
+        " " + Moneda56.simbolo() + formatoPrecio(r.umbral, 0)
     TipoRegla.VAR_1H -> "Cambio 1 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +
         " " + formatoVariacion(r.umbral)
     TipoRegla.VAR_24H -> "Cambio 24 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +

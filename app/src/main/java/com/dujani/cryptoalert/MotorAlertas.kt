@@ -661,12 +661,12 @@ object MotorBallenas {
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("${m.simbolo} · ${m.tipo.etiqueta}")
             .setContentText(
-                "${formatoPrecio(m.cantidad, 4)} ${m.simbolo} · " +
+                "${formatoNumero(m.cantidad, 4)} ${m.simbolo} · " +
                     formatoUsdGrande(m.valorUsd)
             )
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "${formatoPrecio(m.cantidad, 4)} ${m.simbolo} · " +
+                    "${formatoNumero(m.cantidad, 4)} ${m.simbolo} · " +
                         formatoUsdGrande(m.valorUsd) + "\n" + m.interpretacion +
                         "\nFuente: ${m.fuente}"
                 )

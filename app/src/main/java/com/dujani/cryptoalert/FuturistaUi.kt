@@ -673,13 +673,13 @@ fun PantallaBallenas(
                         TipoMovimiento.DESDE_EXCHANGE -> "Desde exchange"
                         else -> m.tipo.etiqueta
                     },
-                    subtitulo = "${m.simbolo} · ${formatoPrecio(m.cantidad, 4)} ${m.simbolo}",
+                    subtitulo = "${m.simbolo} · ${formatoNumero(m.cantidad, 4)} ${m.simbolo}",
                     importe = formatoUsdGrande(m.valorUsd),
                     cuando = (if (m.horaEn > 0) {
                         antigüedad(m.horaEn, System.currentTimeMillis())
                     } else "sin hora") + " · " + m.fuente,
                     variacion = m.precioUsd?.let {
-                        "a ${formatoPrecio(it, 2)} USD"
+                        "a ${formatoPrecio(it, 2)} ${Moneda56.codigo}"
                     } ?: "",
                     variante = varianteBallena(m.tipo)
                 ) {
@@ -1152,7 +1152,7 @@ fun PantallaMercadoCompleto(
                         Text(
                             when {
                                 item.precio != null ->
-                                    "${formatoPrecio(item.precio, def.decimales)} USD" +
+                                    "${formatoPrecio(item.precio, def.decimales)} ${Moneda56.codigo}" +
                                         (item.capitalizacion?.let {
                                             " · cap. ${formatoUsdGrande(it)}"
                                         } ?: "") +

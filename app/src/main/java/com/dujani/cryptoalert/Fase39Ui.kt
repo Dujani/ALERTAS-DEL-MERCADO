@@ -33,10 +33,11 @@ internal val Rojo39 = Color(0xFFFF2E35)
 internal val Ambar39 = Color(0xFFFF9F1A)
 
 private fun dinero39(v: Double, dec: Int): String {
-    val f = NumberFormat.getCurrencyInstance(Locale.US)
+    val f = NumberFormat.getCurrencyInstance(Locale("es", "MX"))
+    runCatching { f.currency = java.util.Currency.getInstance(Moneda56.codigo) }
     f.maximumFractionDigits = if (v >= 100) 0 else dec
     f.minimumFractionDigits = if (v >= 100) 0 else dec
-    return f.format(v)
+    return f.format(Moneda56.convertirUsd(v))
 }
 
 // SEÑAL DESTACADA IA tal cual la captura de Dujani, para cada

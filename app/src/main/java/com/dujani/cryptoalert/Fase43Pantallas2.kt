@@ -177,9 +177,9 @@ import kotlin.math.sin
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
                 senalIA39(def, q)?.let { senal ->
-                    Text("ENTRADA $" + formatoPrecio(senal.entrada, 2) +
-                        " · OBJETIVO $" + formatoPrecio(senal.objetivo, 2) +
-                        " · STOP $" + formatoPrecio(senal.stopLoss, 2) +
+                    Text("ENTRADA " + Moneda56.simbolo() + formatoPrecio(senal.entrada, 2) +
+                        " · OBJETIVO " + Moneda56.simbolo() + formatoPrecio(senal.objetivo, 2) +
+                        " · STOP " + Moneda56.simbolo() + formatoPrecio(senal.stopLoss, 2) +
                         " · FUERZA " + senal.fuerzaEtiqueta,
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
@@ -210,13 +210,13 @@ import kotlin.math.sin
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITAL", "$${capital.toInt()}", Modifier.weight(1f))
-            Dato43("ENTRADA", senal?.let { "$" + formatoPrecio(it.entrada, 0) } ?: "SIN DATO",
+            Dato43("ENTRADA", senal?.let { Moneda56.simbolo() + formatoPrecio(it.entrada, 0) } ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("OBJETIVO", senal?.let { "$" + formatoPrecio(it.objetivo, 0) } ?: "SIN DATO",
+            Dato43("OBJETIVO", senal?.let { Moneda56.simbolo() + formatoPrecio(it.objetivo, 0) } ?: "SIN DATO",
                 Verde43, Modifier.weight(1f))
-            Dato43("STOP LOSS", senal?.let { "$" + formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
+            Dato43("STOP LOSS", senal?.let { Moneda56.simbolo() + formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
                 Rojo43, Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -613,6 +613,7 @@ import kotlin.math.sin
     var verModificarFuentes by remember { mutableStateOf(false) }
     var verApis by remember { mutableStateOf(false) }
     var verApisGratuitas by remember { mutableStateOf(false) }
+    var verMonedas by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -640,7 +641,11 @@ import kotlin.math.sin
             } }
         }
         Fila43(Icons.Filled.Language, "Idioma", "Español (México)", "ES")
-        Fila43(Icons.Filled.AttachMoney, "Moneda", "Dólar estadounidense", "USD")
+        Fila43(Icons.Filled.AttachMoney, "Moneda",
+            Moneda56.nombreDe(state.ajustes.moneda) + " · convierte todas las cifras",
+            state.ajustes.moneda.uppercase(),
+            alTocar = { verMonedas = !verMonedas })
+        if (verMonedas) PanelMonedas56(state, vm)
         Fila43(Icons.Filled.Palette, "TEMA", "COBRE INDUSTRIAL", "COBRE",
             alTocar = { verTemas = !verTemas })
         if (verTemas) Placa43(Modifier.fillMaxWidth()) { Column {

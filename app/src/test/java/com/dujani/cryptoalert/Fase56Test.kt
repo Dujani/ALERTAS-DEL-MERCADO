@@ -15,6 +15,25 @@ class Fase56Test {
             Fase56Apis.gratuidad(porId.getValue("lookonchain")).first)
         assertTrue(Fase55Apis.catalogo.count { Fase56Apis.esGratuita(it) } >= 15)
     }
+    @Test fun monedaCatalogoCompletoYConversion() {
+        val catalogo = Moneda56.catalogo()
+        assertTrue(catalogo.size >= 150)
+        assertTrue(catalogo.any { it.codigo == "MXN" })
+        assertTrue(catalogo.any { it.codigo == "EUR" })
+        assertEquals("USD", catalogo.first().codigo)
+        Moneda56.fijar("MXN", 17.5)
+        assertEquals(175.0, Moneda56.convertirUsd(10.0), 0.001)
+        assertTrue(formatoPrecio(10.0, 2).contains("175"))
+        assertTrue(formatoNumero(10.0, 2).contains("10"))
+        Moneda56.fijar("USD", 1.0)
+        assertEquals(10.0, Moneda56.convertirUsd(10.0), 0.001)
+    }
+    @Test fun parsearTasasReales() {
+        val tasas = Moneda56.parsearTasas(
+            "{\"rates\":{\"USD\":1,\"MXN\":17.25,\"EUR\":0.92}}")
+        assertEquals(17.25, tasas.getValue("MXN"), 0.001)
+        assertTrue(Moneda56.parsearTasas("no json").isEmpty())
+    }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)

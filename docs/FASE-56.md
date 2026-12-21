@@ -8,3 +8,8 @@
 6. Optimización persistida: caché inteligente (0–120 min) y eliminación de consultas duplicadas; alternativas compatibles sin combinar datos incompatibles ni eludir límites.
 7. Calculadora de ahorro potencial con cifras de Dujani (costo de pago y equivalencia %): mensual/anual como estimación, nunca ahorro realizado.
 8. Noticias: Sentimiento (análisis IA y sentimiento del mercado) y Activar alertas quedan debajo de la lista de noticias.
+
+
+## Anadido: Moneda, todas las divisas
+
+La fila Moneda de Ajustes abre la lista industrial completa ISO 4217 (nombre en espanol, simbolo, busqueda) con tasas reales gratuitas sin clave de open.er-api.com cacheadas en el telefono. La divisa elegida persiste y convierte las cifras monetarias de toda la app (formatoPrecio central, precio43, dinero52, formatoUsdGrande, dinero39); cantidades de monedas, indices en puntos y el par USD/MXN no se convierten. Sin tasa verificada se sigue en USD y se declara.

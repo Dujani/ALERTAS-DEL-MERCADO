@@ -371,7 +371,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pestanaVigilancia(
                         simbolo = (def?.simbolo ?: q.assetId.uppercase()).take(2),
                         nombre = "${def?.simbolo ?: q.assetId.uppercase()}/USDT",
                         subtitulo = def?.nombre ?: q.fuente,
-                        valor = "$" + formatoPrecio(q.precio, def?.decimales ?: 2),
+                        valor = Moneda56.simbolo() + formatoPrecio(q.precio, def?.decimales ?: 2),
                         badge = formatoVariacion(q.variacion24h),
                         badgePositivo = q.variacion24h >= 0,
                         color = if (q.variacion24h >= 0) Verde else Rojo

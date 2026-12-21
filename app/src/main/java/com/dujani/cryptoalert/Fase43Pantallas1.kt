@@ -100,13 +100,13 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 }
                 Spacer(Modifier.height(7.dp))
                 Row {
-                    Text("ENTRADA $${formatoPrecio(senal.entrada, 0)}",
+                    Text("ENTRADA ${Moneda56.simbolo()}${formatoPrecio(senal.entrada, 0)}",
                         color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("OBJETIVO $${formatoPrecio(senal.objetivo, 0)}",
+                    Text("OBJETIVO ${Moneda56.simbolo()}${formatoPrecio(senal.objetivo, 0)}",
                         color = Verde43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text("STOP $${formatoPrecio(senal.stopLoss, 0)}",
+                    Text("STOP ${Moneda56.simbolo()}${formatoPrecio(senal.stopLoss, 0)}",
                         color = Rojo43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -232,9 +232,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
+                ?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
+                ?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
@@ -281,9 +281,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
         else {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Dato43("ENTRADA", "$${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
-                Dato43("OBJETIVO", "$${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
-                Dato43("STOP LOSS", "$${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
+                Dato43("ENTRADA", "${Moneda56.simbolo()}${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
+                Dato43("OBJETIVO", "${Moneda56.simbolo()}${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
+                Dato43("STOP LOSS", "${Moneda56.simbolo()}${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Placa43(Modifier.weight(1f)) { Column {
@@ -399,8 +399,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Etiqueta43("CONDICIÓN", Ambar41, 13)
         val precio = q?.precio ?: 0.0
         listOf(
-            Triple("supera", "Precio supera", "$" + formatoPrecio(precio * 1.02, 0)),
-            Triple("cae", "Precio cae por debajo", "$" + formatoPrecio(precio * 0.98, 0)),
+            Triple("supera", "Precio supera", Moneda56.simbolo() + formatoPrecio(precio * 1.02, 0)),
+            Triple("cae", "Precio cae por debajo", Moneda56.simbolo() + formatoPrecio(precio * 0.98, 0)),
             Triple("cambio", "Cambio en 1 h", "±3%")
         ).forEach { (clave, titulo, valor) ->
             Placa43(Modifier.fillMaxWidth(), alTocar = { condicion = clave }) {
@@ -513,7 +513,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 color = Suave43, fontSize = 11.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("PRECIO AL DISPARAR", "$" + formatoPrecio(a.precio, 0), Modifier.weight(1f))
+            Dato43("PRECIO AL DISPARAR", Moneda56.simbolo() + formatoPrecio(a.precio, 0), Modifier.weight(1f))
             Dato43("VARIACIÓN 24 H", formatoVariacion(a.variacion24h),
                 if (a.variacion24h >= 0) Verde43 else Rojo43, Modifier.weight(1f))
         }
@@ -528,7 +528,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         segs.take(4).forEach { s ->
             Fila43(Icons.Filled.History, "+${s.minutosObjetivo} min · ${s.estado}",
                 s.variacionDesdeAlerta?.let { formatoVariacion(it) } ?: "pendiente",
-                s.precio?.let { "$" + formatoPrecio(it, 0) } ?: "")
+                s.precio?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "")
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
@@ -705,9 +705,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
+                ?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
+                ?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
         }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
         if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")
@@ -1162,11 +1162,11 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("FLUJO NETO STABLECOINS · 24 H")
             Text(stable?.let { (if (it.cambioDiaUsd >= 0) "+" else "") +
-                "$" + formatoPrecio(it.cambioDiaUsd / 1_000_000, 0) + " M" }
+                Moneda56.simbolo() + formatoPrecio(it.cambioDiaUsd / 1_000_000, 0) + " M" }
                 ?: "SIN DATO", color = if ((stable?.cambioDiaUsd ?: 0.0) >= 0) Verde43 else Rojo43,
                 fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("DEFILLAMA · TOTAL EN CIRCULACIÓN " +
-                (stable?.let { "$" + formatoPrecio(it.totalUsd / 1_000_000_000, 1) + " mil M" }
+                (stable?.let { Moneda56.simbolo() + formatoPrecio(it.totalUsd / 1_000_000_000, 1) + " mil M" }
                     ?: "SIN DATO"), color = Suave43, fontSize = 12.sp)
             Grafico43(state.quotes["btc"]?.serie ?: emptyList())
         } }
@@ -1185,11 +1185,11 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 color = Suave43, fontSize = 13.sp)
             else {
                 Row { Text("COMPRAS ±2%", color = Suave43, modifier = Modifier.weight(1f))
-                    Text("$" + formatoPrecio(p.compras2Pct / 1_000_000, 1) + " M",
+                    Text(Moneda56.simbolo() + formatoPrecio(p.compras2Pct / 1_000_000, 1) + " M",
                         color = Verde43, fontWeight = FontWeight.Bold) }
                 Barra43((p.compras2Pct / p.liquidezTotal.coerceAtLeast(1.0)).toFloat(), Verde43)
                 Row { Text("VENTAS ±2%", color = Suave43, modifier = Modifier.weight(1f))
-                    Text("$" + formatoPrecio(p.ventas2Pct / 1_000_000, 1) + " M",
+                    Text(Moneda56.simbolo() + formatoPrecio(p.ventas2Pct / 1_000_000, 1) + " M",
                         color = Rojo43, fontWeight = FontWeight.Bold) }
                 Barra43((p.ventas2Pct / p.liquidezTotal.coerceAtLeast(1.0)).toFloat(), Rojo43)
                 Text("${p.par} · spread ${"%.3f".format(p.spreadPct)}% · ${p.niveles} niveles",
@@ -1201,7 +1201,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             SinDato43("SIN INTERÉS ABIERTO DESCARGADO TODAVÍA.")
         flujos?.interesAbierto?.take(3)?.forEach { oi ->
             FilaActivo43(oi.simbolo, oi.simbolo,
-                "Interés abierto $" + formatoPrecio(oi.interesAbiertoUsd / 1_000_000, 0) + " M",
+                "Interés abierto " + Moneda56.simbolo() + formatoPrecio(oi.interesAbiertoUsd / 1_000_000, 0) + " M",
                 oi.fundingRate?.let { "%.4f%%".format(it * 100) } ?: "")
         }
         Boton43("VER FLUJOS EN VIVO") { vm.cargarFlujos("XXBTZUSD", "BTC/USD") }

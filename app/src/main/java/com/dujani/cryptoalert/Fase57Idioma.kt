@@ -118,7 +118,7 @@ object Idioma57 {
             "TRADUCE LA INTERFAZ EN EL TELÉFONO",
             "SIN MODELO DE TRADUCCIÓN EN EL TELÉFONO")
         val pantallas = Fase43Core.pantallas.flatMap {
-            listOf(it.titulo, it.subtitulo, it.accion, it.nav) }
+            listOf(it.titulo, it.subtitulo, it.cta, it.nav) }
         val apartados = Fase46Core.apartados.flatMap { a ->
             listOf(a.titulo, a.subtitulo) +
                 a.funciones.flatMap { listOf(it.nombre, it.detalle) } }

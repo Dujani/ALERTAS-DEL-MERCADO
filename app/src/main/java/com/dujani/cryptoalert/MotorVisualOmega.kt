@@ -61,7 +61,7 @@ private val shaderCompartido49: RuntimeShader? by lazy {
 @Composable
 fun FondoShaderOmega(forma: Shape, acento: Color = MotorDiseno.cian) {
     val shader = shaderCompartido49
-    if (shader != null) {
+    if (Build.VERSION.SDK_INT >= 33 && shader != null) {
         Box(Modifier.fillMaxSize().clip(forma)
             .background(ShaderBrush(shader)))
     }

@@ -419,6 +419,13 @@ interface CryptoDao {
     @Insert
     suspend fun insertarAlerta(a: AlertaEntity): Long
 
+    /** Fase 63: eliminar una alerta disparada (p. ej. la de
+     *  S&P 500 que quedaba permanente sin boton). Se borra el
+     *  grupo visible completo (misma descripcion y puntuacion)
+     *  para que no reaparezca su duplicada. */
+    @Query("DELETE FROM alertas WHERE descripcion = :descripcion AND puntuacion = :puntuacion")
+    suspend fun borrarAlertaDisparada(descripcion: String, puntuacion: Int)
+
     @Query("SELECT * FROM seguimientos ORDER BY programadaPara ASC")
     suspend fun seguimientos(): List<SeguimientoEntity>
 

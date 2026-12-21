@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +48,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
                     color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         } }
-        // Fase 62: las tres tarjetas rotan cada 5 segundos por
+        // Fase 63: las tres tarjetas rotan cada 10 segundos por
         // todos los mercados seguidos con cotizacion real.
         val pool62 = (listOf(ACTIVOS[0], ACTIVOS[1], sol43()) +
             activos43(state)).distinctBy { it.id }
@@ -58,7 +57,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         var desplazamiento62 by remember { mutableIntStateOf(0) }
         LaunchedEffect(pool62.size) {
             while (pool62.size > 3) {
-                delay(5_000L)
+                delay(10_000L)
                 desplazamiento62 = (desplazamiento62 + 3) % pool62.size
             }
         }
@@ -95,10 +94,17 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("SEÑAL DESTACADA IA")
+                Spacer(Modifier.width(8.dp)); Etiqueta43("SEÑAL DESTACADA IA", Ambar41, 13)
                 Spacer(Modifier.weight(1f))
+                // Fase 63: COMPRA / LARGO en verde y
+                // VENTA / CORTO en rojo segun la senal.
                 Chip43(senal?.let { if (it.alcista) "↑ COMPRA / LARGO" else "↓ VENTA / CORTO" }
-                    ?: "SIN DATOS", elegido = senal != null)
+                    ?: "SIN DATOS", elegido = false,
+                    color = when {
+                        senal == null -> Ambar41
+                        senal.alcista -> Verde43
+                        else -> Rojo43
+                    })
             }
             if (senal == null) {
                 Text("SIN COTIZACIONES PARA CALCULAR LA SEÑAL MÁS FUERTE",
@@ -112,14 +118,20 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         Text(defSenal.nombre.uppercase() + " · " +
                             precio43(defSenal, state.quotes[defSenal.id]),
                             color = Suave43, fontSize = 11.sp, maxLines = 1)
+                        // Fase 63: todo el texto al mismo tamano
+                        // que HIPOTESIS, NO RECOMENDACION (10 sp)
+                        // y en mayusculas sin excepcion.
                         Text("LA MÁS FUERTE AHORA · CAMBIA SOLA · " +
                             (if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
-                            " · fuerza " + senal.fuerzaEtiqueta.lowercase(),
+                            " · FUERZA " + senal.fuerzaEtiqueta,
                             color = if (senal.alcista) Verde43 else Rojo43,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f)) {
-                        Etiqueta43("CONFIANZA IA CALIBRADA", Suave43, 10)
+                        Text("IA CALIBRADA", color = Suave43, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth())
                         val confianzaCal = confianzaCalibrada56(
                             senal.confianza, casos43(state))
                         // Fase 62: colores por nivel de confianza.
@@ -356,6 +368,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     var filtro by remember { mutableStateOf("Todas") }
     var aEliminar59 by remember { mutableStateOf<Regla?>(null) }
     var eliminarTodas62 by remember { mutableStateOf(false) }
+    var aEliminarDisparada63 by remember { mutableStateOf<AlertaEntity?>(null) }
     val hoy = state.alertas.count {
         System.currentTimeMillis() - it.disparadaEn < 86_400_000L }
     val reglas = state.reglas.filter { r -> when (filtro) {
@@ -382,12 +395,20 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             state.alertas.distinctBy { it.descripcion + "|" + it.puntuacion }
                 .forEach { a ->
                 val defA = def43(state, a.assetId)
+                Column {
                 Fila43(Icons.Filled.NotificationsActive,
                     "${defA.simbolo} · ${a.descripcion}",
                     hora43(a.disparadaEn) + " CDMX · " + a.nivel,
                     "${a.puntuacion}/100",
                     if (a.puntuacion >= 75) Rojo43 else Ambar41,
                     alTocar = { nav.verAlerta(a.id) })
+                // Fase 63: ELIMINAR tambien en cada alerta
+                // disparada (S&P 500 incluida), con la misma
+                // confirmacion industrial que las reglas.
+                Chip43("ELIMINAR", color = Rojo43,
+                    modifier = Modifier.fillMaxWidth()) {
+                    aEliminarDisparada63 = a }
+                }
             }
         }
         if (reglas.isEmpty()) SinDato43("SIN REGLAS EN ESTE FILTRO. CREA LA PRIMERA CON NUEVA ALERTA.")
@@ -427,6 +448,15 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             descripcion = "${def.simbolo} · ${descripcionRegla43(r)}",
             alCancelar = { aEliminar59 = null },
             alConfirmar = { vm.borrarRegla(r.id); aEliminar59 = null })
+    }
+    aEliminarDisparada63?.let { a ->
+        val defA = def43(state, a.assetId)
+        ConfirmacionEliminar59(
+            descripcion = "${defA.simbolo} · ${a.descripcion}",
+            alCancelar = { aEliminarDisparada63 = null },
+            alConfirmar = {
+                vm.borrarAlertaDisparada(a.descripcion, a.puntuacion)
+                aEliminarDisparada63 = null })
     }
     if (eliminarTodas62) ConfirmacionEliminar59(
         descripcion = "TODAS LAS REGLAS (${state.reglas.size})",

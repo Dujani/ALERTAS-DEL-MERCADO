@@ -73,7 +73,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
@@ -1694,6 +1693,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     fun borrarRegla(id: Long) {
         viewModelScope.launch {
             dao.borrarRegla(id)
+            recargarAlertas()
+        }
+    }
+
+    /** Fase 63: eliminar una alerta disparada (tras
+     *  confirmacion industrial); la lista se recarga sin ella. */
+    fun borrarAlertaDisparada(descripcion: String, puntuacion: Int) {
+        viewModelScope.launch {
+            dao.borrarAlertaDisparada(descripcion, puntuacion)
             recargarAlertas()
         }
     }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -180,6 +179,19 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
                         punto(.52f, -.28f), r * .18f, cap = StrokeCap.Round)
                     drawLine(color, punto(-.52f, .28f), punto(.52f, -.28f),
                         r * .07f, cap = StrokeCap.Round)
+                }
+                TipoMarca50.HEDERA -> {
+                    // Fase 63: marca oficial de Hedera (hbar)
+                    // dibujada vectorial: dos hastas verticales
+                    // unidas por la barra horizontal, no el
+                    // glifo generico de la fuente.
+                    val grosor = r * .17f
+                    drawLine(color, punto(-.30f, -.52f), punto(-.30f, .52f),
+                        grosor, cap = StrokeCap.Round)
+                    drawLine(color, punto(.30f, -.52f), punto(.30f, .52f),
+                        grosor, cap = StrokeCap.Round)
+                    drawLine(color, punto(-.44f, -.10f), punto(.44f, -.10f),
+                        grosor, cap = StrokeCap.Round)
                 }
                 TipoMarca50.XRP -> {
                     drawLine(color, punto(-.36f, -.42f), punto(.36f, .42f),

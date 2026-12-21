@@ -28,7 +28,7 @@ object Fase50Core {
 
 enum class TipoMarca50 {
     GLIFO, ETHEREUM, SOLANA, NVIDIA, NASDAQ, SP500, PETROLEO,
-    APPLE, MICROSOFT, META, STELLAR, XRP, DOLAR_PESO
+    APPLE, MICROSOFT, META, STELLAR, XRP, DOLAR_PESO, HEDERA
 }
 
 data class MarcaOficial50(
@@ -50,7 +50,7 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
     marca50("SOL", "", 0xFF14F195, TipoMarca50.SOLANA),
     marca50("XRP", "", 0xFFE7EDF3, TipoMarca50.XRP),
     marca50("XLM", "", 0xFFFFFFFF, TipoMarca50.STELLAR),
-    marca50("HBAR", "ℏ", 0xFFFFFFFF),
+    marca50("HBAR", "", 0xFFFFFFFF, TipoMarca50.HEDERA),
     marca50("USDT", "₮", 0xFF26A17B),
     marca50("USDC", "$", 0xFF2775CA),
     marca50("ADA", "✳", 0xFF3468D1),

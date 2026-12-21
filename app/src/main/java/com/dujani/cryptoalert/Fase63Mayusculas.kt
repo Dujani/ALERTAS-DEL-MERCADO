@@ -1,0 +1,98 @@
+package com.dujani.cryptoalert
+
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+
+/**
+ * Fase 63: todas las letras en mayusculas sin excepcion.
+ * El Text compartido de la app pasa por aqui: cualquier texto
+ * que se pinte se convierte a mayusculas en el momento de
+ * mostrarse, venga de un literal, de datos reales o de una
+ * descripcion guardada. Los campos de escritura no se tocan:
+ * lo que Dujani escribe se guarda tal cual.
+ */
+object Fase63Core {
+    const val rotacionTarjetasMs = 10_000L
+    fun mayusculas63(texto: String): String = texto.uppercase()
+    val puntos = listOf(
+        "ROTACION DE TARJETAS CADA 10 SEGUNDOS",
+        "LA MAS FUERTE AHORA AL TAMANO DE HIPOTESIS",
+        "IA CALIBRADA CENTRADO DEBAJO DEL BOTON",
+        "VENTA CORTO ROJO Y COMPRA LARGO VERDE",
+        "SENAL DESTACADA IA AL TAMANO DEL BOTON",
+        "HBAR ICONO OFICIAL VECTORIAL",
+        "ELIMINAR EN ALERTAS DISPARADAS Y REGLAS",
+        "TODAS LAS LETRAS EN MAYUSCULAS SIN EXCEPCION"
+    )
+}
+
+@Composable
+fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    style: TextStyle = LocalTextStyle.current
+) {
+    androidx.compose.material3.Text(
+        Fase63Core.mayusculas63(text), modifier, color, fontSize,
+        fontStyle, fontWeight, fontFamily, letterSpacing,
+        textDecoration, textAlign, lineHeight, overflow, softWrap,
+        maxLines, minLines, onTextLayout, style)
+}
+
+@Composable
+fun Text(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    inlineContent: Map<String, InlineTextContent> = emptyMap(),
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    style: TextStyle = LocalTextStyle.current
+) {
+    val enMayusculas = AnnotatedString(
+        Fase63Core.mayusculas63(text.text),
+        text.spanStyles, text.paragraphStyles)
+    androidx.compose.material3.Text(
+        enMayusculas, modifier, color, fontSize,
+        fontStyle, fontWeight, fontFamily, letterSpacing,
+        textDecoration, textAlign, lineHeight, overflow, softWrap,
+        maxLines, minLines, inlineContent, onTextLayout, style)
+}

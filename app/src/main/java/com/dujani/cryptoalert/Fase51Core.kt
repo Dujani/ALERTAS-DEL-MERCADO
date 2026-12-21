@@ -14,7 +14,8 @@ object Fase51Core {
         "REPOSITORIO ALERTAS-DEL-MERCADO",
         "ACTUALIZACION ALPHA BETA RELEASE ESTABLE SIN EXCEPCION",
         "SECCIONES INDUSTRIAL SIN AZUL VERDOSO",
-        "19 LINKS PROVEEDORES Y EXPLORADORES API PUBLICA"
+        "19 LINKS PROVEEDORES Y EXPLORADORES API PUBLICA",
+        "FLUJO ETF SOSOVALUE FARSIDE COINGLASS COINFLOWS THEBLOCK"
     )
     const val radarSinContorno = true
     const val fondoAmpliadoAlPanel = true
@@ -123,5 +124,37 @@ object Fase51Core {
         Enlace51("tronscan", "TronScan", "EXPLORADOR",
             "Tron: cuentas, tokens y transacciones",
             "https://tronscan.org", "https://developers.tron.network", true)
+    )
+    /** Fuentes de flujo ETF pedidas: link + API/docs y
+     *  clave cifrada donde la API la pide. Sin clave o sin
+     *  API publica verificada no se inventa el flujo. */
+    val fuentesEtf51: List<Enlace51> = listOf(
+        Enlace51("sosovalue", "SoSoValue", "FLUJO ETF",
+            "Entradas y salidas ETF BTC y ETH",
+            "https://sosovalue.com", "https://sosovalue.com", false),
+        Enlace51("farside", "Farside Investors", "FLUJO ETF",
+            "Tablas diarias por fondo BTC y ETH",
+            "https://farside.co.uk", "https://farside.co.uk", false),
+        Enlace51("farside-btc", "BTC ETF Farside", "FLUJO ETF",
+            "Flujo diario ETF Bitcoin por fondo",
+            "https://farside.co.uk/btc", "https://farside.co.uk/btc", false),
+        Enlace51("farside-eth", "ETH ETF Farside", "FLUJO ETF",
+            "Flujo diario ETF Ethereum por fondo",
+            "https://farside.co.uk/eth", "https://farside.co.uk/eth", false),
+        Enlace51("coinglass-etf", "CoinGlass ETF", "FLUJO ETF",
+            "Flujos ETF y derivados; API con clave",
+            "https://www.coinglass.com", "https://docs.coinglass.com", true),
+        Enlace51("coinflows", "CoinFlows", "FLUJO ETF",
+            "Flujos ETF BTC y ETH en tiempo real",
+            "https://coinflows.org", "https://coinflows.org", false),
+        Enlace51("theblock", "The Block", "FLUJO ETF",
+            "Datos e investigacion institucional ETF",
+            "https://www.theblock.co", "https://www.theblock.co", false),
+        Enlace51("glassnode-etf", "Glassnode", "FLUJO ETF",
+            "On-chain institucional; API con clave",
+            "https://glassnode.com", "https://docs.glassnode.com", true),
+        Enlace51("arkham-etf", "Arkham", "FLUJO ETF",
+            "Entidades y billeteras ETF; API con clave",
+            "https://arkm.com", "https://arkm.com/api/docs", true)
     )
 }

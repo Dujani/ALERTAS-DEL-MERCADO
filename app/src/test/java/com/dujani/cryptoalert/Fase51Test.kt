@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(11, Fase51Core.puntos.size)
+        assertEquals(12, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {
@@ -45,6 +45,16 @@ class Fase51Test {
         })
         assertTrue(Fase51Core.enlaces19.any { it.pideClave })
         assertTrue(Fase51Core.enlaces19.any { !it.pideClave })
+    }
+
+    @Test fun fuentesEtfPedidas() {
+        assertEquals(9, Fase51Core.fuentesEtf51.size)
+        val ids = Fase51Core.fuentesEtf51.map { it.id }
+        assertTrue(ids.containsAll(listOf("sosovalue", "farside",
+            "farside-btc", "farside-eth", "coinglass-etf",
+            "coinflows", "theblock", "glassnode-etf", "arkham-etf")))
+        assertTrue(Fase51Core.fuentesEtf51.all {
+            it.link.startsWith("https://") })
     }
 
     @Test fun urlApkRepoNuevoYAnterior() {

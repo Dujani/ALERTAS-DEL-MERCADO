@@ -72,3 +72,11 @@ Dujani en su RedMagic manda.
   guardarla cifrada (AES-256-GCM Keystore) solo en el
   teléfono, enmascarada, con borrado. Sin clave:
   PRÓXIMAMENTE rojo y no se consulta.
+
+- Flujo ETF (045): fuentes SoSoValue, Farside, BTC ETF y
+  ETH ETF de Farside, CoinGlass ETF, CoinFlows, The Block,
+  Glassnode y Arkham, con link y API/docs; clave cifrada
+  donde la API la pide (CoinGlass, Glassnode, Arkham,
+  compartida con Proveedores). Sin API pública verificada
+  o sin clave, el flujo se declara PRÓXIMAMENTE y no se
+  inventa ninguna cifra.

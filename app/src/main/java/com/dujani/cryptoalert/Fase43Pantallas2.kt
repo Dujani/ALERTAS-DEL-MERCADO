@@ -974,6 +974,65 @@ import kotlin.math.sin
         Fila43(Icons.Filled.AccountBalance, "Billeteras institucionales",
             "Sin proveedor verificado no se etiquetan billeteras", "PRÓXIMAMENTE", Rojo43)
         SinDato43("EL FLUJO ETF NO SE INVENTA: SE ACTIVARÁ CON UNA FUENTE VERIFICADA Y SU COSTE PRESENTADO ANTES.")
+        // Fase 51: fuentes ETF pedidas, link + API/docs y
+        // clave cifrada donde la API la pide.
+        Etiqueta43("FUENTES DE FLUJO ETF", Ambar41, 13)
+        Fase51Core.fuentesEtf51.forEach { e ->
+            val ctxEtf = androidx.compose.ui.platform.LocalContext.current
+            var abiertoEtf by remember { mutableStateOf(false) }
+            var claveEtf by remember { mutableStateOf("") }
+            val guardadaEtf = if (e.pideClave)
+                BovedaProveedores.leer(ctxEtf, e.id.removeSuffix("-etf")) else null
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(e.nombre.uppercase(), color = Crema42, fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(e.aporta.uppercase(), color = Suave43, fontSize = 11.sp)
+                        Text(when {
+                                !e.pideClave -> "LINK PUBLICO · SIN API VERIFICADA EN APP"
+                                guardadaEtf != null -> "CLAVE GUARDADA ····" + guardadaEtf.takeLast(4)
+                                else -> "PRÓXIMAMENTE · FALTA TU CLAVE API"
+                            },
+                            color = if (e.pideClave && guardadaEtf == null) Rojo43 else Ambar41,
+                            fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Chip43("VER", elegido = abiertoEtf) { abiertoEtf = !abiertoEtf }
+                }
+                if (abiertoEtf) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip43("ABRIR LINK", modifier = Modifier.weight(1f)) {
+                            runCatching { ctxEtf.startActivity(android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(e.link))) }
+                        }
+                        Chip43("API / DOCS", modifier = Modifier.weight(1f)) {
+                            runCatching { ctxEtf.startActivity(android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(e.api))) }
+                        }
+                    }
+                    if (e.pideClave) {
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.OutlinedTextField(
+                            value = claveEtf, onValueChange = { claveEtf = it },
+                            label = { Text("CLAVE API DE " + e.nombre.uppercase()) },
+                            singleLine = true,
+                            visualTransformation =
+                                androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth())
+                        Chip43("GUARDAR CLAVE", modifier = Modifier.fillMaxWidth()) {
+                            if (claveEtf.isNotBlank()) {
+                                BovedaProveedores.guardar(ctxEtf,
+                                    e.id.removeSuffix("-etf"), claveEtf)
+                                claveEtf = ""; abiertoEtf = false
+                            }
+                        }
+                    }
+                }
+            } }
+        }
         Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("006") }
     }
 }

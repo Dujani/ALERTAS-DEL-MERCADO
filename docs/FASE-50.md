@@ -39,6 +39,11 @@ Correcciones:
   fondo transparente; iconos legacy regenerados desde la
   misma fuente con Lanczos, sin perder calidad.
 
+- Radar: fondo con textura metálica dentro del disco, puntos
+  brillantes con halo naranja y núcleo verde alcista o rojo
+  bajista según la variación real, y línea naranja luminosa
+  recorriendo los puntos uno por uno con pulso animado.
+
 Versión 1.1.35-fase50 vc52, rama `fase50-ajustes-iconos`
 desde fase49 `de398ea`. Sin instalar por Muse y sin release.
 La captura de Dujani en su RedMagic manda.

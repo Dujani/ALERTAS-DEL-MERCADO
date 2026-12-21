@@ -28,8 +28,13 @@ class Fase50Test {
         assertEquals("USD/MXN", marcaOficial50("MXN=X").clave)
     }
 
+    @Test fun radarRojoBajistaVerdeAlcista() {
+        assertEquals(0xFF36D17A, colorPuntoRadar50(1.25))
+        assertEquals(0xFFF05B61, colorPuntoRadar50(-1.25))
+    }
+
     @Test fun activoNuevoNoFingeOficial() {
         assertFalse(marcaOficial50("ZZZZ").oficial)
-        assertEquals(5, Fase50Core.puntos.size)
+        assertEquals(6, Fase50Core.puntos.size)
     }
 }

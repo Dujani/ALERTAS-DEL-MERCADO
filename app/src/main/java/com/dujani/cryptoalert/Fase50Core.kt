@@ -10,7 +10,8 @@ object Fase50Core {
         "AUDITAR FORMATOS ROTOS POR MAYUSCULAS",
         "ICONOS OFICIALES DE EMPRESA CRIPTO E INDICE",
         "ICONO OFICIAL CENTRADO DENTRO DEL CIRCULO",
-        "ICONO DE ESCRITORIO MAS PEQUENO ADAPTABLE SIN PERDER CALIDAD"
+        "ICONO DE ESCRITORIO MAS PEQUENO ADAPTABLE SIN PERDER CALIDAD",
+        "RADAR CON TEXTURA LINEA RECORRIENDO PUNTOS ROJO BAJISTA VERDE ALCISTA"
     )
 
     // El registro de Android mostro UnknownFormatConversionException:
@@ -168,3 +169,9 @@ fun marcaOficial50(simboloONombre: String): MarcaOficial50 {
         ?: MarcaOficial50(clave, clave.take(2).ifBlank { "?" },
             0xFFF2B84B, oficial = false)
 }
+
+
+/** Color del punto del radar: verde alcista, rojo bajista.
+ *  El halo y la linea que recorre los puntos son naranja. */
+fun colorPuntoRadar50(variacion24h: Double?): Long =
+    if ((variacion24h ?: 0.0) >= 0.0) 0xFF36D17A else 0xFFF05B61

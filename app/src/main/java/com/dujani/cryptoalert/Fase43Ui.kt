@@ -407,13 +407,48 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
         label = "barrido43")
     val activos = activos43(state).take(8)
     val naranja49 = Color(0xFFFF8A1E)
-    Box(modifier.fillMaxWidth().heightIn(min = 330.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().heightIn(min = 330.dp)
+        .clip(forma42)
+        .background(Brush.radialGradient(listOf(
+            Color(0xFF14212E), Color(0xFF0A1118), Color(0xFF050403)))),
+        contentAlignment = Alignment.Center) {
+        // Fondo con textura metalica de la aplicacion.
+        TexturaMetal44(.75f)
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
             val radio = minOf(size.width, size.height) * .47f
             // Disco oscuro azulado como la referencia.
             drawCircle(Brush.radialGradient(listOf(
                 Color(0xFF10202F), Color(0xFF0A141F), Color(0xFF05070A))), radio, centro)
+            // Textura dentro del disco: microlineas diagonales y
+            // granulado determinista, recortados al circulo.
+            val textura = Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(
+                    centro.x - radio, centro.y - radio,
+                    centro.x + radio, centro.y + radio))
+            }
+            withTransform({ clipPath(textura) }) {
+                var d = -radio * 2f
+                while (d < radio * 2f) {
+                    drawLine(Color.White.copy(alpha = .035f),
+                        Offset(centro.x + d, centro.y - radio),
+                        Offset(centro.x + d + radio, centro.y + radio), 1f)
+                    drawLine(Color.Black.copy(alpha = .16f),
+                        Offset(centro.x + d + 3f, centro.y - radio),
+                        Offset(centro.x + d + radio + 3f, centro.y + radio), 1f)
+                    d += 9f
+                }
+                for (i in 0 until 180) {
+                    val a = i * 2.399963
+                    val rr = radio * kotlin.math.sqrt((i + .5) / 180.0).toFloat() * .96f
+                    drawCircle(
+                        if (i % 3 == 0) Color(0xFFFFB35C).copy(alpha = .16f)
+                        else Color.White.copy(alpha = .07f),
+                        1.3f,
+                        Offset(centro.x + (rr * cos(a)).toFloat(),
+                            centro.y + (rr * sin(a)).toFloat()))
+                }
+            }
             // Anillos cobre finos concentricos.
             for (i in 1..6) drawCircle(
                 Color(0xFFB46A28).copy(alpha = if (i == 6) .9f else .45f),
@@ -453,18 +488,56 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
             drawLine(naranja49.copy(alpha=.35f), centro, punta, 13f, cap = StrokeCap.Round)
             drawLine(naranja49, centro, punta, 5f, cap = StrokeCap.Round)
             drawLine(Color(0xFFFFE2B8), centro, punta, 1.8f, cap = StrokeCap.Round)
-            // Puntos brillantes por activo: naranja/rojo o verde.
-            activos.forEachIndexed { i, def ->
-                val q = state.quotes[def.id]
+            // Puntos por activo y linea naranja recorriendolos.
+            val puntosRadar = activos.mapIndexed { i, def ->
                 val ang = (i * 47.0 + 20) * PI / 180.0
                 val dist = radio * (.32f + (i % 4) * .17f)
-                val p = Offset(centro.x + (dist * cos(ang)).toFloat(),
+                Offset(centro.x + (dist * cos(ang)).toFloat(),
                     centro.y + (dist * sin(ang)).toFloat())
-                val c = if ((q?.variacion24h ?: 0.0) >= 0) naranja49 else RojoGrafica49
-                drawCircle(c.copy(alpha=.30f), 17f, p)
-                drawCircle(c.copy(alpha=.55f), 11f, p)
-                drawCircle(c, 7f, p)
-                drawCircle(Color.White.copy(alpha=.9f), 2.6f, p)
+            }
+            if (puntosRadar.size > 1) {
+                // Recorrido completo tenue entre todos los puntos.
+                for (i in 0 until puntosRadar.lastIndex) {
+                    drawLine(naranja49.copy(alpha = .28f),
+                        puntosRadar[i], puntosRadar[i + 1], 2.2f,
+                        cap = StrokeCap.Round)
+                }
+                // Tramo luminoso que avanza punto por punto con el
+                // mismo giro del barrido, con pulso en la punta.
+                val avance = (giro / 360f) * puntosRadar.lastIndex
+                val tramo = avance.toInt().coerceAtMost(puntosRadar.lastIndex - 1)
+                val fraccion = (avance - tramo).coerceIn(0f, 1f)
+                val desde = puntosRadar[tramo]
+                val hasta = puntosRadar[tramo + 1]
+                val pulso = Offset(
+                    desde.x + (hasta.x - desde.x) * fraccion,
+                    desde.y + (hasta.y - desde.y) * fraccion)
+                for (i in 0 until tramo) {
+                    drawLine(naranja49.copy(alpha = .75f),
+                        puntosRadar[i], puntosRadar[i + 1], 3.4f,
+                        cap = StrokeCap.Round)
+                }
+                drawLine(naranja49.copy(alpha = .35f), desde, pulso, 10f,
+                    cap = StrokeCap.Round)
+                drawLine(naranja49, desde, pulso, 4.2f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFFFE2B8), desde, pulso, 1.6f,
+                    cap = StrokeCap.Round)
+                drawCircle(naranja49.copy(alpha = .35f), 15f, pulso)
+                drawCircle(naranja49, 7f, pulso)
+                drawCircle(Color.White.copy(alpha = .95f), 2.8f, pulso)
+            }
+            activos.forEachIndexed { i, def ->
+                val q = state.quotes[def.id]
+                val p = puntosRadar[i]
+                // Halo naranja brillante; nucleo verde si sube y
+                // rojo si baja, segun la variacion real.
+                val c = Color(colorPuntoRadar50(q?.variacion24h))
+                drawCircle(naranja49.copy(alpha = .34f), 18f, p)
+                drawCircle(naranja49.copy(alpha = .55f), 12f, p,
+                    style = Stroke(2.2f))
+                drawCircle(c.copy(alpha = .45f), 11f, p)
+                drawCircle(c, 7.5f, p)
+                drawCircle(Color.White.copy(alpha = .95f), 2.6f, p)
             }
             // Centro con anillos como la referencia.
             drawCircle(naranja49.copy(alpha=.5f), 16f, centro, style = Stroke(2f))

@@ -2281,7 +2281,14 @@ fun App(
                                     else Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
-                                    // Fase 62: sin badge numerico en la campana de la barra.
+                                    // Fase 62: sin badge numerico; solo
+                                    // una senal (punto ambar) si hay alertas.
+                                    if (titulo == "ALERTAS" &&
+                                        state.alertas.isNotEmpty()) {
+                                        Box(Modifier.size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(Ambar41))
+                                    }
                                 }
                                 Text(Idioma57.t(titulo),
                                     color = if (elegido) Ambar41 else TextoSuave,

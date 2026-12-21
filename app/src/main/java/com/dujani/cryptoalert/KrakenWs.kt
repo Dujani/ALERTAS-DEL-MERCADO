@@ -45,7 +45,7 @@ class KrakenWs(
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 reintentos = 0
                 alEstado(true)
-                val simbolos = "\"BTC/USD\",\"ETH/USD\",\"XRP/USD\",\"XLM/USD\",\"HBAR/USD\""
+                val simbolos = "\"BTC/USD\",\"ETH/USD\",\"XRP/USD\",\"XLM/USD\",\"HBAR/USD\",\"SOL/USD\""
                 webSocket.send(
                     """{"method":"subscribe","params":{"channel":"ticker","symbol":[$simbolos]}}"""
                 )

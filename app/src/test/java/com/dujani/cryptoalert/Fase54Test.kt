@@ -79,4 +79,17 @@ class Fase54Test {
             assertTrue(def.simbolo, marcaOficial50(def.simbolo).oficial)
         }
     }
+    @Test fun solMismaFuenteQueBtcYSecciones() {
+        val sol = ACTIVOS.first { it.simbolo == "SOL" }
+        val btc = ACTIVOS.first { it.simbolo == "BTC" }
+        assertEquals(btc.fuente, sol.fuente)
+        assertEquals("SOLUSD", sol.claveFuente)
+        val visibles = Fase46Core.apartados
+            .filter { it.pantalla !in setOf("001", "006", "038") }
+        assertEquals(5, visibles.size)
+        // Funciones no eliminadas: siguen en el catalogo.
+        assertTrue(Fase46Core.apartados.any { it.pantalla == "001" })
+        assertTrue(Fase46Core.apartados.any { it.pantalla == "006" })
+        assertTrue(Fase46Core.apartados.any { it.pantalla == "038" })
+    }
 }

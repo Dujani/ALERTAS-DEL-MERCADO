@@ -88,7 +88,7 @@ class CoreTest {
 
     @Test
     fun activosPrioritariosCompletos() {
-        assertEquals(13, ACTIVOS.size)
+        assertEquals(14, ACTIVOS.size)
         assertEquals(
             setOf("btc", "eth", "xrp", "xlm", "hbar", "oro", "plata", "petroleo",
                 "nasdaq", "sp500", "usd", "mxn", "nvda"),

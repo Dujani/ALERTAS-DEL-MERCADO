@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -482,7 +483,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 Text("OPERACIONES ${b.operaciones} · WIN RATE " +
                     "${"%.1f".format(b.winRate)} % · PROFIT FACTOR " +
                     "${"%.2f".format(b.profitFactor)}",
-                    color = Suave43, fontSize = 12.sp)
+                    color = Suave43, fontSize = 12.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
                 Text("NETO ${dinero52(b.beneficioNeto)} · EXPECTATIVA " +
                     "${dinero52(b.expectativa)} · DRAWDOWN " +
                     "${"%.1f".format(b.drawdownMax)} % · R/B " +
@@ -560,7 +562,8 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             Text("CERRADAS ${e.resultados.size} · WIN RATE " +
                 if (e.resultados.isEmpty()) "N/D"
                 else "${ganadas * 100 / e.resultados.size} %",
-                color = Crema42, fontWeight = FontWeight.Bold)
+                color = Crema42, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Text("RENDIMIENTO PAPER " +
                 if (e.capitalVirtual > 0)
                     "${"%.2f".format(e.realizado / e.capitalVirtual * 100)} %"
@@ -607,11 +610,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
 
 @Composable
 fun Dato52(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
-    Placa43(modifier) { Column {
+    Placa43(modifier) { Column(Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally) {
         Text(etiqueta, color = Suave43, fontSize = 10.sp,
-            fontWeight = FontWeight.Bold)
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(valor, color = Crema42, fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold)
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
     } }
 }
 

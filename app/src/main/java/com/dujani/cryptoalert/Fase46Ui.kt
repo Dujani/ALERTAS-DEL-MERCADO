@@ -96,7 +96,7 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
 @Composable
 fun Secciones46(nav: Nav43) {
     Cuerpo43 {
-        Fase46Core.apartados.chunked(2).forEach { par ->
+        Fase46Core.apartados.filter { it.pantalla !in setOf("001", "006", "038") }.chunked(2).forEach { par ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 par.forEach { a ->
                     // Fase 52: mismo diseño que la barra inferior.

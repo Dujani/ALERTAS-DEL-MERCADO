@@ -1110,7 +1110,7 @@ object Red {
 
     private val paresKraken = mapOf(
         "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
-        "xlm" to "XLMUSD", "hbar" to "HBARUSD"
+        "xlm" to "XLMUSD", "hbar" to "HBARUSD", "sol" to "SOLUSD"
     )
 
     private suspend fun krakenQuotes(
@@ -1128,8 +1128,8 @@ object Red {
                 alRecibir?.invoke(
                     base,
                     ProviderStatus(
-                        "Kraken", true, ms, "Precios de 5 criptomonedas",
-                        ahora, "${base.size}/5 activos"
+                        "Kraken", true, ms, "Precios de 6 criptomonedas",
+                        ahora, "${base.size}/6 activos"
                     )
                 )
                 val conSerie = base.map { q ->
@@ -1149,8 +1149,8 @@ object Red {
                                 listOf(enriquecida),
                                 ProviderStatus(
                                     "Kraken", true, ms,
-                                    "Precios y velas de 5 criptomonedas",
-                                    ahora, "5/5 activos"
+                                    "Precios y velas de 6 criptomonedas",
+                                    ahora, "5/6 activos"
                                 )
                             )
                             enriquecida
@@ -1158,12 +1158,12 @@ object Red {
                     }
                 }.awaitAll()
                 conSerie to ProviderStatus(
-                    "Kraken", true, ms, "Precios y serie horaria de 5 criptomonedas",
-                    ahora, "${conSerie.size}/5 activos"
+                    "Kraken", true, ms, "Precios y serie horaria de 6 criptomonedas",
+                    ahora, "${conSerie.size}/6 activos"
                 )
             } catch (e: Exception) {
                 emptyList<Quote>() to ProviderStatus(
-                    "Kraken", false, 0, "Error: ${e.message}", ahora, "0/5 activos"
+                    "Kraken", false, 0, "Error: ${e.message}", ahora, "0/6 activos"
                 )
             }
         }
@@ -1470,7 +1470,7 @@ object Red {
                     ProviderStatus(
                         "Kraken histórico", seriesKraken.isNotEmpty(), 0,
                         if (seriesKraken.size == paresKraken.size)
-                            "Serie diaria de 5 criptomonedas"
+                            "Serie diaria de 6 criptomonedas"
                         else "Parcial: ${seriesKraken.size} de ${paresKraken.size} series",
                         ahora, "${seriesKraken.size}/${paresKraken.size} series"
                     ),

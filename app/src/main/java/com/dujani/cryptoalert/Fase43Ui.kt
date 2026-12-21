@@ -615,14 +615,15 @@ fun IconoDiseno49(icono: ImageVector, tam: Int = 46) {
         icono == androidx.compose.material.icons.Icons.Filled.NotificationsActive) {
         CampanaIndustrial54(tam); return
     }
-    Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
-            spotColor = Ambar41.copy(alpha = .55f)).clip(CircleShape)
+    Box(Modifier.size(tam.dp).shadow(8.dp, forma42Chica,
+            spotColor = Ambar41.copy(alpha = .55f)).clip(forma42Chica)
         .background(Brush.radialGradient(listOf(
             Color(0xFF3A2A18), Color(0xFF16100A))))
         .border(1.6.dp, Brush.verticalGradient(
-            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape),
+            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), forma42Chica),
         contentAlignment = Alignment.Center) {
-        TexturaMetal44(.5f)
+        TexturaMetal44(.65f)
+        MarcoMetal44(forma42Chica)
         Canvas(Modifier.matchParentSize()) {
             drawCircle(Color.White.copy(alpha = .28f),
                 size.minDimension * .16f,
@@ -738,7 +739,7 @@ fun Cuerpo43(contenido: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun SinDato43(texto: String) {
     Placa43(Modifier.fillMaxWidth()) {
-        Text(texto.uppercase(), color = Suave43, fontSize = 14.sp)
+        Text(texto.uppercase(), color = Suave43, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 

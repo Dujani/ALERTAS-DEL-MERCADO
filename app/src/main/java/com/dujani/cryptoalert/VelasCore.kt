@@ -172,7 +172,7 @@ data class TickKraken(
 
 private val SIMBOLO_WS_A_ID = mapOf(
     "BTC/USD" to "btc", "ETH/USD" to "eth", "XRP/USD" to "xrp",
-    "XLM/USD" to "xlm", "HBAR/USD" to "hbar"
+    "XLM/USD" to "xlm", "HBAR/USD" to "hbar", "SOL/USD" to "sol"
 )
 
 /** Ticker WS: precio último y variación % 24 h reales del mensaje. */

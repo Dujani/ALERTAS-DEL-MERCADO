@@ -208,13 +208,22 @@ fun PanelApisGratuitas56() {
             Chip43("$sinClave SIN CLAVE", modifier = Modifier.weight(1f))
             Chip43("${incorporadas.size} INCORPORADAS", modifier = Modifier.weight(1f))
         }
-        Text("COEXISTE CON ADMINISTRACIÓN DE APIs: MISMO CATÁLOGO Y MISMA " +
-            "BÓVEDA CIFRADA, SIN DUPLICAR CREDENCIALES. NADA SE ACTIVA SIN TU APROBACIÓN.",
+        Text("COEXISTE CON ADMINISTRACIÓN DE APIs: MISMO CATÁLOGO, DETECCIÓN " +
+            "UNIVERSAL COMPARTIDA Y CIFRADO INDIVIDUAL POR API, SIN TERCER " +
+            "MÓDULO NI DUPLICAR CREDENCIALES. NADA SE ACTIVA SIN TU APROBACIÓN.",
             color = Suave43, fontSize = 11.sp)
         mensaje?.let { Text(it.uppercase(), color = Ambar41,
             fontWeight = FontWeight.Bold, fontSize = 12.sp) }
     } }
 
+    DeteccionUniversalApis55(todas) { d ->
+        if (d.api != null) { pestana = "CATÁLOGO"; busqueda = d.api.nombre }
+        else if (d.hostDetectado.isNotBlank()) {
+            pestana = "DESCUBRIMIENTO"; nombreNueva = d.hostDetectado
+            urlNueva = "https://" + d.hostDetectado + "/"
+            mensaje = "Proveedor desconocido: agregalo como personalizada"
+        }
+    }
     listOf("RESUMEN", "DESCUBRIMIENTO", "CATÁLOGO", "COMPARADOR",
         "CAMBIOS", "OPTIMIZACIÓN", "AHORRO", "HISTORIAL").chunked(4).forEach { fila ->
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {

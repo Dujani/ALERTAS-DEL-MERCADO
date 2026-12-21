@@ -169,6 +169,57 @@ object Fase55Apis {
         return estado
     }
 
+    data class Deteccion55(
+        val api: Api55?, val confianza: Int, val metodo: String,
+        val detalle: String, val hostDetectado: String = ""
+    )
+
+    /** Deteccion universal local, compartida por ambos administradores
+     *  (sin tercer modulo): reconoce por host oficial, por nombre y,
+     *  con confianza baja declarada, por prefijo conocido de clave.
+     *  Nunca envia la clave a ningun servicio ni la guarda: detectar
+     *  no almacena nada. Lo no reconocido queda proveedor desconocido. */
+    fun detectarUniversal(entrada: String,
+                          extras: List<Api55> = emptyList()): Deteccion55 {
+        val texto = entrada.trim()
+        if (texto.isBlank())
+            return Deteccion55(null, 0, "SIN ENTRADA", "Pega una URL, un nombre o una clave")
+        val todas = catalogo + extras
+        val host = runCatching {
+            val conEsquema = if (texto.contains("://")) texto else "https://$texto"
+            URL(conEsquema).host.lowercase(Locale.US)
+        }.getOrDefault("")
+        fun hostDe(url: String) = runCatching {
+            URL(url).host.lowercase(Locale.US) }.getOrDefault("")
+        if (host.isNotBlank() && host.contains(".")) {
+            val porHost = todas.firstOrNull { api ->
+                listOf(api.host, hostDe(api.docs)).any { h ->
+                    h.isNotBlank() && (host == h || host.endsWith(".$h") ||
+                        h.endsWith(".$host")) } }
+            if (porHost != null) return Deteccion55(porHost, 95, "HOST OFICIAL",
+                "${porHost.categoria} · ${porHost.acceso} · ${porHost.aporta}", host)
+        }
+        val porNombre = todas.firstOrNull { api ->
+            texto.equals(api.nombre, true) || texto.equals(api.id, true) ||
+                api.nombre.contains(texto, true) && texto.length >= 4 }
+        if (porNombre != null) return Deteccion55(porNombre, 85, "NOMBRE",
+            "${porNombre.categoria} · ${porNombre.host} · ${porNombre.acceso}", host)
+        val prefijos = listOf(
+            "sk-" to "ia-online", "AIza" to "firebase")
+        prefijos.firstOrNull { texto.startsWith(it.first) }?.let { (_, id) ->
+            val api = todas.firstOrNull { it.id == id }
+            if (api != null) return Deteccion55(api, 40, "PREFIJO DE CLAVE",
+                "Solo por el formato: confianza baja, confirma el proveedor " +
+                "antes de guardar. La clave no se envio ni se guardo.", host)
+        }
+        return if (host.isNotBlank() && host.contains("."))
+            Deteccion55(null, 20, "PROVEEDOR DESCONOCIDO",
+                "Host $host no esta en el catalogo: puedes agregarlo como " +
+                "API personalizada HTTPS con cifrado individual.", host)
+        else Deteccion55(null, 0, "PROVEEDOR DESCONOCIDO",
+            "No se reconoce: pais y proveedor no verificados, sin inventar.")
+    }
+
     fun hora(en: Long): String =
         SimpleDateFormat("dd/MM HH:mm", Locale("es", "MX")).format(Date(en))
 }
@@ -217,7 +268,7 @@ fun PanelApis55() {
             Chip43("$verificadas OK", modifier = Modifier.weight(1f))
             Chip43("$conError ERROR", color = Rojo43, modifier = Modifier.weight(1f))
         }
-        Text("CLAVES CIFRADAS AES-256-GCM + KEYSTORE, SOLO EN TU TELÉFONO, " +
+        Text("CIFRADO INDIVIDUAL POR API: AES-256-GCM CON LLAVE PROPIA EN KEYSTORE, " +
             "ENMASCARADAS. LA VERIFICACIÓN MIDE ALCANCE HTTP, LATENCIA Y CÓDIGO; " +
             "NO AFIRMA QUE UNA CLAVE SEA VÁLIDA.",
             color = Suave43, fontSize = 11.sp)
@@ -236,6 +287,14 @@ fun PanelApis55() {
             fontWeight = FontWeight.Bold, fontSize = 12.sp) }
     } }
 
+    DeteccionUniversalApis55(todas) { d ->
+        if (d.api != null) { abierta = d.api.id; filtro = "TODAS"; busqueda = "" }
+        else if (d.hostDetectado.isNotBlank()) {
+            nombreNueva = d.hostDetectado
+            urlNueva = "https://" + d.hostDetectado + "/"
+            mensaje = "Completa y agrega la API personalizada"
+        }
+    }
     Campo52(busqueda, { busqueda = it }, "BUSCAR API, CATEGORÍA U HOST")
     categorias.chunked(3).forEach { fila ->
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -262,7 +321,9 @@ fun PanelApis55() {
                     Text(when {
                             api.pideClave && guardada == null ->
                                 "PRÓXIMAMENTE · FALTA TU CLAVE API"
-                            guardada != null -> "CLAVE GUARDADA $guardada"
+                            guardada != null -> "CLAVE GUARDADA $guardada · CIFRADO " +
+                                if (BovedaProveedores.tieneCifradoIndividual(api.id))
+                                    "INDIVIDUAL" else "ANTERIOR, SE MIGRA AL GUARDAR"
                             else -> "SIN CLAVE · API PUBLICA"
                         },
                         color = if (api.pideClave && guardada == null) Rojo43 else Ambar41,
@@ -334,6 +395,59 @@ fun PanelApis55() {
             val error = Fase55Apis.agregarPersonalizada(ctx, nombreNueva, urlNueva)
             mensaje = error ?: "API agregada"
             if (error == null) { nombreNueva = ""; urlNueva = ""; tick++ }
+        }
+    } }
+}
+
+
+/** Deteccion universal industrial, la misma en Administracion de
+ *  APIs y en Administrador de APIs Gratuitas: sin tercer modulo. */
+@Composable
+fun DeteccionUniversalApis55(
+    extras: List<Fase55Apis.Api55>,
+    alElegir: (Fase55Apis.Deteccion55) -> Unit
+) {
+    var entrada by remember { mutableStateOf("") }
+    var deteccion by remember { mutableStateOf<Fase55Apis.Deteccion55?>(null) }
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoIndustrial55(Icons.Filled.Api, 46)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("DETECCIÓN UNIVERSAL", color = Crema42, fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text("URL, NOMBRE O CLAVE · LOCAL, SIN ENVIAR NI GUARDAR LA CLAVE",
+                    color = Suave43, fontSize = 10.sp)
+            }
+        }
+        Campo52(entrada, { entrada = it },
+            "PEGA URL, NOMBRE DEL PROVEEDOR O CLAVE", secreto = false)
+        Boton43("DETECTAR PROVEEDOR") {
+            deteccion = Fase55Apis.detectarUniversal(entrada, extras)
+            entrada = ""
+        }
+        deteccion?.let { d ->
+            val api = d.api
+            Text(
+                if (api != null) "${api.nombre.uppercase()} · ${d.metodo}"
+                else d.metodo,
+                color = if (api != null) Verde43 else Rojo43,
+                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(d.detalle.uppercase(), color = Suave43, fontSize = 11.sp)
+            if (api != null) Text(
+                "GRATUIDAD: ${Fase56Apis.gratuidad(api).first.etiqueta} · " +
+                "CIFRADO INDIVIDUAL AES-256-GCM CON LLAVE PROPIA EN KEYSTORE",
+                color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("CONFIANZA ${d.confianza} %", color = Suave43, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            }
+            Barra43(d.confianza / 100f,
+                if (d.confianza >= 80) Verde43
+                else if (d.confianza >= 40) Ambar41 else Rojo43, alto = 14)
+            Boton43(if (api != null) "ABRIR EN EL ADMINISTRADOR"
+                    else "AGREGAR COMO PERSONALIZADA") { alElegir(d) }
         }
     } }
 }

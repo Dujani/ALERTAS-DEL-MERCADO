@@ -86,6 +86,25 @@ class Fase56Test {
         val pocos = aprendizajeProgresivo56((0 until 4).map { caso(75, it < 1) })
         assertTrue(abs(pocos.correccionPara(75)) < abs(ap.correccionPara(75)))
     }
+    @Test fun deteccionUniversalAmbosAdministradores() {
+        val porHost = Fase55Apis.detectarUniversal("https://api.kraken.com/0/public/Time")
+        assertEquals("kraken", porHost.api?.id)
+        assertTrue(porHost.confianza >= 90)
+        assertEquals("binance",
+            Fase55Apis.detectarUniversal("Binance").api?.id)
+        val porClave = Fase55Apis.detectarUniversal("sk-ejemplo-no-real")
+        assertEquals("ia-online", porClave.api?.id)
+        assertTrue(porClave.confianza <= 40)
+        val desconocido = Fase55Apis.detectarUniversal("https://api.ejemplo-nuevo.com/v1")
+        assertEquals(null, desconocido.api)
+        assertEquals("api.ejemplo-nuevo.com", desconocido.hostDetectado)
+    }
+    @Test fun cifradoIndividualAliasPorApi() {
+        assertEquals("cryptoalert_api_kraken",
+            BovedaProveedores.aliasIndividual("kraken"))
+        assertTrue(BovedaProveedores.aliasIndividual("ia-online") !=
+            BovedaProveedores.aliasIndividual("firebase"))
+    }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)

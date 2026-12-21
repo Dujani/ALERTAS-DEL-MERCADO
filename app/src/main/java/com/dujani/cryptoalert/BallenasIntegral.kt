@@ -253,42 +253,55 @@ val PROVEEDORES_BALLENAS: List<ProveedorBallenas> = listOf(
 )
 
 /**
- * Bóveda de claves de proveedores: AES-256-GCM con llave en
- * Android Keystore, una entrada cifrada por proveedor. La clave
+ * Bóveda de claves de proveedores: cifrado individual AES-256-GCM
+ * con una llave propia en Android Keystore por cada API. La clave
  * nunca va en código, APK, repositorio ni logs; en pantalla solo
  * se muestra enmascarada (últimos 4).
  */
 object BovedaProveedores {
-    private const val ALIAS = "cryptoalert_proveedores_claves"
+    private const val ALIAS_LEGADO = "cryptoalert_proveedores_claves"
     private const val PREFS = "boveda_proveedores"
 
-    private fun llave(): SecretKey {
+    /** Cifrado individual: una llave AES-256-GCM propia en Keystore
+     *  por cada API/proveedor, con su id como dato autenticado (AAD).
+     *  Borrar una clave borra tambien su llave individual. Las claves
+     *  guardadas antes con la llave comun se siguen leyendo y al
+     *  volver a guardarlas migran a su llave individual. */
+    fun aliasIndividual(proveedorId: String): String =
+        "cryptoalert_api_" + proveedorId.lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_").trim('_')
+
+    private fun llave(alias: String, crear: Boolean): SecretKey? {
         val almacen = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (almacen.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let {
+        (almacen.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.let {
             return it.secretKey
         }
+        if (!crear) return null
         val generador = KeyGenerator.getInstance(
-            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
-        )
+            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generador.init(
-            KeyGenParameterSpec.Builder(
-                ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-            )
+            KeyGenParameterSpec.Builder(alias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
-                .build()
-        )
+                .build())
         return generador.generateKey()
     }
 
+    fun tieneCifradoIndividual(proveedorId: String): Boolean = runCatching {
+        llave(aliasIndividual(proveedorId), crear = false) != null
+    }.getOrDefault(false)
+
     fun guardar(context: Context, proveedorId: String, clave: String) {
+        val llave = llave(aliasIndividual(proveedorId), crear = true) ?: return
         val cifrador = Cipher.getInstance("AES/GCM/NoPadding")
-        cifrador.init(Cipher.ENCRYPT_MODE, llave())
+        cifrador.init(Cipher.ENCRYPT_MODE, llave)
+        cifrador.updateAAD(proveedorId.toByteArray(Charsets.UTF_8))
         val cifrado = cifrador.doFinal(clave.trim().toByteArray(Charsets.UTF_8))
-        val guardado = Base64.encodeToString(cifrador.iv, Base64.NO_WRAP) +
-            ":" + Base64.encodeToString(cifrado, Base64.NO_WRAP)
+        val guardado = "v2:" +
+            Base64.encodeToString(cifrador.iv, Base64.NO_WRAP) + ":" +
+            Base64.encodeToString(cifrado, Base64.NO_WRAP)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(proveedorId, guardado).apply()
     }
@@ -297,17 +310,28 @@ object BovedaProveedores {
         val guardado = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(proveedorId, null) ?: return null
         return try {
-            val partes = guardado.split(":")
-            if (partes.size != 2) return null
-            val descifrador = Cipher.getInstance("AES/GCM/NoPadding")
-            descifrador.init(
-                Cipher.DECRYPT_MODE, llave(),
-                GCMParameterSpec(128, Base64.decode(partes[0], Base64.NO_WRAP))
-            )
-            String(
-                descifrador.doFinal(Base64.decode(partes[1], Base64.NO_WRAP)),
-                Charsets.UTF_8
-            )
+            if (guardado.startsWith("v2:")) {
+                val partes = guardado.removePrefix("v2:").split(":")
+                if (partes.size != 2) return null
+                val llave = llave(aliasIndividual(proveedorId), crear = false)
+                    ?: return null
+                val descifrador = Cipher.getInstance("AES/GCM/NoPadding")
+                descifrador.init(Cipher.DECRYPT_MODE, llave,
+                    GCMParameterSpec(128, Base64.decode(partes[0], Base64.NO_WRAP)))
+                descifrador.updateAAD(proveedorId.toByteArray(Charsets.UTF_8))
+                String(descifrador.doFinal(
+                    Base64.decode(partes[1], Base64.NO_WRAP)), Charsets.UTF_8)
+            } else {
+                // Formato anterior con llave comun: solo lectura.
+                val partes = guardado.split(":")
+                if (partes.size != 2) return null
+                val llave = llave(ALIAS_LEGADO, crear = false) ?: return null
+                val descifrador = Cipher.getInstance("AES/GCM/NoPadding")
+                descifrador.init(Cipher.DECRYPT_MODE, llave,
+                    GCMParameterSpec(128, Base64.decode(partes[0], Base64.NO_WRAP)))
+                String(descifrador.doFinal(
+                    Base64.decode(partes[1], Base64.NO_WRAP)), Charsets.UTF_8)
+            }
         } catch (_: Exception) {
             null
         }
@@ -316,6 +340,10 @@ object BovedaProveedores {
     fun borrar(context: Context, proveedorId: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().remove(proveedorId).apply()
+        runCatching {
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                .deleteEntry(aliasIndividual(proveedorId))
+        }
     }
 
     fun enmascarada(context: Context, proveedorId: String): String? =

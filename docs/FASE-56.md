@@ -48,3 +48,8 @@ Icono de Inteligencia IA (pantalla 023): lupa industrial con lente de cristal, a
 ## Anadido: calibracion IA aprendizaje progresivo real
 
 Cada caso cerrado real actualiza la correccion de confianza de su tramo con contraccion n/(n+10): pocos casos corrigen poco, muchos casi todo el error medido. Panel en Calibracion y Aprendizaje con correccion por tramo y error Brier antes/despues en muestra declarado. La confianza calibrada se aplica de verdad en la senal destacada de Inicio. Sin casos cerrados no se corrige nada. Pantalla de calibracion con texto centrado, error medio real centrado ademas del estado y boton CALIBRAR en rojo / CALIBRADO en verde.
+
+
+## Anadido: deteccion universal y cifrado individual
+
+Deteccion universal compartida por Administracion de APIs y Administrador de APIs Gratuitas, sin tercer modulo: reconoce por host oficial (95 %), por nombre (85 %) y por prefijo de clave con confianza baja declarada (40 %), todo local sin enviar ni guardar la clave; lo no reconocido queda proveedor desconocido y puede agregarse como personalizada. Cifrado individual por API: llave AES-256-GCM propia en Android Keystore por proveedor con su id como AAD; borrar la clave borra su llave y las claves anteriores se leen y migran al volver a guardarlas. Diseno industrial.

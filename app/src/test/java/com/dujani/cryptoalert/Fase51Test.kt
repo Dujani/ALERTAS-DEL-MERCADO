@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(13, Fase51Core.puntos.size)
+        assertEquals(14, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {
@@ -62,6 +62,18 @@ class Fase51Test {
         assertEquals(29, Fase51Core.enlacesRegiones29.map { it.id }.distinct().size)
         assertTrue(Fase51Core.enlacesRegiones29.all {
             it.link.startsWith("https://") && it.api.startsWith("https://") })
+    }
+
+    @Test fun calendario42Links() {
+        assertEquals(42, Fase51Core.enlacesCalendario42.size)
+        assertEquals(42, Fase51Core.enlacesCalendario42.map { it.id }.distinct().size)
+        val tipos = Fase51Core.enlacesCalendario42.groupingBy { it.tipo }.eachCount()
+        assertEquals(10, tipos["MEXICO"])
+        assertEquals(14, tipos["EEUU"])
+        assertEquals(12, tipos["INTERNACIONAL"])
+        assertEquals(6, tipos["COMPLEMENTARIO"])
+        assertTrue(Fase51Core.enlacesCalendario42.all {
+            it.link.startsWith("https://") })
     }
 
     @Test fun urlApkRepoNuevoYAnterior() {

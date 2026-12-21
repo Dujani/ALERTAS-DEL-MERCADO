@@ -90,3 +90,14 @@ Dujani en su RedMagic manda.
   link y API/docs; clave cifrada donde la API la pide.
   Sin fuente verificada en app no se inventa sentimiento
   por región: PRÓXIMAMENTE honesto.
+
+- Calendario (047): 42 links — México 10 (Banxico, INEGI,
+  SHCP, BMV, BIVA, DOF, SENER, SAT, Cetes Directo,
+  CONASAMI), EEUU 14 (Fed, BLS, BEA, Census, Tesoro, SEC,
+  CFTC, EIA, FRED, Atlanta/NY/Cleveland/Chicago/Dallas
+  Fed), internacionales 12 (BCE, Eurostat, BoE, BoJ, BoC,
+  RBA, SNB, FMI, Banco Mundial, OCDE, BIS, OPEP) y
+  complementarios 6 (Investing, Trading Economics,
+  FXStreet, Forex Factory, DailyFX, Nasdaq). Link y
+  API/docs en cada uno; clave cifrada donde la API la
+  pide. Sin fuente verificada no se inventan eventos.

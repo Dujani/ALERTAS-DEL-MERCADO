@@ -41,3 +41,10 @@ Dujani en su RedMagic.
   industrial con scroll y 100 fuentes de Google Fonts en dos
   columnas, con el mismo diseño de botones; tocar una la
   descarga y la aplica a todas las letras.
+
+## Icono principal
+Globo, radar, campana y velas tal cual la imagen de Dujani
+(`1000514305_212_xsin.webp`), como icono principal de la
+aplicación (adaptive con inset 18 % para verse completo sin
+recorte y mipmaps en todos los tamaños) y el que se ve dentro
+de la aplicación en la cabecera, completo.

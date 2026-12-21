@@ -104,7 +104,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 contentAlignment = Alignment.Center) {
                 TexturaMetal44(.55f)
                 Image(painterResource(R.drawable.icono_principal49), null,
-                    Modifier.size(26.dp)) // Fase 62: icono ojo menor
+                    Modifier.size(40.dp)) // Fase 67: icono globo/radar/campana/velas completo
                 MarcoMetal44(forma42Chica)
             }
             Spacer(Modifier.width(9.dp))

@@ -331,6 +331,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 @Composable fun P006(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     var filtro by remember { mutableStateOf("Todas") }
     var aEliminar59 by remember { mutableStateOf<Regla?>(null) }
+    var eliminarTodas62 by remember { mutableStateOf(false) }
     val hoy = state.alertas.count {
         System.currentTimeMillis() - it.disparadaEn < 86_400_000L }
     val reglas = state.reglas.filter { r -> when (filtro) {
@@ -387,6 +388,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     modifier = Modifier.fillMaxWidth()) { aEliminar59 = r }
             } }
         }
+        // Fase 62: eliminar todas las reglas con confirmacion
+        // industrial; cancelar las conserva intactas.
+        if (state.reglas.isNotEmpty()) Chip43(
+            "ELIMINAR TODAS LAS REGLAS (${state.reglas.size})",
+            color = Rojo43, modifier = Modifier.fillMaxWidth()) {
+            eliminarTodas62 = true }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
             Submenu46("006", nav)
     }
@@ -397,6 +404,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             alCancelar = { aEliminar59 = null },
             alConfirmar = { vm.borrarRegla(r.id); aEliminar59 = null })
     }
+    if (eliminarTodas62) ConfirmacionEliminar59(
+        descripcion = "TODAS LAS REGLAS (${state.reglas.size})",
+        alCancelar = { eliminarTodas62 = false },
+        alConfirmar = { vm.borrarTodasReglas(); eliminarTodas62 = false })
 }
 
 @Composable fun P007(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,

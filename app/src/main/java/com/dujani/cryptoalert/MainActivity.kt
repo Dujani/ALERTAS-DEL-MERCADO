@@ -1698,6 +1698,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Fase 62: eliminar todas las reglas (tras confirmacion). */
+    fun borrarTodasReglas() {
+        viewModelScope.launch {
+            dao.borrarTodasReglas()
+            recargarAlertas()
+        }
+    }
+
     fun guardarReglaNoticia(regla: ReglaNoticia) {
         viewModelScope.launch {
             if (regla.id == 0L) {

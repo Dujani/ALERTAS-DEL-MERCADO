@@ -403,6 +403,10 @@ interface CryptoDao {
     @Query("DELETE FROM reglas WHERE id = :id")
     suspend fun borrarRegla(id: Long)
 
+    /** Fase 62: eliminar todas las reglas de una vez. */
+    @Query("DELETE FROM reglas")
+    suspend fun borrarTodasReglas()
+
     @Query("UPDATE reglas SET ultimaDisparadaEn = :cuando WHERE id = :id")
     suspend fun marcarReglaDisparada(id: Long, cuando: Long)
 

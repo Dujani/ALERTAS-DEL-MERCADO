@@ -75,7 +75,7 @@ class Fase54Test {
         assertEquals(TipoMarca50.SP500, marcaOficial50("S&P 500").tipo)
         assertEquals(TipoMarca50.SP500, marcaOficial50("S&P500").tipo)
         assertTrue(marcaOficial50("HBAR").oficial)
-        assertEquals("ℏ", marcaOficial50("Hedera").glifo)
+        assertEquals(TipoMarca50.HEDERA, marcaOficial50("Hedera").tipo)
         Mercados54.todos.forEach { def ->
             assertTrue(def.simbolo, marcaOficial50(def.simbolo).oficial)
         }

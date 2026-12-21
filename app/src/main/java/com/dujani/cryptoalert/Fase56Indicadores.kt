@@ -1,0 +1,113 @@
+package com.dujani.cryptoalert
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * Fase 56 (anadido): siglas completas y funcionales.
+ * RSI, MACD, ATR, EMA y SMA con su nombre completo, valor real
+ * calculado de la serie/velas descargadas y barra amplia
+ * industrial. VWAP se declara PRÓXIMAMENTE en rojo porque las
+ * velas actuales no traen volumen por vela: no se inventa.
+ * Sin la letra suelta de la puntuacion de anomalia en la interfaz.
+ */
+
+/** Nivel de sensibilidad: la letra cambia al mover el deslizador.
+ *  Umbral bajo = detecta mas = mas sensible. */
+fun nivelSensibilidad56(umbral: Double): String = when {
+    umbral <= 2.0 -> "MUY SENSIBLE"
+    umbral <= 2.8 -> "SENSIBLE"
+    umbral <= 3.4 -> "NORMAL"
+    else -> "POCO SENSIBLE"
+}
+
+/** ATR: rango verdadero medio de Wilder sobre velas reales. */
+fun atr56(velas: List<Vela>, periodo: Int = 14): Double? {
+    if (velas.size < periodo + 1) return null
+    fun rango(i: Int): Double {
+        val v = velas[i]; val cierrePrev = velas[i - 1].cierre
+        return max(v.maximo - v.minimo,
+            max(abs(v.maximo - cierrePrev), abs(v.minimo - cierrePrev)))
+    }
+    var atr = (1..periodo).sumOf { rango(it) } / periodo
+    for (i in periodo + 1 until velas.size)
+        atr = (atr * (periodo - 1) + rango(i)) / periodo
+    return atr
+}
+
+@Composable
+private fun FilaIndicador56(nombre: String, valor: String,
+                            fraccion: Float, color: Color) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(nombre, color = Crema42, fontSize = 13.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(valor, color = color, fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold)
+        }
+        Spacer(Modifier.height(4.dp))
+        // Barra amplia industrial, todo el ancho de la placa.
+        Barra43(fraccion.coerceIn(0f, 1f), color, alto = 14)
+    }
+}
+
+@Composable
+fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
+    val q = state.quotes[def.id]
+    val precio = q?.precio ?: serie.lastOrNull()
+    val rsiV = rsi(serie)
+    val macdV = macd(serie)
+    val atrV = q?.velas?.let { atr56(it) }
+    val emaV = ema(serie, 21)
+    val periodoSma = if (serie.size >= 50) 50 else 20
+    val smaV = mediaMovil(serie, periodoSma)
+    fun dinero(v: Double?) = v?.let {
+        Moneda56.simbolo() + formatoPrecio(it, def.decimales.coerceAtMost(2)) +
+            if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
+    } ?: "SIN DATO"
+    fun fraccionPrecio(v: Double?): Float =
+        if (v == null || precio == null || precio == 0.0) 0f
+        else (v / precio).toFloat().coerceIn(0f, 1f)
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Etiqueta43("INDICADORES · NOMBRE COMPLETO Y VALOR REAL", Ambar41, 13)
+        FilaIndicador56("RSI · ÍNDICE DE FUERZA RELATIVA",
+            rsiV?.let { "%.1f".format(it) } ?: "SIN DATO",
+            ((rsiV ?: 0.0) / 100).toFloat(),
+            when { rsiV == null -> Suave43; rsiV > 70 -> Rojo43
+                rsiV < 30 -> Verde43; else -> Ambar41 })
+        FilaIndicador56("MACD · CONVERGENCIA Y DIVERGENCIA DE MEDIAS MÓVILES",
+            macdV?.let { "%.4f".format(it.histograma) } ?: "SIN DATO",
+            if (macdV == null || precio == null || precio == 0.0) 0f
+            else (0.5 + macdV.histograma / precio * 20).toFloat(),
+            if ((macdV?.histograma ?: 0.0) >= 0) Verde43 else Rojo43)
+        FilaIndicador56("ATR · RANGO VERDADERO MEDIO", dinero(atrV),
+            if (atrV == null || precio == null || precio == 0.0) 0f
+            else (atrV / precio * 10).toFloat(), Ambar41)
+        FilaIndicador56("EMA 21 · MEDIA MÓVIL EXPONENCIAL", dinero(emaV),
+            fraccionPrecio(emaV),
+            if (precio != null && emaV != null && precio >= emaV) Verde43 else Rojo43)
+        FilaIndicador56("SMA $periodoSma · MEDIA MÓVIL SIMPLE", dinero(smaV),
+            fraccionPrecio(smaV),
+            if (precio != null && smaV != null && precio >= smaV) Verde43 else Rojo43)
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN", color = Crema42,
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("SIN VOLUMEN POR VELA", color = Suave43, fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(4.dp))
+            Proximamente43()
+        }
+    } }
+}

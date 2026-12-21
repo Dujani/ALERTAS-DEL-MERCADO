@@ -350,9 +350,14 @@ import kotlin.math.sin
             Row { Text("UMBRAL DE NOTIFICACIÓN", color = Suave43, modifier = Modifier.weight(1f))
                 Text("${umbral.toInt()}", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Deslizador43(umbral, 0f..100f) { umbral = it }
-            Row { Text("SENSIBILIDAD ANOMALÍAS Z", color = Suave43, modifier = Modifier.weight(1f))
-                Text("%.1f".format(sensibilidad), color = Ambar41, fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(sensibilidad, 1.5f..4f) { sensibilidad = it }
+            Row { Text("SENSIBILIDAD DE ANOMALÍAS", color = Suave43, modifier = Modifier.weight(1f))
+                Text("${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
+                    nivelSensibilidad56(state.ajustes.umbralZAnomalia),
+                    color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+            Deslizador43(state.ajustes.umbralZAnomalia.toFloat(), 1.5f..4f) {
+                sensibilidad = it
+                vm.guardarAjustes(state.ajustes.copy(
+                    umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }
         } }
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
         tramos.forEach { t ->
@@ -698,11 +703,12 @@ import kotlin.math.sin
                 intervalo = it
                 vm.guardarAjustes(state.ajustes.copy(
                     intervaloMin = Fase54Core.intervalo54(it.toInt()))) }
-            Row { Text("SENSIBILIDAD IA / ANOMALÍAS Z", color = Suave43,
+            Row { Text("SENSIBILIDAD IA / ANOMALÍAS", color = Suave43,
                     modifier = Modifier.weight(1f))
-                Text("%.1f".format(sensibilidad), color = Ambar41,
-                    fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(sensibilidad, 1.5f..4f) {
+                Text("${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
+                    nivelSensibilidad56(state.ajustes.umbralZAnomalia),
+                    color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+            Deslizador43(state.ajustes.umbralZAnomalia.toFloat(), 1.5f..4f) {
                 sensibilidad = it
                 vm.guardarAjustes(state.ajustes.copy(
                     umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }

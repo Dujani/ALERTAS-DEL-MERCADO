@@ -239,9 +239,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
                 Modifier.weight(1f))
-            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "SIN DATO",
-                if ((rsiValor ?: 50.0) > 70) Rojo43 else Verde43, Modifier.weight(1f))
+            Dato43("VARIACIÓN 1 H", q?.variacion1h?.let { formatoVariacion(it) }
+                ?: "SIN DATO", Modifier.weight(1f))
         }
+        PanelIndicadores56(state, def, serie)
         val senal = senalIA39(def, q)
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
@@ -1001,13 +1002,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)
         } }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "SIN DATO", Modifier.weight(1f))
-            Dato43("MACD", macdValor?.let { "%.2f".format(it.histograma) } ?: "SIN DATO",
-                Modifier.weight(1f))
-            Dato43("VOLUMEN", state.quotes[def.id]?.volumenRatio
-                ?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO", Modifier.weight(1f))
-        }
+        PanelIndicadores56(state, def, serie)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Placa43(Modifier.weight(1f)) { Column {
                 Etiqueta43("FUERZA", Suave43, 10)
@@ -1122,7 +1117,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 @Composable fun P020(state: UiState, nav: Nav43) {
     Cuerpo43 {
         PanelRadar51(state, "DETECCIÓN EN VIVO",
-            "Z ≥ ${state.ajustes.umbralZAnomalia}")
+            "UMBRAL DE ANOMALÍA ≥ ${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
+                nivelSensibilidad56(state.ajustes.umbralZAnomalia))
         if (state.anomalias.isEmpty())
             SinDato43("SIN ANOMALÍAS SOBRE EL UMBRAL Z EN ESTA SESIÓN; EL DETECTOR SIGUE EVALUANDO CON DATOS REALES.")
         state.anomalias.take(4).forEach { a ->

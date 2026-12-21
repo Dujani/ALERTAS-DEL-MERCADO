@@ -23,3 +23,8 @@ Fondo del icono de escritorio (adaptive icon y mipmaps heredados) industrial met
 ## Anadido: ancho de controles, sincronia corregida
 
 Causa: el deslizador se escalaba en Y con el propio ancho que se arrastraba, el estado local con clave peleaba con la recomposicion y DataStore emitia valores intermedios que revertian la UI. Correccion: altura real de layout sin autoescala, pasos enteros 0-100, deslizador leyendo de state.ajustes como unica fuente de verdad y guardado coalescido (solo el ultimo valor) sin que el flujo revierta un guardado mas nuevo en curso. Pulgar, numero y ancho aplicado coinciden al momento y persisten.
+
+
+## Anadido: sensibilidad y siglas completas
+
+Sensibilidad sin la letra suelta: la letra del nivel cambia al mover el deslizador (MUY SENSIBLE/SENSIBLE/NORMAL/POCO SENSIBLE), aplica al momento y persiste en Ajustes y Calibracion. Siglas completas y funcionales en Detalle y Divergencias con barra amplia industrial: RSI Indice de Fuerza Relativa, MACD Convergencia y Divergencia de Medias Moviles, ATR Rango Verdadero Medio (Wilder, velas reales), EMA 21 Media Movil Exponencial, SMA Media Movil Simple; VWAP Precio Medio Ponderado por Volumen en PRÓXIMAMENTE rojo porque las velas actuales no traen volumen por vela.

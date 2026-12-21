@@ -269,7 +269,7 @@ fun PantallaAnomalias(
                             Column {
                                 IconoVolumen22("Σ", Cian, 30)
                                 Spacer(Modifier.height(5.dp))
-                                Text("PUNTUACIÓN Z", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("PUNTUACIÓN DE ANOMALÍA", color = Texto, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Text("DESVIACIÓN RESPECTO AL COMPORTAMIENTO HABITUAL.", color = TextoSuave, fontSize = 11.sp)
                             }
                         }
@@ -298,7 +298,7 @@ fun PantallaAnomalias(
             )
         }
         if (mostrar.isNotEmpty()) {
-            item { CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "PUNTUACIÓN Z")) }
+            item { CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "PUNTUACIÓN DE ANOMALÍA")) }
         }
         if (mostrar.isEmpty()) {
             item {
@@ -375,7 +375,7 @@ fun PantallaAnomalias(
                     },
                     derecha = {
                         Column {
-                            Text("PUNTUACIÓN Z", color = TextoSuave, fontSize = 9.sp)
+                            Text("PUNTUACIÓN DE ANOMALÍA", color = TextoSuave, fontSize = 9.sp)
                             Text(
                                 fmtZ(anomalia.zRendimiento),
                                 color = Verde, fontWeight = FontWeight.Bold,

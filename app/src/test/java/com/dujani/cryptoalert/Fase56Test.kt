@@ -34,6 +34,19 @@ class Fase56Test {
         assertEquals(17.25, tasas.getValue("MXN"), 0.001)
         assertTrue(Moneda56.parsearTasas("no json").isEmpty())
     }
+    @Test fun sensibilidadLetraCambiaConElNivel() {
+        assertEquals("MUY SENSIBLE", nivelSensibilidad56(1.5))
+        assertEquals("SENSIBLE", nivelSensibilidad56(2.5))
+        assertEquals("NORMAL", nivelSensibilidad56(3.0))
+        assertEquals("POCO SENSIBLE", nivelSensibilidad56(4.0))
+    }
+    @Test fun atrRealSobreVelas() {
+        val velas = (0 until 20).map { i ->
+            Vela(i * 60000L, 100.0 + i, 102.0 + i, 99.0 + i, 101.0 + i) }
+        val atr = atr56(velas)
+        assertTrue(atr != null && atr > 2.0 && atr < 4.0)
+        assertEquals(null, atr56(velas.take(5)))
+    }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)

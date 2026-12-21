@@ -711,7 +711,7 @@ fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
     // pulgar, el numero mostrado y el ancho aplicado coinciden.
     val pasos = (rango.endInclusive - rango.start).toInt() - 1
     Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
-        steps = if (pasos in 1..200) pasos else 0,
+        steps = if (pasos in 9..200) pasos else 0,
         modifier = Modifier.fillMaxWidth().height(
             (48 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp),
         colors = SliderDefaults.colors(thumbColor = Ambar41,

@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -450,6 +451,27 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
         infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
         label = "barrido64")
     val activos = activos43(state).take(8)
+    // Fase 66: los cinco botones del radar cambian cada 10
+    // segundos de forma aleatoria por todo el mercado seguido
+    // con cotizacion real (divisas, criptomonedas, empresas,
+    // indices, materias primas...), como Inicio fase 63: se
+    // baraja el pool y al agotarse se vuelve a barajar.
+    val pool66 = activos43(state)
+        .filter { state.quotes.containsKey(it.id) }
+        .ifEmpty { activos43(state) }
+    var orden66 by remember(pool66.map { it.id }) {
+        mutableStateOf(pool66.shuffled()) }
+    var desplazamiento66 by remember { mutableIntStateOf(0) }
+    LaunchedEffect(pool66.size) {
+        while (pool66.size > Fase66Core.cantidadChips) {
+            delay(Fase66Core.rotacionChipsMs)
+            val siguiente = Fase66Core.siguienteDesplazamiento(
+                pool66.size, desplazamiento66)
+            if (siguiente == 0) orden66 = pool66.shuffled()
+            desplazamiento66 = siguiente
+        }
+    }
+    val chips66 = Fase66Core.ventana(orden66, desplazamiento66)
     val verde64 = Color(Fase64Core.verdeRadar)
     val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
@@ -591,7 +613,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
         val posiciones = listOf(
             Alignment.TopStart, Alignment.TopEnd, Alignment.CenterEnd,
             Alignment.BottomStart, Alignment.BottomEnd)
-        activos.take(5).forEachIndexed { i, def ->
+        chips66.forEachIndexed { i, def ->
             val q = state.quotes[def.id]
             Row(
                 Modifier.align(posiciones[i]).padding(
@@ -615,7 +637,9 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 }
             }
         }
-        Text("● ALCANCE 360°", color = Color(0xFF8CFFA8), fontSize = 12.sp,
+        // Fase 66: EN VIVO en el lugar de ALCANCE 360, con el
+        // mismo contorno (pastilla con borde verde).
+        Text(Fase66Core.textoPieRadar, color = Color(0xFF8CFFA8), fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .clip(forma42Chica)

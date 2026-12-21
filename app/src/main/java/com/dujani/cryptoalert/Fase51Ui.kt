@@ -41,13 +41,26 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
                 Color(0xFF2A2E28), Color(0xFF4A7A5C))), forma42)) {
         Radar43(state, Modifier.fillMaxSize(),
             margenChipsTop = Fase54Core.margenChipsRadarDp)
-        Row(Modifier.align(Alignment.TopStart).fillMaxWidth()
-            .padding(horizontal = 13.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Etiqueta43(etiqueta, Color(Fase64Core.cianEtiquetaRadar), 12)
-            Spacer(Modifier.weight(1f))
-            Text(derecha.uppercase(), color = colorDerecha,
-                fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        // Fase 66: en todos los radares fuera la palabra RADAR
+        // EN VIVO en azul de arriba a la izquierda y SONDEO /
+        // EN VIVO de arriba a la derecha (EN VIVO va abajo, en
+        // el lugar de ALCANCE 360). Las demas etiquetas con
+        // informacion (contagio, umbral, vigilancia) se quedan.
+        val mostrarEtiqueta66 = etiqueta != "RADAR EN VIVO"
+        val mostrarDerecha66 = !derecha.contains("SONDEO") &&
+            !derecha.contains("EN VIVO")
+        if (mostrarEtiqueta66 || mostrarDerecha66) {
+            Row(Modifier.align(Alignment.TopStart).fillMaxWidth()
+                .padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (mostrarEtiqueta66)
+                    Etiqueta43(etiqueta,
+                        Color(Fase64Core.cianEtiquetaRadar), 12)
+                Spacer(Modifier.weight(1f))
+                if (mostrarDerecha66)
+                    Text(derecha.uppercase(), color = colorDerecha,
+                        fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
         }
         MarcoMetal44()
     }

@@ -257,7 +257,6 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 }
 
 @Composable fun P004(state: UiState, nav: Nav43, def: AssetDef) {
-    var rango by remember { mutableStateOf("1D") }
     val q = state.quotes[def.id]
     val serie = cierres43(state, def.id)
     val rsiValor = rsi(serie)
@@ -280,13 +279,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("15m", "1H", "4H", "1D", "1S").forEach { r ->
-                    Chip43(r, elegido = rango == r, modifier = Modifier.weight(1f)) { rango = r }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Grafico43(if (rango in listOf("15m", "1H")) (q?.serie ?: serie) else serie,
+            // Fase 69: grafico completo de la imagen, tiempos
+            // 5M-1MES dentro del marco de cobre.
+            Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {

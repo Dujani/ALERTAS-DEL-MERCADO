@@ -57,6 +57,22 @@ class Fase69Test {
             Fase69SimCore.titulos69)
     }
 
+    @Test fun graficoUltimaBarraSincronizadaAlTiempoReal() {
+        // 15M: a las 10:07:30 va la mitad de la barra y
+        // cambia a las 10:15 en punto.
+        val t = 15 * 60_000L * 40 + 7 * 60_000L + 30_000L
+        assertEquals(0.5f, Fase69GrafCore.fraccionBarra69(t, "15M"), 0.01f)
+        assertEquals(7 * 60_000L + 30_000L,
+            Fase69GrafCore.restanteMs69(t, "15M"))
+        assertEquals(t - 7 * 60_000L - 30_000L,
+            Fase69GrafCore.inicioBarra69(t, "15M"))
+        // Cada tiempo dura lo suyo, de 5M a 1MES.
+        assertEquals(5 * 60_000L, Fase69GrafCore.duracionMs69("5M"))
+        assertEquals(30 * 24 * 60 * 60_000L,
+            Fase69GrafCore.duracionMs69("1MES"))
+        assertEquals(8, Fase69GrafCore.tiempos.size)
+    }
+
     @Test fun inventarioCubreMenusYSubmenus() {
         assertTrue(Fase69Core.contornos69.contains("menus y submenus"))
         assertTrue(Fase69Core.contornos69.size >= 12)

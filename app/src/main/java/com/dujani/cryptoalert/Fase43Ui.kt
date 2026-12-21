@@ -190,98 +190,157 @@ fun cierres43(state: UiState, id: String): List<Double> =
     state.series.firstOrNull { it.assetId == id }?.puntos?.sortedBy { it.diaEn }?.map { it.cierre }
         ?: state.quotes[id]?.serie ?: emptyList()
 
-/** Grafico en BARRAS (fase 49): rojas bajistas y verdes
- *  alcistas en todas las graficas, grandes y pequenas, con el
- *  rojo del -2.21 % y el verde del SIN DATO. */
+/** Fase 69, Clonacion pro universal: mismo diseno de barras
+ *  de la imagen de Dujani en tarjetas y al abrir un activo,
+ *  completo, en todos los apartados con graficas: marco de
+ *  cobre con tornillos, rejilla tenue, velas brillantes
+ *  verdes/rojas con mecha, linea de media cobre y botones
+ *  5M 15M 30M 1H 4H 1D 1S 1MES. La ultima barra es la del
+ *  tiempo elegido en curso segun la hora real del mercado:
+ *  crece con la fraccion transcurrida y cambia a la
+ *  siguiente al completarse ese tiempo. */
 @Composable
 fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
-              color: Color = Ambar41, velas: Boolean = false) {
-    // Fase 58: movimiento real: pulso continuo en el ultimo
-    // valor de la serie real descargada.
-    val transicion58 = rememberInfiniteTransition(label = "grafico58")
-    val pulso58 by transicion58.animateFloat(0f, 1f,
-        infiniteRepeatable(tween(1600, easing = LinearEasing),
-            RepeatMode.Restart), label = "pulso58")
-    Canvas(modifier.fillMaxWidth().height(150.dp)) {
-        for (i in 0..4) {
-            val y = size.height * i / 4f
-            drawLine(Cobre41.copy(alpha=.18f), Offset(0f, y), Offset(size.width, y), 1f)
+              color: Color = Ambar41, velas: Boolean = false,
+              tiempoInicial: String = "15M",
+              conTiempos: Boolean = true) {
+    var tiempo by remember { mutableStateOf(tiempoInicial) }
+    var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(tiempo) {
+        while (true) {
+            ahora = System.currentTimeMillis()
+            delay(1000L)
         }
-        for (i in 0..6) {
-            val x = size.width * i / 6f
-            drawLine(Cobre41.copy(alpha=.12f), Offset(x, 0f), Offset(x, size.height), 1f)
+    }
+    Box(modifier.fillMaxWidth().clip(forma42)
+        .background(Brush.verticalGradient(listOf(
+            Color(0xFF17120E), Color(0xFF0B0908), Color(0xFF050403))))
+        .border(2.dp, Brush.verticalGradient(listOf(
+            Color(0xFFB46A28), Color(0xFF7A3E0E), Color(0xFF4A2408))), forma42)
+        .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
+        Column {
+            if (conTiempos) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Fase69GrafCore.tiempos.forEach { t ->
+                        Chip43(t, elegido = t == tiempo, tamanoSp = 11,
+                            modifier = Modifier.weight(1f)) { tiempo = t }
+                    }
+                }
+                Spacer(Modifier.height(7.dp))
+            }
+            Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+                for (i in 0..5) drawLine(
+                    Color(0xFF8A5A2A).copy(alpha = .22f),
+                    Offset(0f, size.height * i / 5f),
+                    Offset(size.width, size.height * i / 5f), 1f)
+                for (i in 0..7) drawLine(
+                    Color(0xFF8A5A2A).copy(alpha = .16f),
+                    Offset(size.width * i / 7f, 0f),
+                    Offset(size.width * i / 7f, size.height), 1f)
+                // Tornillos de esquina del marco de cobre.
+                listOf(Offset(9f, 9f), Offset(size.width - 9f, 9f),
+                    Offset(9f, size.height - 9f),
+                    Offset(size.width - 9f, size.height - 9f)).forEach { c ->
+                    drawCircle(Color(0xFF8A4A12), 6f, c)
+                    drawCircle(Color(0xFFFFB35C), 3.4f, c)
+                    drawLine(Color(0xFF3A1E06), Offset(c.x - 3f, c.y),
+                        Offset(c.x + 3f, c.y), 1.6f)
+                }
+                if (serie.size < 2) {
+                    drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
+                    return@Canvas
+                }
+                val min = serie.min(); val max = serie.max()
+                val rango = if (max - min == 0.0) 1.0 else max - min
+                fun yDe(v: Double): Float = size.height -
+                    ((v - min) / rango).toFloat() * (size.height * .84f) -
+                    size.height * .08f
+                val visibles = minOf(serie.size, 36).coerceAtLeast(2)
+                val paso = size.width / visibles
+                val desde = serie.size - visibles
+                // Linea de media cobre bajo las barras.
+                val media = Path()
+                for (i in desde until serie.size) {
+                    val ventana = serie.subList(maxOf(0, i - 6), i + 1)
+                    val x = paso * (i - desde) + paso / 2f
+                    val y = yDe(ventana.average())
+                    if (i == desde) media.moveTo(x, y) else media.lineTo(x, y)
+                }
+                drawPath(media, Color(0xFFD98A4A), style = Stroke(2.6f))
+                val fraccion = Fase69GrafCore.fraccionBarra69(ahora, tiempo)
+                for (i in maxOf(1, desde) until serie.size) {
+                    val sube = serie[i] >= serie[i - 1]
+                    val c = if (sube) Color(0xFF2ED573) else Color(0xFFE63B3B)
+                    val x = paso * (i - desde) + paso / 2f
+                    val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
+                    val esUltima = i == serie.size - 1
+                    // La ultima barra crece con el tiempo real
+                    // transcurrido; al completarse cambia.
+                    val ancho = paso * .62f *
+                        if (esUltima) maxOf(.18f, fraccion) else 1f
+                    drawLine(c, Offset(x, minOf(y1, y2) - 9f),
+                        Offset(x, maxOf(y1, y2) + 9f), 2f)
+                    drawRect(Brush.horizontalGradient(listOf(
+                        c.copy(alpha = .55f), c,
+                        Color.White.copy(alpha = .35f), c)),
+                        Offset(x - ancho / 2f, minOf(y1, y2)),
+                        Size(ancho, maxOf(4f, abs(y2 - y1))))
+                    drawRect(c, Offset(x - ancho / 2f, minOf(y1, y2)),
+                        Size(ancho, maxOf(4f, abs(y2 - y1))),
+                        style = Stroke(1.4f))
+                }
+            }
         }
-        if (serie.size < 2) {
-            drawCircle(Cobre41.copy(alpha=.5f), 4f, center)
-            return@Canvas
-        }
-        val min = serie.min(); val max = serie.max()
-        val rango = if (max - min == 0.0) 1.0 else max - min
-        fun yDe(v: Double): Float =
-            size.height - ((v - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
-        // Fase 59: grafica de extremo a extremo: las velas
-        // se reparten por todo el ancho, primera en el borde
-        // izquierdo y ultima en el borde derecho.
-        val visibles = minOf(serie.size, (size.width / 18f).toInt())
-            .coerceAtLeast(2)
-        val paso = size.width / visibles
-        val desde = serie.size - visibles
-        for (i in maxOf(1, desde) until serie.size) {
-            val sube = serie[i] >= serie[i - 1]
-            val c = colorBarra49(sube)
-            val x = paso * (i - desde) + paso / 2f
-            val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
-            // Mecha y cuerpo de la barra, color exacto.
-            drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 8f),
-                Offset(x, maxOf(y1, y2) + 8f), 2f)
-            drawRect(c, Offset(x - paso * .32f, minOf(y1, y2)),
-                Size(paso * .64f, maxOf(4f, abs(y2 - y1))))
-            drawRect(Color.White.copy(alpha=.25f),
-                Offset(x - paso * .32f, minOf(y1, y2)),
-                Size(paso * .64f, 2f))
-        }
-        val ultimo58 = Offset(paso * (visibles - 1) + paso / 2f, yDe(serie.last()))
-        val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
-        drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
-            6f + 14f * pulso58, ultimo58)
-        drawCircle(c58, 4.5f, ultimo58)
-        drawCircle(Color.White, 1.8f, ultimo58)
     }
 }
 
 @Composable
-fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
-    val transicion58 = rememberInfiniteTransition(label = "spark58")
-    val pulso58 by transicion58.animateFloat(0f, 1f,
-        infiniteRepeatable(tween(1600, easing = LinearEasing),
-            RepeatMode.Restart), label = "pulsoSpark58")
-    // Fase 49: tambien las graficas pequenas en barras
-    // rojas bajistas y verdes alcistas, colores exactos.
-    Canvas(modifier.height(Fase64Core.altoSparkDp.dp)) { // Fase 64: ancho lo manda el sitio; en fila fijo, en Inicio todo el ancho
+fun Spark43(serie: List<Double>, positivo: Boolean,
+            modifier: Modifier = Modifier, tiempo: String = "15M") {
+    var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(tiempo) {
+        while (true) {
+            ahora = System.currentTimeMillis()
+            delay(1000L)
+        }
+    }
+    // Fase 69: mismo diseno de barras en las tarjetas, con
+    // linea de media cobre y ultima barra sincronizada al
+    // tiempo elegido segun la hora real del mercado.
+    Canvas(modifier.height(Fase64Core.altoSparkDp.dp)) {
         if (serie.size < 2) return@Canvas
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float =
-            size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
-        val visibles = minOf(serie.size, (size.width / 8f).toInt())
-            .coerceAtLeast(2)
+            size.height - ((v - min) / rango).toFloat() *
+                (size.height - 6f) - 3f
+        val visibles = minOf(serie.size, 24).coerceAtLeast(2)
         val paso = size.width / visibles
         val desde = serie.size - visibles
+        val media = Path()
+        for (i in desde until serie.size) {
+            val ventana = serie.subList(maxOf(0, i - 6), i + 1)
+            val x = paso * (i - desde) + paso / 2f
+            val y = yDe(ventana.average())
+            if (i == desde) media.moveTo(x, y) else media.lineTo(x, y)
+        }
+        drawPath(media, Color(0xFFD98A4A), style = Stroke(1.8f))
+        val fraccion = Fase69GrafCore.fraccionBarra69(ahora, tiempo)
         for (i in maxOf(1, desde) until serie.size) {
-            val c = colorBarra49(serie[i] >= serie[i - 1])
+            val c = if (serie[i] >= serie[i - 1]) Color(0xFF2ED573)
+                else Color(0xFFE63B3B)
             val x = paso * (i - desde) + paso / 2f
             val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
-            drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 3f),
+            val esUltima = i == serie.size - 1
+            val ancho = paso * .62f *
+                if (esUltima) maxOf(.18f, fraccion) else 1f
+            drawLine(c, Offset(x, minOf(y1, y2) - 3f),
                 Offset(x, maxOf(y1, y2) + 3f), 1.4f)
-            drawRect(c, Offset(x - paso * .34f, minOf(y1, y2)),
-                Size(paso * .68f, maxOf(2.5f, abs(y2 - y1))))
+            drawRect(Brush.horizontalGradient(listOf(
+                c.copy(alpha = .55f), c, Color.White.copy(alpha = .3f), c)),
+                Offset(x - ancho / 2f, minOf(y1, y2)),
+                Size(ancho, maxOf(2.5f, abs(y2 - y1))))
         }
-        val ultimo58 = Offset(paso * (visibles - 1) + paso / 2f, yDe(serie.last()))
-        val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
-        drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
-            3f + 7f * pulso58, ultimo58)
-        drawCircle(c58, 2.8f, ultimo58)
-        drawCircle(Color.White, 1.2f, ultimo58)
     }
 }
 

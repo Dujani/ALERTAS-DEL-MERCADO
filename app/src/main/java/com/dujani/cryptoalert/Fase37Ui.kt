@@ -327,6 +327,7 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
 
 @Composable
 private fun BloqueRegla37(icono: String, titulo: String, subtitulo: String, reglas: List<Regla>, state: UiState, vm: CryptoViewModel, editar: (Regla) -> Unit) {
+    var aEliminar59 by remember { mutableStateOf<Regla?>(null) }
     Panel37 {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -351,10 +352,18 @@ private fun BloqueRegla37(icono: String, titulo: String, subtitulo: String, regl
                             color = TextoSuave, fontSize = 11.sp)
                     }
                     Text("✎", color = Cian37, fontSize = 18.sp, modifier = Modifier.clickable { editar(regla) }.padding(8.dp))
-                    Text("🗑", color = Rojo37, fontSize = 16.sp, modifier = Modifier.clickable { vm.borrarRegla(regla.id) }.padding(8.dp))
+                    Text("🗑", color = Rojo37, fontSize = 16.sp, modifier = Modifier.clickable { aEliminar59 = regla }.padding(8.dp))
                 }
             }
         }
+    }
+    aEliminar59?.let { r ->
+        val def = (ACTIVOS + state.ajustes.seguidosExtraDefs())
+            .firstOrNull { it.id == r.assetId }
+        ConfirmacionEliminar59(
+            descripcion = if (def != null) r.descripcion(def) else r.assetId,
+            alCancelar = { aEliminar59 = null },
+            alConfirmar = { vm.borrarRegla(r.id); aEliminar59 = null })
     }
 }
 

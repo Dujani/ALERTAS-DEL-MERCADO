@@ -901,6 +901,7 @@ private fun PantallaReglasNoticias(
     ) { concedido -> permiso = concedido }
 
     var creando by remember { mutableStateOf(false) }
+    var aEliminar59 by remember { mutableStateOf<ReglaNoticia?>(null) }
     var esActivo by remember { mutableStateOf(true) }
     var activoElegido by remember { mutableStateOf("btc") }
     var palabraClave by remember { mutableStateOf("") }
@@ -994,7 +995,7 @@ private fun PantallaReglasNoticias(
                             checkedThumbColor = Fondo, checkedTrackColor = Verde
                         )
                     )
-                    IconButton(onClick = { vm.borrarReglaNoticia(regla.id) }) {
+                    IconButton(onClick = { aEliminar59 = regla }) {
                         Icon(Icons.Filled.Delete, "Borrar regla", tint = Rojo)
                     }
                 }
@@ -1141,5 +1142,11 @@ private fun PantallaReglasNoticias(
                 )
             }
         }
+    }
+    aEliminar59?.let { r ->
+        ConfirmacionEliminar59(
+            descripcion = r.descripcion(),
+            alCancelar = { aEliminar59 = null },
+            alConfirmar = { vm.borrarReglaNoticia(r.id); aEliminar59 = null })
     }
 }

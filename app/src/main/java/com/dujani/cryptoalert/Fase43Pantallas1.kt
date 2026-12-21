@@ -330,6 +330,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 
 @Composable fun P006(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     var filtro by remember { mutableStateOf("Todas") }
+    var aEliminar59 by remember { mutableStateOf<Regla?>(null) }
     val hoy = state.alertas.count {
         System.currentTimeMillis() - it.disparadaEn < 86_400_000L }
     val reglas = state.reglas.filter { r -> when (filtro) {
@@ -368,7 +369,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         reglas.forEach { r ->
             val def = def43(state, r.assetId)
             val q = state.quotes[r.assetId]
-            Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 50); Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text("${def.simbolo} · ${descripcionRegla43(r)}", color = Crema42,
@@ -377,10 +379,23 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         color = Suave43, fontSize = 13.sp)
                 }
                 Interruptor43(r.activa) { vm.guardarRegla(r.copy(activa = it)) }
+                }
+                Spacer(Modifier.height(9.dp))
+                // Fase 59: boton Eliminar en cada alerta creada;
+                // abre confirmacion industrial, no borra directo.
+                Chip43("ELIMINAR", color = Rojo43,
+                    modifier = Modifier.fillMaxWidth()) { aEliminar59 = r }
             } }
         }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
             Submenu46("006", nav)
+    }
+    aEliminar59?.let { r ->
+        val def = def43(state, r.assetId)
+        ConfirmacionEliminar59(
+            descripcion = "${def.simbolo} · ${descripcionRegla43(r)}",
+            alCancelar = { aEliminar59 = null },
+            alConfirmar = { vm.borrarRegla(r.id); aEliminar59 = null })
     }
 }
 

@@ -466,3 +466,16 @@ object Motor52 {
         e.registrar("PERFIL RIESGO", perfil)
     }
 }
+
+/**
+ * Diseño compartido barra inferior = botones de Secciones
+ * (orden Dujani): mismo contorno, misma textura y mismo fondo
+ * degradado metalOscuro -> fondoSecundario de Fase47Core, con
+ * marco mecanizado (relieve) en ambos. Una sola fuente de
+ * valores para que no se desincronicen.
+ */
+object DisenoBarraSecciones52 {
+    const val contornoDp = 1.4
+    const val texturaAlpha = .7f
+    const val botonesSecciones = 8
+}

@@ -2125,10 +2125,11 @@ fun App(
                     .background(Brush.verticalGradient(listOf(
                         Fase47Core.metalOscuro,
                         Fase47Core.fondoSecundario)))
-                    .border(1.4.dp, Fase47Core.bordeMetalico, forma42)
+                    .border(DisenoBarraSecciones52.contornoDp.dp,
+                        Fase47Core.bordeMetalico, forma42)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
-                TexturaMetal44(.7f)
+                TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
                 MarcoMetal44()
                 Row(Modifier.fillMaxWidth()) {
                     // Fase 48: SECCIONES al centro entre SENALES y

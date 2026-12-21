@@ -91,3 +91,14 @@ Orden real: 403 BLOQUEADO. Migración
 Versión 1.1.37-fase52 vc54, rama `fase52-auto-trading`
 desde fase51 `e6f02ff`. La captura de Dujani en su RedMagic
 manda.
+
+## Botones de Secciones = barra inferior
+
+- Los 8 botones de apartados de Secciones (y Auto Trading /
+  Seguridad, para no romper la uniformidad) usan
+  `BotonSeccion52`: misma forma octogonal, mismo fondo
+  degradado metalOscuro -> fondoSecundario, mismo contorno
+  1.4 dp bordeMetalico, misma textura acero al 70 % y mismo
+  marco mecanizado con hebillas/tornillos (relieve) que la
+  barra inferior. Contorno y textura salen de una sola
+  fuente (`DisenoBarraSecciones52`) compartida con la barra.

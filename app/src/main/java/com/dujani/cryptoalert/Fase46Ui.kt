@@ -1,5 +1,8 @@
 package com.dujani.cryptoalert
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -8,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,6 +65,29 @@ fun Submenu46(apartadoNumero: String, nav: Nav43) {
     }
 }
 
+/**
+ * Botón de Secciones con el MISMO diseño de la barra inferior
+ * (orden Dujani fase 52): misma forma octogonal, mismo fondo
+ * degradado metalOscuro -> fondoSecundario, mismo contorno
+ * 1.4 dp bordeMetalico, misma textura acero al 70 % y mismo
+ * marco mecanizado con hebillas/tornillos que da el relieve.
+ * Sin shader ni degradados distintos de la barra.
+ */
+@Composable
+fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
+                   contenido: @Composable () -> Unit) {
+    Box(modifier.clip(forma42)
+        .background(Brush.verticalGradient(listOf(
+            Fase47Core.metalOscuro,
+            Fase47Core.fondoSecundario)))
+        .border(DisenoBarraSecciones52.contornoDp.dp, Fase47Core.bordeMetalico, forma42)
+        .clickable { alTocar() }) {
+        TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
+        MarcoMetal44()
+        Box(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { contenido() }
+    }
+}
+
 /** Secciones 043 tal cual su imagen: 8 apartados, 2 columnas. */
 @Composable
 fun Secciones46(nav: Nav43) {
@@ -67,10 +95,8 @@ fun Secciones46(nav: Nav43) {
         Fase46Core.apartados.chunked(2).forEach { par ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 par.forEach { a ->
-                    val destacada = a.titulo == "Señales"
-                    // Fase 48: mismo naranja/negro-gris, sin azul.
-                    Placa43(Modifier.weight(1f).height(158.dp),
-                        acento = Fase48Core.naranja,
+                    // Fase 52: mismo diseño que la barra inferior.
+                    BotonSeccion52(Modifier.weight(1f).height(158.dp),
                         alTocar = { nav.ir(a.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
@@ -93,8 +119,8 @@ fun Secciones46(nav: Nav43) {
         }
         // Fase 52: Auto Trading y Seguridad activados.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Placa43(Modifier.weight(1f).height(120.dp),
-                acento = Fase48Core.naranja, alTocar = { nav.ir("049") }) {
+            BotonSeccion52(Modifier.weight(1f).height(120.dp),
+                alTocar = { nav.ir("049") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
                     Icon(Icons.Filled.SmartToy, null, tint = Fase48Core.naranja,
@@ -110,8 +136,8 @@ fun Secciones46(nav: Nav43) {
                         fontWeight = FontWeight.ExtraBold)
                 }
             }
-            Placa43(Modifier.weight(1f).height(120.dp),
-                acento = Fase48Core.naranja, alTocar = { nav.ir("040") }) {
+            BotonSeccion52(Modifier.weight(1f).height(120.dp),
+                alTocar = { nav.ir("040") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
                     Icon(Icons.Filled.Security, null, tint = Fase48Core.naranja,

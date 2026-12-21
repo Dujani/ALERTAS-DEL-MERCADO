@@ -85,5 +85,5 @@ def test_migraciones_idempotentes(settings):
     from app.db import crear_engine
     from app.migrations import aplicar_migraciones
     engine = crear_engine(settings.database_url)
-    assert aplicar_migraciones(engine) == ["001_inicial"]
+    assert aplicar_migraciones(engine) == ["001_inicial", "002_auto_trading"]
     assert aplicar_migraciones(engine) == []

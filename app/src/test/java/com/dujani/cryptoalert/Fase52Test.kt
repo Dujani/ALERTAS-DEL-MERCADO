@@ -87,6 +87,15 @@ class Fase52Test {
         assertTrue(senal.contrarias.any { it.contains("no es probabilidad") })
     }
 
+    @Test fun botonesSeccionesMismoDisenoBarraInferior() {
+        // 8 botones de Secciones = barra inferior: mismo
+        // contorno y textura desde una sola fuente de valores.
+        assertEquals(8, DisenoBarraSecciones52.botonesSecciones)
+        assertEquals(8, Fase46Core.apartados.size)
+        assertEquals(1.4, DisenoBarraSecciones52.contornoDp, 0.0)
+        assertEquals(.7f, DisenoBarraSecciones52.texturaAlpha)
+    }
+
     @Test fun estrategiasBaseCompletas() {
         assertEquals(11, estrategiasBase52().size)
         assertTrue(estrategiasBase52().none { it.activa })

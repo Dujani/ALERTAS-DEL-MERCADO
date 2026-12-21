@@ -169,14 +169,19 @@ class Fase73Test {
         val morado = androidx.compose.ui.graphics.Color(0xFFD0BCFF)
         assertTrue(e.primary != morado && e.secondary != morado &&
             e.tertiary != morado && e.surfaceTint != morado)
-        // Formas: placa octogonal en todos los tamanos, sin
-        // esquina redondeada generica.
+        // Formas: radios mecanizados cortos de placa en todos
+        // los tamanos, sin esquina redondeada generica amplia.
         val f = Fase73Industrial.formasIndustriales73()
-        assertEquals(forma42Chica, f.extraSmall)
-        assertEquals(forma42Chica, f.small)
-        assertEquals(forma42, f.medium)
-        assertEquals(forma42, f.large)
-        assertEquals(forma42, f.extraLarge)
+        assertEquals(
+            androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+            f.extraSmall)
+        assertEquals(
+            androidx.compose.foundation.shape.RoundedCornerShape(
+                Fase47Core.radioControl), f.small)
+        assertEquals(
+            androidx.compose.foundation.shape.RoundedCornerShape(
+                Fase47Core.radioPanel), f.medium)
+        assertEquals(f.medium, f.large)
         // Inventario auditado sin funciones inventadas.
         assertTrue(Fase73Industrial.inventario73.isNotEmpty())
         assertTrue(Fase73Industrial.inventario73.any {

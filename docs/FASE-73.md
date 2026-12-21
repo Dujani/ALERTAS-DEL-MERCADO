@@ -91,8 +91,10 @@ selectores de fecha/hora en el codigo.
 Correccion (`Fase73Industrial`): esquema completo con los
 tokens industriales existentes (Fase47Core grafito/acero +
 naranja de contorno de Fase48Core, ambar, verde de estado
-y rojo critico solo con significado) y formas octogonales
-de placa (forma42/forma42Chica) en todos los tamanos,
+y rojo critico solo con significado) y radios mecanizados cortos
+de placa en todos los tamanos (MaterialTheme solo acepta
+CornerBasedShape; la placa octogonal forma42 sigue en
+Placa43 y primitivas),
 aplicado en el MaterialTheme raiz. Cubre toda la
 aplicacion sin tocar logica, datos, navegacion ni
 funciones. Prueba `todaLaAplicacionIndustrialSinDefectosMaterial`

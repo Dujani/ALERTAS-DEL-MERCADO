@@ -4,7 +4,9 @@ package com.dujani.cryptoalert
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * Fase 73 (agregado): toda la aplicacion industrial.
@@ -26,8 +28,10 @@ import androidx.compose.ui.graphics.Color
  *
  * Correccion: esquema completo con los tokens industriales
  * existentes (Fase47Core grafito/acero + naranja de
- * contorno de Fase48Core) y formas octogonales de placa
- * (forma42/forma42Chica) en todos los tamanos, aplicado en
+ * contorno de Fase48Core) y radios mecanizados cortos de
+ * placa en todos los tamanos (MaterialTheme solo acepta
+ * CornerBasedShape; la placa octogonal forma42 sigue en
+ * Placa43 y primitivas), aplicado en
  * el MaterialTheme raiz: cubre apartados, menus, submenus,
  * dialogos, botones, listas y controles existentes sin
  * tocar logica, datos ni navegacion.
@@ -104,15 +108,15 @@ object Fase73Industrial {
         surfaceContainerLowest = Color(0xFF04060A)
     )
 
-    /** Placa octogonal industrial en todos los tamanos:
-     *  botones, chips, campos, tarjetas y dialogos dejan la
-     *  esquina redondeada generica. */
+    /** Radios mecanizados cortos de placa en todos los
+     *  tamanos: botones, chips, campos, tarjetas y dialogos
+     *  dejan la esquina redondeada generica amplia. */
     fun formasIndustriales73(): Shapes = Shapes(
-        extraSmall = forma42Chica,
-        small = forma42Chica,
-        medium = forma42,
-        large = forma42,
-        extraLarge = forma42
+        extraSmall = RoundedCornerShape(4.dp),
+        small = RoundedCornerShape(Fase47Core.radioControl),
+        medium = RoundedCornerShape(Fase47Core.radioPanel),
+        large = RoundedCornerShape(Fase47Core.radioPanel),
+        extraLarge = RoundedCornerShape(10.dp)
     )
 
     /** Acentos con significado real, sin cambiar funciones. */

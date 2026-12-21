@@ -43,11 +43,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -96,6 +99,7 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 @Composable
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, tamanoSp: Int = 13,
+           familiaFuente: FontFamily? = null,
            alTocar: (() -> Unit)? = null) {
     var m = modifier.clip(forma42Chica)
         .background(if (elegido) Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario))
@@ -108,6 +112,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            fontFamily = familiaFuente,
             modifier = Modifier.padding(
                 horizontal = if (tamanoSp <= 11) 5.dp else 12.dp)
                 .rellenoContorno69(7f))
@@ -537,6 +542,34 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
         }
     }
     val chips66 = Fase66Core.ventana(orden66, desplazamiento66)
+    // Fase 71: puntos verdes/rojos rebotando aleatoriamente en
+    // bucle sin detenerse, 30 % mas lento que antes (reloj
+    // propio de 60 s; el tiempo de las luces avanza al 70 %).
+    val ciclo71 by transicion.animateFloat(0f, 1f,
+        infiniteRepeatable(tween(60_000, easing = LinearEasing),
+            RepeatMode.Restart), label = "rebote71")
+    val t71 = ciclo71 * 60f * Fase71Extra.factorVelocidadRadar71
+    // Fase 71: en lugar de T-02/T-07, el icono oficial de cada
+    // mercado, rotando aleatoriamente cada 10 segundos por
+    // todo el mercado con cotizacion real.
+    var ordenIconos71 by remember(pool66.map { it.id }) {
+        mutableStateOf(pool66.shuffled()) }
+    var desplazamientoIconos71 by remember { mutableIntStateOf(0) }
+    LaunchedEffect(pool66.size) {
+        while (pool66.size > Fase71Extra.iconosRadar71) {
+            delay(Fase71Extra.rotacionIconosRadarMs71)
+            val siguiente = desplazamientoIconos71 +
+                Fase71Extra.iconosRadar71
+            if (siguiente >= pool66.size) {
+                ordenIconos71 = pool66.shuffled()
+                desplazamientoIconos71 = 0
+            } else desplazamientoIconos71 = siguiente
+        }
+    }
+    val iconos71 = (0 until Fase71Extra.iconosRadar71).mapNotNull {
+        ordenIconos71.getOrNull(
+            (desplazamientoIconos71 + it) % ordenIconos71.size
+                .coerceAtLeast(1)) }
     val verde64 = Color(Fase64Core.verdeRadar)
     val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
@@ -603,29 +636,13 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
             drawLine(verde64, centro, punta, 3.2f, cap = StrokeCap.Round)
             drawLine(Color(0xFFD8FFE2), centro, punta, 1.2f,
                 cap = StrokeCap.Round)
-            // Puntos por activo dentro del disco, con etiqueta.
-            val t64 = giro / 72f
-            activos.forEachIndexed { i, def ->
-                val (lx, ly, verde) = Fase53Core.luz53(i + 1, t64)
-                val p = Offset(centro.x + lx * radio * .84f,
-                    centro.y + ly * radio * .84f)
-                val c = if (verde) verde64 else Color(0xFFFF3040)
-                drawCircle(c.copy(alpha = .30f), 13f, p)
-                drawCircle(c.copy(alpha = .55f), 8.5f, p,
-                    style = Stroke(1.8f))
-                drawCircle(c, 5.2f, p)
-                drawCircle(Color.White.copy(alpha = .95f), 1.9f, p)
-                drawContext.canvas.nativeCanvas.drawText(
-                    "T-%02d".format(i + 1), p.x + 10f, p.y - 8f,
-                    android.graphics.Paint().apply {
-                        color = android.graphics.Color.argb(200, 160, 255, 190)
-                        textSize = 19f
-                        isAntiAlias = true
-                    })
-            }
-            // Luces adicionales pequenas rojas/verdes.
+            // Fase 71: los puntos con icono se dibujan como
+            // composables encima (icono oficial + punto verde
+            // alcista o rojo bajista); aqui solo las luces
+            // adicionales pequenas rojas/verdes rebotando.
             for (i in 0 until Fase53Core.luces) {
-                val (lx, ly, verde) = Fase53Core.luz53(100 + i, t64)
+                val (lx, ly) = Fase71Extra.rebote71(100 + i, t71)
+                val verde = Fase53Core.luz53(100 + i, t71).third
                 val p = Offset(centro.x + lx * radio * .88f,
                     centro.y + ly * radio * .88f)
                 val c = if (verde) verde64 else Color(0xFFFF3040)
@@ -671,6 +688,41 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
             drawCircle(verde64.copy(alpha = .5f), 11f, centro,
                 style = Stroke(1.8f))
             drawCircle(Color(0xFFD8FFE2), 4f, centro)
+        }
+        // Fase 71: icono oficial de cada mercado en placa
+        // industrial, rebotando con su punto verde alcista o
+        // rojo bajista al lado, segun la variacion real.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val densidad71 = LocalDensity.current
+            val anchoPx = with(densidad71) { maxWidth.toPx() }
+            val altoPx = with(densidad71) { maxHeight.toPx() }
+            val radioPx = minOf(anchoPx, altoPx) * .415f
+            iconos71.forEachIndexed { i, def ->
+                val (lx, ly) = Fase71Extra.rebote71(i + 1, t71)
+                val alcista = (state.quotes[def.id]?.variacion24h
+                    ?: 0.0) >= 0
+                Row(
+                    Modifier.offset {
+                        IntOffset(
+                            (anchoPx / 2 + lx * radioPx * .84f - 17f)
+                                .toInt(),
+                            (altoPx / 2 + ly * radioPx * .84f - 17f)
+                                .toInt())
+                    }
+                    .clip(forma42Chica)
+                    .background(Color(0xFF0B100C).copy(alpha = .92f))
+                    .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
+                    .padding(horizontal = 4.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    IconoActivo43(def.simbolo, 24)
+                    Spacer(Modifier.width(4.dp))
+                    Box(Modifier.size(9.dp).clip(CircleShape)
+                        .background(if (alcista) verde64
+                            else Color(0xFFFF3040))
+                        .border(1.dp, Color.White.copy(alpha = .8f),
+                            CircleShape))
+                }
+            }
         }
         // Chips como la imagen: BTC arriba izquierda, ETH arriba
         // derecha, XRP centro derecha, XLM abajo izquierda,

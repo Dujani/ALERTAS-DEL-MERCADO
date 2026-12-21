@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -160,6 +161,54 @@ object Fuentes54 {
         return archivo.substringBeforeLast('.') to archivo
     }
 
+    /** Fase 71: catalogo real de 500 fuentes de Google Fonts.
+     *  Se lee el metadata oficial y se cachea en el telefono;
+     *  sin red se usa la cache y, si no hay, las 100 de la
+     *  fase 67 declarandolo en la ventana. */
+    fun catalogo500(ctx: Context): List<String> {
+        val cache = File(carpeta(ctx), "catalogo500.txt")
+        runCatching {
+            val json = leerUrl("https://fonts.google.com/metadata/fonts")
+                .toString(Charsets.UTF_8)
+            val lista = Fase71Extra.catalogo500_71(json)
+            if (lista.size >= Fase71Extra.totalFuentes71)
+                cache.writeText(lista.joinToString("\n"))
+            return lista
+        }
+        if (cache.isFile) {
+            val lista = cache.readLines().filter { it.isNotBlank() }
+            if (lista.isNotEmpty()) return lista
+        }
+        return Fase67Core.catalogoFuentes67
+    }
+
+    private val cachePreview = mutableMapOf<String, FontFamily?>()
+
+    /** Fase 71: vista previa con la propia fuente: descarga su
+     *  TTF real a cache (sin aplicarla) para que el nombre se
+     *  vea como es la fuente antes de descargarla. */
+    fun familiaPreview(ctx: Context, nombre: String): FontFamily? {
+        synchronized(cachePreview) {
+            if (cachePreview.containsKey(nombre))
+                return cachePreview[nombre]
+        }
+        val familia = runCatching {
+            val dir = File(carpeta(ctx), "preview").apply { mkdirs() }
+            val archivo = File(dir, Fase54Core.nombreSeguro54(
+                nombre.replace(" ", "") + ".ttf"))
+            if (!archivo.isFile || archivo.length() == 0L) {
+                val css = leerUrl(Fase54Core.urlCss54(nombre))
+                    .toString(Charsets.UTF_8)
+                val url = Fase54Core.urlFuente54(css)
+                    ?: error("SIN FUENTE")
+                archivo.writeBytes(leerUrl(url))
+            }
+            FontFamily(Typeface.createFromFile(archivo))
+        }.getOrNull()
+        synchronized(cachePreview) { cachePreview[nombre] = familia }
+        return familia
+    }
+
     fun borrar(ctx: Context, nombreArchivo: String) {
         archivo(ctx, nombreArchivo)?.delete()
         cacheClave = ""; cacheFamilia = null; typefaceActual = null
@@ -232,36 +281,56 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
             if (ocupado.isEmpty()) subir.launch(arrayOf("*/*"))
         }
         Spacer(Modifier.height(8.dp))
-        // Fase 67: DESCARGAR FUENTES es un boton; al apretarlo
-        // se abre la ventana con scroll y las 100 fuentes en
-        // dos columnas, mismo diseno de botones de antes.
+        // Fase 71: DESCARGAR FUENTES abre ventana con scroll,
+        // dos columnas y 500 fuentes con el mismo diseno; cada
+        // nombre se ve con su propia fuente. Al descargar una
+        // fuente la ventana NO se cierra: solo se cierra al
+        // retroceder con boton o gesto de pantalla.
         var verDescargar67 by remember { mutableStateOf(false) }
+        var catalogo71 by remember { mutableStateOf<List<String>>(
+            emptyList()) }
+        var cargandoCatalogo71 by remember { mutableStateOf(false) }
         Chip43("DESCARGAR FUENTES", elegido = verDescargar67,
             modifier = Modifier.fillMaxWidth()) {
-            verDescargar67 = true }
-        if (verDescargar67) Dialog(
-            onDismissRequest = { verDescargar67 = false }) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
-                Row {
-                    Etiqueta43("DESCARGAR FUENTES", Ambar41, 13)
-                    Spacer(Modifier.weight(1f))
-                    Chip43("CERRAR") { verDescargar67 = false }
+            verDescargar67 = true
+            if (catalogo71.isEmpty() && !cargandoCatalogo71) {
+                cargandoCatalogo71 = true
+                alcance.launch {
+                    catalogo71 = withContext(Dispatchers.IO) {
+                        Fuentes54.catalogo500(ctx) }
+                    cargandoCatalogo71 = false
                 }
-                Text("100 FUENTES PARA DESCARGAR Y APLICAR A " +
-                    "TODAS LAS LETRAS.", color = Suave43,
-                    fontSize = 11.sp)
+            }
+        }
+        if (verDescargar67) Dialog(
+            onDismissRequest = { verDescargar67 = false },
+            properties = DialogProperties(
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false)) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Etiqueta43("DESCARGAR FUENTES", Ambar41, 13)
+                Text(when {
+                    cargandoCatalogo71 ->
+                        "CARGANDO CATALOGO DE GOOGLE FONTS..."
+                    catalogo71.size >= Fase71Extra.totalFuentes71 ->
+                        "500 FUENTES PARA DESCARGAR Y APLICAR A " +
+                            "TODAS LAS LETRAS. CADA NOMBRE SE VE " +
+                            "CON SU PROPIA FUENTE."
+                    else -> catalogo71.size.toString() +
+                        " FUENTES (SIN RED PARA EL CATALOGO " +
+                        "COMPLETO DE 500)."
+                }, color = Suave43, fontSize = 11.sp)
+                if (mensaje.isNotBlank())
+                    Text(mensaje, color = Verde43, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
-                Column(Modifier.heightIn(max = 520.dp)
-                    .verticalScroll(rememberScrollState())) {
-                    Fase67Core.catalogoFuentes67.chunked(2)
-                        .forEach { fila ->
+                LazyColumn(Modifier.height(520.dp)) {
+                    items(catalogo71.chunked(2)) { fila ->
                         Row(horizontalArrangement =
                             Arrangement.spacedBy(7.dp)) {
                             fila.forEach { nombre ->
-                                Chip43(
-                                    if (ocupado == nombre)
-                                        "DESCARGANDO..."
-                                    else nombre.uppercase(),
+                                BotonFuente71(nombre,
+                                    ocupado = ocupado == nombre,
                                     elegido =
                                         state.ajustes.temaFuente ==
                                             "PERSONALIZADA" &&
@@ -279,9 +348,10 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
                                                         ctx, nombre) }
                                             }
                                             ocupado = ""
+                                            // Fase 71: no se
+                                            // cierra la ventana.
                                             r.onSuccess { (n, a) ->
-                                                aplicar(n, a)
-                                                verDescargar67 = false }
+                                                aplicar(n, a) }
                                                 .onFailure {
                                                     mensaje = "ERROR: " +
                                                     (it.message ?:
@@ -303,4 +373,22 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
             Text(mensaje, color = Verde43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
     }
+}
+
+/** Fase 71: boton de fuente con el nombre dibujado en su
+ *  propia fuente (vista previa real descargada a cache). */
+@Composable
+fun BotonFuente71(nombre: String, ocupado: Boolean,
+                  elegido: Boolean, modifier: Modifier = Modifier,
+                  alTocar: () -> Unit) {
+    val ctx = LocalContext.current
+    var familia by remember(nombre) {
+        mutableStateOf<FontFamily?>(null) }
+    LaunchedEffect(nombre) {
+        familia = withContext(Dispatchers.IO) {
+            Fuentes54.familiaPreview(ctx, nombre) }
+    }
+    Chip43(if (ocupado) "DESCARGANDO..." else nombre.uppercase(),
+        elegido = elegido, modifier = modifier,
+        familiaFuente = familia, alTocar = alTocar)
 }

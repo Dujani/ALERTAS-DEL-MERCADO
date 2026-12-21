@@ -72,7 +72,7 @@ fun iconoActivo49(simboloONombre: String): IconoActivo49 {
         "NASDAQ", "NDX" -> IconoActivo49("NASDAQ", "N", Color(0xFF48A9E8))
         "S&P 500", "SP500", "SPX" -> IconoActivo49("SP500", "S", Color(0xFFE7EDF3))
         "USD", "DXY" -> IconoActivo49("USD", "$", Color(0xFF36D17A))
-        "MXN", "USD/MXN" -> IconoActivo49("MXN", "$", Color(0xFF36D17A))
+        "MXN", "USD/MXN" -> IconoActivo49("MXN", "MXN", Color(0xFF36D17A)) // Fase 71: solo MXN, sin $MXN
         else -> IconoActivo49(clave, clave.take(2).ifBlank { "?" }, Color(0xFFF2B84B))
     }
 }

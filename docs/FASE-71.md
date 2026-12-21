@@ -78,3 +78,20 @@ como motor, adaptadores con capacidades y motivos, nombre
 seguro contra path traversal y estados de la especificación.
 CI build/backend y comprobación de Dujani en su RedMagic
 pendientes al entregar; sin declarar perfecto ni 1:1.
+
+## Agregados 2026-12-21 (Peso, fuentes y radares)
+- Peso mexicano: icono solo MXN sin $MXN (Fase49/50) y dinero
+  en MXN sin signo $ (Fase56/57): "1,486.29 MXN".
+- Descargar fuentes: 500 fuentes reales de Google Fonts
+  (metadata oficial cacheado; sin red, cache o las 100 de la
+  fase 67 declarado), dos columnas, cada nombre con su propia
+  fuente (vista previa TTF real en cache, sin aplicarla). Al
+  descargar una fuente la ventana no se cierra; solo retroceder
+  con boton o gesto (dismissOnClickOutside=false, sin CERRAR).
+- Radares (todos, PanelRadar51+Radar43 compartidos): puntos
+  verdes/rojos rebotando aleatoriamente en bucle sin detenerse
+  (onda triangular, velocidades por semilla) 30 % mas lento
+  (factor 0.7). En lugar de T-02/T-07, icono oficial de cada
+  mercado en placa industrial rotando aleatoriamente cada 10 s
+  por todo el mercado con cotizacion real, con punto verde
+  alcista o rojo bajista al lado segun variacion real.

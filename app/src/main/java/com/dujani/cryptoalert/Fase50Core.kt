@@ -81,7 +81,8 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
     marca50("SP500", "S&P", 0xFFFFFFFF, TipoMarca50.SP500),
     marca50("DXY", "$", 0xFF36D17A),
     marca50("USD", "$", 0xFF36D17A),
-    marca50("MXN", "$", 0xFF36D17A),
+    // Fase 71: icono del peso mexicano solo MXN, sin $MXN.
+    marca50("MXN", "MXN", 0xFF36D17A),
     marca50("USD/MXN", "", 0xFF36D17A, TipoMarca50.DOLAR_PESO),
     // Empresas: marca o monograma oficial reconocible.
     marca50("NVDA", "", 0xFF76B900, TipoMarca50.NVIDIA),

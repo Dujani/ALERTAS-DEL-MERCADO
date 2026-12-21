@@ -635,3 +635,61 @@ object MarketAlertsAIProvider {
         }
     }
 }
+
+/** Fase 71 (agregados de Dujani 2026-12-21): radares, peso y
+ *  fuentes. */
+object Fase71Extra {
+    /** Puntos del radar 30 % mas lentos que antes: el tiempo de
+     *  las luces avanza a 0.7 del ritmo anterior. */
+    const val factorVelocidadRadar71 = 0.7f
+    /** Iconos oficiales del radar rotan cada 10 segundos. */
+    const val rotacionIconosRadarMs71 = 10_000L
+    const val iconosRadar71 = 8
+    /** Descargar fuentes: 500 en total. */
+    const val totalFuentes71 = 500
+
+    private fun hash71(n: Int): Float {
+        var x = (n * 2654435761L) and 0xFFFFFFFFL
+        x = x xor (x shr 13); x = (x * 1274126177L) and 0xFFFFFFFFL
+        x = x xor (x shr 16)
+        return (x and 0xFFFFFFL) / 16777216f
+    }
+
+    /** Onda triangular -1..1: velocidad constante y rebote en
+     *  los extremos, sin detenerse nunca. */
+    fun triangular71(fase: Float): Float {
+        val s = kotlin.math.sin(fase)
+        return (2f / Math.PI.toFloat()) *
+            kotlin.math.asin(s.coerceIn(-1f, 1f))
+    }
+
+    /** Posicion normalizada (-1..1) de un punto del radar en el
+     *  tiempo t (segundos ya escalados al 70 %): rebota
+     *  aleatoriamente en bucle sin detenerse, siempre dentro
+     *  del disco. Cada semilla tiene velocidades y fases
+     *  propias, asi el rebote no es uniforme. */
+    fun rebote71(semilla: Int, t: Float): Pair<Float, Float> {
+        val v1 = 0.35f + hash71(semilla * 7 + 5) * 0.65f
+        val v2 = 0.35f + hash71(semilla * 7 + 6) * 0.65f
+        val p1 = hash71(semilla * 7 + 1) * 6.2832f
+        val p2 = hash71(semilla * 7 + 2) * 6.2832f
+        var x = 0.84f * triangular71(t * v1 + p1)
+        var y = 0.84f * triangular71(t * v2 + p2)
+        val m = kotlin.math.sqrt(x * x + y * y)
+        if (m > 0.92f) { x *= 0.92f / m; y *= 0.92f / m }
+        return x to y
+    }
+
+    /** Catalogo de 500 fuentes: las 100 de la fase 67 primero y
+     *  el resto del catalogo real de Google Fonts (metadata),
+     *  sin duplicados. */
+    fun catalogo500_71(metadataJson: String): List<String> {
+        val base = Fase67Core.catalogoFuentes67
+        val vistas = base.map { it.lowercase() }.toMutableSet()
+        val resto = Regex("\"family\"\\s*:\\s*\"([^\"]+)\"")
+            .findAll(metadataJson).map { it.groupValues[1].trim() }
+            .filter { it.isNotBlank() && vistas.add(it.lowercase()) }
+            .toList()
+        return (base + resto).take(totalFuentes71)
+    }
+}

@@ -25,7 +25,9 @@ object Fase57Core {
      *  cantidad en medio y divisa al final. */
     fun formatoDinero57(simbolo: String, cantidad: String, codigo: String): String {
         val cod = codigo.uppercase().trim()
-        val signo = simbolo.trim().ifBlank { if (cod in setOf("USD", "MXN")) "$" else cod }
+        // Fase 71: el peso mexicano va solo como MXN, sin $MXN.
+        if (cod == "MXN") return "${cantidad.trim()} MXN"
+        val signo = simbolo.trim().ifBlank { if (cod == "USD") "$" else cod }
         return "$signo ${cantidad.trim()} $cod"
     }
 

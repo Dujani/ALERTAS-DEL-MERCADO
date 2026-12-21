@@ -204,7 +204,7 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
         }
         val glifo = when (marca.tipo) {
             TipoMarca50.SP500 -> "S&P"
-            TipoMarca50.DOLAR_PESO -> "$\nMXN"
+            TipoMarca50.DOLAR_PESO -> "MXN" // Fase 71: solo MXN, sin $MXN
             TipoMarca50.GLIFO -> marca.glifo
             else -> ""
         }

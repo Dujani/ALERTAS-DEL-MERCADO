@@ -14,7 +14,7 @@ class Fase57Test {
     @Test fun dineroSignoCantidadDivisa() {
         assertEquals("$ 1,486.29 USD",
             Fase57Core.formatoDinero57("$", "1,486.29", "USD"))
-        assertEquals("$ 1,486.29 MXN",
+        assertEquals("1,486.29 MXN",
             Fase57Core.formatoDinero57("$", "1,486.29", "MXN"))
         Moneda56.fijar("USD", 1.0)
         assertEquals("$ 1,486.29 USD", formatoPrecio(1486.29, 2))

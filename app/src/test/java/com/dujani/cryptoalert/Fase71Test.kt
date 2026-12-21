@@ -117,4 +117,41 @@ class Fase71Test {
         assertNotNull(UniversalAIManager.adaptadorDe(
             UniversalAIManager.Tecnologia71.HUGGING_FACE))
     }
+
+    @Test fun radarRebotaSinDetenerseYMasLento() {
+        assertEquals(0.7f, Fase71Extra.factorVelocidadRadar71)
+        assertEquals(10_000L, Fase71Extra.rotacionIconosRadarMs71)
+        for (semilla in 1..24) {
+            var anterior = Fase71Extra.rebote71(semilla, 0f)
+            var cambiosDireccion = 0
+            var signoAnterior = 0
+            var t = 0f
+            while (t < 60f) {
+                t += 0.25f
+                val p = Fase71Extra.rebote71(semilla, t)
+                assertTrue(kotlin.math.abs(p.first) <= 0.92f)
+                assertTrue(kotlin.math.abs(p.second) <= 0.92f)
+                val dx = p.first - anterior.first
+                val signo = when { dx > 0.001f -> 1
+                    dx < -0.001f -> -1; else -> 0 }
+                if (signo != 0 && signoAnterior != 0 &&
+                    signo != signoAnterior) cambiosDireccion++
+                if (signo != 0) signoAnterior = signo
+                anterior = p
+            }
+            // Rebota: cambia de direccion varias veces y nunca
+            // se queda quieto en un extremo.
+            assertTrue(cambiosDireccion >= 2)
+        }
+    }
+
+    @Test fun catalogo500FuentesSinDuplicados() {
+        val json = (1..600).joinToString(",") {
+            "{\"family\":\"Fuente $it\"}" }
+        val lista = Fase71Extra.catalogo500_71(json)
+        assertEquals(500, lista.size)
+        assertEquals(500, lista.distinct().size)
+        assertEquals(Fase67Core.catalogoFuentes67.first(),
+            lista.first())
+    }
 }

@@ -71,9 +71,11 @@ object Moneda56 {
         Currency.getInstance(cod).getSymbol(Locale("es", "MX"))
     }.getOrDefault(cod)
 
-    /** Fase 57: signo de dinero al inicio; USD y MXN usan $. */
+    /** Fase 71: USD usa $; el peso mexicano va solo como MXN,
+     *  sin $MXN. */
     fun simbolo(): String = when (codigo.uppercase()) {
-        "USD", "MXN" -> "$"
+        "MXN" -> ""
+        "USD" -> "$"
         else -> simboloDe(codigo).takeIf { it != codigo } ?: "$"
     }
 
@@ -83,7 +85,8 @@ object Moneda56 {
             formatoNumero(convertirUsd(v), decimales), codigo)
 
     fun formatoAbreviado(v: Double, decimales: Int, sufijo: String): String =
-        simbolo() + " " + formatoNumero(convertirUsd(v), decimales) +
+        (if (simbolo().isBlank()) "" else simbolo() + " ") +
+            formatoNumero(convertirUsd(v), decimales) +
             " " + sufijo + " " + codigo
 
     /** Convierte una cifra en USD a la divisa elegida. */

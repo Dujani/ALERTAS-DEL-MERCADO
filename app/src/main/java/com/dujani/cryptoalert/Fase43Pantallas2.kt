@@ -360,9 +360,7 @@ import kotlin.math.sin
         Boton43("RECALIBRAR AHORA") {
             vm.guardarAjustes(state.ajustes.copy(
                 nivelMinimoNotificacion = umbral.toInt(),
-                umbralZAnomalia = sensibilidad.toDouble(),
-                temaFuente = temaFuente, temaContorno = temaContorno.toInt(),
-                temaAnchoControles = temaAncho.toInt()))
+                umbralZAnomalia = sensibilidad.toDouble()))
             guardado = true
         }
     }

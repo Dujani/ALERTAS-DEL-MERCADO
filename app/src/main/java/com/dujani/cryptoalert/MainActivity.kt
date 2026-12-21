@@ -2204,7 +2204,7 @@ fun App(
     }
     }
     // Fase 15: aviso de actualización encima de todo, como MicMask.
-    AvisoActualizacion(pantalla43)
+    AvisoActualizacion(pantalla43) { pantalla43 = "039" }
 }
 
 @Composable

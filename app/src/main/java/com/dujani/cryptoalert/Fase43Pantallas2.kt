@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -685,8 +687,39 @@ import kotlin.math.sin
 }
 
 @Composable fun P039(state: UiState, nav: Nav43) {
-    var comprobando by remember { mutableStateOf(false) }
-    var avisarme by remember { mutableStateOf(true) }
+    // Fase 51: apartado Actualizacion real. Detecta Alpha,
+    // Beta, Release y Estable sin excepcion desde el repo
+    // ALERTAS-DEL-MERCADO; NUEVA y TAMANO son los reales de
+    // la release. Avisarme desactivado: no avisa hasta que
+    // se comprueba aqui a mano.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val alcance = rememberCoroutineScope()
+    Actualizacion51.cargar(ctx)
+    val (instalada, _) = remember { versionInstalada51(ctx) }
+    val rel = Actualizacion51.release
+    fun comprobar() {
+        if (Actualizacion51.comprobando) return
+        Actualizacion51.comprobando = true
+        alcance.launch {
+            val r = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                consultarActualizacion(instalada)
+            }
+            Actualizacion51.comprobando = false
+            Actualizacion51.mensaje = when (r) {
+                is ResultadoActualizacion.Nueva -> {
+                    Actualizacion51.release = r.release
+                    "NUEVA VERSION ${r.release.etiqueta} · " +
+                        Fase51Core.canal51(r.release.etiqueta, r.release.nombre, r.release.notas) +
+                        " · " + Fase51Core.tamano51(r.release.tamanoBytes)
+                }
+                is ResultadoActualizacion.AlDia ->
+                    "AL DIA: LA INSTALADA ES LA MAS RECIENTE DEL REPOSITORIO."
+                is ResultadoActualizacion.SinRelease -> r.motivo.uppercase()
+                is ResultadoActualizacion.Error -> r.motivo.uppercase()
+            }
+        }
+    }
+    LaunchedEffect(Unit) { if (rel == null) comprobar() }
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
@@ -694,34 +727,66 @@ import kotlin.math.sin
                 modifier = Modifier.size(72.dp))
             Text("ACTUALIZACIÓN", color = Crema42, fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold)
-            Text("SOLO SE OFRECE CON UNA RELEASE REAL PUBLICADA; SIN RELEASE NO SE INVENTA NINGUNA VERSIÓN.",
+            Text("ALPHA, BETA, RELEASE Y ESTABLE SIN EXCEPCIÓN DESDE ALERTAS-DEL-MERCADO; SIN RELEASE REAL NO SE INVENTA NINGUNA VERSIÓN.",
                 color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("INSTALADA", "1.1.33-FASE48", Modifier.weight(1f))
-            Dato43("NUEVA", "sin release", Modifier.weight(1f))
-            Dato43("TAMAÑO", "—", Modifier.weight(1f))
+            Dato43("INSTALADA", instalada.uppercase(), Modifier.weight(1f))
+            Dato43("NUEVA", when {
+                rel != null -> (rel.etiqueta + " " +
+                    Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)).uppercase()
+                Actualizacion51.comprobando -> "COMPROBANDO"
+                else -> "SIN RELEASE"
+            }, Modifier.weight(1f))
+            Dato43("TAMAÑO", if (rel != null)
+                Fase51Core.tamano51(rel.tamanoBytes) else "—",
+                Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("NOVEDADES DE ESTA VERSIÓN")
-            Text("CADA FUNCIÓN EN SU APARTADO: SECCIONES TAL CUAL SU IMAGEN Y SUBMENÚS CON NOMBRE, SIN REJILLA NUMERADA.",
+            Etiqueta43("NOVEDADES DE LA VERSIÓN NUEVA")
+            Text(if (rel != null && rel.notas.isNotBlank())
+                    rel.notas.take(600).uppercase()
+                 else "CUANDO HAYA UNA RELEASE NUEVA, AQUI VAN SUS NOVEDADES REALES DEL REPOSITORIO.",
                 color = Crema42, fontSize = 14.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Text("PROGRESO DE DESCARGA", color = Suave43, modifier = Modifier.weight(1f))
-                Text("0%", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
-            Barra43(0f)
+                Text("${Actualizacion51.progreso.coerceAtLeast(0)}%",
+                    color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+            Barra43(Actualizacion51.progreso.coerceAtLeast(0) / 100f)
             Text("LA DESCARGA 0–100 SOLO CORRE SI ACEPTAS UNA ACTUALIZACIÓN REAL.",
                 color = Suave43, fontSize = 12.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("AVISARME DE NUEVAS VERSIONES", color = Crema42, fontSize = 16.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Interruptor43(avisarme) { avisarme = it }
+            Column(Modifier.weight(1f)) {
+                Text("AVISARME DE NUEVAS VERSIONES", color = Crema42, fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold)
+                Text("DESACTIVADO NO AVISA HASTA COMPROBAR AQUI.",
+                    color = Suave43, fontSize = 12.sp)
+            }
+            Interruptor43(Actualizacion51.avisarme) {
+                Actualizacion51.guardarAvisarme(ctx, it)
+            }
         } }
-        if (comprobando) Text("COMPROBANDO RELEASES… SI NO HAY RELEASE REAL, NO APARECE NINGÚN DIÁLOGO.",
-            color = Ambar41, fontWeight = FontWeight.Bold)
-        Boton43("COMPROBAR ACTUALIZACIÓN") { comprobando = true; nav.ir("039") }
+        Actualizacion51.mensaje?.let {
+            Text(it, color = Ambar41, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+        if (rel != null) Boton43(
+            "DESCARGAR E INSTALAR ${rel.etiqueta.uppercase()} · " +
+                Fase51Core.tamano51(rel.tamanoBytes)) {
+            if (Actualizacion51.progreso < 0) {
+                Actualizacion51.progreso = 0
+                alcance.launch {
+                    Actualizacion51.mensaje = descargarEInstalar51(ctx, rel) {
+                        Actualizacion51.progreso = it
+                    }.uppercase()
+                    if (Actualizacion51.progreso < 100)
+                        Actualizacion51.progreso = -1
+                }
+            }
+        }
+        Boton43(if (Actualizacion51.comprobando) "COMPROBANDO…" else
+            "COMPROBAR ACTUALIZACIÓN") { comprobar() }
         Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) { nav.ir("038") }
     }
 }

@@ -88,7 +88,7 @@ import java.util.Locale
 // VERSIÓN, PROGRESO DE DESCARGA, ACTUALIZAR AHORA). Cifras de las
 // imágenes son de ejemplo: aquí solo mediciones reales del teléfono.
 
-private fun versionInstalada(ctx: Context): Pair<String, Long> = try {
+fun versionInstalada51(ctx: Context): Pair<String, Long> = try {
     val p = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
     (p.versionName ?: "?") to if (Build.VERSION.SDK_INT >= 28) p.longVersionCode
     else @Suppress("DEPRECATION") p.versionCode.toLong()
@@ -165,7 +165,7 @@ fun PantallaConsolidacion(state: UiState, pestanaInicial: String? = null) {
 @Composable
 private fun PestanaConsolidacion(state: UiState) {
     val ctx = LocalContext.current
-    val (version, codigo) = remember { versionInstalada(ctx) }
+    val (version, codigo) = remember { versionInstalada51(ctx) }
     val chequeos = remember(state.quotes.size) { chequeosReales(ctx, state) }
     val salud = puntuacionSalud(chequeos)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -447,7 +447,7 @@ private fun PestanaManual() {
 
 // ---------- Actualización: diálogo al abrir, descarga solo si acepta ----------
 
-private suspend fun descargarEInstalar(
+suspend fun descargarEInstalar51(
     ctx: Context, release: ReleaseRepo, alProgreso: (Int) -> Unit
 ): String = withContext(Dispatchers.IO) {
     val destino = File(ctx.cacheDir, "actualizacion.apk")
@@ -497,9 +497,10 @@ private suspend fun descargarEInstalar(
  * en pantalla; descarga solo si acepta, progreso 0-100.
  */
 @Composable
-fun AvisoActualizacion(seccion: String) {
+fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     val ctx = LocalContext.current
     val alcance = rememberCoroutineScope()
+    Actualizacion51.cargar(ctx)
     var release by remember { mutableStateOf<ReleaseRepo?>(null) }
     var dialogoVisible by remember { mutableStateOf(false) }
     var tarjetaVisible by remember { mutableStateOf(false) }
@@ -515,13 +516,18 @@ fun AvisoActualizacion(seccion: String) {
         if (!forzar && ahora - ultimaConsulta < 45_000L) return
         ultimaConsulta = ahora
         alcance.launch {
-            val (version, _) = versionInstalada(ctx)
+            val (version, _) = versionInstalada51(ctx)
             val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
             if (r is ResultadoActualizacion.Nueva) {
                 val esOtra = release?.etiqueta != r.release.etiqueta
                 release = r.release
-                tarjetaVisible = true
-                if (esOtra) dialogoVisible = true
+                Actualizacion51.release = r.release
+                // Avisarme desactivado: no avisa hasta que el
+                // usuario comprueba a mano en Actualizacion.
+                if (Fase51Core.debeAvisar51(Actualizacion51.avisarme, false)) {
+                    tarjetaVisible = true
+                    if (esOtra) dialogoVisible = true
+                }
             }
         }
     }
@@ -554,7 +560,7 @@ fun AvisoActualizacion(seccion: String) {
         if (progreso >= 0) return
         progreso = 0
         alcance.launch {
-            mensaje = descargarEInstalar(ctx, rel) { progreso = it }
+            mensaje = descargarEInstalar51(ctx, rel) { progreso = it }
             if (progreso >= 100) { dialogoVisible = false; tarjetaVisible = false }
             else progreso = -1
         }
@@ -566,7 +572,7 @@ fun AvisoActualizacion(seccion: String) {
             title = { Text("ACTUALIZACIÓN DISPONIBLE") },
             text = {
                 Column {
-                    Text("${rel.nombre} (${rel.etiqueta}) desde el repositorio oficial.")
+                    Text("${rel.nombre} (${rel.etiqueta}) · ${Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)} · ${Fase51Core.tamano51(rel.tamanoBytes)} desde el repositorio oficial ALERTAS-DEL-MERCADO.")
                     if (rel.notas.isNotBlank()) Text(rel.notas.take(600), fontSize = 12.sp)
                     if (progreso in 0..100) {
                         Spacer(Modifier.height(10.dp))
@@ -580,8 +586,11 @@ fun AvisoActualizacion(seccion: String) {
                 }
             },
             confirmButton = {
-                TextButton(enabled = progreso < 0, onClick = { actualizar() }) {
-                    Text("ACTUALIZAR AHORA")
+                TextButton(enabled = progreso < 0, onClick = {
+                    dialogoVisible = false; tarjetaVisible = false
+                    irActualizacion()
+                }) {
+                    Text("DESCARGAR")
                 }
             },
             dismissButton = {
@@ -608,7 +617,7 @@ fun AvisoActualizacion(seccion: String) {
                     Icon(Icons.Filled.Download, null, tint = Verde)
                     Spacer(Modifier.size(8.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Actualización disponible: ${rel.etiqueta}", color = Texto,
+                        Text("Actualización disponible: ${rel.etiqueta} · ${Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)} · ${Fase51Core.tamano51(rel.tamanoBytes)}", color = Texto,
                             fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         Text(rel.nombre, color = TextoSuave, fontSize = 12.sp, maxLines = 1)
                     }
@@ -631,11 +640,13 @@ fun AvisoActualizacion(seccion: String) {
                     Box(
                         Modifier.weight(1f).clip(RoundedCornerShape(50))
                             .background(Brush.horizontalGradient(listOf(Cian, Verde)))
-                            .clickable(enabled = progreso < 0) { actualizar() }
+                            .clickable(enabled = progreso < 0) {
+                                tarjetaVisible = false; irActualizacion()
+                            }
                             .padding(vertical = 11.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("ACTUALIZAR AHORA", color = MotorDiseno.textoSobreNeon,
+                        Text("DESCARGAR", color = MotorDiseno.textoSobreNeon,
                             fontWeight = FontWeight.ExtraBold)
                     }
                     TextButton(enabled = progreso < 0, onClick = { dialogoVisible = true }) {
@@ -654,7 +665,7 @@ fun DialogoActualizacionAlAbrir() = AvisoActualizacion("INICIO")
 private fun PestanaActualizacion() {
     val ctx = LocalContext.current
     val alcance = rememberCoroutineScope()
-    val (version, codigo) = remember { versionInstalada(ctx) }
+    val (version, codigo) = remember { versionInstalada51(ctx) }
     var resultado by remember { mutableStateOf<ResultadoActualizacion?>(null) }
     var progreso by remember { mutableIntStateOf(-1) }
     var mensaje by remember { mutableStateOf<String?>(null) }
@@ -744,7 +755,7 @@ private fun PestanaActualizacion() {
                         .clickable(enabled = progreso < 0) {
                             progreso = 0
                             alcance.launch {
-                                mensaje = descargarEInstalar(ctx, nueva) { progreso = it }
+                                mensaje = descargarEInstalar51(ctx, nueva) { progreso = it }
                             }
                         }
                         .padding(vertical = 15.dp),

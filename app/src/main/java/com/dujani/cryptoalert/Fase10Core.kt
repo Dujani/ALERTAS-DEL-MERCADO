@@ -46,7 +46,7 @@ fun urlApkValida(url: String): Boolean {
     val u = runCatching { URL(url) }.getOrNull() ?: return false
     return u.protocol == "https" &&
         (u.host == "github.com" || u.host.endsWith(".githubusercontent.com")) &&
-        url.contains("/Dujani/CryptoAlertAI/") &&
+        (url.contains("/Dujani/ALERTAS-DEL-MERCADO/") || url.contains("/Dujani/CryptoAlertAI/")) &&
         url.substringBefore('?').endsWith(".apk", ignoreCase = true)
 }
 
@@ -144,7 +144,7 @@ fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? 
             a.optLong("size", 0L), a.optString("sha256").ifBlank { a.optString("digest") })?.let { return it }
     }
     return repo(
-        o.optString("apk_name").ifBlank { "CryptoAlertAI.apk" },
+        o.optString("apk_name").ifBlank { "ALERTAS-DEL-MERCADO.apk" },
         o.optString("apk_url").ifBlank { o.optString("url") },
         o.optLong("apk_size", o.optLong("size", 0L)),
         o.optString("sha256").ifBlank { o.optString("digest") }
@@ -159,7 +159,7 @@ private fun bajarTextoSinCache(url: String): Pair<Int, String> {
             connectTimeout = 8_000; readTimeout = 8_000; useCaches = false
             setRequestProperty("Cache-Control", "no-cache, no-store")
             setRequestProperty("Pragma", "no-cache")
-            setRequestProperty("User-Agent", "CryptoAlertAI")
+            setRequestProperty("User-Agent", "ALERTAS-DEL-MERCADO")
         }
         val codigo = con.responseCode
         codigo to if (codigo in 200..299) con.inputStream.bufferedReader().readText() else ""
@@ -182,9 +182,9 @@ private fun bajarConReintento(url: String, intentos: Int = 3): Pair<Int, String>
 /** Consulta Atom + update.json sin caché, con reintento; sin API. */
 fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
     return try {
-        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/CryptoAlertAI/releases.atom")
+        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases.atom")
         if (codigo == 404) return ResultadoActualizacion.SinRelease(
-            "El repositorio Dujani/CryptoAlertAI aún no publica releases. Sin release no hay actualización que ofrecer."
+            "El repositorio Dujani/ALERTAS-DEL-MERCADO aún no publica releases. Sin release no hay actualización que ofrecer."
         )
         val entradas = parsearAtomReleases(atom)
         val reciente = releaseMasReciente(entradas) ?: return ResultadoActualizacion.SinRelease(
@@ -195,8 +195,8 @@ fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
         // update.json de esa release exacta (aunque se salten números);
         // respaldo: latest/download/update.json.
         val urls = listOf(
-            "https://github.com/Dujani/CryptoAlertAI/releases/download/${reciente.etiqueta}/update.json",
-            "https://github.com/Dujani/CryptoAlertAI/releases/latest/download/update.json"
+            "https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases/download/${reciente.etiqueta}/update.json",
+            "https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases/latest/download/update.json"
         )
         for (u in urls) {
             val (c, texto) = runCatching { bajarConReintento(u) }.getOrNull() ?: continue

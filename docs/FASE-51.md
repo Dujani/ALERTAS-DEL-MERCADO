@@ -47,3 +47,17 @@ Versión 1.1.36-fase51 vc53, rama
 `fase51-radar-sin-contorno` desde fase50 `1a9f6b1`.
 Sin instalar por Muse y sin release. La captura de
 Dujani en su RedMagic manda.
+
+- Actualización real sin excepción: detecta Alpha, Beta,
+  Release y Estable desde `Dujani/ALERTAS-DEL-MERCADO`
+  (Atom + update.json sin caché), ventana de aviso con
+  canal y tamaño de la nueva; el botón DESCARGAR lleva al
+  apartado Actualización (039), donde NUEVA/TAMAÑO son los
+  reales de la release y se descarga con progreso 0–100
+  solo si se acepta. AVISARME desactivado (persistido): no
+  avisa hasta comprobar a mano en ese apartado.
+- Secciones y todas las placas: mismo diseño industrial
+  de placas con relieve en grafito/cobre/ámbar; fuera el
+  azul verdoso del shader de fondo y del panel radar.
+- Release publicada autorizada por Dujani con APK firmada
+  y update.json para que la detección funcione de verdad.

@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(7, Fase51Core.puntos.size)
+        assertEquals(10, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {
@@ -20,5 +20,27 @@ class Fase51Test {
         assertTrue(Fase51Core.disparadasVisibles51("Todas"))
         assertTrue(Fase51Core.disparadasVisibles51("Disparadas"))
         assertFalse(Fase51Core.disparadasVisibles51("Pausadas"))
+    }
+
+    @Test fun canalesSinExcepcionYTamano() {
+        assertEquals("ALPHA", Fase51Core.canal51("v1.2.0-alpha.1"))
+        assertEquals("BETA", Fase51Core.canal51("v1.2.0", "Beta publica"))
+        assertEquals("ESTABLE", Fase51Core.canal51("v1.2.0-estable"))
+        assertEquals("RELEASE", Fase51Core.canal51("v1.2.0-fase51"))
+        assertEquals("137.4 MB", Fase51Core.tamano51(144_000_000L))
+        assertEquals("SIN DATO", Fase51Core.tamano51(0L))
+    }
+
+    @Test fun avisarmeDesactivadoNoAvisaHastaComprobar() {
+        assertTrue(Fase51Core.debeAvisar51(true, false))
+        assertFalse(Fase51Core.debeAvisar51(false, false))
+        assertTrue(Fase51Core.debeAvisar51(false, true))
+    }
+
+    @Test fun urlApkRepoNuevoYAnterior() {
+        assertTrue(urlApkValida(
+            "https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases/download/v1.1.36-fase51/ALERTAS-DEL-MERCADO.apk"))
+        assertFalse(urlApkValida(
+            "https://github.com/Otro/ALERTAS-DEL-MERCADO/releases/download/v1/x.apk"))
     }
 }

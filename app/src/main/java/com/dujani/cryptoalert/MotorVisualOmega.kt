@@ -32,9 +32,9 @@ half4 main(float2 coord) {
     float reticula = step(0.97, fract(coord.x / 22.0)) + step(0.97, fract(coord.y / 22.0));
     float puntos = step(0.93, fract(coord.x / 18.0)) * step(0.93, fract(coord.y / 18.0));
     float vineta = smoothstep(1.15, 0.35, distance(uv, float2(0.5, 0.45)));
-    float3 base = mix(float3(0.004, 0.035, 0.075), float3(0.03, 0.17, 0.26), diag);
+    float3 base = mix(float3(0.030, 0.026, 0.022), float3(0.105, 0.088, 0.070), diag);
     float3 col = base + acento.rgb * (fresnel * 0.34 + banda * 0.22 + foco * 0.30)
-        + float3(0.10, 0.95, 0.45) * focoInf * 0.16
+        + float3(0.95, 0.55, 0.18) * focoInf * 0.14
         + float3(1.0) * banda * 0.14 + acento.rgb * reticula * 0.07
         + acento.rgb * puntos * 0.10;
     col *= 0.55 + 0.45 * vineta;

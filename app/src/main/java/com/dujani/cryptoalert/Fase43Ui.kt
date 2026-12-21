@@ -704,9 +704,16 @@ fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
 @Composable
 fun Deslizador43(valor: Float, rango: ClosedFloatingPointRange<Float>,
                  alCambiar: (Float) -> Unit) {
+    // Fase 56: sincronia del ancho de controles. Antes el deslizador
+    // se escalaba en Y con el propio ancho que se estaba arrastrando
+    // y el pulgar se desincronizaba del numero y del valor aplicado.
+    // Ahora la altura es real (layout) y los pasos son enteros: el
+    // pulgar, el numero mostrado y el ancho aplicado coinciden.
+    val pasos = (rango.endInclusive - rango.start).toInt() - 1
     Slider(value = valor, onValueChange = alCambiar, valueRange = rango,
-        modifier = Modifier.fillMaxWidth()
-            .scale(scaleX = 1f, scaleY = Fase48Core.escalaControles(LocalTema48.current.anchoControles)),
+        steps = if (pasos in 1..200) pasos else 0,
+        modifier = Modifier.fillMaxWidth().height(
+            (48 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp),
         colors = SliderDefaults.colors(thumbColor = Ambar41,
             activeTrackColor = Ambar41, inactiveTrackColor = Fase47Core.metalOscuro))
 }

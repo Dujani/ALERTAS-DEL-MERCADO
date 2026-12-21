@@ -18,3 +18,8 @@ La fila Moneda de Ajustes abre la lista industrial completa ISO 4217 (nombre en 
 ## Anadido: fondo icono escritorio industrial metalico
 
 Fondo del icono de escritorio (adaptive icon y mipmaps heredados) industrial metalico: acero grafito cepillado con brillo diagonal, placa octogonal con marco cobre/ambar en relieve dentro de la zona segura y tornillos en las esquinas; el simbolo queda completo y mas pequeno sobre la placa.
+
+
+## Anadido: ancho de controles, sincronia corregida
+
+Causa: el deslizador se escalaba en Y con el propio ancho que se arrastraba, el estado local con clave peleaba con la recomposicion y DataStore emitia valores intermedios que revertian la UI. Correccion: altura real de layout sin autoescala, pasos enteros 0-100, deslizador leyendo de state.ajustes como unica fuente de verdad y guardado coalescido (solo el ultimo valor) sin que el flujo revierta un guardado mas nuevo en curso. Pulgar, numero y ancho aplicado coinciden al momento y persisten.

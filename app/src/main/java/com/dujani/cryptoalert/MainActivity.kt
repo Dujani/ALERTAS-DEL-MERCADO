@@ -230,7 +230,11 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             ajustesRepo.flujo.collect { a ->
-                _state.update { it.copy(ajustes = a) }
+                // Fase 56: si hay un guardado mas nuevo en curso, la
+                // emision intermedia de DataStore no revierte la UI
+                // (eso desincronizaba el ancho al arrastrar).
+                if (ajustesPorGuardar56 == null)
+                    _state.update { it.copy(ajustes = a) }
                 Moneda56.aplicarCache(appRef, a.moneda)
                 if (!ModoCaptura.activo && Moneda56.necesitaDescarga())
                     viewModelScope.launch(Dispatchers.IO) {
@@ -1630,16 +1634,28 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val mutexAjustes54 = kotlinx.coroutines.sync.Mutex()
+    @Volatile private var ajustesPorGuardar56: Ajustes? = null
     fun guardarAjustes(a: Ajustes) {
-        // Fase 54: aplicacion inmediata en la UI y guardado
-        // en orden (sin que un deslizador pise al anterior).
+        // Fase 54: aplicacion inmediata en la UI. Fase 56: guardado
+        // coalescido en sincronia: al arrastrar un deslizador solo
+        // se persiste el ultimo valor, sin cola de valores viejos
+        // que luego reviertan el ancho aplicado.
         _state.update { it.copy(ajustes = a) }
         Fuentes54.espejo(appRef, a.temaFuente,
             a.fuentePersonalizadaArchivo)
+        val yaGuardando = ajustesPorGuardar56 != null
+        ajustesPorGuardar56 = a
+        if (yaGuardando) return
         viewModelScope.launch {
             mutexAjustes54.lock()
-            try { ajustesRepo.guardar(a) }
-            finally { mutexAjustes54.unlock() }
+            try {
+                while (true) {
+                    val pendiente = ajustesPorGuardar56 ?: break
+                    ajustesRepo.guardar(pendiente)
+                    if (ajustesPorGuardar56 == pendiente)
+                        ajustesPorGuardar56 = null
+                }
+            } finally { mutexAjustes54.unlock() }
         }
     }
 

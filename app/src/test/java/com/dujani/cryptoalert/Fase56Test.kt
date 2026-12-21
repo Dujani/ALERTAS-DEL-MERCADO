@@ -3,6 +3,7 @@ package com.dujani.cryptoalert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class Fase56Test {
     @Test fun clasificacionGratuidadHonesta() {
@@ -64,6 +65,26 @@ class Fase56Test {
         val cambia = floja + ("xrp" to q("xrp", 2.0, -6.0))
         assertEquals("xrp", senalMasFuerte56(defs, cambia)?.first?.id)
         assertEquals(null, senalMasFuerte56(defs, emptyMap()))
+    }
+    @Test fun aprendizajeProgresivoReal() {
+        fun caso(conf: Int, acierto: Boolean) = CasoEvaluado(
+            "IA", "btc", "BTC", "Análisis IA", "ALCISTA", conf, 100.0,
+            if (acierto) 101.0 else 99.0, if (acierto) 1.0 else -1.0,
+            if (acierto) ResultadoCaso.ACIERTO else ResultadoCaso.FALLO,
+            0L, 1L, "24 h", "prueba")
+        // Sin casos: no corrige nada.
+        assertEquals(70, confianzaCalibrada56(70, emptyList()))
+        // Sobreconfianza medida: 20 casos al 75 % con 25 % de aciertos
+        // corrige hacia abajo, progresivo (no todo el error de golpe).
+        val casos = (0 until 20).map { caso(75, it < 5) }
+        val ap = aprendizajeProgresivo56(casos)
+        assertEquals(20, ap.casosCerrados)
+        val calibrada = ap.calibrar(75)
+        assertTrue(calibrada in 40..60)
+        assertTrue(ap.brierDespues!! < ap.brierAntes!!)
+        // Mas casos, correccion mayor (progresivo).
+        val pocos = aprendizajeProgresivo56((0 until 4).map { caso(75, it < 1) })
+        assertTrue(abs(pocos.correccionPara(75)) < abs(ap.correccionPara(75)))
     }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)

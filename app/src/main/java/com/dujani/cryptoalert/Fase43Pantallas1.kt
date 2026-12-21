@@ -96,10 +96,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                             fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f)) {
-                        Etiqueta43("CONFIANZA IA", Suave43, 10)
-                        Text("${senal.confianza}%", color = Ambar41, fontSize = 30.sp,
+                        Etiqueta43("CONFIANZA IA CALIBRADA", Suave43, 10)
+                        val confianzaCal = confianzaCalibrada56(
+                            senal.confianza, casos43(state))
+                        Text("$confianzaCal%", color = Ambar41, fontSize = 30.sp,
                             fontWeight = FontWeight.ExtraBold)
-                        Barra43(senal.confianza / 100f)
+                        Barra43(confianzaCal / 100f)
                         Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp)
                     }
                 }

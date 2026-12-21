@@ -359,6 +359,7 @@ import kotlin.math.sin
                 vm.guardarAjustes(state.ajustes.copy(
                     umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }
         } }
+        PanelAprendizajeProgresivo56(casos)
         Etiqueta43("PRECISIÓN POR CONFIANZA", Ambar41, 13)
         tramos.forEach { t ->
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -416,6 +417,7 @@ import kotlin.math.sin
             Dato43("PRECISIÓN", resumirCasos(casos).precisionPct
                 ?.let { "${it.toInt()}%" } ?: "sin casos", Verde43, Modifier.weight(1f))
         }
+        PanelAprendizajeProgresivo56(casos)
         Etiqueta43("LO QUE HA APRENDIDO", Ambar41, 13)
         if (propuestas.isEmpty())
             SinDato43("SIN PROPUESTAS: HACEN FALTA AL MENOS 10 CASOS CERRADOS POR TRAMO Y ERROR ≥10 PUNTOS.")

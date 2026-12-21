@@ -669,16 +669,19 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     IconoActivo43(def.simbolo, 48); Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${def.simbolo}/USDT", color = Crema42, fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold)
+                            fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
                         Text(a.descripcion, color = Suave43, fontSize = 12.sp, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
                     }
-                    Spark43(state.quotes[a.assetId]?.serie ?: emptyList(), variacion >= 0)
+                    Spark43(state.quotes[a.assetId]?.serie ?: emptyList(), variacion >= 0,
+                        Modifier.width(Fase64Core.anchoSparkFilaDp.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text(formatoVariacion(variacion),
                             color = if (variacion >= 0) Verde43 else Rojo43,
-                            fontWeight = FontWeight.ExtraBold)
-                        Text("CONFIANZA ${a.puntuacion}%", color = Suave43, fontSize = 11.sp)
+                            fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text("CONFIANZA ${a.puntuacion}%", color = Suave43, fontSize = 11.sp,
+                            maxLines = 1)
                     }
                 }
                 Spacer(Modifier.height(7.dp))

@@ -250,7 +250,7 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
             RepeatMode.Restart), label = "pulsoSpark58")
     // Fase 49: tambien las graficas pequenas en barras
     // rojas bajistas y verdes alcistas, colores exactos.
-    Canvas(modifier.fillMaxWidth().height(38.dp)) { // Fase 59: extremo a extremo
+    Canvas(modifier.height(Fase64Core.altoSparkDp.dp)) { // Fase 64: ancho lo manda el sitio; en fila fijo, en Inicio todo el ancho
         if (serie.size < 2) return@Canvas
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
@@ -436,138 +436,158 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
     }
 }
 
-/** Radar como la imagen de referencia de Dujani (fase 49):
- *  disco oscuro azulado, anillos cobre finos, aro exterior
- *  cobre luminoso con marcas, barrido naranja brillante con
- *  estela, puntos brillantes y chips con moneda + variacion
- *  en las esquinas, ALCANCE 360 al pie. Datos reales. */
+/** Radar clonado de la tercera imagen de Dujani (fase 64,
+ *  Clonacion pro universal): disco circular verde con aro
+ *  metalico y remaches, anillos y radios verdes, sector de
+ *  barrido verde brillante, puntos rojos/verdes con etiqueta,
+ *  fondo de matriz de puntos verdes a la izquierda y rojos a
+ *  la derecha, chips BTC/ETH/XRP/XLM/HBAR en las esquinas y
+ *  ALCANCE 360 al pie. Datos reales en chips y puntos. */
 @Composable
 fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int = 12) {
-    val transicion = rememberInfiniteTransition(label = "radar43")
+    val transicion = rememberInfiniteTransition(label = "radar64")
     val giro by transicion.animateFloat(0f, 360f,
         infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "barrido43")
+        label = "barrido64")
     val activos = activos43(state).take(8)
-    val naranja49 = Color(0xFFFF8A1E)
+    val verde64 = Color(Fase64Core.verdeRadar)
+    val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = Fase54Core.altoRadarMinDp.dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
-            Color(0xFF14212E), Color(0xFF0A1118), Color(0xFF050403)))),
+            Color(0xFF0B120B), Color(0xFF050805), Color(0xFF020302)))),
         contentAlignment = Alignment.Center) {
-        // Fondo con textura metalica de la aplicacion.
-        TexturaMetal44(.75f)
         Canvas(Modifier.fillMaxSize()) {
             val centro = center
-            val radio = minOf(size.width, size.height) * .48f
-            // Fase 51: SIN contorno del circulo del radar. La
-            // imagen/fondo del radar se amplia a la totalidad
-            // del contorno del panel (DETECCION EN VIVO / mapa
-            // de contagio): textura y granulado a todo el rect.
-            drawRect(Brush.radialGradient(listOf(
-                Color(0xFF14212E), Color(0xFF0A141F), Color(0xFF05070A)),
-                center = centro, radius = maxOf(size.width, size.height) * .75f))
-            var d = -size.height
-            while (d < size.width) {
-                drawLine(Color.White.copy(alpha = .035f),
-                    Offset(d, 0f), Offset(d + size.height, size.height), 1f)
-                drawLine(Color.Black.copy(alpha = .16f),
-                    Offset(d + 3f, 0f), Offset(d + size.height + 3f, size.height), 1f)
-                d += 9f
+            val radio = minOf(size.width, size.height) * .415f
+            // Fondo: matriz de puntos, verdes a la izquierda y
+            // rojos a la derecha, como la tercera imagen.
+            var fila = 0
+            var y = 7f
+            while (y < size.height) {
+                var x = 7f + if (fila % 2 == 0) 0f else 7f
+                var col = 0
+                while (x < size.width) {
+                    val semilla = (fila * 31 + col * 17) % 5
+                    if (semilla != 0) {
+                        val frac = x / size.width
+                        val c = when {
+                            frac < .45f -> verdeSuave64
+                            frac > .62f -> Color(0xFFE02040)
+                            else -> if ((fila + col) % 2 == 0) verdeSuave64
+                                else Color(0xFFE02040)
+                        }
+                        drawCircle(c.copy(alpha = .10f + .07f * semilla),
+                            1.9f, Offset(x, y))
+                    }
+                    x += 14f; col++
+                }
+                y += 14f; fila++
             }
-            for (i in 0 until 260) {
-                val fx = ((i * 37) % 101) / 100f
-                val fy = ((i * 61) % 101) / 100f
-                drawCircle(
-                    if (i % 3 == 0) Color(0xFFFFB35C).copy(alpha = .16f)
-                    else Color.White.copy(alpha = .07f),
-                    1.3f, Offset(size.width * fx, size.height * fy))
+            // Disco interior verde oscuro.
+            drawCircle(Brush.radialGradient(listOf(
+                Color(0xFF12351C), Color(0xFF081A0E), Color(0xFF020604)),
+                center = centro, radius = radio), radio, centro)
+            // Anillos concentricos verdes.
+            for (i in 1..6) {
+                drawCircle(verdeSuave64.copy(alpha = if (i == 6) .75f else .38f),
+                    radio * i / 6f, centro, style = Stroke(1.4f))
             }
-            // Fase 53: circulos del radar en TODO el interior
-            // del contorno del panel, como Contagio: anillos
-            // elipticos de borde a borde y cruz completa.
-            val rx53 = size.width / 2f - 6f
-            val ry53 = size.height / 2f - 6f
-            // Fase 54: circulos mas coloridos, cada anillo con
-            // su color y halo, en todos los radares.
-            val coloresAnillos54 = listOf(
-                Color(0xFFFF8A1E), Color(0xFFFFC65C), Color(0xFF36D17A),
-                Color(0xFFF05B61), Color(0xFF22C8EE), Color(0xFFE88434))
-            Fase53Core.anillos.forEachIndexed { i, f ->
-                val col = coloresAnillos54[i % coloresAnillos54.size]
-                drawOval(col.copy(alpha = .16f),
-                    topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
-                    size = Size(rx53 * 2f * f, ry53 * 2f * f),
-                    style = Stroke(4.5f))
-                drawOval(col.copy(alpha = .72f),
-                    topLeft = Offset(centro.x - rx53 * f, centro.y - ry53 * f),
-                    size = Size(rx53 * 2f * f, ry53 * 2f * f),
-                    style = Stroke(1.8f))
+            // Radios cada 30 grados.
+            for (i in 0 until 12) {
+                val ang = i * 30.0 * PI / 180.0
+                drawLine(verdeSuave64.copy(alpha = .30f), centro,
+                    Offset(centro.x + (radio * cos(ang)).toFloat(),
+                        centro.y + (radio * sin(ang)).toFloat()), 1.1f)
             }
-            drawLine(Color(0xFFB46A28).copy(alpha=.5f),
-                Offset(6f, centro.y), Offset(size.width - 6f, centro.y), 1.3f)
-            drawLine(Color(0xFFB46A28).copy(alpha=.5f),
-                Offset(centro.x, 6f), Offset(centro.x, size.height - 6f), 1.3f)
-            // Fase 51: sin aro/contorno exterior del radar.
-            // Estela del barrido y haz naranja brillante.
-            for (k in 26 downTo 1) {
-                val ang = (giro - k * 1.8) * PI / 180.0
-                val p = Offset(centro.x + (rx53 * cos(ang)).toFloat(),
-                    centro.y + (ry53 * sin(ang)).toFloat())
-                drawLine(naranja49.copy(alpha = .34f * (1 - k / 27f)), centro, p, 5f)
+            // Sector de barrido verde con estela.
+            for (k in 5 downTo 1) {
+                drawArc(verde64.copy(alpha = .05f + .045f * (6 - k)),
+                    startAngle = giro - 11f * k, sweepAngle = 11f,
+                    useCenter = true,
+                    topLeft = Offset(centro.x - radio, centro.y - radio),
+                    size = Size(radio * 2, radio * 2))
             }
             val angHaz = giro * PI / 180.0
-            val punta = Offset(centro.x + (rx53 * cos(angHaz)).toFloat(),
-                centro.y + (ry53 * sin(angHaz)).toFloat())
-            drawLine(naranja49.copy(alpha=.35f), centro, punta, 13f, cap = StrokeCap.Round)
-            drawLine(naranja49, centro, punta, 5f, cap = StrokeCap.Round)
-            drawLine(Color(0xFFFFE2B8), centro, punta, 1.8f, cap = StrokeCap.Round)
-            // Puntos por activo y linea naranja recorriendolos.
-            // Fase 53: luces que se mueven de manera aleatoria
-            // por todo el radar (tiempo del barrido en segundos).
-            val t53 = giro / 72f // 360 grados en 5 s
-            val puntosRadar = activos.mapIndexed { i, def ->
-                val (lx, ly, _) = Fase53Core.luz53(i + 1, t53)
-                Offset(centro.x + lx * rx53, centro.y + ly * ry53)
-            }
-            // Fase 54: sin lineas que conecten los puntos
-            // brillantes; solo barrido, anillos y luces.
+            val punta = Offset(centro.x + (radio * cos(angHaz)).toFloat(),
+                centro.y + (radio * sin(angHaz)).toFloat())
+            drawLine(verde64.copy(alpha = .35f), centro, punta, 9f,
+                cap = StrokeCap.Round)
+            drawLine(verde64, centro, punta, 3.2f, cap = StrokeCap.Round)
+            drawLine(Color(0xFFD8FFE2), centro, punta, 1.2f,
+                cap = StrokeCap.Round)
+            // Puntos por activo dentro del disco, con etiqueta.
+            val t64 = giro / 72f
             activos.forEachIndexed { i, def ->
-                val q = state.quotes[def.id]
-                val p = puntosRadar[i]
-                // Halo naranja brillante; nucleo verde si sube y
-                // rojo si baja, segun la variacion real.
-                // Color rojo/verde aleatorio de la luz (fase 53);
-                // el chip de la esquina conserva el dato real.
-                val c = if (Fase53Core.luz53(i + 1, t53).third)
-                    VerdeGrafica49 else RojoGrafica49
-                drawCircle(naranja49.copy(alpha = .34f), 18f, p)
-                drawCircle(naranja49.copy(alpha = .55f), 12f, p,
-                    style = Stroke(2.2f))
-                drawCircle(c.copy(alpha = .45f), 11f, p)
-                drawCircle(c, 7.5f, p)
-                drawCircle(Color.White.copy(alpha = .95f), 2.6f, p)
+                val (lx, ly, verde) = Fase53Core.luz53(i + 1, t64)
+                val p = Offset(centro.x + lx * radio * .84f,
+                    centro.y + ly * radio * .84f)
+                val c = if (verde) verde64 else Color(0xFFFF3040)
+                drawCircle(c.copy(alpha = .30f), 13f, p)
+                drawCircle(c.copy(alpha = .55f), 8.5f, p,
+                    style = Stroke(1.8f))
+                drawCircle(c, 5.2f, p)
+                drawCircle(Color.White.copy(alpha = .95f), 1.9f, p)
+                drawContext.canvas.nativeCanvas.drawText(
+                    "T-%02d".format(i + 1), p.x + 10f, p.y - 8f,
+                    android.graphics.Paint().apply {
+                        color = android.graphics.Color.argb(200, 160, 255, 190)
+                        textSize = 19f
+                        isAntiAlias = true
+                    })
             }
-            // Fase 53: luces rojas y verdes adicionales en
-            // movimiento aleatorio por todo el radar, cambiando
-            // de color aleatoriamente, como pidio Dujani.
+            // Luces adicionales pequenas rojas/verdes.
             for (i in 0 until Fase53Core.luces) {
-                val (lx, ly, verde) = Fase53Core.luz53(100 + i, t53)
-                val lp = Offset(centro.x + lx * rx53, centro.y + ly * ry53)
-                val lc = if (verde) VerdeGrafica49 else RojoGrafica49
-                drawCircle(naranja49.copy(alpha = .30f), 15f, lp)
-                drawCircle(naranja49.copy(alpha = .50f), 10f, lp,
-                    style = Stroke(2f))
-                drawCircle(lc.copy(alpha = .45f), 9f, lp)
-                drawCircle(lc, 6f, lp)
-                drawCircle(Color.White.copy(alpha = .95f), 2.2f, lp)
+                val (lx, ly, verde) = Fase53Core.luz53(100 + i, t64)
+                val p = Offset(centro.x + lx * radio * .88f,
+                    centro.y + ly * radio * .88f)
+                val c = if (verde) verde64 else Color(0xFFFF3040)
+                drawCircle(c.copy(alpha = .28f), 9f, p)
+                drawCircle(c, 3.8f, p)
+                drawCircle(Color.White.copy(alpha = .9f), 1.4f, p)
             }
-            // Centro con anillos como la referencia.
-            drawCircle(naranja49.copy(alpha=.5f), 16f, centro, style = Stroke(2f))
-            drawCircle(naranja49.copy(alpha=.8f), 10f, centro, style = Stroke(2f))
-            drawCircle(Color(0xFFFFC98A), 4.5f, centro)
+            // Aro metalico exterior con relieve y remaches.
+            drawCircle(Color(0xFF11150F), radio + 17f, centro,
+                style = Stroke(17f))
+            drawCircle(Brush.sweepGradient(listOf(
+                Color(0xFF9AA39A), Color(0xFF2A2E28), Color(0xFFC8D2C4),
+                Color(0xFF22261F), Color(0xFF8A948A), Color(0xFF2A2E28),
+                Color(0xFF9AA39A)), center = centro),
+                radio + 14f, centro, style = Stroke(10f))
+            drawCircle(Color(0xFF050705), radio + 6f, centro,
+                style = Stroke(3f))
+            drawCircle(verdeSuave64.copy(alpha = .8f), radio + 2f, centro,
+                style = Stroke(1.8f))
+            for (i in 0 until 12) {
+                val ang = i * 30.0 * PI / 180.0
+                val p = Offset(centro.x + ((radio + 14f) * cos(ang)).toFloat(),
+                    centro.y + ((radio + 14f) * sin(ang)).toFloat())
+                drawCircle(Color(0xFF0A0C09), 5.2f, p)
+                drawCircle(Color(0xFFB9C4B4), 3.6f, p)
+                drawCircle(Color.White.copy(alpha = .75f), 1.3f,
+                    Offset(p.x - 1.2f, p.y - 1.2f))
+            }
+            // Grados del aro: 0, 90, 180, 270.
+            listOf("0°" to -90.0, "90°" to 0.0, "180°" to 90.0,
+                "270°" to 180.0).forEach { (txt, grados) ->
+                val ang = grados * PI / 180.0
+                val p = Offset(centro.x + ((radio + 30f) * cos(ang)).toFloat(),
+                    centro.y + ((radio + 30f) * sin(ang)).toFloat())
+                drawContext.canvas.nativeCanvas.drawText(txt, p.x - 13f,
+                    p.y + 6f, android.graphics.Paint().apply {
+                        color = android.graphics.Color.argb(210, 190, 205, 190)
+                        textSize = 20f
+                        isAntiAlias = true
+                    })
+            }
+            // Centro del radar.
+            drawCircle(verde64.copy(alpha = .5f), 11f, centro,
+                style = Stroke(1.8f))
+            drawCircle(Color(0xFFD8FFE2), 4f, centro)
         }
-        // Chips con moneda + variacion en las posiciones de la
-        // imagen: arriba izquierda/derecha, derecha, abajo.
+        // Chips como la imagen: BTC arriba izquierda, ETH arriba
+        // derecha, XRP centro derecha, XLM abajo izquierda,
+        // HBAR abajo derecha, con el dato real de cada activo.
         val posiciones = listOf(
             Alignment.TopStart, Alignment.TopEnd, Alignment.CenterEnd,
             Alignment.BottomStart, Alignment.BottomEnd)
@@ -578,29 +598,30 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                     horizontal = 8.dp,
                     vertical = if (i == 2) 0.dp else margenChipsTop.dp)
                     .clip(forma42Chica)
-                    .background(Color(0xFF0D1117).copy(alpha = .92f))
-                    .border(1.1.dp, Color(0xFFB46A28), forma42Chica)
-                    .padding(horizontal = 7.dp, vertical = 5.dp),
+                    .background(Color(0xFF0B100C).copy(alpha = .94f))
+                    .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 24)
-                Spacer(Modifier.width(6.dp))
+                IconoActivo43(def.simbolo, 26)
+                Spacer(Modifier.width(7.dp))
                 Column {
-                    Text(def.simbolo, color = Color.White, fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold)
+                    Text(def.simbolo, color = Color.White, fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
                     Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                         color = if ((q?.variacion24h ?: 0.0) >= 0)
                             VerdeGrafica49 else RojoGrafica49,
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1)
                 }
             }
         }
-        Text("◎ ALCANCE 360°", color = Color(0xFFC98A4A), fontSize = 11.sp,
+        Text("● ALCANCE 360°", color = Color(0xFF8CFFA8), fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .clip(forma42Chica)
-                .background(Color(0xFF0D1117).copy(alpha = .9f))
-                .border(1.dp, Color(0xFFB46A28).copy(alpha = .8f), forma42Chica)
-                .padding(horizontal = 10.dp, vertical = 4.dp))
+                .background(Color(0xFF0E1A10).copy(alpha = .95f))
+                .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
+                .padding(horizontal = 14.dp, vertical = 5.dp))
     }
 }
 
@@ -611,17 +632,20 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
             IconoActivo43(def.simbolo, 50)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1.1f)) {
-                Text(def.simbolo, color = Crema42, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(def.simbolo, color = Crema42, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(def.nombre.uppercase(), color = Suave43, fontSize = 12.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
             }
-            Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0)
+            Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0,
+                Modifier.width(Fase64Core.anchoSparkFilaDp.dp))
             Spacer(Modifier.width(9.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                     color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
-                    fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }

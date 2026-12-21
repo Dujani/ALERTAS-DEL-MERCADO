@@ -32,19 +32,19 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
         .height(Fase54Core.altoRadarDp.dp)
         .clip(forma42)
         .background(Brush.radialGradient(listOf(
-            Color(0xFF1D1712), Color(0xFF100C09), Color(0xFF050403))))
-        // Fase 63: radar industrial, placas relieve y colores:
-        // fondo grafito, textura metalica y solo contorno naranja.
+            Color(0xFF0B120B), Color(0xFF050805), Color(0xFF020302))))
+        // Fase 64: radar clonado de la tercera imagen de
+        // Dujani: marco metalico oscuro con relieve, fondo de
+        // matriz de puntos y disco circular verde.
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A),
-                Color(0xFF7A3E0E))), forma42)) {
-        TexturaMetal44(.45f)
+            Brush.verticalGradient(listOf(Color(0xFF9AA39A),
+                Color(0xFF2A2E28), Color(0xFF4A7A5C))), forma42)) {
         Radar43(state, Modifier.fillMaxSize(),
             margenChipsTop = Fase54Core.margenChipsRadarDp)
         Row(Modifier.align(Alignment.TopStart).fillMaxWidth()
             .padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Etiqueta43(etiqueta)
+            Etiqueta43(etiqueta, Color(Fase64Core.cianEtiquetaRadar), 12)
             Spacer(Modifier.weight(1f))
             Text(derecha.uppercase(), color = colorDerecha,
                 fontWeight = FontWeight.Bold, fontSize = 12.sp)

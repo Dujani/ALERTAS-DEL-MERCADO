@@ -212,11 +212,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float =
             size.height - ((v - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
-        val paso = size.width / serie.size
-        for (i in 1 until serie.size) {
+        // Fase 58: velas de tamano fijo, duracion real por vela.
+        val paso = 18f
+        val visibles = minOf(serie.size, (size.width / paso).toInt())
+        val desde = serie.size - visibles
+        for (i in maxOf(1, desde) until serie.size) {
             val sube = serie[i] >= serie[i - 1]
             val c = colorBarra49(sube)
-            val x = paso * i
+            val x = paso * (i - desde) + paso / 2f
             val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
             // Mecha y cuerpo de la barra, color exacto.
             drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 8f),
@@ -227,7 +230,7 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Offset(x - paso * .32f, minOf(y1, y2)),
                 Size(paso * .64f, 2f))
         }
-        val ultimo58 = Offset(paso * (serie.size - 1), yDe(serie.last()))
+        val ultimo58 = Offset(paso * (visibles - 1) + paso / 2f, yDe(serie.last()))
         val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
         drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
             6f + 14f * pulso58, ultimo58)
@@ -250,17 +253,19 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float =
             size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
-        val paso = size.width / serie.size
-        for (i in 1 until serie.size) {
+        val paso = 8f
+        val visibles = minOf(serie.size, (size.width / paso).toInt())
+        val desde = serie.size - visibles
+        for (i in maxOf(1, desde) until serie.size) {
             val c = colorBarra49(serie[i] >= serie[i - 1])
-            val x = paso * i
+            val x = paso * (i - desde) + paso / 2f
             val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
             drawLine(c.copy(alpha=.85f), Offset(x, minOf(y1, y2) - 3f),
                 Offset(x, maxOf(y1, y2) + 3f), 1.4f)
             drawRect(c, Offset(x - paso * .34f, minOf(y1, y2)),
                 Size(paso * .68f, maxOf(2.5f, abs(y2 - y1))))
         }
-        val ultimo58 = Offset(paso * (serie.size - 1), yDe(serie.last()))
+        val ultimo58 = Offset(paso * (visibles - 1) + paso / 2f, yDe(serie.last()))
         val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
         drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
             3f + 7f * pulso58, ultimo58)

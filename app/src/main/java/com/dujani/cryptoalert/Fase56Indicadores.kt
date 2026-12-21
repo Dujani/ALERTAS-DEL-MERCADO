@@ -11,10 +11,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.sqrt
 
 /**
  * Fase 56 (anadido): siglas completas y funcionales.
- * RSI, MACD, ATR, EMA y SMA con su nombre completo, valor real
+ * RSI, MACD, ATR, EMA, SMA y BB con su nombre completo, valor real
  * calculado de la serie/velas descargadas y barra amplia
  * industrial. VWAP se declara PRÓXIMAMENTE en rojo porque las
  * velas actuales no traen volumen por vela: no se inventa.
@@ -44,6 +45,26 @@ fun atr56(velas: List<Vela>, periodo: Int = 14): Double? {
     return atr
 }
 
+data class Bollinger56(val superior: Double, val media: Double,
+                       val inferior: Double, val posicionPct: Double)
+
+/** BB: Bandas de Bollinger 20, 2 desviaciones, sobre cierres reales.
+ *  posicionPct: 0 = banda inferior, 100 = banda superior. */
+fun bollinger56(cierres: List<Double>, periodo: Int = 20,
+                desviaciones: Double = 2.0): Bollinger56? {
+    if (cierres.size < periodo) return null
+    val tramo = cierres.takeLast(periodo)
+    val media = tramo.average()
+    val varianza = tramo.sumOf { (it - media) * (it - media) } / periodo
+    val sd = sqrt(varianza)
+    val superior = media + desviaciones * sd
+    val inferior = media - desviaciones * sd
+    val ultimo = cierres.last()
+    val posicion = if (superior > inferior)
+        (ultimo - inferior) / (superior - inferior) * 100 else 50.0
+    return Bollinger56(superior, media, inferior, posicion)
+}
+
 @Composable
 private fun FilaIndicador56(nombre: String, valor: String,
                             fraccion: Float, color: Color) {
@@ -70,6 +91,7 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
     val emaV = ema(serie, 21)
     val periodoSma = if (serie.size >= 50) 50 else 20
     val smaV = mediaMovil(serie, periodoSma)
+    val bbV = bollinger56(serie)
     fun dinero(v: Double?) = v?.let {
         Moneda56.simbolo() + formatoPrecio(it, def.decimales.coerceAtMost(2)) +
             if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
@@ -99,6 +121,14 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
         FilaIndicador56("SMA $periodoSma · MEDIA MÓVIL SIMPLE", dinero(smaV),
             fraccionPrecio(smaV),
             if (precio != null && smaV != null && precio >= smaV) Verde43 else Rojo43)
+        FilaIndicador56("BB · BANDAS DE BOLLINGER",
+            bbV?.let { "${"%.0f".format(it.posicionPct)} % · " +
+                dinero(it.inferior) + " / " + dinero(it.superior) } ?: "SIN DATO",
+            ((bbV?.posicionPct ?: 0.0) / 100).toFloat(),
+            when { bbV == null -> Suave43
+                bbV.posicionPct > 100 -> Rojo43
+                bbV.posicionPct < 0 -> Verde43
+                else -> Ambar41 })
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN", color = Crema42,

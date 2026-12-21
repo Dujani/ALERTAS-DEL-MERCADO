@@ -47,6 +47,13 @@ class Fase56Test {
         assertTrue(atr != null && atr > 2.0 && atr < 4.0)
         assertEquals(null, atr56(velas.take(5)))
     }
+    @Test fun bollingerRealSobreCierres() {
+        val cierres = (0 until 30).map { 100.0 + it }
+        val bb = bollinger56(cierres)
+        assertTrue(bb != null && bb.superior > bb.media && bb.media > bb.inferior)
+        assertTrue(bb!!.posicionPct > 50)
+        assertEquals(null, bollinger56(cierres.take(10)))
+    }
     @Test fun ahorroPotencialEsEstimacion() {
         val a = Fase56Apis.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)

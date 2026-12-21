@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(10, Fase51Core.puntos.size)
+        assertEquals(11, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {
@@ -35,6 +35,16 @@ class Fase51Test {
         assertTrue(Fase51Core.debeAvisar51(true, false))
         assertFalse(Fase51Core.debeAvisar51(false, false))
         assertTrue(Fase51Core.debeAvisar51(false, true))
+    }
+
+    @Test fun diecinueveLinksProveedoresExploradores() {
+        assertEquals(19, Fase51Core.enlaces19.size)
+        assertEquals(19, Fase51Core.enlaces19.map { it.id }.distinct().size)
+        assertTrue(Fase51Core.enlaces19.all {
+            it.link.startsWith("https://") && it.api.startsWith("https://")
+        })
+        assertTrue(Fase51Core.enlaces19.any { it.pideClave })
+        assertTrue(Fase51Core.enlaces19.any { !it.pideClave })
     }
 
     @Test fun urlApkRepoNuevoYAnterior() {

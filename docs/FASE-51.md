@@ -61,3 +61,14 @@ Dujani en su RedMagic manda.
   azul verdoso del shader de fondo y del panel radar.
 - Release publicada autorizada por Dujani con APK firmada
   y update.json para que la detección funcione de verdad.
+
+- 19 links en Proveedores Ballenas (014): 9 proveedores
+  (Arkham, Whale Alert, Lookonchain, Nansen, CoinGlass,
+  CryptoQuant, Santiment, DexCheck, Glassnode) y 10
+  exploradores con API pública (Etherscan, BscScan,
+  PolygonScan, Arbiscan, BaseScan, Solscan, Blockchair,
+  Blockchain.com, Blockstream, TronScan). Cada uno abre su
+  link y su API/docs; donde la API pide clave, campo para
+  guardarla cifrada (AES-256-GCM Keystore) solo en el
+  teléfono, enmascarada, con borrado. Sin clave:
+  PRÓXIMAMENTE rojo y no se consulta.

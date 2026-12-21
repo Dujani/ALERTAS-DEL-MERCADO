@@ -800,42 +800,94 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 }
 
 @Composable fun P014(state: UiState, nav: Nav43) {
+    // Fase 51: 19 links de proveedores y exploradores con
+    // API publica. Donde la API pide clave, campo para
+    // guardarla cifrada solo en el telefono; sin clave no
+    // se consulta ningun proveedor ni se inventan datos.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var abierto by remember { mutableStateOf("") }
+    var clave by remember { mutableStateOf("") }
+    var aviso by remember { mutableStateOf("") }
+    fun abrir(url: String) {
+        runCatching {
+            ctx.startActivity(android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(url)))
+        }.onFailure { aviso = "NO SE PUDO ABRIR EL LINK EN ESTE TELEFONO." }
+    }
     Cuerpo43 {
-        Proximamente43()
-        listOf(
-            Triple("Whale Alert", "Alertas de movimientos grandes", "Requiere tu clave API"),
-            Triple("Glassnode", "Datos en cadena institucionales", "Plan de pago"),
-            Triple("CryptoQuant", "Flujos de exchanges", "Requiere tu clave API"),
-            Triple("Arkham", "Etiquetado de entidades", "Requiere tu clave API")
-        ).forEach { (nombre, detalle, nota) ->
+        Etiqueta43("19 LINKS · PROVEEDORES Y EXPLORADORES · API PUBLICA", Ambar41, 13)
+        if (aviso.isNotBlank()) Text(aviso, color = Ambar41,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Fase51Core.enlaces19.forEach { e ->
+            val guardada = remember(abierto, aviso) {
+                if (e.pideClave) BovedaProveedores.leer(ctx, e.id) else null
+            }
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(50.dp).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
                         .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
-                        Text(nombre.take(1), color = Ambar41, fontSize = 22.sp,
+                        Text(e.nombre.take(1), color = Ambar41, fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold) }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(nombre, color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(detalle, color = Suave43, fontSize = 12.sp)
-                        Text("PRÓXIMAMENTE", color = Rojo43, fontSize = 11.sp,
+                        Text(e.nombre.uppercase(), color = Crema42, fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold)
+                        Text((e.tipo + " · " + e.aporta).uppercase(),
+                            color = Suave43, fontSize = 11.sp)
+                        Text(when {
+                                !e.pideClave -> "API PUBLICA SIN CLAVE"
+                                guardada != null -> "CLAVE GUARDADA ····" + guardada.takeLast(4)
+                                else -> "PRÓXIMAMENTE · FALTA TU CLAVE API"
+                            },
+                            color = if (e.pideClave && guardada == null) Rojo43 else Verde43,
+                            fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    Chip43("VER", elegido = abierto == nombre) {
-                        abierto = if (abierto == nombre) "" else nombre }
+                    Chip43("VER", elegido = abierto == e.id) {
+                        abierto = if (abierto == e.id) "" else e.id; clave = "" }
                 }
-                if (abierto == nombre) Text("$nota. La clave se guarda cifrada solo en tu teléfono y nunca se sube a ningún repositorio.",
-                    color = Suave43, fontSize = 13.sp)
+                if (abierto == e.id) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip43("ABRIR LINK", modifier = Modifier.weight(1f)) { abrir(e.link) }
+                        Chip43("API / DOCS", modifier = Modifier.weight(1f)) { abrir(e.api) }
+                    }
+                    Text(e.link, color = Suave43, fontSize = 11.sp)
+                    if (e.pideClave) {
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.OutlinedTextField(
+                            value = clave, onValueChange = { clave = it },
+                            label = { Text("CLAVE API DE " + e.nombre.uppercase()) },
+                            singleLine = true,
+                            visualTransformation =
+                                androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip43("GUARDAR CLAVE", modifier = Modifier.weight(1f)) {
+                                if (clave.isBlank()) {
+                                    aviso = "PEGA PRIMERO TU CLAVE DE " + e.nombre.uppercase()
+                                } else {
+                                    BovedaProveedores.guardar(ctx, e.id, clave)
+                                    clave = ""
+                                    aviso = "CLAVE DE " + e.nombre.uppercase() +
+                                        " GUARDADA CIFRADA SOLO EN TU TELEFONO."
+                                }
+                            }
+                            if (guardada != null) Chip43("BORRAR", modifier = Modifier.weight(1f)) {
+                                BovedaProveedores.borrar(ctx, e.id)
+                                aviso = "CLAVE DE " + e.nombre.uppercase() + " BORRADA."
+                            }
+                        }
+                    }
+                }
             } }
         }
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Lock, null, tint = Ambar41); Spacer(Modifier.width(10.dp))
-            Text("NO SE INVENTAN DATOS DE BALLENAS: SIN TU CLAVE, NINGÚN PROVEEDOR SE CONSULTA.",
+            Text("NO SE INVENTAN DATOS: SIN TU CLAVE, NINGUN PROVEEDOR QUE LA PIDA SE CONSULTA. LAS CLAVES NUNCA SE SUBEN A NINGUN REPOSITORIO.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        Boton43("AÑADIR CLAVE API") { nav.ir("038") }
     }
 }
 

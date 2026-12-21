@@ -73,7 +73,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
     var m = modifier.shadow(Fase47Core.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(borde48, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Ambar41, Color(0xFF7A3E0E))), forma42) // Fase 58: contorno naranja como Idioma
+        .border(borde48, Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42) // Fase 59: tarjetas fondo gris, contorno naranja
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         TexturaMetal44()

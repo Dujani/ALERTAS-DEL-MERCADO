@@ -14,3 +14,13 @@
 - Pruebas: Fase59Test (texto de confirmación y que solo se
   borra si se confirma).
 - Versión: Alertas de mercados v1.1.44 Alfa, versionCode 61.
+
+## Tarjetas y ventana de instalar (capturas 2026-12-21)
+- Causa raíz: el shader AGSL cobre (alpha 0.94) tapaba el fondo
+  gris de las tarjetas BTC/ETH/SOL y su `fillMaxSize` estiraba
+  la placa de la ventana de actualización a todo el alto,
+  dejándola enorme, vacía y recortada.
+- Corrección: base del shader gris grafito con acento naranja
+  sutil solo en foco/bordes, contorno naranja en Placa43 y
+  `matchParentSize` en FondoShaderOmega para que el fondo
+  nunca estire tarjeta ni ventana.

@@ -4,7 +4,7 @@ import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,17 +32,17 @@ half4 main(float2 coord) {
     float reticula = step(0.97, fract(coord.x / 22.0)) + step(0.97, fract(coord.y / 22.0));
     float puntos = step(0.93, fract(coord.x / 18.0)) * step(0.93, fract(coord.y / 18.0));
     float vineta = smoothstep(1.15, 0.35, distance(uv, float2(0.5, 0.45)));
-    float3 base = mix(float3(0.030, 0.026, 0.022), float3(0.105, 0.088, 0.070), diag);
-    float3 col = base + acento.rgb * (fresnel * 0.34 + banda * 0.22 + foco * 0.30)
-        + float3(0.95, 0.55, 0.18) * focoInf * 0.14
-        + float3(1.0) * banda * 0.14 + acento.rgb * reticula * 0.07
-        + acento.rgb * puntos * 0.10;
+    float3 base = mix(float3(0.075, 0.082, 0.092), float3(0.145, 0.155, 0.168), diag);
+    float3 col = base + acento.rgb * (fresnel * 0.10 + banda * 0.05 + foco * 0.08)
+        + float3(0.95, 0.55, 0.18) * focoInf * 0.04
+        + float3(1.0) * banda * 0.05 + acento.rgb * reticula * 0.03
+        + acento.rgb * puntos * 0.04;
     col *= 0.55 + 0.45 * vineta;
     float bordeInf = smoothstep(0.90, 1.0, uv.y);
-    col += acento.rgb * bordeInf * 0.38;
+    col += acento.rgb * bordeInf * 0.16;
     float bordeSup = smoothstep(0.06, 0.0, uv.y);
-    col += float3(1.0) * bordeSup * 0.18 + acento.rgb * bordeSup * 0.25;
-    return half4(col, 0.94);
+    col += float3(1.0) * bordeSup * 0.10 + acento.rgb * bordeSup * 0.14;
+    return half4(col, 0.92);
 }
 """
 
@@ -59,10 +59,13 @@ private val shaderCompartido49: RuntimeShader? by lazy {
 }
 
 @Composable
-fun FondoShaderOmega(forma: Shape, acento: Color = MotorDiseno.cian) {
+fun BoxScope.FondoShaderOmega(forma: Shape, acento: Color = MotorDiseno.cian) {
     val shader = shaderCompartido49
     if (Build.VERSION.SDK_INT >= 33 && shader != null) {
-        Box(Modifier.fillMaxSize().clip(forma)
+        // Fase 59: matchParentSize, nunca fillMaxSize: el fondo
+        // no debe estirar la tarjeta ni la ventana de instalar
+        // a todo el alto (quedaba recortada/vacia en la captura).
+        Box(Modifier.matchParentSize().clip(forma)
             .background(ShaderBrush(shader)))
     }
 }

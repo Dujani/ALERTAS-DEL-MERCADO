@@ -8,7 +8,7 @@ import org.junit.Test
 class Fase48Test {
     @Test fun docePuntosYNombreNuevo() {
         assertEquals(12, Fase48Core.puntos.size)
-        assertEquals("ALERTAS DE MERCADO", Fase48Core.nombreApp)
+        assertEquals("ALERTAS DEL MERCADO", Fase48Core.nombreApp)
         assertEquals("SEÑALES INTELIGENTES", Fase48Core.subtituloApp)
         assertTrue(Fase48Core.puntos.any { it.contains("SECCIONES") })
     }

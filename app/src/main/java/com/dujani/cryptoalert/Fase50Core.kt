@@ -126,8 +126,8 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
     marca50("GM", "gm", 0xFF017DB7),
     // Fase 54: todos los mercados, sin excepcion.
     marca50("EUR/USD", "€$", 0xFF2E5AAC), marca50("GBP/USD", "£$", 0xFF6A4C93),
-    marca50("USD/JPY", "$¥", 0xFFBC002D), marca50("USD/CAD", "$C", 0xFFD80621),
-    marca50("AUD/USD", "A$", 0xFF00843D), marca50("USD/CHF", "$F", 0xFFDA291C),
+    marca50("USD/JPY", "¥$", 0xFFBC002D), marca50("USD/CAD", "C$", 0xFFD80621),
+    marca50("AUD/USD", "A$", 0xFF00843D), marca50("USD/CHF", "F$", 0xFFDA291C),
     marca50("EUR/GBP", "€£", 0xFF2E5AAC),
     marca50("GAS", "NG", 0xFF4FA3E0), marca50("COBRE", "Cu", 0xFFB87333),
     marca50("PLATINO", "Pt", 0xFFD6D9DE), marca50("MAIZ", "ZC", 0xFFF2C230),

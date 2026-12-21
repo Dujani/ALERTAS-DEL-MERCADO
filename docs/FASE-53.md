@@ -31,3 +31,8 @@ mismo en los otros radares de la app.
 - Version 1.1.38-fase53 vc55. Pruebas `Fase53Test`:
   radares/anillos, luces dentro del contorno y en
   movimiento, cambios de color rojo/verde.
+- Ventana de actualizacion (dialogo y tarjeta) con el mismo
+  diseno industrial de la app, colores y contornos sin
+  excepcion: placa octogonal mecanizada Placa43, textura,
+  marco, chips y boton ambar; fuera el AlertDialog generico
+  de Material y los colores viejos cian/verde.

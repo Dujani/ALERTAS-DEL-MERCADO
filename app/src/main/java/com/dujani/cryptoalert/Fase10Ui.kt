@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -566,94 +565,105 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
         }
     }
 
+    // Fase 53: ventana de actualizacion con el MISMO diseno
+    // industrial de la app, colores y contornos sin excepcion:
+    // placa octogonal mecanizada (Placa43), textura, marco con
+    // tornillos, chips y boton ambar de la app. Nada generico
+    // de Material ni colores viejos cian/verde.
     if (dialogoVisible) {
-        AlertDialog(
-            onDismissRequest = { if (progreso < 0) dialogoVisible = false },
-            title = { Text("ACTUALIZACIÓN DISPONIBLE") },
-            text = {
-                Column {
-                    Text("${rel.nombre} (${rel.etiqueta}) · ${Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)} · ${Fase51Core.tamano51(rel.tamanoBytes)} desde el repositorio oficial ALERTAS-DEL-MERCADO.")
-                    if (rel.notas.isNotBlank()) Text(rel.notas.take(600), fontSize = 12.sp)
-                    if (progreso in 0..100) {
-                        Spacer(Modifier.height(10.dp))
-                        Text("PROGRESO DE DESCARGA  $progreso %", fontWeight = FontWeight.Bold)
-                        LinearProgressIndicator(
-                            progress = { progreso / 100f },
-                            modifier = Modifier.fillMaxWidth().height(8.dp)
-                        )
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { if (progreso < 0) dialogoVisible = false }) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Download, null, tint = Ambar41)
+                    Spacer(Modifier.size(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Etiqueta43("ACTUALIZACIÓN DISPONIBLE", Ambar41, 13)
+                        Text(rel.nombre.uppercase(), color = Crema42,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                     }
-                    mensaje?.let { Text(it, fontSize = 12.sp) }
                 }
-            },
-            confirmButton = {
-                TextButton(enabled = progreso < 0, onClick = {
-                    dialogoVisible = false; tarjetaVisible = false
-                    irActualizacion()
-                }) {
-                    Text("DESCARGAR")
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip43(rel.etiqueta.uppercase(), elegido = true)
+                    Chip43(Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas))
+                    Chip43(Fase51Core.tamano51(rel.tamanoBytes))
                 }
-            },
-            dismissButton = {
-                TextButton(enabled = progreso < 0, onClick = { dialogoVisible = false }) {
-                    Text("AHORA NO")
+                Spacer(Modifier.height(8.dp))
+                Text("DESDE EL REPOSITORIO OFICIAL ALERTAS-DEL-MERCADO.",
+                    color = Suave43, fontSize = 12.sp)
+                if (rel.notas.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Etiqueta43("NOVEDADES", Ambar41, 11)
+                    Text(rel.notas.take(600).uppercase(), color = Crema42,
+                        fontSize = 12.sp)
                 }
-            }
-        )
+                if (progreso in 0..100) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("PROGRESO DE DESCARGA  $progreso %", color = Ambar41,
+                        fontWeight = FontWeight.ExtraBold)
+                    Barra43(progreso / 100f, Ambar41, 10)
+                }
+                mensaje?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it.uppercase(), color = Suave43, fontSize = 12.sp)
+                }
+                Spacer(Modifier.height(12.dp))
+                Boton43("DESCARGAR") {
+                    if (progreso < 0) {
+                        dialogoVisible = false; tarjetaVisible = false
+                        irActualizacion()
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) {
+                    if (progreso < 0) dialogoVisible = false
+                }
+            } }
+        }
     }
 
-    // Tarjeta de aviso en pantalla, como MicMask: queda visible tras
-    // cerrar el diálogo hasta actualizar u ocultarla.
+    // Tarjeta de aviso en pantalla con el mismo diseno
+    // industrial: placa, contornos y colores de la app.
     if (tarjetaVisible && !dialogoVisible) {
         Box(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 92.dp),
             contentAlignment = Alignment.BottomCenter) {
-            Column(
-                Modifier.fillMaxWidth()
-                    .relieve1000(Verde, RoundedCornerShape(16.dp), elevacion = 30)
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.4.dp, Brush.linearGradient(listOf(Verde, Cian, Verde.copy(alpha = 0.5f))), RoundedCornerShape(16.dp))
-                    .padding(14.dp)
-            ) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Download, null, tint = Verde)
+                    Icon(Icons.Filled.Download, null, tint = Ambar41)
                     Spacer(Modifier.size(8.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Actualización disponible: ${rel.etiqueta} · ${Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)} · ${Fase51Core.tamano51(rel.tamanoBytes)}", color = Texto,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                        Text(rel.nombre, color = TextoSuave, fontSize = 12.sp, maxLines = 1)
+                        Text(("ACTUALIZACIÓN DISPONIBLE: " + rel.etiqueta +
+                            " · " + Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas) +
+                            " · " + Fase51Core.tamano51(rel.tamanoBytes)).uppercase(),
+                            color = Crema42, fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp)
+                        Text(rel.nombre.uppercase(), color = Suave43,
+                            fontSize = 12.sp, maxLines = 1)
                     }
-                    TextButton(enabled = progreso < 0, onClick = { tarjetaVisible = false }) {
-                        Text("✕", color = TextoSuave)
-                    }
+                    Chip43("✕") { if (progreso < 0) tarjetaVisible = false }
                 }
                 if (progreso in 0..100) {
                     Spacer(Modifier.height(8.dp))
-                    Text("DESCARGANDO  $progreso %", color = Verde, fontWeight = FontWeight.Bold)
-                    LinearProgressIndicator(
-                        progress = { progreso / 100f }, color = Verde, trackColor = Tarjeta2,
-                        modifier = Modifier.fillMaxWidth().height(8.dp)
-                    )
-                    BarraSegmentada22(progreso / 100f, Verde)
+                    Text("DESCARGANDO  $progreso %", color = Ambar41,
+                        fontWeight = FontWeight.ExtraBold)
+                    Barra43(progreso / 100f, Ambar41, 10)
                 }
-                mensaje?.let { Text(it, color = TextoSuave, fontSize = 12.sp) }
+                mensaje?.let { Text(it.uppercase(), color = Suave43, fontSize = 12.sp) }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(50))
-                            .background(Brush.horizontalGradient(listOf(Cian, Verde)))
-                            .clickable(enabled = progreso < 0) {
+                    Box(Modifier.weight(1f)) {
+                        Boton43("DESCARGAR") {
+                            if (progreso < 0) {
                                 tarjetaVisible = false; irActualizacion()
                             }
-                            .padding(vertical = 11.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("DESCARGAR", color = MotorDiseno.textoSobreNeon,
-                            fontWeight = FontWeight.ExtraBold)
+                        }
                     }
-                    TextButton(enabled = progreso < 0, onClick = { dialogoVisible = true }) {
-                        Text("VER NOVEDADES", color = Cian)
+                    Chip43("VER NOVEDADES") {
+                        if (progreso < 0) dialogoVisible = true
                     }
                 }
-            }
+            } }
         }
     }
 }

@@ -20,7 +20,8 @@ import androidx.compose.ui.unit.dp
  * Fase 56 (anadido): icono de Inteligencia IA, lupa con cerebro
  * centrado. Lente industrial cobre/ambar con brillo de cristal,
  * mango mecanizado en diagonal y cerebro exactamente en el centro
- * optico de la lente, con placas/relieve/colores de la app.
+ * optico de la lente, sobre fondo de circuitos industriales
+ * (pistas, nodos y vias cobre/ambar/cian), placas/relieve/colores.
  */
 @Composable
 fun IconoInteligenciaIA56(tam: Int = 150) {
@@ -28,6 +29,34 @@ fun IconoInteligenciaIA56(tam: Int = 150) {
         Canvas(Modifier.size(tam.dp)) {
             val centro = Offset(size.width * 0.44f, size.height * 0.44f)
             val radio = size.minDimension * 0.34f
+            // Fondo de circuitos: pistas ortogonales con nodos y vias,
+            // detras de la lupa, en cobre/ambar/cian industrial.
+            val pista = size.minDimension * 0.014f
+            val circuitos = listOf(
+                listOf(Offset(0.02f, 0.18f), Offset(0.20f, 0.18f), Offset(0.20f, 0.34f)),
+                listOf(Offset(0.98f, 0.14f), Offset(0.80f, 0.14f), Offset(0.80f, 0.30f)),
+                listOf(Offset(0.04f, 0.82f), Offset(0.22f, 0.82f), Offset(0.22f, 0.66f)),
+                listOf(Offset(0.70f, 0.98f), Offset(0.70f, 0.84f), Offset(0.86f, 0.84f)),
+                listOf(Offset(0.50f, 0.02f), Offset(0.50f, 0.12f), Offset(0.64f, 0.12f)),
+                listOf(Offset(0.02f, 0.52f), Offset(0.12f, 0.52f), Offset(0.12f, 0.40f)),
+                listOf(Offset(0.98f, 0.56f), Offset(0.88f, 0.56f), Offset(0.88f, 0.44f)),
+                listOf(Offset(0.34f, 0.98f), Offset(0.34f, 0.88f), Offset(0.20f, 0.88f)))
+            circuitos.forEachIndexed { i, puntos ->
+                val color = when (i % 3) {
+                    0 -> Color(0xFFB87333); 1 -> Color(0xFFF5A623)
+                    else -> Color(0xFF22C8EE) }
+                val abs = puntos.map { Offset(it.x * size.width, it.y * size.height) }
+                for (j in 0 until abs.size - 1)
+                    drawLine(color.copy(alpha = .75f), abs[j], abs[j + 1],
+                        pista, cap = StrokeCap.Round)
+                abs.forEach { nodo ->
+                    drawCircle(Color(0xFF0B0F16), size.minDimension * 0.026f, nodo)
+                    drawCircle(color, size.minDimension * 0.026f, nodo,
+                        style = Stroke(pista))
+                    drawCircle(color.copy(alpha = .9f),
+                        size.minDimension * 0.009f, nodo)
+                }
+            }
             // Mango mecanizado de la lupa, detras de la lente.
             drawLine(
                 brush = Brush.linearGradient(

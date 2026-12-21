@@ -42,4 +42,4 @@ Apartado Acerca de debajo de Seguridad en Ajustes: cabecera centrada con icono i
 
 ## Anadido: icono Inteligencia IA
 
-Icono de Inteligencia IA (pantalla 023): lupa industrial con lente de cristal, aro cobre en relieve, mango mecanizado y cerebro centrado en el centro optico de la lente. Verificacion con captura real del emulador de CI de la pantalla 023.
+Icono de Inteligencia IA (pantalla 023): lupa industrial con lente de cristal, aro cobre en relieve, mango mecanizado y cerebro centrado en el centro optico de la lente, sobre fondo de circuitos industriales (pistas ortogonales, nodos y vias cobre/ambar/cian detras de la lupa). Verificacion con captura real del emulador de CI de la pantalla 023.

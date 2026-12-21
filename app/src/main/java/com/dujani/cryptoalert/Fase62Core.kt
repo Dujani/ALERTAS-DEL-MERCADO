@@ -42,6 +42,14 @@ object Fase62Core {
         if (estilo.uppercase() in ESTILOS_FUENTE) estilo.uppercase()
         else "NORMAL"
 
+    /** Fase 62: color de la confianza IA calibrada por nivel:
+     *  verde alta, ambar media, rojo baja. */
+    fun nivelConfianza62(confianza: Int): String = when {
+        confianza >= 70 -> "VERDE"
+        confianza >= 50 -> "AMBAR"
+        else -> "ROJO"
+    }
+
     /** Estado legible: EN_EJECUCION se muestra EN EJECUCIÓN. */
     fun etiquetaEstado62(estado: String): String =
         Fase58Ia.Estado58.entries.firstOrNull { it.name == estado }

@@ -106,9 +106,16 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         Etiqueta43("CONFIANZA IA CALIBRADA", Suave43, 10)
                         val confianzaCal = confianzaCalibrada56(
                             senal.confianza, casos43(state))
-                        Text("$confianzaCal%", color = Ambar41, fontSize = 30.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Barra43(confianzaCal / 100f)
+                        // Fase 62: colores por nivel de confianza.
+                        val colorConfianza = when (
+                            Fase62Core.nivelConfianza62(confianzaCal)) {
+                            "VERDE" -> Verde43
+                            "AMBAR" -> Ambar41
+                            else -> Rojo43
+                        }
+                        Text("$confianzaCal%", color = colorConfianza,
+                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                        Barra43(confianzaCal / 100f, colorConfianza)
                         Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp)
                     }
                 }

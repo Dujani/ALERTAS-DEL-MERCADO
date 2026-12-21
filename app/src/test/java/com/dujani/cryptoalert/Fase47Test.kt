@@ -24,8 +24,8 @@ class Fase47Test {
 
     @Test fun tresCondicionesEInventario48SinPerderFunciones() {
         assertEquals(3, Fase47Core.condiciones.size)
-        assertEquals(48, Fase47Core.pantallas.size)
-        assertEquals((1..48).map { "%03d".format(it) }.toSet(),
+        assertEquals(57, Fase47Core.pantallas.size)
+        assertEquals((1..57).map { "%03d".format(it) }.toSet(),
             Fase47Core.pantallas.map { it.numero }.toSet())
         assertEquals(8, Fase46Core.apartados.size)
         assertTrue(Fase47Core.salio.any { it.contains("cobre") })

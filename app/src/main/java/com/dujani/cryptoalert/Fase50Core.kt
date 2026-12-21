@@ -198,7 +198,7 @@ fun marcaOficial50(simboloONombre: String): MarcaOficial50 {
     val clave = ALIAS_MARCA_50[limpio]
         ?: ALIAS_MARCA_50[limpio.substringBefore("·").trim()]
         ?: limpio.substringBefore(" ").substringBefore("·").trim()
-    return CATALOGO_MARCAS_50[clave]
+    return CATALOGO_MARCAS_50[limpio] ?: CATALOGO_MARCAS_50[clave]
         ?: MarcaOficial50(clave, clave.take(2).ifBlank { "?" },
             0xFFF2B84B, oficial = false)
 }

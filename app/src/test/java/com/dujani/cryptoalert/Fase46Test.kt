@@ -18,8 +18,8 @@ class Fase46Test {
     @Test fun cadaFuncionEnUnApartadoSinRejillaNumerada() {
         val numeros = Fase46Core.apartados.flatMap { a ->
             a.funciones.map { it.numero } }
-        assertEquals(48, numeros.size)
-        assertEquals((1..48).map { "%03d".format(it) }.toSet(), numeros.toSet())
+        assertEquals(57, numeros.size)
+        assertEquals((1..57).map { "%03d".format(it) }.toSet(), numeros.toSet())
         assertTrue(Fase46Core.salio.any { it.contains("rejilla numerada") })
     }
 

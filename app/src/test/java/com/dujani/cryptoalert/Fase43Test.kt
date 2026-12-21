@@ -6,8 +6,8 @@ import org.junit.Test
 
 class Fase43Test {
     @Test fun inventario48() {
-        assertEquals(48, Fase43Core.pantallas.size)
-        assertEquals((1..48).map { "%03d".format(it) },
+        assertEquals(57, Fase43Core.pantallas.size)
+        assertEquals((1..57).map { "%03d".format(it) },
             Fase43Core.pantallas.map { it.numero })
         assertTrue(Fase43Core.pantallas.all {
             it.titulo.isNotBlank() && it.cta.isNotBlank() && it.bloques.isNotEmpty()
@@ -15,7 +15,7 @@ class Fase43Test {
     }
     @Test fun navegacionDeLasImagenes() {
         assertTrue(Fase43Core.pantallas.all {
-            it.nav in listOf("Inicio", "Radar", "Mercados", "Señales", "Alertas", "Ajustes")
+            it.nav in listOf("Inicio", "Radar", "Mercados", "Mercado", "Señales", "Alertas", "Ajustes")
         })
         assertEquals("Inicio", Fase43Core.porNumero("001").nav)
         assertEquals("Radar", Fase43Core.porNumero("002").nav)

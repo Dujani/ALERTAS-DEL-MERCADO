@@ -8,10 +8,10 @@ import org.junit.Test
 // Fase 14 OMEGA 300: tokens de la cascada final ultra-futurista.css.
 class Fase14Test {
     @Test fun tokensOmega() {
-        assertEquals(Color(0xFF07090C), MotorDiseno.fondo)
-        assertEquals(Color(0xFF151B22), MotorDiseno.tarjeta)
-        assertEquals(Color(0xFF202832), MotorDiseno.tarjeta2)
-        assertEquals(Color(0xFF202832), MotorDiseno.superficie3)
+        assertEquals(Color(0xFF000000), MotorDiseno.fondo)
+        assertEquals(Color(0xFF000000), MotorDiseno.tarjeta)
+        assertEquals(Color(0xFF000000), MotorDiseno.tarjeta2)
+        assertEquals(Color(0xFF000000), MotorDiseno.superficie3)
         assertEquals(Color(0xFF48A9E8), MotorDiseno.cian)
         assertEquals(Color(0xFF48A9E8), MotorDiseno.cianSuave)
         assertEquals(Color(0xFF36D17A), MotorDiseno.verde)

@@ -8,10 +8,10 @@ import org.junit.Test
 // Tokens del motor: fase 12 ejemplo, sustituidos por OMEGA 300 en fase 14.
 class Fase12Test {
     @Test fun tokensDelEjemplo() {
-        assertEquals(Color(0xFF07090C), MotorDiseno.fondo)
-        assertEquals(Color(0xFF0D1117), MotorDiseno.fondoAlto)
-        assertEquals(Color(0xFF151B22), MotorDiseno.tarjeta)
-        assertEquals(Color(0xFF202832), MotorDiseno.chipFondo)
+        assertEquals(Color(0xFF000000), MotorDiseno.fondo)
+        assertEquals(Color(0xFF000000), MotorDiseno.fondoAlto)
+        assertEquals(Color(0xFF000000), MotorDiseno.tarjeta)
+        assertEquals(Color(0xFF000000), MotorDiseno.chipFondo)
         assertEquals(Color(0xFF48A9E8), MotorDiseno.chipBorde)
         assertEquals(Color(0xFF48A9E8), MotorDiseno.cian)
         assertEquals(Color(0xFF48A9E8), MotorDiseno.cianSuave)

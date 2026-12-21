@@ -11,9 +11,9 @@ package com.dujani.cryptoalert
 // y chip), con el ancho del ajuste Contorno de Temas.
 object Fase61Core {
     // Interior: grafito neutro (canales casi iguales, sin naranja).
-    val fondoOscuro = 0xFF0D1117L
-    val fondoElevado = 0xFF151B22L
-    val metalOscuro = 0xFF202832L
+    val fondoOscuro = 0xFF000000L
+    val fondoElevado = 0xFF000000L
+    val metalOscuro = 0xFF000000L
     // Contorno: naranja (rojo dominante, como el boton Idioma).
     val contornoClaro = 0xFFF2B84BL
     val contornoNaranja = 0xFFFF7A1AL

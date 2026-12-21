@@ -72,7 +72,7 @@ object Fase73Industrial {
     fun esquemaIndustrial73(): ColorScheme = darkColorScheme(
         primary = naranja73,
         onPrimary = oscuro73,
-        primaryContainer = Color(0xFF3A2410),
+        primaryContainer = Color(0xFF000000),
         onPrimaryContainer = Color(0xFFFFD9A0),
         inversePrimary = Color(0xFF8A4A12),
         secondary = ambar73,
@@ -81,7 +81,7 @@ object Fase73Industrial {
         onSecondaryContainer = texto73,
         tertiary = verde73,
         onTertiary = Color(0xFF04140A),
-        tertiaryContainer = Color(0xFF12351C),
+        tertiaryContainer = Color(0xFF000000),
         onTertiaryContainer = Color(0xFFB9F5CE),
         background = fondo73,
         onBackground = texto73,
@@ -94,18 +94,18 @@ object Fase73Industrial {
         inverseOnSurface = fondo2_73,
         error = rojo73,
         onError = Color(0xFF1A0505),
-        errorContainer = Color(0xFF3A1214),
+        errorContainer = Color(0xFF000000),
         onErrorContainer = Color(0xFFFFC9CB),
         outline = borde73,
-        outlineVariant = Color(0xFF2A333E),
+        outlineVariant = Color(0xFF000000),
         scrim = Color(0xCC000000),
-        surfaceBright = Color(0xFF2A333E),
+        surfaceBright = Color(0xFF000000),
         surfaceDim = fondo73,
         surfaceContainer = fondo2_73,
         surfaceContainerHigh = elevado73,
         surfaceContainerHighest = metal73,
-        surfaceContainerLow = Color(0xFF0A0E13),
-        surfaceContainerLowest = Color(0xFF04060A)
+        surfaceContainerLow = Color(0xFF000000),
+        surfaceContainerLowest = Color(0xFF000000)
     )
 
     /** Radios mecanizados cortos de placa en todos los

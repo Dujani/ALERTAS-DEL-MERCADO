@@ -8,10 +8,10 @@ import kotlin.math.pow
 
 class Fase47Test {
     @Test fun tokensIndustrialesExactosDelPrompt() {
-        assertEquals(Color(0xFF07090C), Fase47Core.fondo)
-        assertEquals(Color(0xFF0D1117), Fase47Core.fondoSecundario)
-        assertEquals(Color(0xFF151B22), Fase47Core.superficieElevada)
-        assertEquals(Color(0xFF202832), Fase47Core.metalOscuro)
+        assertEquals(Color(0xFF000000), Fase47Core.fondo)
+        assertEquals(Color(0xFF000000), Fase47Core.fondoSecundario)
+        assertEquals(Color(0xFF000000), Fase47Core.superficieElevada)
+        assertEquals(Color(0xFF000000), Fase47Core.metalOscuro)
         assertEquals(Color(0xFF394552), Fase47Core.bordeMetalico)
         assertEquals(Color(0xFF566575), Fase47Core.biselIluminado)
         assertEquals(Color(0xFFE7EDF3), Fase47Core.texto)

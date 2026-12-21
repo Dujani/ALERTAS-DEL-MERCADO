@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.sp
 // MaterialTheme) leen estos tokens y cubren las 48 pantallas,
 // menus, submenus y dialogos sin reescribir cada pantalla.
 object Fase47Core {
-    val fondo = Color(0xFF07090C)
-    val fondoSecundario = Color(0xFF0D1117)
-    val superficieElevada = Color(0xFF151B22)
-    val metalOscuro = Color(0xFF202832)
+    val fondo = Color(0xFF000000)
+    val fondoSecundario = Color(0xFF000000)
+    val superficieElevada = Color(0xFF000000)
+    val metalOscuro = Color(0xFF000000)
     val bordeMetalico = Color(0xFF394552)
     val biselIluminado = Color(0xFF566575)
     val texto = Color(0xFFE7EDF3)

@@ -93,8 +93,7 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
     val smaV = mediaMovil(serie, periodoSma)
     val bbV = bollinger56(serie)
     fun dinero(v: Double?) = v?.let {
-        Moneda56.simbolo() + formatoPrecio(it, def.decimales.coerceAtMost(2)) +
-            if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
+        formatoPrecio(it, def.decimales.coerceAtMost(2))
     } ?: "SIN DATO"
     fun fraccionPrecio(v: Double?): Float =
         if (v == null || precio == null || precio == 0.0) 0f

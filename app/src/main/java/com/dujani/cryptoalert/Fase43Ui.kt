@@ -122,7 +122,8 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
 }
 
 @Composable
-fun Boton43(texto: String, alTocar: () -> Unit) = BotonAmbar42(texto) { alTocar() }
+fun Boton43(texto: String, tamanoSp: Int = 20, alTocar: () -> Unit) =
+    BotonAmbar42(texto, tamanoSp = tamanoSp) { alTocar() }
 
 @Composable
 fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
@@ -157,8 +158,7 @@ fun precio43(def: AssetDef, q: Quote?): String = when {
     q == null -> "SIN DATO"
     // Indices (pts) y par USD/MXN no son cifras en USD: sin convertir.
     def.unidad != "USD" -> formatoNumero(q.precio, def.decimales) + " " + def.unidad
-    else -> Moneda56.simbolo() + formatoPrecio(q.precio, def.decimales.coerceAtMost(2)) +
-        if (Moneda56.codigo == "USD") "" else " " + Moneda56.codigo
+    else -> formatoPrecio(q.precio, def.decimales.coerceAtMost(2))
 }
 
 fun hora43(ms: Long): String {
@@ -592,13 +592,14 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
 
 @Composable
 fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
-           modifier: Modifier = Modifier, icono: ImageVector? = null) {
+           modifier: Modifier = Modifier, icono: ImageVector? = null,
+           tamanoValorSp: Int = 20) {
     Placa43(modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {
             if (icono != null) IconoDiseno49(icono, 34)
             Etiqueta43(etiqueta, Suave43, 10)
-            Text(valor.uppercase(), color = color, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+            Text(valor.uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -606,8 +607,9 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
 
 @Composable
 fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
-           icono: androidx.compose.ui.graphics.vector.ImageVector? = null) {
-    Dato43(etiqueta, valor, Crema42, modifier, icono)
+           icono: androidx.compose.ui.graphics.vector.ImageVector? = null,
+           tamanoValorSp: Int = 20) {
+    Dato43(etiqueta, valor, Crema42, modifier, icono, tamanoValorSp)
 }
 
 /** Icono de diseno de la app (fase 49): moneda metalica
@@ -760,7 +762,7 @@ fun puntuacion43(state: UiState): Int =
 
 fun descripcionRegla43(r: Regla): String = when (r.tipo) {
     TipoRegla.PRECIO -> "Precio " + (if (r.direccion == Direccion.ENCIMA) "supera" else "cae bajo") +
-        " " + Moneda56.simbolo() + formatoPrecio(r.umbral, 0)
+        " " + formatoPrecio(r.umbral, 0)
     TipoRegla.VAR_1H -> "Cambio 1 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +
         " " + formatoVariacion(r.umbral)
     TipoRegla.VAR_24H -> "Cambio 24 h " + (if (r.direccion == Direccion.ENCIMA) ">" else "<") +

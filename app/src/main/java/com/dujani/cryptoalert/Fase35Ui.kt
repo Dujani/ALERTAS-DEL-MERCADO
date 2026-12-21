@@ -477,7 +477,7 @@ private fun IndicadoresActivos35(
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                         Text(
-                            q?.let { Moneda56.simbolo() + formatoPrecio(it.precio, 2) } ?: "sin dato",
+                            q?.let { formatoPrecio(it.precio, 2) } ?: "sin dato",
                             color = Texto, fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp, maxLines = 1
                         )
@@ -863,7 +863,7 @@ fun PantallaMercados35(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            q?.let { Moneda56.simbolo() + formatoPrecio(it.precio, def.decimales) } ?: "sin dato",
+                            q?.let { formatoPrecio(it.precio, def.decimales) } ?: "sin dato",
                             color = Texto, fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp, maxLines = 1
                         )

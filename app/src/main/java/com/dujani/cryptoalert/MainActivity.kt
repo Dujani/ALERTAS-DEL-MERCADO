@@ -2130,12 +2130,22 @@ fun App(
     // Fase 48: historial para retroceder dentro de la app.
     val historial48 = remember { mutableStateListOf<String>() }
     fun ir48(destino: String) {
-        if (destino != pantalla43) { historial48.add(pantalla43); pantalla43 = destino }
+        if (destino != pantalla43) {
+            val nuevo = Fase57Core.registrarHistorial57(
+                historial48.toList(), pantalla43, destino)
+            historial48.clear(); historial48.addAll(nuevo)
+            pantalla43 = destino
+        }
     }
+    // Fase 57: boton atras y gesto de retroceso (predictive
+    // back activado en el manifiesto) vuelven al momento
+    // anterior exacto, sin salir de la app ni ir al menu
+    // principal salvo que no haya historial.
     BackHandler {
-        // Retrocede dentro de la app; nunca sale de la aplicacion.
-        pantalla43 = if (historial48.isNotEmpty())
-            historial48.removeAt(historial48.lastIndex) else "001"
+        val destino = Fase57Core.destinoAtras57(pantalla43, historial48.toList())
+        if (historial48.isNotEmpty())
+            historial48.removeAt(historial48.lastIndex)
+        pantalla43 = destino
     }
     var def43Sel by remember { mutableStateOf(ACTIVOS[0]) }
     var alertaSel43 by remember { mutableStateOf(alertaInicialId ?: 0L) }

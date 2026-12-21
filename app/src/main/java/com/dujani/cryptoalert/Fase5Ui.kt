@@ -330,7 +330,7 @@ fun PantallaAnomalias(
                     simbolo = anomalia.simbolo.take(2),
                     nombre = anomalia.nombre,
                     subtitulo = "${anomalia.simbolo} / USDT",
-                    valor = Moneda56.simbolo() + formatoPrecio(anomalia.precio, 2),
+                    valor = formatoPrecio(anomalia.precio, 2),
                     badge = formatoVariacion(anomalia.variacion24h) +
                         if (anomalia.variacion24h >= 0) " ▲" else " ▼",
                     badgePositivo = anomalia.variacion24h >= 0,

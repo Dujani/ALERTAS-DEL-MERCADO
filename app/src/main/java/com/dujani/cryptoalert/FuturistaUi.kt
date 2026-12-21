@@ -679,7 +679,7 @@ fun PantallaBallenas(
                         antigüedad(m.horaEn, System.currentTimeMillis())
                     } else "sin hora") + " · " + m.fuente,
                     variacion = m.precioUsd?.let {
-                        "a ${formatoPrecio(it, 2)} ${Moneda56.codigo}"
+                        "a ${formatoPrecio(it, 2)}"
                     } ?: "",
                     variante = varianteBallena(m.tipo)
                 ) {
@@ -1152,7 +1152,7 @@ fun PantallaMercadoCompleto(
                         Text(
                             when {
                                 item.precio != null ->
-                                    "${formatoPrecio(item.precio, def.decimales)} ${Moneda56.codigo}" +
+                                    "${formatoPrecio(item.precio, def.decimales)}" +
                                         (item.capitalizacion?.let {
                                             " · cap. ${formatoUsdGrande(it)}"
                                         } ?: "") +

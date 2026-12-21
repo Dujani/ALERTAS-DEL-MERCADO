@@ -404,8 +404,8 @@ fun formatoUsdGrande(v: Double?): String {
     if (v == null) return "valor sin precio"
     val c = Moneda56.convertirUsd(v)
     return when {
-        abs(c) >= 1_000_000 -> String.format("%.2f M %s", c / 1_000_000, Moneda56.codigo)
-        abs(c) >= 1_000 -> String.format("%.1f mil %s", c / 1_000, Moneda56.codigo)
-        else -> String.format("%.0f %s", c, Moneda56.codigo)
+        abs(c) >= 1_000_000 -> Moneda56.formatoAbreviado(v / 1_000_000, 2, "M")
+        abs(c) >= 1_000 -> Moneda56.formatoAbreviado(v / 1_000, 1, "mil")
+        else -> formatoPrecio(v, 0)
     }
 }

@@ -106,16 +106,18 @@ fun formatoNumero(v: Double, decimales: Int): String {
     return nf.format(v)
 }
 
-/** Cifra monetaria en USD convertida a la divisa elegida (fase 56). */
+/** Cifra monetaria completa (fase 57): signo al inicio,
+ *  cantidad convertida en medio y divisa al final, por
+ *  ejemplo "$ 1,486.29 USD" o "$ 1,486.29 MXN". */
 fun formatoPrecio(v: Double, decimales: Int): String =
-    formatoNumero(Moneda56.convertirUsd(v), decimales)
+    Moneda56.formatoDinero(v, decimales)
 
 /** Precio de activo: convierte solo si su unidad es USD. */
 fun formatoPrecioActivo(unidad: String, v: Double, decimales: Int): String =
     if (unidad == "USD") formatoPrecio(v, decimales) else formatoNumero(v, decimales)
 
 fun codigoActivo(unidad: String): String =
-    if (unidad == "USD") Moneda56.codigo else unidad
+    if (unidad == "USD") "" else unidad
 
 fun formatoVariacion(v: Double): String =
     (if (v >= 0) "+" else "") + String.format(Locale.US, "%.2f", v) + " %"

@@ -207,14 +207,14 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 Text("PRECIO ACTUAL", color = TextoSuave, fontSize = 9.5.sp)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        qBtc?.let { Moneda56.simbolo() + formatoPrecio(it.precio, 0) } ?: "sin dato",
+                        qBtc?.let { formatoPrecio(it.precio, 0) } ?: "sin dato",
                         color = Texto, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
                     )
                     val v1 = qBtc?.variacion1h
                     if (qBtc != null && v1 != null) {
                         val delta = qBtc.precio - qBtc.precio / (1 + v1 / 100.0)
                         Text(
-                            "  " + (if (delta >= 0) "+" else "-") + Moneda56.simbolo() + formatoPrecio(abs(delta), 0) +
+                            "  " + (if (delta >= 0) "+" else "-") + formatoPrecio(abs(delta), 0) +
                                 " (" + String.format(Locale.US, "%.2f", abs(v1)) + "%)",
                             color = if (delta >= 0) VerdeRef else RojoRef, fontSize = 10.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1
@@ -420,7 +420,7 @@ private fun EtiquetaRadar(simbolo: String, q: Quote?, def: AssetDef?, color: Col
         Column {
             Text(simbolo, color = Texto, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 11.sp)
             Text(
-                q?.let { Moneda56.simbolo() + formatoPrecio(it.precio, if (it.precio < 10) 2 else 0) } ?: "sin dato",
+                q?.let { formatoPrecio(it.precio, if (it.precio < 10) 2 else 0) } ?: "sin dato",
                 color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 12.sp
             )
         }
@@ -437,7 +437,7 @@ private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: M
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text(titulo, color = TextoSuave, fontSize = 7.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(
-                valor?.let { Moneda56.simbolo() + formatoPrecio(it, 0) } ?: "sin dato",
+                valor?.let { formatoPrecio(it, 0) } ?: "sin dato",
                 color = color, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1
             )
         }

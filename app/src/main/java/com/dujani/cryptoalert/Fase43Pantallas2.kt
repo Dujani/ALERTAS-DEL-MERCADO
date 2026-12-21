@@ -178,9 +178,9 @@ import kotlin.math.sin
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
                 senalIA39(def, q)?.let { senal ->
-                    Text("ENTRADA " + Moneda56.simbolo() + formatoPrecio(senal.entrada, 2) +
-                        " · OBJETIVO " + Moneda56.simbolo() + formatoPrecio(senal.objetivo, 2) +
-                        " · STOP " + Moneda56.simbolo() + formatoPrecio(senal.stopLoss, 2) +
+                    Text("ENTRADA " + formatoPrecio(senal.entrada, 2) +
+                        " · OBJETIVO " + formatoPrecio(senal.objetivo, 2) +
+                        " · STOP " + formatoPrecio(senal.stopLoss, 2) +
                         " · FUERZA " + senal.fuerzaEtiqueta,
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
@@ -211,13 +211,13 @@ import kotlin.math.sin
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITAL", "$${capital.toInt()}", Modifier.weight(1f))
-            Dato43("ENTRADA", senal?.let { Moneda56.simbolo() + formatoPrecio(it.entrada, 0) } ?: "SIN DATO",
+            Dato43("ENTRADA", senal?.let { formatoPrecio(it.entrada, 0) } ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("OBJETIVO", senal?.let { Moneda56.simbolo() + formatoPrecio(it.objetivo, 0) } ?: "SIN DATO",
+            Dato43("OBJETIVO", senal?.let { formatoPrecio(it.objetivo, 0) } ?: "SIN DATO",
                 Verde43, Modifier.weight(1f))
-            Dato43("STOP LOSS", senal?.let { Moneda56.simbolo() + formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
+            Dato43("STOP LOSS", senal?.let { formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
                 Rojo43, Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -638,6 +638,26 @@ import kotlin.math.sin
     var verApisGratuitas by remember { mutableStateOf(false) }
     var verMonedas by remember { mutableStateOf(false) }
     var verAcercaDe by remember { mutableStateOf(false) }
+    // Fase 57: retroceder (boton o gesto) cierra primero la
+    // ultima opcion abierta y vuelve al momento anterior,
+    // sin salir de Ajustes ni saltar al menu principal.
+    val ordenOpciones57 = remember { mutableStateListOf<String>() }
+    fun alternar57(nombre: String, actual: Boolean, fijar: (Boolean) -> Unit) {
+        fijar(!actual)
+        if (!actual) { ordenOpciones57.remove(nombre); ordenOpciones57.add(nombre) }
+        else ordenOpciones57.remove(nombre)
+    }
+    androidx.activity.compose.BackHandler(
+        enabled = ordenOpciones57.isNotEmpty()) {
+        when (ordenOpciones57.removeAt(ordenOpciones57.lastIndex)) {
+            "monedas" -> verMonedas = false
+            "temas" -> { verTemas = false; verModificarFuentes = false }
+            "fuentes" -> verModificarFuentes = false
+            "acerca" -> verAcercaDe = false
+            "apis" -> verApis = false
+            "apisGratuitas" -> verApisGratuitas = false
+        }
+    }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -668,10 +688,10 @@ import kotlin.math.sin
         Fila43(Icons.Filled.AttachMoney, "Moneda",
             Moneda56.nombreDe(state.ajustes.moneda) + " · convierte todas las cifras",
             state.ajustes.moneda.uppercase(),
-            alTocar = { verMonedas = !verMonedas })
+            alTocar = { alternar57("monedas", verMonedas) { verMonedas = it } })
         if (verMonedas) PanelMonedas56(state, vm)
         Fila43(Icons.Filled.Palette, "TEMA", "COBRE INDUSTRIAL", "COBRE",
-            alTocar = { verTemas = !verTemas })
+            alTocar = { alternar57("temas", verTemas) { verTemas = it } })
         if (verTemas) Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("TEMAS · COBRE INDUSTRIAL", Fase48Core.naranja, 13)
             Spacer(Modifier.height(8.dp))
@@ -689,7 +709,7 @@ import kotlin.math.sin
             // Fase 54: debajo de los botones de fuentes.
             Chip43("MODIFICAR FUENTES", elegido = verModificarFuentes,
                 modifier = Modifier.fillMaxWidth()) {
-                verModificarFuentes = !verModificarFuentes }
+                alternar57("fuentes", verModificarFuentes) { verModificarFuentes = it } }
             if (verModificarFuentes) PanelModificarFuentes54(state, vm)
             Spacer(Modifier.height(10.dp))
             // Fase 56: sincronia total. El deslizador lee de
@@ -742,19 +762,19 @@ import kotlin.math.sin
         Fila43(Icons.Filled.Info, "Acerca de",
             "Versión y licencias justificadas",
             if (verAcercaDe) "ABIERTO" else "INFO",
-            alTocar = { verAcercaDe = !verAcercaDe })
+            alTocar = { alternar57("acerca", verAcercaDe) { verAcercaDe = it } })
         if (verAcercaDe) PanelAcercaDe56()
         // Fase 55: Administracion de APIs universal en Ajustes.
         Fila43(Icons.Filled.Api, "Administración de APIs",
             "Identificación · verificación · seguridad · monitoreo",
             if (verApis) "ABIERTO" else "UNIVERSAL",
-            alTocar = { verApis = !verApis })
+            alTocar = { alternar57("apis", verApis) { verApis = it } })
         if (verApis) PanelApis55()
         // Fase 56: Administrador de APIs Gratuitas, independiente.
         Fila43(Icons.Filled.Api, "Administrador de APIs Gratuitas",
             "Descubrir · clasificar · comparar · optimizar · ahorrar",
             if (verApisGratuitas) "ABIERTO" else "GRATUITAS",
-            alTocar = { verApisGratuitas = !verApisGratuitas })
+            alTocar = { alternar57("apisGratuitas", verApisGratuitas) { verApisGratuitas = it } })
         if (verApisGratuitas) PanelApisGratuitas56()
         if (guardado) Text("AJUSTES GUARDADOS.", color = Verde43, fontWeight = FontWeight.Bold)
         Boton43("GUARDAR AJUSTES") {
@@ -814,17 +834,22 @@ import kotlin.math.sin
             Text("ALPHA, BETA, RELEASE Y ESTABLE SIN EXCEPCIÓN DESDE ALERTAS-DEL-MERCADO; SIN RELEASE REAL NO SE INVENTA NINGUNA VERSIÓN.",
                 color = Suave43, fontSize = 13.sp)
         } }
+        // Fase 57: el valor bajo INSTALADA, NUEVA y TAMANO
+        // con el mismo tamano de letra en los tres.
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("INSTALADA", instalada.uppercase(), Modifier.weight(1f))
+            Dato43("INSTALADA", instalada.uppercase(), Modifier.weight(1f),
+                tamanoValorSp = Fase57Core.TAMANO_VALOR_ACTUALIZACION_SP)
             Dato43("NUEVA", when {
                 rel != null -> (rel.etiqueta + " " +
                     Fase51Core.canal51(rel.etiqueta, rel.nombre, rel.notas)).uppercase()
                 Actualizacion51.comprobando -> "COMPROBANDO"
                 else -> "SIN RELEASE"
-            }, Modifier.weight(1f))
+            }, Modifier.weight(1f),
+                tamanoValorSp = Fase57Core.TAMANO_VALOR_ACTUALIZACION_SP)
             Dato43("TAMAÑO", if (rel != null)
                 Fase51Core.tamano51(rel.tamanoBytes) else "—",
-                Modifier.weight(1f))
+                Modifier.weight(1f),
+                tamanoValorSp = Fase57Core.TAMANO_VALOR_ACTUALIZACION_SP)
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("NOVEDADES DE LA VERSIÓN NUEVA")
@@ -838,12 +863,13 @@ import kotlin.math.sin
                 Text("${Actualizacion51.progreso.coerceAtLeast(0)}%",
                     color = Ambar41, fontWeight = FontWeight.ExtraBold) }
             Barra43(Actualizacion51.progreso.coerceAtLeast(0) / 100f)
-            Text("LA DESCARGA 0–100 SOLO CORRE SI ACEPTAS UNA ACTUALIZACIÓN REAL.",
+            Text("LA DESCARGA 0–100 CORRE EN SEGUNDO PLANO: RETROCEDER O SALIR NO LA CANCELA Y SE REANUDA SI SE CORTA.",
                 color = Suave43, fontSize = 12.sp)
         } }
         Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("AVISARME DE NUEVAS VERSIONES", color = Crema42, fontSize = 16.sp,
+                Text("AVISARME DE NUEVAS VERSIONES", color = Crema42,
+                    fontSize = Fase57Core.TAMANO_AVISARME_SP.sp,
                     fontWeight = FontWeight.Bold)
                 Text("DESACTIVADO NO AVISA HASTA COMPROBAR AQUI.",
                     color = Suave43, fontSize = 12.sp)
@@ -855,22 +881,25 @@ import kotlin.math.sin
         Actualizacion51.mensaje?.let {
             Text(it, color = Ambar41, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
+        // Fase 57: botones con el mismo tamano que AVISARME
+        // y descarga en servicio de segundo plano: retroceder
+        // o salir de la app ya no la cancela.
         if (rel != null) Boton43(
             "DESCARGAR E INSTALAR ${rel.etiqueta.uppercase()} · " +
-                Fase51Core.tamano51(rel.tamanoBytes)) {
-            if (Actualizacion51.progreso < 0) {
-                Actualizacion51.progreso = 0
-                alcance.launch {
-                    Actualizacion51.mensaje = descargarEInstalar51(ctx, rel) {
-                        Actualizacion51.progreso = it
-                    }.uppercase()
-                    if (Actualizacion51.progreso < 100)
-                        Actualizacion51.progreso = -1
-                }
+                Fase51Core.tamano51(rel.tamanoBytes),
+            tamanoSp = Fase57Core.TAMANO_BOTON_ACTUALIZACION_SP) {
+            if (Actualizacion51.progreso >= 100 &&
+                Descarga57.destino(ctx, rel.etiqueta).exists()) {
+                if (!Descarga57.abrirInstalador(ctx, rel.etiqueta))
+                    Actualizacion51.mensaje =
+                        "DESCARGADA: ANDROID NO ABRIO EL INSTALADOR, TOCA LA NOTIFICACION."
+            } else if (Actualizacion51.progreso !in 0..99) {
+                Descarga57.iniciar(ctx, rel)
             }
         }
         Boton43(if (Actualizacion51.comprobando) "COMPROBANDO…" else
-            "COMPROBAR ACTUALIZACIÓN") { comprobar() }
+            "COMPROBAR ACTUALIZACIÓN",
+            tamanoSp = Fase57Core.TAMANO_BOTON_ACTUALIZACION_SP) { comprobar() }
         Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) { nav.ir("038") }
     }
 }

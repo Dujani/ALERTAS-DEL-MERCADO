@@ -557,14 +557,11 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     }
 
     val rel = release ?: return
+    // Fase 57: descarga en segundo plano, no atada a esta ventana.
+    LaunchedEffect(Actualizacion51.progreso) { progreso = Actualizacion51.progreso }
     fun actualizar() {
-        if (progreso >= 0) return
-        progreso = 0
-        alcance.launch {
-            mensaje = descargarEInstalar51(ctx, rel) { progreso = it }
-            if (progreso >= 100) { dialogoVisible = false; tarjetaVisible = false }
-            else progreso = -1
-        }
+        if (Actualizacion51.progreso in 0..99) return
+        Descarga57.iniciar(ctx, rel)
     }
 
     // Fase 53: ventana de actualizacion con el MISMO diseno
@@ -574,7 +571,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     // de Material ni colores viejos cian/verde.
     if (dialogoVisible) {
         androidx.compose.ui.window.Dialog(
-            onDismissRequest = { if (progreso < 0) dialogoVisible = false },
+            onDismissRequest = { dialogoVisible = false },
             properties = androidx.compose.ui.window.DialogProperties(
                 usePlatformDefaultWidth = false)) {
             // Fase 55: ventana 60 % menos alta que en la captura
@@ -628,7 +625,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Chip43("AHORA NO", modifier = Modifier.fillMaxWidth()) {
-                    if (progreso < 0) dialogoVisible = false
+                    dialogoVisible = false
                 }
             } }
             }
@@ -653,7 +650,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                         Text(rel.nombre.uppercase(), color = Suave43,
                             fontSize = 12.sp, maxLines = 1)
                     }
-                    Chip43("✕") { if (progreso < 0) tarjetaVisible = false }
+                    Chip43("✕") { tarjetaVisible = false }
                 }
                 if (progreso in 0..100) {
                     Spacer(Modifier.height(8.dp))
@@ -774,11 +771,8 @@ private fun PestanaActualizacion() {
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
                         .background(Brush.horizontalGradient(listOf(Cian, Verde)))
-                        .clickable(enabled = progreso < 0) {
-                            progreso = 0
-                            alcance.launch {
-                                mensaje = descargarEInstalar51(ctx, nueva) { progreso = it }
-                            }
+                        .clickable(enabled = Actualizacion51.progreso !in 0..99) {
+                            Descarga57.iniciar(ctx, nueva)
                         }
                         .padding(vertical = 15.dp),
                     contentAlignment = Alignment.Center

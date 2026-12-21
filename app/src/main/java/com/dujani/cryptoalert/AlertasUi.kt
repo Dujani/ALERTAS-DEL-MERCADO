@@ -632,7 +632,7 @@ fun TarjetaAlerta(state: UiState, alerta: AlertaEntity, alTocar: () -> Unit) {
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            Moneda56.simbolo() + formatoPrecio(alerta.precio, def?.decimales ?: 2),
+                            formatoPrecio(alerta.precio, def?.decimales ?: 2),
                             color = Texto, fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp, maxLines = 1
                         )

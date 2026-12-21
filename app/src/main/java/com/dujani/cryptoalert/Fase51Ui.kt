@@ -69,6 +69,8 @@ object Actualizacion51 {
         avisarme = ctx.getSharedPreferences("actualizacion51", Context.MODE_PRIVATE)
             .getBoolean("avisarme", true)
         cargado = true
+        // Fase 57: progreso persistido y reanudacion en fondo.
+        Descarga57.restaurar(ctx)
     }
 
     fun guardarAvisarme(ctx: Context, valor: Boolean) {

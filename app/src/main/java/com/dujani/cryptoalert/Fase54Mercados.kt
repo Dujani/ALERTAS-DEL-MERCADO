@@ -396,8 +396,8 @@ object Portafolio54 {
     val pnlTotal = filas.sumOf { Portafolio54.pnl(it.first, it.third) ?: 0.0 }
     Cuerpo43 {
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("VALOR", Moneda56.simbolo() + formatoPrecio(valorTotal, 2), Modifier.weight(1f))
-            Dato43("COSTE", Moneda56.simbolo() + formatoPrecio(costeTotal, 2), Modifier.weight(1f))
+            Dato43("VALOR", formatoPrecio(valorTotal, 2), Modifier.weight(1f))
+            Dato43("COSTE", formatoPrecio(costeTotal, 2), Modifier.weight(1f))
             Dato43("P/L", (if (pnlTotal >= 0) "+$" else "-$") +
                 formatoPrecio(abs(pnlTotal), 2),
                 if (pnlTotal >= 0) Verde43 else Rojo43, Modifier.weight(1f))
@@ -417,7 +417,7 @@ object Portafolio54 {
                             fontWeight = FontWeight.ExtraBold)
                         Text("${pos.cantidad} A $" +
                             formatoPrecio(pos.precioMedio, 2) + " · AHORA " +
-                            (precio?.let { Moneda56.simbolo() + formatoPrecio(it, 2) }
+                            (precio?.let { formatoPrecio(it, 2) }
                                 ?: "SIN DATO"),
                             color = Suave43, fontSize = 11.sp)
                         if (valorTotal > 0 && valor != null) {
@@ -429,7 +429,7 @@ object Portafolio54 {
                         }
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(valor?.let { Moneda56.simbolo() + formatoPrecio(it, 2) }
+                        Text(valor?.let { formatoPrecio(it, 2) }
                             ?: "SIN DATO", color = Crema42,
                             fontWeight = FontWeight.ExtraBold)
                         Text(pnl?.let { (if (it >= 0) "+$" else "-$") +
@@ -516,11 +516,11 @@ fun CompletarIA54(state: UiState, nav: Nav43) {
             if (senal != null) {
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dato43("ENTRADA", Moneda56.simbolo() + formatoPrecio(senal.entrada, 2),
+                    Dato43("ENTRADA", formatoPrecio(senal.entrada, 2),
                         Modifier.weight(1f))
-                    Dato43("OBJETIVO", Moneda56.simbolo() + formatoPrecio(senal.objetivo, 2),
+                    Dato43("OBJETIVO", formatoPrecio(senal.objetivo, 2),
                         Verde43, Modifier.weight(1f))
-                    Dato43("STOP LOSS", Moneda56.simbolo() + formatoPrecio(senal.stopLoss, 2),
+                    Dato43("STOP LOSS", formatoPrecio(senal.stopLoss, 2),
                         Rojo43, Modifier.weight(1f))
                 }
                 Text("FUERZA " + senal.fuerzaEtiqueta + " " + senal.fuerza +

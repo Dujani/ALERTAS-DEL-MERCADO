@@ -181,7 +181,8 @@ private fun Ornamento42(modifier: Modifier = Modifier) {
 
 /** Boton principal ambar octogonal ancho de las imagenes. */
 @Composable
-fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Unit) {
+fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
+                 tamanoSp: Int = 20, alTocar: () -> Unit) {
     Box(modifier.fillMaxWidth().height(
         (58 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp)
         .shadow(Fase47Core.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))
@@ -199,7 +200,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier, alTocar: () -> Un
         }
         MarcoMetal44()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(texto.uppercase(), color = Fase47Core.texto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(texto.uppercase(), color = Fase47Core.texto, fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.width(14.dp))
             Text("›", color = Ambar41, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         }

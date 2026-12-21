@@ -1,0 +1,40 @@
+package com.dujani.cryptoalert
+
+/** Fase 57: tamanos uniformes en Actualizacion, formato de
+ *  dinero simbolo + cantidad + codigo, descarga en segundo
+ *  plano e historial de retroceso al momento anterior. */
+object Fase57Core {
+    /** Valor bajo INSTALADA, NUEVA y TAMANO: un solo tamano. */
+    const val TAMANO_VALOR_ACTUALIZACION_SP = 16
+    /** DESCARGAR E INSTALAR y COMPROBAR ACTUALIZACION con el
+     *  mismo tamano que AVISARME DE NUEVAS VERSIONES (16 sp). */
+    const val TAMANO_BOTON_ACTUALIZACION_SP = 16
+    const val TAMANO_AVISARME_SP = 16
+
+    /** "$ 1,486.29 USD" / "$ 1,486.29 MXN": signo al inicio,
+     *  cantidad en medio y divisa al final. */
+    fun formatoDinero57(simbolo: String, cantidad: String, codigo: String): String {
+        val cod = codigo.uppercase().trim()
+        val signo = simbolo.trim().ifBlank { if (cod in setOf("USD", "MXN")) "$" else cod }
+        return "$signo ${cantidad.trim()} $cod"
+    }
+
+    /** Historial de pantallas: retroceder vuelve a la pantalla
+     *  anterior exacta; sin historial se queda en Inicio y
+     *  nunca sale de la aplicacion ni salta al menu principal
+     *  desde una opcion abierta. */
+    fun destinoAtras57(actual: String, historial: List<String>): String =
+        historial.lastOrNull { it != actual } ?: if (actual == "001") "001" else "001"
+
+    fun registrarHistorial57(historial: List<String>, actual: String,
+                             destino: String): List<String> =
+        if (destino == actual || historial.lastOrNull() == actual) historial
+        else historial + actual
+
+    /** Cabecera Range para reanudar la descarga parcial. */
+    fun rangoReanudar57(bytesYaDescargados: Long): String? =
+        if (bytesYaDescargados > 0) "bytes=$bytesYaDescargados-" else null
+
+    fun progreso57(descargados: Long, total: Long): Int =
+        if (total <= 0) 0 else ((descargados * 100) / total).toInt().coerceIn(0, 100)
+}

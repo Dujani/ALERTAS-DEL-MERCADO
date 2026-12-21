@@ -71,3 +71,73 @@ object Actualizacion51 {
             .edit().putBoolean("avisarme", valor).apply()
     }
 }
+
+/** Fase 51: lista de links con API/docs y clave cifrada
+ *  donde la API la pide. Sin clave: PRÓXIMAMENTE rojo. */
+@androidx.compose.runtime.Composable
+fun Enlaces51(lista: List<Fase51Core.Enlace51>) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    lista.forEach { e ->
+        var abierto by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(false) }
+        var clave by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf("") }
+        val guardada = if (e.pideClave) BovedaProveedores.leer(ctx, e.id) else null
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(e.nombre.uppercase(), color = Crema42, fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Text((e.tipo + " · " + e.aporta).uppercase(),
+                        color = Suave43, fontSize = 11.sp)
+                    Text(when {
+                            !e.pideClave -> "LINK PUBLICO · API/DOCS"
+                            guardada != null -> "CLAVE GUARDADA ····" + guardada.takeLast(4)
+                            else -> "PRÓXIMAMENTE · FALTA TU CLAVE API"
+                        },
+                        color = if (e.pideClave && guardada == null) Rojo43 else Ambar41,
+                        fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Chip43("VER", elegido = abierto) { abierto = !abierto }
+            }
+            if (abierto) {
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip43("ABRIR LINK", modifier = Modifier.weight(1f)) {
+                        runCatching { ctx.startActivity(android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(e.link))) }
+                    }
+                    Chip43("API / DOCS", modifier = Modifier.weight(1f)) {
+                        runCatching { ctx.startActivity(android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(e.api))) }
+                    }
+                }
+                if (e.pideClave) {
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = clave, onValueChange = { clave = it },
+                        label = { Text("CLAVE API DE " + e.nombre.uppercase()) },
+                        singleLine = true,
+                        visualTransformation =
+                            androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip43("GUARDAR CLAVE", modifier = Modifier.weight(1f)) {
+                            if (clave.isNotBlank()) {
+                                BovedaProveedores.guardar(ctx, e.id, clave)
+                                clave = ""; abierto = false
+                            }
+                        }
+                        if (guardada != null)
+                            Chip43("BORRAR", modifier = Modifier.weight(1f)) {
+                                BovedaProveedores.borrar(ctx, e.id)
+                                abierto = false
+                            }
+                    }
+                }
+            }
+        } }
+    }
+}

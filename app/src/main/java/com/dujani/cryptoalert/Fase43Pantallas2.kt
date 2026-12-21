@@ -1069,6 +1069,8 @@ import kotlin.math.sin
         }
         Fila43(Icons.Filled.Forum, "Sentimiento social",
             "Sin fuente social verificada no se mide sentimiento", "PRÓXIMAMENTE", Rojo43)
+        Etiqueta43("29 LINKS · FUENTES MUNDIALES POR REGION", Ambar41, 13)
+        Enlaces51(Fase51Core.enlacesRegiones29)
         Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("006") }
     }
 }

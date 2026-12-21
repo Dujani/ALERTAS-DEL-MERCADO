@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(12, Fase51Core.puntos.size)
+        assertEquals(13, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {
@@ -55,6 +55,13 @@ class Fase51Test {
             "coinflows", "theblock", "glassnode-etf", "arkham-etf")))
         assertTrue(Fase51Core.fuentesEtf51.all {
             it.link.startsWith("https://") })
+    }
+
+    @Test fun regiones29Links() {
+        assertEquals(29, Fase51Core.enlacesRegiones29.size)
+        assertEquals(29, Fase51Core.enlacesRegiones29.map { it.id }.distinct().size)
+        assertTrue(Fase51Core.enlacesRegiones29.all {
+            it.link.startsWith("https://") && it.api.startsWith("https://") })
     }
 
     @Test fun urlApkRepoNuevoYAnterior() {

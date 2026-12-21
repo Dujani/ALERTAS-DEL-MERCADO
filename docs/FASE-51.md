@@ -80,3 +80,13 @@ Dujani en su RedMagic manda.
   compartida con Proveedores). Sin API pública verificada
   o sin clave, el flujo se declara PRÓXIMAMENTE y no se
   inventa ninguna cifra.
+
+- Regiones y sentimiento (046): 29 links de fuentes
+  mundiales (Chainalysis, TRM, Allium, Crystal, Elliptic,
+  Coin Dance, Google Trends, Similarweb, GDELT, ACLED,
+  Kaiko, Coin Metrics, CCData, CoinGecko, CoinMarketCap,
+  DefiLlama, Dune, FMI, Banco Mundial, OCDE, BIS, FRED,
+  UNCTAD, WTO, Eurostat, BEA, BLS, Banxico e INEGI), con
+  link y API/docs; clave cifrada donde la API la pide.
+  Sin fuente verificada en app no se inventa sentimiento
+  por región: PRÓXIMAMENTE honesto.

@@ -636,6 +636,9 @@ import kotlin.math.sin
     var verModificarFuentes by remember { mutableStateOf(false) }
     var verApis by remember { mutableStateOf(false) }
     var verApisGratuitas by remember { mutableStateOf(false) }
+    var verApisIa by remember { mutableStateOf(false) }
+    var verIaGratuita by remember { mutableStateOf(false) }
+    var verIaLocal by remember { mutableStateOf(false) }
     var verMonedas by remember { mutableStateOf(false) }
     var verIdiomas by remember { mutableStateOf(false) }
     var verAcercaDe by remember { mutableStateOf(false) }
@@ -658,6 +661,9 @@ import kotlin.math.sin
             "acerca" -> verAcercaDe = false
             "apis" -> verApis = false
             "apisGratuitas" -> verApisGratuitas = false
+            "apisIa" -> verApisIa = false
+            "iaGratuita" -> verIaGratuita = false
+            "iaLocal" -> verIaLocal = false
         }
     }
     Cuerpo43 {
@@ -762,10 +768,12 @@ import kotlin.math.sin
                     umbralZAnomalia = Fase54Core.sensibilidad54(it.toDouble()))) }
         } }
         // Fase 48: SECCIONES movida al centro de la barra inferior.
-        Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
-            alTocar = { nav.ir("039") })
+        // Orden en Ajustes: Seguridad, Actualizacion y Acerca
+        // de al final (debajo de Seguridad en el orden general).
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
+        Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",
+            alTocar = { nav.ir("039") })
         // Fase 55: Administracion de APIs universal en Ajustes.
         Fila43(Icons.Filled.Api, "Administración de APIs",
             "Identificación · verificación · seguridad · monitoreo",
@@ -778,6 +786,23 @@ import kotlin.math.sin
             if (verApisGratuitas) "ABIERTO" else "GRATUITAS",
             alTocar = { alternar57("apisGratuitas", verApisGratuitas) { verApisGratuitas = it } })
         if (verApisGratuitas) PanelApisGratuitas56()
+        // Fase 58: tres administradores independientes de IA,
+        // inmediatamente debajo de APIs Gratuitas, en orden.
+        Fila43(Icons.Filled.Psychology, "Administrador de APIs IA",
+            "Proveedores oficiales · modelos reales de tu cuenta",
+            if (verApisIa) "ABIERTO" else "IA",
+            alTocar = { alternar57("apisIa", verApisIa) { verApisIa = it } })
+        if (verApisIa) PanelApisIa58()
+        Fila43(Icons.Filled.Cloud, "Administrador de IA Gratuita",
+            "Cuentas gratuitas · sin introducir API Keys",
+            if (verIaGratuita) "ABIERTO" else "GRATIS",
+            alTocar = { alternar57("iaGratuita", verIaGratuita) { verIaGratuita = it } })
+        if (verIaGratuita) PanelIaGratuita58()
+        Fila43(Icons.Filled.Memory, "Administrador de IA Local",
+            "Hugging Face · modelos descargables · repositorios",
+            if (verIaLocal) "ABIERTO" else "LOCAL",
+            alTocar = { alternar57("iaLocal", verIaLocal) { verIaLocal = it } })
+        if (verIaLocal) PanelIaLocal58()
         if (guardado) Text("AJUSTES GUARDADOS.", color = Verde43, fontWeight = FontWeight.Bold)
         Boton43("GUARDAR AJUSTES") {
             vm.guardarAjustes(state.ajustes.copy(

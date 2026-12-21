@@ -189,6 +189,12 @@ fun cierres43(state: UiState, id: String): List<Double> =
 @Composable
 fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               color: Color = Ambar41, velas: Boolean = false) {
+    // Fase 58: movimiento real: pulso continuo en el ultimo
+    // valor de la serie real descargada.
+    val transicion58 = rememberInfiniteTransition(label = "grafico58")
+    val pulso58 by transicion58.animateFloat(0f, 1f,
+        infiniteRepeatable(tween(1600, easing = LinearEasing),
+            RepeatMode.Restart), label = "pulso58")
     Canvas(modifier.fillMaxWidth().height(150.dp)) {
         for (i in 0..4) {
             val y = size.height * i / 4f
@@ -221,11 +227,21 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Offset(x - paso * .32f, minOf(y1, y2)),
                 Size(paso * .64f, 2f))
         }
+        val ultimo58 = Offset(paso * (serie.size - 1), yDe(serie.last()))
+        val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
+        drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
+            6f + 14f * pulso58, ultimo58)
+        drawCircle(c58, 4.5f, ultimo58)
+        drawCircle(Color.White, 1.8f, ultimo58)
     }
 }
 
 @Composable
 fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
+    val transicion58 = rememberInfiniteTransition(label = "spark58")
+    val pulso58 by transicion58.animateFloat(0f, 1f,
+        infiniteRepeatable(tween(1600, easing = LinearEasing),
+            RepeatMode.Restart), label = "pulsoSpark58")
     // Fase 49: tambien las graficas pequenas en barras
     // rojas bajistas y verdes alcistas, colores exactos.
     Canvas(modifier.size(width = 92.dp, height = 38.dp)) {
@@ -244,6 +260,12 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
             drawRect(c, Offset(x - paso * .34f, minOf(y1, y2)),
                 Size(paso * .68f, maxOf(2.5f, abs(y2 - y1))))
         }
+        val ultimo58 = Offset(paso * (serie.size - 1), yDe(serie.last()))
+        val c58 = colorBarra49(serie.last() >= serie[serie.size - 2])
+        drawCircle(c58.copy(alpha = .35f * (1f - pulso58)),
+            3f + 7f * pulso58, ultimo58)
+        drawCircle(c58, 2.8f, ultimo58)
+        drawCircle(Color.White, 1.2f, ultimo58)
     }
 }
 

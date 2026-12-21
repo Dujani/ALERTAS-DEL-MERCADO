@@ -241,8 +241,6 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Spacer(Modifier.height(8.dp))
             Grafico43(if (rango in listOf("15m", "1H")) (q?.serie ?: serie) else serie,
                 velas = true)
-            Text("Velas de la serie real descargada · rango $rango",
-                color = Suave43, fontSize = 11.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }

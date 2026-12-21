@@ -515,11 +515,11 @@ fun CompletarIA54(state: UiState, nav: Nav43) {
             if (senal != null) {
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dato43("ENTRADA", formatoPrecio(senal.entrada, 2),
+                    Dato43("ENTRADA", formatoPrecio(senal.entrada, Fase63Core.decimales63(senal.entrada)),
                         Modifier.weight(1f))
-                    Dato43("OBJETIVO", formatoPrecio(senal.objetivo, 2),
+                    Dato43("OBJETIVO", formatoPrecio(senal.objetivo, Fase63Core.decimales63(senal.objetivo)),
                         Verde43, Modifier.weight(1f))
-                    Dato43("STOP LOSS", formatoPrecio(senal.stopLoss, 2),
+                    Dato43("STOP LOSS", formatoPrecio(senal.stopLoss, Fase63Core.decimales63(senal.stopLoss)),
                         Rojo43, Modifier.weight(1f))
                 }
                 Text("FUERZA " + senal.fuerzaEtiqueta + " " + senal.fuerza +

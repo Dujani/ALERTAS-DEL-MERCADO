@@ -19,6 +19,12 @@ class Fase63Test {
         assertEquals(TipoMarca50.HEDERA, marca.tipo)
         assertTrue(marca.oficial)
     }
+    @Test fun decimalesEntradaObjetivoStop() {
+        assertEquals(0, Fase63Core.decimales63(45300.0))
+        assertEquals(2, Fase63Core.decimales63(57.70))
+        assertEquals(4, Fase63Core.decimales63(0.0412))
+        assertEquals(6, Fase63Core.decimales63(0.000123))
+    }
     @Test fun puntosFase63() {
         assertEquals(8, Fase63Core.puntos.size)
     }

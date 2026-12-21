@@ -2,6 +2,7 @@ package com.dujani.cryptoalert
 
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,15 @@ import androidx.compose.ui.unit.TextUnit
 object Fase63Core {
     const val rotacionTarjetasMs = 10_000L
     fun mayusculas63(texto: String): String = texto.uppercase()
+
+    /** Decimales de entrada/objetivo/stop segun magnitud:
+     *  HBAR a $0.04 ya no sale $0. */
+    fun decimales63(v: Double): Int = when {
+        kotlin.math.abs(v) >= 1000 -> 0
+        kotlin.math.abs(v) >= 1 -> 2
+        kotlin.math.abs(v) >= 0.01 -> 4
+        else -> 6
+    }
     val puntos = listOf(
         "ROTACION DE TARJETAS CADA 10 SEGUNDOS",
         "LA MAS FUERTE AHORA AL TAMANO DE HIPOTESIS",
@@ -44,6 +54,7 @@ fun Text(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
+    autoSize: TextAutoSize? = null,
     fontSize: TextUnit = TextUnit.Unspecified,
     fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
@@ -60,10 +71,15 @@ fun Text(
     style: TextStyle = LocalTextStyle.current
 ) {
     androidx.compose.material3.Text(
-        Fase63Core.mayusculas63(text), modifier, color, fontSize,
-        fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap,
-        maxLines, minLines, onTextLayout, style)
+        text = Fase63Core.mayusculas63(text), modifier = modifier,
+        color = color, autoSize = autoSize, fontSize = fontSize,
+        fontStyle = fontStyle, fontWeight = fontWeight,
+        fontFamily = fontFamily, letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign,
+        lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines,
+        minLines = minLines, onTextLayout = onTextLayout,
+        style = style)
 }
 
 @Composable
@@ -71,6 +87,7 @@ fun Text(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
+    autoSize: TextAutoSize? = null,
     fontSize: TextUnit = TextUnit.Unspecified,
     fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
@@ -91,8 +108,13 @@ fun Text(
         Fase63Core.mayusculas63(text.text),
         text.spanStyles, text.paragraphStyles)
     androidx.compose.material3.Text(
-        enMayusculas, modifier, color, fontSize,
-        fontStyle, fontWeight, fontFamily, letterSpacing,
-        textDecoration, textAlign, lineHeight, overflow, softWrap,
-        maxLines, minLines, inlineContent, onTextLayout, style)
+        text = enMayusculas, modifier = modifier,
+        color = color, autoSize = autoSize, fontSize = fontSize,
+        fontStyle = fontStyle, fontWeight = fontWeight,
+        fontFamily = fontFamily, letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign,
+        lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines,
+        minLines = minLines, inlineContent = inlineContent,
+        onTextLayout = onTextLayout ?: {}, style = style)
 }

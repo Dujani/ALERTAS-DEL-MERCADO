@@ -177,9 +177,9 @@ import kotlin.math.sin
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
                 senalIA39(def, q)?.let { senal ->
-                    Text("ENTRADA " + formatoPrecio(senal.entrada, 2) +
-                        " · OBJETIVO " + formatoPrecio(senal.objetivo, 2) +
-                        " · STOP " + formatoPrecio(senal.stopLoss, 2) +
+                    Text("ENTRADA " + formatoPrecio(senal.entrada, Fase63Core.decimales63(senal.entrada)) +
+                        " · OBJETIVO " + formatoPrecio(senal.objetivo, Fase63Core.decimales63(senal.objetivo)) +
+                        " · STOP " + formatoPrecio(senal.stopLoss, Fase63Core.decimales63(senal.stopLoss)) +
                         " · FUERZA " + senal.fuerzaEtiqueta,
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)

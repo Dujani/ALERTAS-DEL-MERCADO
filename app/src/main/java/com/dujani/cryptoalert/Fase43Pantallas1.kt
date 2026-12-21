@@ -149,14 +149,14 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 }
                 Spacer(Modifier.height(7.dp))
                 Row {
-                    Text("ENTRADA ${formatoPrecio(senal.entrada, 0)}",
+                    Text("ENTRADA ${formatoPrecio(senal.entrada, Fase63Core.decimales63(senal.entrada))}",
                         color = Suave43, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text("OBJETIVO ${formatoPrecio(senal.objetivo, 0)}",
+                    Text("OBJETIVO ${formatoPrecio(senal.objetivo, Fase63Core.decimales63(senal.objetivo))}",
                         color = Verde43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text("STOP ${formatoPrecio(senal.stopLoss, 0)}",
+                    Text("STOP ${formatoPrecio(senal.stopLoss, Fase63Core.decimales63(senal.stopLoss))}",
                         color = Rojo43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -330,9 +330,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
         else {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Dato43("ENTRADA", "${formatoPrecio(senal.entrada, 0)}", Modifier.weight(1f))
-                Dato43("OBJETIVO", "${formatoPrecio(senal.objetivo, 0)}", Verde43, Modifier.weight(1f))
-                Dato43("STOP LOSS", "${formatoPrecio(senal.stopLoss, 0)}", Rojo43, Modifier.weight(1f))
+                Dato43("ENTRADA", "${formatoPrecio(senal.entrada, Fase63Core.decimales63(senal.entrada))}", Modifier.weight(1f))
+                Dato43("OBJETIVO", "${formatoPrecio(senal.objetivo, Fase63Core.decimales63(senal.objetivo))}", Verde43, Modifier.weight(1f))
+                Dato43("STOP LOSS", "${formatoPrecio(senal.stopLoss, Fase63Core.decimales63(senal.stopLoss))}", Rojo43, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Placa43(Modifier.weight(1f)) { Column {

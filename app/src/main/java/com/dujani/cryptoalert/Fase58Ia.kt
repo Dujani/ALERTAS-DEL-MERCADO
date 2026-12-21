@@ -999,7 +999,7 @@ fun PanelIaLocal58() {
                     // Fase 62: el nombre lleva el mismo diseno de boton
                     // industrial que DESCARGAR, no texto simple.
                     Chip43(archivo.substringAfterLast("/"),
-                        modifier = Modifier.weight(1f))
+                        modifier = Modifier.weight(1f), tamanoSp = 11)
                     if (destino.exists()) Chip43("DESCARGADO", elegido = true)
                     else Chip43("DESCARGAR") {
                         if (descargaJob?.isActive != true) {
@@ -1029,7 +1029,8 @@ fun PanelIaLocal58() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Chip43(f.name, modifier = Modifier.fillMaxWidth())
+                    Chip43(f.name, modifier = Modifier.fillMaxWidth(),
+                        tamanoSp = 11)
                     Text("%.2f GB · PRIVADO".format(f.length() / 1e9),
                         color = Suave43, fontSize = 10.sp)
                     Text("PRÓXIMAMENTE · MOTOR LOCAL DE EJECUCION",

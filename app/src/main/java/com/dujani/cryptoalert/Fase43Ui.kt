@@ -91,7 +91,8 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 
 @Composable
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
-           modifier: Modifier = Modifier, alTocar: (() -> Unit)? = null) {
+           modifier: Modifier = Modifier, tamanoSp: Int = 13,
+           alTocar: (() -> Unit)? = null) {
     var m = modifier.clip(forma42Chica)
         .background(if (elegido) Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario))
                     else Brush.verticalGradient(listOf(Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
@@ -102,7 +103,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         TexturaMetal44(if (elegido) .35f else .65f)
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
     }
 }

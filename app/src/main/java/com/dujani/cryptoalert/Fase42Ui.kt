@@ -182,7 +182,7 @@ private fun Ornamento42(modifier: Modifier = Modifier) {
 /** Boton principal ambar octogonal ancho de las imagenes. */
 @Composable
 fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
-                 tamanoSp: Int = 20, alTocar: () -> Unit) {
+                 tamanoSp: Int = 16, alTocar: () -> Unit) {
     Box(modifier.fillMaxWidth().height(
         (58 * Fase48Core.escalaControles(LocalTema48.current.anchoControles)).dp)
         .shadow(Fase47Core.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))

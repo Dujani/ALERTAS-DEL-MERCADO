@@ -73,7 +73,7 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
     var m = modifier.shadow(Fase47Core.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha = .85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(borde48, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Fase47Core.bordeMetalico, Color.Black)), forma42)
+        .border(borde48, Brush.verticalGradient(listOf(Fase47Core.biselIluminado, Ambar41, Color(0xFF7A3E0E))), forma42) // Fase 58: contorno naranja como Idioma
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         TexturaMetal44()
@@ -122,7 +122,7 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
 }
 
 @Composable
-fun Boton43(texto: String, tamanoSp: Int = 20, alTocar: () -> Unit) =
+fun Boton43(texto: String, tamanoSp: Int = 16, alTocar: () -> Unit) // Fase 58: letra de botones igual =
     BotonAmbar42(texto, tamanoSp = tamanoSp) { alTocar() }
 
 @Composable
@@ -408,7 +408,7 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
 fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int = 12) {
     val transicion = rememberInfiniteTransition(label = "radar43")
     val giro by transicion.animateFloat(0f, 360f,
-        infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
         label = "barrido43")
     val activos = activos43(state).take(8)
     val naranja49 = Color(0xFFFF8A1E)
@@ -487,7 +487,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
             // Puntos por activo y linea naranja recorriendolos.
             // Fase 53: luces que se mueven de manera aleatoria
             // por todo el radar (tiempo del barrido en segundos).
-            val t53 = giro / 51.43f
+            val t53 = giro / 72f // 360 grados en 5 s
             val puntosRadar = activos.mapIndexed { i, def ->
                 val (lx, ly, _) = Fase53Core.luz53(i + 1, t53)
                 Offset(centro.x + lx * rx53, centro.y + ly * ry53)

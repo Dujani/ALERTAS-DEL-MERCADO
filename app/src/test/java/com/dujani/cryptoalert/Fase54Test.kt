@@ -5,7 +5,8 @@ import org.junit.Test
 
 class Fase54Test {
     @Test fun radar30PorCientoMenos() {
-        assertEquals(0.70f, Fase54Core.escalaRadar, 0.001f)
+        assertEquals(1.0f, Fase54Core.escalaRadar, 0.001f)
+        assertEquals(5000, Fase54Core.rotacionRadarMs)
         assertEquals(259, Fase54Core.altoRadarDp)
         assertEquals(370 * 70 / 100, Fase54Core.altoRadarDp)
         assertEquals(231, Fase54Core.altoRadarMinDp)

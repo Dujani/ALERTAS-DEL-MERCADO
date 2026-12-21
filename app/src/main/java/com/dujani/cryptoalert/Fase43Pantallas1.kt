@@ -51,11 +51,15 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             listOf(ACTIVOS[0], ACTIVOS[1], sol43()).forEach { def ->
                 val q = state.quotes[def.id]
-                Placa43(Modifier.weight(1f), alTocar = { nav.abrirActivo(def) }) { Column {
+                // Fase 58: tarjetas iguales (misma altura) y
+                // precio con letra menor para que no se corte.
+                Placa43(Modifier.weight(1f).height(132.dp),
+                    alTocar = { nav.abrirActivo(def) }) { Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconoActivo43(def.simbolo, 34); Spacer(Modifier.width(7.dp))
                         Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre.uppercase(), color = Suave43, fontSize = 10.sp, maxLines = 1) } }
-                    Text(precio43(def, q), color = Crema42, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(precio43(def, q), color = Crema42, fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold)

@@ -6,8 +6,10 @@ package com.dujani.cryptoalert
  *  para descargar o subir fuentes TTF/OTF/ZIP y aplicarlas a
  *  todas las letras de la aplicacion. */
 object Fase54Core {
-    /** El contorno del radar queda al 70 %: 30 % menos. */
-    const val escalaRadar = 0.70f
+    /** Fase 58: radares con el ancho de los botones (todo el
+     *  ancho del apartado) y rotacion lenta continua de 5 s. */
+    const val escalaRadar = 1.0f
+    const val rotacionRadarMs = 5000
     const val altoRadarDp = 259          // 370 * 0.70
     const val altoRadarMinDp = 231       // 330 * 0.70
     const val margenChipsRadarDp = 34    // 48 * 0.70

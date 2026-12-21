@@ -104,8 +104,8 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 .clickable { alActualizar() },
                 contentAlignment = Alignment.Center) {
                 TexturaMetal44(.55f)
-                Image(painterResource(R.drawable.icono_cobre_fase41), null,
-                    Modifier.size(38.dp))
+                Image(painterResource(R.drawable.icono_principal49), null,
+                    Modifier.size(42.dp))
                 MarcoMetal44(forma42Chica)
             }
             Spacer(Modifier.width(9.dp))

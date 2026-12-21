@@ -710,22 +710,27 @@ import kotlin.math.sin
         if (verTemas) Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("TEMAS · COBRE INDUSTRIAL", Fase48Core.naranja, 13)
             Spacer(Modifier.height(8.dp))
-            Etiqueta43("TIPO DE FUENTE", Ambar41, 12)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Fase48Core.fuentes.forEach { f ->
-                    Chip43(f, elegido = temaFuente == f,
-                        modifier = Modifier.weight(1f)) {
-                        temaFuente = f
-                        vm.guardarAjustes(state.ajustes.copy(temaFuente = f))
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            // Fase 54: debajo de los botones de fuentes.
+            // Fase 62: TIPO DE FUENTE con SISTEMA/SERIF/MONO/REDONDA
+            // va dentro del boton FUENTES, en su ventana, no fuera.
             Chip43("FUENTES", elegido = verModificarFuentes,
                 modifier = Modifier.fillMaxWidth()) {
                 alternar57("fuentes", verModificarFuentes) { verModificarFuentes = it } }
-            if (verModificarFuentes) PanelModificarFuentes54(state, vm)
+            if (verModificarFuentes) {
+                Spacer(Modifier.height(8.dp))
+                Etiqueta43("TIPO DE FUENTE", Ambar41, 12)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Fase48Core.fuentes.forEach { f ->
+                        Chip43(f, elegido = temaFuente == f,
+                            modifier = Modifier.weight(1f)) {
+                            temaFuente = f
+                            vm.guardarAjustes(state.ajustes.copy(temaFuente = f))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                PanelModificarFuentes54(state, vm)
+            }
             Spacer(Modifier.height(10.dp))
             // Fase 56: sincronia total. El deslizador lee de
             // state.ajustes (unica fuente de verdad) y cada paso

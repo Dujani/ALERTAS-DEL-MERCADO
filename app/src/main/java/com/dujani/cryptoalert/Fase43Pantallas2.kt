@@ -107,7 +107,7 @@ import kotlin.math.sin
                         "BAJISTA" -> Icons.Filled.TrendingDown
                         else -> Icons.Filled.TrendingFlat }, null, tint = color)
                     Spacer(Modifier.width(9.dp))
-                    Text(e.nombre, color = Crema42, fontSize = 19.sp,
+                    Text(e.nombre.uppercase(), color = Crema42, fontSize = 19.sp,
                         fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                     Text("${e.probabilidadPct}%", color = color, fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold)
@@ -161,7 +161,7 @@ import kotlin.math.sin
                         Text("${def.simbolo}/USDT", color = Crema42, fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Text(precio43(def, q) + " · " +
-                            (q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato"),
+                            (q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"),
                             color = Suave43, fontSize = 13.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -200,13 +200,13 @@ import kotlin.math.sin
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITAL", "$${capital.toInt()}", Modifier.weight(1f))
-            Dato43("ENTRADA", senal?.let { "$" + formatoPrecio(it.entrada, 0) } ?: "sin dato",
+            Dato43("ENTRADA", senal?.let { "$" + formatoPrecio(it.entrada, 0) } ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("OBJETIVO", senal?.let { "$" + formatoPrecio(it.objetivo, 0) } ?: "sin dato",
+            Dato43("OBJETIVO", senal?.let { "$" + formatoPrecio(it.objetivo, 0) } ?: "SIN DATO",
                 Verde43, Modifier.weight(1f))
-            Dato43("STOP LOSS", senal?.let { "$" + formatoPrecio(it.stopLoss, 0) } ?: "sin dato",
+            Dato43("STOP LOSS", senal?.let { "$" + formatoPrecio(it.stopLoss, 0) } ?: "SIN DATO",
                 Rojo43, Modifier.weight(1f))
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -576,7 +576,7 @@ import kotlin.math.sin
                         fontWeight = FontWeight.ExtraBold) }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(e.nombre, color = Crema42, fontSize = 17.sp,
+                    Text(e.nombre.uppercase(), color = Crema42, fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold)
                     Text(e.cobertura.ifBlank { e.detalle }, color = Suave43,
                         fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -818,13 +818,13 @@ import kotlin.math.sin
             Grafico43(serie, velas = true)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("VOLATILIDAD", volatilidad?.let { "%.1f%%".format(it) } ?: "sin dato",
+            Dato43("VOLATILIDAD", volatilidad?.let { "%.1f%%".format(it) } ?: "SIN DATO",
                 Modifier.weight(1f))
-            Dato43("RANGO 20 DÍAS", rango?.let { "%.1f%%".format(it) } ?: "sin dato",
+            Dato43("RANGO 20 DÍAS", rango?.let { "%.1f%%".format(it) } ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("COMPRESIÓN", rango?.let { if (it < 4) "alta" else "baja" } ?: "sin dato",
+            Dato43("COMPRESIÓN", rango?.let { if (it < 4) "alta" else "baja" } ?: "SIN DATO",
                 Ambar41, Modifier.weight(1f))
             Dato43("RUPTURA PROBABLE", if ((rango ?: 99.0) < 4) "vigilar" else "sin señal",
                 Modifier.weight(1f))

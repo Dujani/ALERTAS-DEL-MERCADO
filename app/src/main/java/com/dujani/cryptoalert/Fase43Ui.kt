@@ -115,7 +115,7 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.45f)
         MarcoMetal44(forma42Chica)
-        Text(texto, color = Color(0xFFFF6B57), fontSize = 22.sp,
+        Text(texto.uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
             modifier = Modifier.padding(vertical = 9.dp))
     }
@@ -159,8 +159,10 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
                 spotColor = Ambar41.copy(alpha = .7f))
             .clip(CircleShape).border(1.6.dp, Brush.verticalGradient(
                 listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), CircleShape)) {
-            Image(painterResource(moneda), simbolo, Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop)
+            Image(painterResource(moneda), simbolo,
+                Modifier.fillMaxSize().scale(1.18f),
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.Center)
         }
         return
     }
@@ -183,10 +185,10 @@ fun IconoActivo43(simbolo: String, tam: Int = 48) {
 }
 
 fun precio43(def: AssetDef, q: Quote?): String =
-    if (q == null) "sin dato" else "$" + formatoPrecio(q.precio, def.decimales.coerceAtMost(2))
+    if (q == null) "SIN DATO" else "$" + formatoPrecio(q.precio, def.decimales.coerceAtMost(2))
 
 fun hora43(ms: Long): String {
-    if (ms <= 0) return "sin hora"
+    if (ms <= 0) return "SIN HORA"
     val f = SimpleDateFormat("HH:mm", Locale("es", "MX"))
     f.timeZone = TimeZone.getTimeZone("America/Mexico_City")
     return f.format(Date(ms))
@@ -284,21 +286,13 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
         // sin fondo negro transparente encima del velocimetro.
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 17.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$valor", style = TextStyle(
-                    brush = Brush.verticalGradient(listOf(
-                        Color(0xFFFFF3E0), Color(0xFFFFB35C))),
-                    shadow = Shadow(Color(0xFFFF8A1E).copy(alpha = .9f),
+            val color49 = colorMiedo49(valor)
+            Text("$valor", style = TextStyle(color = color49,
+                    shadow = Shadow(color49.copy(alpha = .9f),
                         Offset(0f, 0f), 22f)),
                 fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-            Text(etiqueta.uppercase(), color = if (valor >= 55) Verde43 else Ambar41,
+            Text(etiqueta.uppercase(), color = color49,
                 fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(when {
-                    valor >= 75 -> "SENTIMIENTO MUY POSITIVO EN EL MERCADO"
-                    valor >= 55 -> "SENTIMIENTO POSITIVO EN EL MERCADO"
-                    valor >= 45 -> "SENTIMIENTO NEUTRAL EN EL MERCADO"
-                    valor >= 25 -> "SENTIMIENTO NEGATIVO EN EL MERCADO"
-                    else -> "SENTIMIENTO MUY NEGATIVO EN EL MERCADO"
-                }, color = Suave43, fontSize = 10.sp, maxLines = 1)
         }
         Canvas(Modifier.fillMaxSize()) {
             val centro = Offset(size.width / 2f, size.height * .92f)
@@ -361,7 +355,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                     Offset(centro.x + (r2 * cos(ang)).toFloat(),
                         centro.y - (r2 * sin(ang)).toFloat()), 2.4f)
             }
-            // Etiquetas MIEDO / NEUTRAL / CODICIA y escala 0-50-100
+            // Etiquetas MIEDO / CODICIA (sin NEUTRAL, orden fase 49) y escala 0-50-100
             // como la imagen, sin salir de la placa.
             with(drawContext.canvas.nativeCanvas) {
                 val paint = android.graphics.Paint().apply {
@@ -374,11 +368,6 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
                 val anchoCodicia = paint.measureText("CODICIA")
                 drawText("CODICIA", size.width - anchoCodicia - 4f,
                     centro.y - radio * .42f, paint)
-                paint.color = android.graphics.Color.rgb(243, 233, 220)
-                paint.textSize = 25f
-                val anchoNeutral = paint.measureText("NEUTRAL")
-                drawText("NEUTRAL", centro.x - anchoNeutral / 2f,
-                    centro.y - radio * .88f, paint)
                 paint.color = android.graphics.Color.rgb(201, 184, 166)
                 paint.textSize = 22f
                 drawText("0", centro.x - radio - 8f, size.height - 4f, paint)
@@ -439,7 +428,7 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("$porcentaje%", color = Crema42, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-            Text(texto, color = Suave43, fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text(texto.uppercase(), color = Suave43, fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -496,7 +485,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier) {
         // Etiquetas de los primeros activos sobre el radar.
         activos.take(4).forEachIndexed { i, def ->
             val q = state.quotes[def.id]
-            Text("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato"}",
+            Text("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"}",
                 color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                 fontSize = 11.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(when (i) {
@@ -515,14 +504,14 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1.1f)) {
                 Text(def.simbolo, color = Crema42, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text(def.nombre, color = Suave43, fontSize = 12.sp, maxLines = 1,
+                Text(def.nombre.uppercase(), color = Suave43, fontSize = 12.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
             }
             Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0)
             Spacer(Modifier.width(9.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
+                Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                     color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                     fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
@@ -538,7 +527,7 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
             modifier = Modifier.fillMaxWidth()) {
             if (icono != null) Icon(icono, null, tint = Ambar41, modifier = Modifier.size(22.dp))
             Etiqueta43(etiqueta, Suave43, 10)
-            Text(valor, color = color, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+            Text(valor.uppercase(), color = color, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -610,7 +599,7 @@ fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)
         TextField(value = texto, onValueChange = alCambiar, singleLine = true,
-            placeholder = { Text(pista, color = Suave43) },
+            placeholder = { Text(pista.uppercase(), color = Suave43) },
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = Ambar41) },
             modifier = Modifier.fillMaxWidth(),
             colors = TextFieldDefaults.colors(
@@ -634,7 +623,7 @@ fun Cuerpo43(contenido: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun SinDato43(texto: String) {
     Placa43(Modifier.fillMaxWidth()) {
-        Text(texto, color = Suave43, fontSize = 14.sp)
+        Text(texto.uppercase(), color = Suave43, fontSize = 14.sp)
     }
 }
 

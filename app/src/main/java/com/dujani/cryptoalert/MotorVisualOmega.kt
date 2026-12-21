@@ -6,13 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.onSizeChanged
 
 // Motor visual propio OMEGA (fase 17): shader AGSL real compilado en la
 // APK (cristal/metal, fresnel, brillo especular, micro-retícula y glow).
@@ -48,17 +46,23 @@ half4 main(float2 coord) {
 }
 """
 
+// Fase 49: UN solo RuntimeShader compartido para toda la app.
+// Antes cada placa creaba el suyo (decenas por pantalla) y al
+// entrar a varias secciones la app se detenia en el RedMagic.
+private val shaderCompartido49: RuntimeShader? by lazy {
+    if (Build.VERSION.SDK_INT >= 33) runCatching {
+        RuntimeShader(AGSL_OMEGA).apply {
+            setFloatUniform("resolution", 512f, 512f)
+            setFloatUniform("acento", 0.91f, 0.52f, 0.20f, 1f)
+        }
+    }.getOrNull() else null
+}
+
 @Composable
 fun FondoShaderOmega(forma: Shape, acento: Color = MotorDiseno.cian) {
-    if (Build.VERSION.SDK_INT >= 33) {
-        val shader = remember(acento) {
-            RuntimeShader(AGSL_OMEGA).apply {
-                setFloatUniform("acento", acento.red, acento.green, acento.blue, 1f)
-            }
-        }
-        Box(
-            Modifier.fillMaxSize().onSizeChanged { shader.setFloatUniform("resolution", it.width.toFloat().coerceAtLeast(1f), it.height.toFloat().coerceAtLeast(1f)) }.clip(forma)
-                .background(ShaderBrush(shader))
-        )
+    val shader = shaderCompartido49
+    if (shader != null) {
+        Box(Modifier.fillMaxSize().clip(forma)
+            .background(ShaderBrush(shader)))
     }
 }

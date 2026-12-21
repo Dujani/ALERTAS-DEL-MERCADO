@@ -30,7 +30,7 @@ class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
             val crearAlerta: (AssetDef) -> Unit, val verExpediente: (String) -> Unit,
             val verAlerta: (Long) -> Unit)
 
-fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL", 2, "USD")
+fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL", 2, "USD")
 
 @Composable fun P001(state: UiState, nav: Nav43) {
     val miedo = state.miedoCodicia
@@ -38,14 +38,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("ÍNDICE DE SENTIMIENTO", color = Suave43, fontSize = 11.sp) }
             Medidor43(miedo?.valor ?: puntuacion43(state),
-                miedo?.clasificacion ?: "sin dato de alternative.me", alto = 158)
-            Row { Text(if (miedo != null) "Actualizado · dato ${hora43(miedo.datoEn)} CDMX"
-                 else "Sin dato: no se inventa el índice",
+                miedo?.clasificacion ?: "SIN DATO DE ALTERNATIVE.ME", alto = 158)
+            Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
+                 else "SIN DATO: NO SE INVENTA EL ÍNDICE",
                 color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
                 Text("ACTUALIZACIÓN DIARIA", color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
-                Text(if (miedo != null) "Ayer ${miedo.valorAyer}" else "",
+                Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
                     color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -54,9 +54,9 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Placa43(Modifier.weight(1f), alTocar = { nav.abrirActivo(def) }) { Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconoActivo43(def.simbolo, 34); Spacer(Modifier.width(7.dp))
-                        Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre, color = Suave43, fontSize = 10.sp, maxLines = 1) } }
+                        Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre.uppercase(), color = Suave43, fontSize = 10.sp, maxLines = 1) } }
                     Text(precio43(def, q), color = Crema42, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
+                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0,
@@ -85,7 +85,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                             fontWeight = FontWeight.ExtraBold)
                         Text("BITCOIN · " + precio43(ACTIVOS[0], state.quotes["btc"]),
                             color = Suave43, fontSize = 11.sp, maxLines = 1)
-                        Text((if (senal.alcista) "▲ Alcista" else "▼ Bajista") +
+                        Text((if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
                             " · fuerza " + senal.fuerzaEtiqueta.lowercase(),
                             color = if (senal.alcista) Verde43 else Rojo43,
                             fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -100,13 +100,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 }
                 Spacer(Modifier.height(7.dp))
                 Row {
-                    Text("Entrada $${formatoPrecio(senal.entrada, 0)}",
+                    Text("ENTRADA $${formatoPrecio(senal.entrada, 0)}",
                         color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("Objetivo $${formatoPrecio(senal.objetivo, 0)}",
+                    Text("OBJETIVO $${formatoPrecio(senal.objetivo, 0)}",
                         color = Verde43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text("Stop $${formatoPrecio(senal.stopLoss, 0)}",
+                    Text("STOP $${formatoPrecio(senal.stopLoss, 0)}",
                         color = Rojo43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -147,12 +147,12 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Radar43(state)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("MIEDO / CODICIA", state.miedoCodicia?.valor?.toString() ?: "sin dato",
+            Dato43("MIEDO / CODICIA", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
                 Modifier.weight(1f))
-            Dato43("EN VERDE", if (conDato.isEmpty()) "sin dato" else "$verdes/${conDato.size}",
+            Dato43("EN VERDE", if (conDato.isEmpty()) "SIN DATO" else "$verdes/${conDato.size}",
                 Verde43, Modifier.weight(1f))
             Dato43("VOLUMEN MEDIO", conDato.mapNotNull { it.volumenRatio }
-                .takeIf { it.isNotEmpty() }?.let { "x${"%.2f".format(it.average())}" } ?: "sin dato",
+                .takeIf { it.isNotEmpty() }?.let { "x${"%.2f".format(it.average())}" } ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Etiqueta43("MOVIMIENTOS DETECTADOS", Ambar41, 13)
@@ -210,13 +210,13 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Column(Modifier.weight(1f)) {
                     Text("${def.simbolo}/USDT", color = Crema42, fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold)
-                    Text(def.nombre + " · " + (q?.fuente ?: "sin fuente"),
+                    Text((def.nombre + " · " + (q?.fuente ?: "SIN FUENTE")).uppercase(),
                         color = Suave43, fontSize = 12.sp)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(precio43(def, q), color = Crema42, fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold)
-                    Text(q?.let { formatoVariacion(it.variacion24h) + " (24 h)" } ?: "sin dato",
+                    Text(q?.let { formatoVariacion(it.variacion24h) + " (24 h)" } ?: "SIN DATO",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                         fontWeight = FontWeight.Bold)
                 }
@@ -235,14 +235,14 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
+                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
+                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "sin dato",
+            Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
                 Modifier.weight(1f))
-            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "sin dato",
+            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "SIN DATO",
                 if ((rsiValor ?: 50.0) > 70) Rojo43 else Verde43, Modifier.weight(1f))
         }
         val senal = senalIA39(def, q)
@@ -348,7 +348,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 Column(Modifier.weight(1f)) {
                     Text("${def.simbolo} · ${descripcionRegla43(r)}", color = Crema42,
                         fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(precio43(def, q) + " · " + (q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato"),
+                    Text(precio43(def, q) + " · " + (q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"),
                         color = Suave43, fontSize = 13.sp)
                 }
                 Interruptor43(r.activa) { vm.guardarRegla(r.copy(activa = it)) }
@@ -380,7 +380,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Column(Modifier.weight(1f)) {
                 Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold)
-                Text(def.nombre, color = Suave43, fontSize = 13.sp)
+                Text(def.nombre.uppercase(), color = Suave43, fontSize = 13.sp)
             }
             Text(precio43(def, q), color = Crema42, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
         } }
@@ -675,26 +675,26 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("RESUMEN IA")
                 Spacer(Modifier.weight(1f))
-                Text(e?.estado?.etiqueta ?: "sin dato", color = Verde43,
+                Text(e?.estado?.etiqueta ?: "SIN DATO", color = Verde43,
                     fontWeight = FontWeight.Bold, fontSize = 12.sp) }
             Text(e?.motivoEstado ?: "Sin expediente: no se inventa un resumen.",
                 color = Crema42, fontSize = 15.sp)
-            Text("TONO: " + (e?.tono ?: "sin dato") + " · Fuentes: " +
+            Text("TONO: " + (e?.tono ?: "SIN DATO") + " · Fuentes: " +
                 (e?.fuentes?.joinToString(", ") ?: "ninguna"),
                 color = Suave43, fontSize = 12.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITALIZACIÓN", "sin fuente", Modifier.weight(1f))
-            Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "sin dato",
+            Dato43("VOLUMEN", q?.volumenRatio?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
                 Modifier.weight(1f))
-            Dato43("MIEDO/CODICIA", state.miedoCodicia?.valor?.toString() ?: "sin dato",
+            Dato43("MIEDO/CODICIA", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
                 Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
+                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
-                ?.let { "$" + formatoPrecio(it, 0) } ?: "sin dato", Modifier.weight(1f))
+                ?.let { "$" + formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
         }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
         if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")
@@ -739,7 +739,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                     fontWeight = FontWeight.Bold)
                 Row { Text("Reacción ${def.simbolo} 24 h", color = Suave43, fontSize = 13.sp,
                         modifier = Modifier.weight(1f))
-                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato",
+                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
                         color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                         fontWeight = FontWeight.ExtraBold) }
                 Text("REACCIÓN MEDIDA, NO CAUSALIDAD DEMOSTRADA.",
@@ -937,11 +937,11 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 color = Suave43, fontSize = 11.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "sin dato", Modifier.weight(1f))
-            Dato43("MACD", macdValor?.let { "%.2f".format(it.histograma) } ?: "sin dato",
+            Dato43("RSI", rsiValor?.let { "%.1f".format(it) } ?: "SIN DATO", Modifier.weight(1f))
+            Dato43("MACD", macdValor?.let { "%.2f".format(it.histograma) } ?: "SIN DATO",
                 Modifier.weight(1f))
             Dato43("VOLUMEN", state.quotes[def.id]?.volumenRatio
-                ?.let { "x${"%.2f".format(it)}" } ?: "sin dato", Modifier.weight(1f))
+                ?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Placa43(Modifier.weight(1f)) { Column {
@@ -1045,16 +1045,16 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
                 color = Suave43, fontSize = 12.sp)
         } }
         val filas = listOf(
-            Triple("Volatilidad BTC", volatilidad?.let { "%.1f%%".format(it) } ?: "sin dato",
+            Triple("Volatilidad BTC", volatilidad?.let { "%.1f%%".format(it) } ?: "SIN DATO",
                 ((volatilidad ?: 0.0) / 10).toFloat()),
             Triple("Liquidez (libro)", state.flujos?.profundidad?.desequilibrio
-                ?.let { "x${"%.2f".format(it)}" } ?: "sin dato",
+                ?.let { "x${"%.2f".format(it)}" } ?: "SIN DATO",
                 ((state.flujos?.profundidad?.desequilibrio ?: 0.0) / 2).toFloat()),
             Triple("Apalancamiento", state.flujos?.interesAbierto?.firstOrNull()
-                ?.let { it.simbolo } ?: "sin dato", .5f),
+                ?.let { it.simbolo } ?: "SIN DATO", .5f),
             Triple("Anomalías activas", "${state.anomalias.size}",
                 (state.anomalias.size / 10f)),
-            Triple("Miedo / codicia", state.miedoCodicia?.valor?.toString() ?: "sin dato",
+            Triple("Miedo / codicia", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
                 (state.miedoCodicia?.valor ?: 0) / 100f),
             Triple("Correlación media", "%.2f".format(
                 construirAristas(calcularCorrelaciones(state.series, 30, System.currentTimeMillis()), state.expedientes, System.currentTimeMillis())
@@ -1138,18 +1138,18 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Etiqueta43("FLUJO NETO STABLECOINS · 24 H")
             Text(stable?.let { (if (it.cambioDiaUsd >= 0) "+" else "") +
                 "$" + formatoPrecio(it.cambioDiaUsd / 1_000_000, 0) + " M" }
-                ?: "sin dato", color = if ((stable?.cambioDiaUsd ?: 0.0) >= 0) Verde43 else Rojo43,
+                ?: "SIN DATO", color = if ((stable?.cambioDiaUsd ?: 0.0) >= 0) Verde43 else Rojo43,
                 fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("DEFILLAMA · TOTAL EN CIRCULACIÓN " +
                 (stable?.let { "$" + formatoPrecio(it.totalUsd / 1_000_000_000, 1) + " mil M" }
-                    ?: "sin dato"), color = Suave43, fontSize = 12.sp)
+                    ?: "SIN DATO"), color = Suave43, fontSize = 12.sp)
             Grafico43(state.quotes["btc"]?.serie ?: emptyList())
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("SEMANA", stable?.let { formatoVariacion(it.cambioSemanaUsd / 1_000_000) + " M" }
-                ?: "sin dato", Modifier.weight(1f), Icons.Filled.ArrowDownward)
+                ?: "SIN DATO", Modifier.weight(1f), Icons.Filled.ArrowDownward)
             Dato43("MES", stable?.let { formatoVariacion(it.cambioMesUsd / 1_000_000) + " M" }
-                ?: "sin dato", Modifier.weight(1f), Icons.Filled.ArrowUpward)
+                ?: "SIN DATO", Modifier.weight(1f), Icons.Filled.ArrowUpward)
             Dato43("FLUJO ETF", "PRÓXIMAMENTE", Rojo43, Modifier.weight(1f),
                 Icons.Filled.AccountBalance)
         }
@@ -1252,7 +1252,7 @@ fun sol43() = AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOL"
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(ACTIVOS[0], ACTIVOS[1], sol43()).forEach { def ->
                     val q = state.quotes[def.id]
-                    Chip43("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "sin dato"}",
+                    Chip43("${def.simbolo} ${q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"}",
                         elegido = def.id == "btc")
                 }
             }

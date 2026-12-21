@@ -38,3 +38,8 @@ La senal destacada de Inicio ya no es BTC fija: es la mas fuerte entre los activ
 ## Anadido: Acerca de
 
 Apartado Acerca de debajo de Seguridad en Ajustes: cabecera centrada con icono industrial, nombre y version real instalada, y licencias (AndroidX/Compose, Kotlin, OkHttp, Firebase, ML Kit, Haze, SceneView/Filament, iconos Material y fuentes de datos) con texto justificado en placas industriales con relieve y colores.
+
+
+## Anadido: icono Inteligencia IA
+
+Icono de Inteligencia IA (pantalla 023): lupa industrial con lente de cristal, aro cobre en relieve, mango mecanizado y cerebro centrado en el centro optico de la lente. Verificacion con captura real del emulador de CI de la pantalla 023.

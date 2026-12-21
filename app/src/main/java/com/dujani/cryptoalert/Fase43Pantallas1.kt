@@ -1260,21 +1260,8 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    for (i in 1..3) drawCircle(Cobre41.copy(alpha=.45f),
-                        size.minDimension / 2f * i / 3f, center, style = Stroke(2f))
-                    for (i in 0 until 10) {
-                        val ang = i * 36.0 * PI / 180.0
-                        val p = Offset(center.x + (size.minDimension * .46f * cos(ang)).toFloat(),
-                            center.y + (size.minDimension * .46f * sin(ang)).toFloat())
-                        drawLine(Ambar41.copy(alpha=.5f), center, p, 1.6f)
-                        drawCircle(Ambar41, 5f, p)
-                    }
-                }
-                Icon(Icons.Filled.Psychology, null, tint = Ambar41,
-                    modifier = Modifier.size(76.dp))
-            }
+            // Fase 56: lupa con cerebro centrado, icono Inteligencia IA.
+            IconoInteligenciaIA56(150)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(ACTIVOS[0], ACTIVOS[1], sol43()).forEach { def ->
                     val q = state.quotes[def.id]

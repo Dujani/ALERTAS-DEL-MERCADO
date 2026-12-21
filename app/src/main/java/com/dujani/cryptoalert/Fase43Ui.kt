@@ -212,9 +212,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float =
             size.height - ((v - min) / rango).toFloat() * (size.height * .86f) - size.height * .07f
-        // Fase 58: velas de tamano fijo, duracion real por vela.
-        val paso = 18f
-        val visibles = minOf(serie.size, (size.width / paso).toInt())
+        // Fase 59: grafica de extremo a extremo: las velas
+        // se reparten por todo el ancho, primera en el borde
+        // izquierdo y ultima en el borde derecho.
+        val visibles = minOf(serie.size, (size.width / 18f).toInt())
+            .coerceAtLeast(2)
+        val paso = size.width / visibles
         val desde = serie.size - visibles
         for (i in maxOf(1, desde) until serie.size) {
             val sube = serie[i] >= serie[i - 1]
@@ -247,14 +250,15 @@ fun Spark43(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifie
             RepeatMode.Restart), label = "pulsoSpark58")
     // Fase 49: tambien las graficas pequenas en barras
     // rojas bajistas y verdes alcistas, colores exactos.
-    Canvas(modifier.size(width = 92.dp, height = 38.dp)) {
+    Canvas(modifier.fillMaxWidth().height(38.dp)) { // Fase 59: extremo a extremo
         if (serie.size < 2) return@Canvas
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float =
             size.height - ((v - min) / rango).toFloat() * (size.height - 6f) - 3f
-        val paso = 8f
-        val visibles = minOf(serie.size, (size.width / paso).toInt())
+        val visibles = minOf(serie.size, (size.width / 8f).toInt())
+            .coerceAtLeast(2)
+        val paso = size.width / visibles
         val desde = serie.size - visibles
         for (i in maxOf(1, desde) until serie.size) {
             val c = colorBarra49(serie[i] >= serie[i - 1])

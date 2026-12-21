@@ -24,3 +24,7 @@
   sutil solo en foco/bordes, contorno naranja en Placa43 y
   `matchParentSize` en FondoShaderOmega para que el fondo
   nunca estire tarjeta ni ventana.
+- Gráfica de extremo a extremo: Spark43 ya no es fija de
+  92 dp; ocupa todo el ancho de la tarjeta y las velas se
+  reparten del borde izquierdo al derecho. Igual en
+  Grafico43 (detalle).

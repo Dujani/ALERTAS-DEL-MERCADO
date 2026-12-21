@@ -238,7 +238,7 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(value = busqueda, onValueChange = { busqueda = it },
             label = { Text("BUSCAR IDIOMA (ENGLISH, FRANÇAIS, 日本語…)") },
-            singleLine = true, modifier = Modifier.fillMaxWidth())
+            singleLine = true, modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
         Spacer(Modifier.height(8.dp))
         Text(Idioma57.t("TODOS LOS IDIOMAS · TOCA UNO PARA APLICARLO"),
             color = Suave43, fontSize = 11.sp)

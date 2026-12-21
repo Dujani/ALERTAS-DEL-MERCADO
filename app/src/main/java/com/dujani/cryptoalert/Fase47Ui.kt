@@ -146,7 +146,6 @@ fun Placa47(modifier: Modifier = Modifier,
         TexturaAcero47()
         MarcoMecanizado47()
         // Fase 68: ALTURA DE CONTORNOS tambien en Placa47.
-        Box(Modifier.padding(vertical = Fase68Core.altura68(4f,
-            LocalTema48.current.alturaContornos).dp)) { contenido() }
+        Box(Modifier.rellenoContorno69(4f)) { contenido() }
     }
 }

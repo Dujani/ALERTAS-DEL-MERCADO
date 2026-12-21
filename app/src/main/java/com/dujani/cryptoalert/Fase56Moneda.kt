@@ -202,7 +202,7 @@ fun PanelMonedas56(state: UiState, vm: CryptoViewModel) {
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(value = busqueda, onValueChange = { busqueda = it },
             label = { Text("BUSCAR DIVISA (MXN, EURO, PESO…)") },
-            singleLine = true, modifier = Modifier.fillMaxWidth())
+            singleLine = true, modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
         Spacer(Modifier.height(8.dp))
         Text("${filtradas.size} DIVISAS · TOCA UNA PARA CONVERTIR TODAS LAS CIFRAS",
             color = Suave43, fontSize = 11.sp)

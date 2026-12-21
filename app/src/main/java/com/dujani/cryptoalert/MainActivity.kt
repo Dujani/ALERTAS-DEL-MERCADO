@@ -2247,7 +2247,7 @@ fun App(
                         Fase47Core.fondoSecundario)))
                     .border(DisenoBarraSecciones52.contornoDp.dp,
                         Fase47Core.bordeMetalico, forma42)
-                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .padding(horizontal = 6.dp).rellenoContorno69(6f)
             ) {
                 TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
                 MarcoMetal44()

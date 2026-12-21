@@ -509,7 +509,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         ).forEach { (clave, titulo, valor) ->
             Placa43(Modifier.fillMaxWidth(), alTocar = { condicion = clave }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(24.dp).clip(CircleShape)
+                    Box(Modifier.tamanoContorno69(24).clip(CircleShape)
                         .border(2.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                         if (condicion == clave) Box(Modifier.size(13.dp).clip(CircleShape)
                             .background(Ambar41))
@@ -915,7 +915,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             val q = state.quotes[def.id]
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.verExpediente(e.id) }) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape)
+                    Box(Modifier.tamanoContorno69(48).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
                         .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Campaign, null, tint = Ambar41) }
@@ -1005,7 +1005,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             }
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(50.dp).clip(CircleShape)
+                    Box(Modifier.tamanoContorno69(50).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
                         .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                         Text(e.nombre.take(1), color = Ambar41, fontSize = 22.sp,
@@ -1042,7 +1042,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                             singleLine = true,
                             visualTransformation =
                                 androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth())
+                            modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip43("GUARDAR CLAVE", modifier = Modifier.weight(1f)) {
                                 if (clave.isBlank()) {
@@ -1141,7 +1141,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                                 coef >= -.5 -> Color(0xFF6B3410)
                                 else -> Color(0xFF5E1408) })
                             .border(.7.dp, Cobre41.copy(alpha=.5f), forma42Chica)
-                            .padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                            .rellenoContorno69(9f), contentAlignment = Alignment.Center) {
                             Text(coef?.let { "%.2f".format(it) } ?: "—",
                                 color = Crema42, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -1399,7 +1399,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             SinDato43("SIN EVENTOS MACRO DESCARGADOS TODAVÍA (FED, BCE, BEA EN HORA DE MÉXICO).")
         eventos.take(5).forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(52.dp).clip(forma42Chica)
+                Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
                     .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
                     .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Event, null, tint = Ambar41) }
@@ -1488,7 +1488,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         ).forEach { (nombre, detalle, estado) ->
             Placa43(Modifier.fillMaxWidth(), alTocar = { modo = nombre }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(forma42Chica)
+                    Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
                         .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
                         .border(1.1.dp, if (modo == nombre) Ambar41 else Cobre41, forma42Chica),
                         contentAlignment = Alignment.Center) {

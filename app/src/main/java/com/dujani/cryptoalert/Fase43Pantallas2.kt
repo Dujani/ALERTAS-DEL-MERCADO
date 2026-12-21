@@ -597,7 +597,7 @@ import kotlin.math.sin
             SinDato43("SIN FUENTES COMPROBADAS EN ESTA SESIÓN: PULSA PROBAR CONEXIÓN.")
         state.estados.forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(50.dp).clip(CircleShape)
+                Box(Modifier.tamanoContorno69(50).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF241610))))
                     .border(1.3.dp, if (e.ok) Verde43 else Rojo43, CircleShape),
                     contentAlignment = Alignment.Center) {
@@ -676,7 +676,7 @@ import kotlin.math.sin
                     "Sonido" -> sonido = v; else -> vibracion = v } }
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 // Fase 48: mismo contorno que IDIOMA/MONEDA/TEMA.
-                Box(Modifier.size(46.dp).shadow(7.dp, forma42Chica,
+                Box(Modifier.tamanoContorno69(46).shadow(7.dp, forma42Chica,
                         spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
                     .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario)))
                     .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica),
@@ -1191,7 +1191,7 @@ import kotlin.math.sin
                             singleLine = true,
                             visualTransformation =
                                 androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth())
+                            modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
                         Chip43("GUARDAR CLAVE", modifier = Modifier.fillMaxWidth()) {
                             if (claveEtf.isNotBlank()) {
                                 BovedaProveedores.guardar(ctxEtf,
@@ -1261,7 +1261,7 @@ import kotlin.math.sin
                         Box(Modifier.weight(1f).clip(forma42Chica)
                             .background(if (n == 15) Color(0xFF5E3410) else Color(0xFF1C1917))
                             .border(.8.dp, Cobre41.copy(alpha=.55f), forma42Chica)
-                            .padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                            .rellenoContorno69(9f), contentAlignment = Alignment.Center) {
                             Text(if (n <= 31) "$n" else "", color = Crema42,
                                 fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }

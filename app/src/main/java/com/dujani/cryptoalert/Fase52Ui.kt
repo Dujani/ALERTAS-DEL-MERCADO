@@ -3,7 +3,6 @@ package com.dujani.cryptoalert
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -599,11 +598,23 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     }
 
     confirmacion?.let { (texto, accion) ->
-        AlertDialog(onDismissRequest = { confirmacion = null },
-            title = { Text("CONFIRMAR") }, text = { Text(texto) },
-            confirmButton = { Chip43("CONFIRMAR") {
-                confirmacion = null; accion() } },
-            dismissButton = { Chip43("CANCELAR") { confirmacion = null } })
+        // Fase 69: ventana industrial con contorno (Placa43),
+        // sin dialogo generico; su altura sigue la barra
+        // ALTURA DE CONTORNOS como todos los contornos.
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { confirmacion = null }) {
+            Placa43(Modifier.fillMaxWidth()) { Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Etiqueta43("CONFIRMAR", Ambar41, 15)
+                Text(texto, color = Crema42, fontSize = 15.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Chip43("CANCELAR", modifier = Modifier.weight(1f)) {
+                        confirmacion = null }
+                    Chip43("CONFIRMAR", modifier = Modifier.weight(1f)) {
+                        confirmacion = null; accion() }
+                }
+            } }
+        }
     }
 }
 
@@ -637,7 +648,7 @@ fun Campo52(valor: String, alCambiar: (String) -> Unit, etiqueta: String,
         label = { Text(etiqueta) }, singleLine = true,
         visualTransformation = if (secreto) PasswordVisualTransformation()
             else androidx.compose.ui.text.input.VisualTransformation.None,
-        modifier = Modifier.fillMaxWidth())
+        modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
 }
 
 @Composable
@@ -647,7 +658,8 @@ fun TextoSlider52(etiqueta: String, valor: Double,
     Text("$etiqueta: ${"%.1f".format(valor)}$unidad", color = Crema42,
         fontWeight = FontWeight.Bold, fontSize = 13.sp)
     Slider(value = valor.toFloat().coerceIn(rango.start, rango.endInclusive),
-        onValueChange = alCambiar, valueRange = rango)
+        onValueChange = alCambiar, valueRange = rango,
+        modifier = Modifier.fillMaxWidth().altoMinContorno69(48f))
 }
 
 fun dinero52(v: Double): String =

@@ -262,7 +262,7 @@ fun ModuloMercado54(state: UiState, vm: CryptoViewModel, nav: Nav43,
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 fila.forEach { m ->
                     Chip43(m.titulo, elegido = elegido == m.titulo,
-                        modifier = Modifier.weight(1f)) { elegido = m.titulo } }
+                        modifier = Modifier.weight(1f).altoMinContorno69(56f)) { elegido = m.titulo } }
             }
         }
         val mercado = Mercados54.porTitulo(elegido)
@@ -446,14 +446,14 @@ object Portafolio54 {
             Etiqueta43("AGREGAR POSICION", Fase48Core.naranja, 13)
             OutlinedTextField(simbolo, { simbolo = it.uppercase() },
                 label = { Text("SIMBOLO (BTC, AAPL, SPY, TLT...)") },
-                singleLine = true, modifier = Modifier.fillMaxWidth())
+                singleLine = true, modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(cantidad, { cantidad = it },
                     label = { Text("CANTIDAD") }, singleLine = true,
-                    modifier = Modifier.weight(1f))
+                    modifier = Modifier.weight(1f).altoMinContorno69(56f))
                 OutlinedTextField(precioMedio, { precioMedio = it },
                     label = { Text("PRECIO MEDIO $") }, singleLine = true,
-                    modifier = Modifier.weight(1f))
+                    modifier = Modifier.weight(1f).altoMinContorno69(56f))
             }
             Spacer(Modifier.height(8.dp))
             Chip43("AGREGAR AL PORTAFOLIO", modifier = Modifier.fillMaxWidth()) {

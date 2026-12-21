@@ -90,7 +90,7 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
         .clickable { alTocar() }) {
         TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
         MarcoMetal44()
-        Box(Modifier.padding(horizontal = 13.dp, vertical = 11.dp)) { contenido() }
+        Box(Modifier.padding(horizontal = 13.dp).rellenoContorno69(11f)) { contenido() }
     }
 }
 
@@ -102,7 +102,7 @@ fun Secciones46(nav: Nav43) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 par.forEach { a ->
                     // Fase 52: mismo diseño que la barra inferior.
-                    BotonSeccion52(Modifier.weight(1f).height(158.dp),
+                    BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
                         alTocar = { nav.ir(a.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
@@ -123,7 +123,7 @@ fun Secciones46(nav: Nav43) {
         }
         // Fase 52: Auto Trading y Seguridad activados.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BotonSeccion52(Modifier.weight(1f).height(158.dp),
+            BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
                 alTocar = { nav.ir("049") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
@@ -139,7 +139,7 @@ fun Secciones46(nav: Nav43) {
                         fontWeight = FontWeight.ExtraBold)
                 }
             }
-            BotonSeccion52(Modifier.weight(1f).height(158.dp),
+            BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
                 alTocar = { nav.ir("040") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
@@ -158,7 +158,7 @@ fun Secciones46(nav: Nav43) {
         }
         // Fase 55: Manual debajo de Auto y Seguridad, centrado
         // con el icono del librito.
-        BotonSeccion52(Modifier.fillMaxWidth().height(110.dp),
+        BotonSeccion52(Modifier.fillMaxWidth().altoContorno69(110f),
             alTocar = { nav.ir("041") }) {
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -184,7 +184,7 @@ fun Secciones46(nav: Nav43) {
  *  tornillos (relieve) y colores cobre/ambar, sin excepcion. */
 @Composable
 fun IconoIndustrial55(icono: ImageVector, tam: Int = 58) {
-    Box(Modifier.size(tam.dp).clip(forma42Chica)
+    Box(Modifier.tamanoContorno69(tam).clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(
             Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
         .border(1.2.dp, Fase47Core.bordeMetalico, forma42Chica),

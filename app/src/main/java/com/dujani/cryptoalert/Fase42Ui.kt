@@ -77,9 +77,8 @@ fun Placa42(modifier: Modifier = Modifier, acento: Color = Cobre41,
         FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
         // Fase 68: ALTURA DE CONTORNOS en cada placa.
-        Box(Modifier.padding(horizontal = 15.dp,
-            vertical = Fase68Core.altura68(13f,
-                LocalTema48.current.alturaContornos).dp)) { contenido() }
+        Box(Modifier.padding(horizontal = 15.dp)
+            .rellenoContorno69(13f)) { contenido() }
     }
 }
 
@@ -93,15 +92,13 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         .clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
-        .padding(horizontal = 10.dp,
-            vertical = Fase68Core.altura68(7f,
-                LocalTema48.current.alturaContornos).dp)) {
+        .padding(horizontal = 10.dp).rellenoContorno69(7f)) {
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Icono impregnado: hundido en placa del mismo relieve
             // gris/negro, completo y sin verse por encima.
-            Box(Modifier.size(46.dp).clip(forma42Chica)
+            Box(Modifier.tamanoContorno69(46).clip(forma42Chica)
                 .background(Brush.verticalGradient(listOf(
                     Fase47Core.fondoSecundario, Fase47Core.metalOscuro)))
                 .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42Chica) // Fase 61
@@ -128,7 +125,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
                 TexturaMetal44(.7f)
                 MarcoMetal44(forma42Chica)
-                Column(Modifier.padding(vertical = 4.dp),
+                Column(Modifier.rellenoContorno69(4f),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     // Fase 62: campana sin badge numerico; solo
                     // senal (punto ambar) si hay alertas.

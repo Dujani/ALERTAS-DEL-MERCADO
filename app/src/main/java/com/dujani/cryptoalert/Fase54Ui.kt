@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
  *  Nada de campana plana generica. */
 @Composable
 fun CampanaIndustrial54(tam: Int = 40, activa: Boolean = true) {
-    Box(Modifier.size(tam.dp)
+    Box(Modifier.tamanoContorno69(tam)
         .shadow(7.dp, forma42Chica, spotColor = Color.Black.copy(alpha = .85f))
         .clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(

@@ -33,7 +33,7 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
     val marca = marcaOficial50(simbolo)
     val color = Color(marca.colorArgb)
     Box(
-        Modifier.size(tam.dp)
+        Modifier.tamanoContorno69(tam)
             .shadow(8.dp, forma42Chica, spotColor = color.copy(alpha = .55f))
             .clip(forma42Chica)
             .background(Brush.radialGradient(

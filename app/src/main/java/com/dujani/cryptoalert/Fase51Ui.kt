@@ -147,7 +147,7 @@ fun Enlaces51(lista: List<Fase51Core.Enlace51>) {
                         singleLine = true,
                         visualTransformation =
                             androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth())
+                        modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Chip43("GUARDAR CLAVE", modifier = Modifier.weight(1f)) {
                             if (clave.isNotBlank()) {

@@ -82,9 +82,8 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         // Fase 68: ALTURA DE CONTORNOS manda en la altura de
         // cada placa/tarjeta/fila (relleno vertical), sin
         // tocar el ancho.
-        Box(Modifier.padding(horizontal = 13.dp,
-            vertical = Fase68Core.altura68(11f,
-                LocalTema48.current.alturaContornos).dp)) { contenido() }
+        Box(Modifier.padding(horizontal = 13.dp)
+            .rellenoContorno69(11f)) { contenido() }
     }
 }
 
@@ -109,9 +108,9 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            modifier = Modifier.padding(horizontal = if (tamanoSp <= 11) 5.dp else 12.dp,
-                vertical = Fase68Core.altura68(7f,
-                    LocalTema48.current.alturaContornos).dp))
+            modifier = Modifier.padding(
+                horizontal = if (tamanoSp <= 11) 5.dp else 12.dp)
+                .rellenoContorno69(7f))
     }
 }
 
@@ -125,8 +124,7 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
-            modifier = Modifier.padding(vertical = Fase68Core.altura68(9f,
-                LocalTema48.current.alturaContornos).dp))
+            modifier = Modifier.rellenoContorno69(9f))
     }
 }
 
@@ -630,7 +628,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                     .clip(forma42Chica)
                     .background(Color(0xFF0B100C).copy(alpha = .94f))
                     .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp).rellenoContorno69(6f),
                 verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 26)
                 Spacer(Modifier.width(7.dp))
@@ -653,7 +651,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier, margenChipsTop: Int =
                 .clip(forma42Chica)
                 .background(Color(0xFF0E1A10).copy(alpha = .95f))
                 .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
-                .padding(horizontal = 14.dp, vertical = 5.dp))
+                .padding(horizontal = 14.dp).rellenoContorno69(5f))
     }
 }
 
@@ -716,7 +714,7 @@ fun IconoDiseno49(icono: ImageVector, tam: Int = 46) {
         icono == androidx.compose.material.icons.Icons.Filled.NotificationsActive) {
         CampanaIndustrial54(tam); return
     }
-    Box(Modifier.size(tam.dp).shadow(8.dp, forma42Chica,
+    Box(Modifier.tamanoContorno69(tam).shadow(8.dp, forma42Chica,
             spotColor = Ambar41.copy(alpha = .55f)).clip(forma42Chica)
         .background(Brush.radialGradient(listOf(
             Color(0xFF3A2A18), Color(0xFF16100A))))

@@ -54,7 +54,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 // Fase 58: tarjetas iguales (misma altura) y
                 // precio con letra menor para que no se corte.
                 Placa43(Modifier.weight(1f).height(132.dp),
-                    alTocar = { nav.abrirActivo(def) }) { Column {
+                    alTocar = { nav.abrirActivo(def) }) {
+                    // Fase 58: tarjetas centradas.
+                    Column(Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconoActivo43(def.simbolo, 34); Spacer(Modifier.width(7.dp))
                         Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre.uppercase(), color = Suave43, fontSize = 10.sp, maxLines = 1) } }

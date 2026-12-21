@@ -461,7 +461,9 @@ object Fase58Ia {
         val r = http58(url)
         if (r.codigo !in 200..299)
             throw IllegalStateException("HTTP ${r.codigo}")
-        return parsearHf58(r.cuerpo)
+        // Fase 62: los modelos sin archivo GGUF no aparecen en la
+        // lista, porque esta app no ejecuta otros formatos en local.
+        return Fase62Core.soloConGguf62(parsearHf58(r.cuerpo))
     }
 
     fun carpetaModelos(ctx: Context): File =
@@ -496,6 +498,11 @@ object Fase58Ia {
             .getOrDefault("")
         if (host.isBlank() || !host.contains(".")) return null
         val tipo = when {
+            // Fase 62: el enlace GitHub de FreeLLMAPI es el codigo de
+            // la app que Dujani ya tiene instalada; su servidor real
+            // corre en el mismo telefono (puerto 3001), asi que se
+            // conecta ahi y los modelos salen de /v1/models de verdad.
+            Fase62Core.esFreeLlmApi62(texto) -> "FREELLMAPI"
             host == "github.com" -> "REPOSITORIO GITHUB"
             "freellmapi" in texto.lowercase(Locale.US) -> "FREELLMAPI"
             texto.endsWith("/v1") || "/v1/" in texto ->
@@ -505,15 +512,25 @@ object Fase58Ia {
         val nombre = when (tipo) {
             "REPOSITORIO GITHUB" -> texto.substringAfter("github.com/")
                 .ifBlank { host }
+            "FREELLMAPI" -> "FreeLLMAPI (este telefono)"
             else -> host
         }
-        val id = "repo-" + nombre.lowercase(Locale.US)
+        val id = if (tipo == "FREELLMAPI" && host == "github.com")
+            "repo-" + texto.substringAfter("github.com/")
+                .lowercase(Locale.US)
+                .replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        else "repo-" + nombre.lowercase(Locale.US)
             .replace(Regex("[^a-z0-9]+"), "-").trim('-')
         if (id == "repo-") return null
         // Un enlace GitHub es codigo fuente, no un servidor activo:
         // se registra como tal y no se finge conexion.
-        val base = if (tipo == "REPOSITORIO GITHUB") conEsquema
-            else conEsquema.removeSuffix("/v1")
+        val base = when {
+            tipo == "REPOSITORIO GITHUB" -> conEsquema
+            // Enlace GitHub de FreeLLMAPI: servidor local de su app.
+            tipo == "FREELLMAPI" && host == "github.com" ->
+                Fase62Core.URL_FREELLMAPI_LOCAL
+            else -> conEsquema.removeSuffix("/v1")
+        }
         return Repositorio58(id, nombre, base, tipo)
     }
 
@@ -521,8 +538,18 @@ object Fase58Ia {
         val arr = JSONArray(prefs(ctx).getString("repos", "[]") ?: "[]")
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
-            Repositorio58(o.getString("id"), o.optString("nombre"),
-                o.optString("url"), o.optString("tipo"))
+            val guardado = Repositorio58(o.getString("id"),
+                o.optString("nombre"), o.optString("url"),
+                o.optString("tipo"))
+            // Fase 62: el FreeLLMAPI guardado antes como repositorio
+            // GitHub (0 modelos, nunca activaba) se convierte solo al
+            // servidor local de su app, conservando id y clave.
+            if (Fase62Core.esFreeLlmApi62(guardado.urlBase) &&
+                guardado.tipo == "REPOSITORIO GITHUB")
+                guardado.copy(nombre = "FreeLLMAPI (este telefono)",
+                    urlBase = Fase62Core.URL_FREELLMAPI_LOCAL,
+                    tipo = "FREELLMAPI")
+            else guardado
         }
     }.getOrDefault(emptyList())
 
@@ -584,6 +611,21 @@ object Fase58Ia {
         }
     }
 
+    /** Fase 62: INICIAR de verdad. Consulta /v1/models real y solo
+     *  marca EN EJECUCION si el servidor responde con modelos; si no
+     *  responde, el estado queda en ERROR con la causa, sin fingir. */
+    fun activarRepo62(ctx: Context, repo: Repositorio58): String {
+        val resultado = actualizarModelosRepo(ctx, repo)
+        val modelos = catalogo(ctx, repo.id)
+        return if (modelos.isNotEmpty()) {
+            fijarEstado(ctx, repo.id, Estado58.EN_EJECUCION)
+            "ACTIVADO · ${modelos.size} MODELOS REALES · $resultado"
+        } else if (repo.tipo == "FREELLMAPI") {
+            "$resultado · ABRE TU APP FREELLMAPI Y ENCIENDE EL MOTOR " +
+                "(PUERTO 3001); LUEGO TOCA INICIAR OTRA VEZ"
+        } else resultado
+    }
+
     fun probarModeloRepo(ctx: Context, repo: Repositorio58,
                          modelo: String): String {
         if (estado(ctx, repo.id) == Estado58.PAUSADO.name)
@@ -634,18 +676,29 @@ private fun Cabecera58(icono: ImageVector, titulo: String, detalle: String) {
 @Composable
 private fun Controles58(
     ctx: Context, conexionId: String, tick: Int,
-    alCambiar: () -> Unit, extra: List<Pair<String, () -> Unit>> = emptyList()
+    alCambiar: () -> Unit, extra: List<Pair<String, () -> Unit>> = emptyList(),
+    alIniciarReal: (() -> Unit)? = null
 ) {
     Botones52(listOf(
         "INICIAR" to {
-            Fase58Ia.fijarEstado(ctx, conexionId, Fase58Ia.Estado58.EN_EJECUCION)
-            alCambiar() },
+            // Fase 62: con inicio real (repositorios) INICIAR verifica
+            // el servidor; sin el, solo cambia el estado del cliente.
+            if (alIniciarReal != null) alIniciarReal()
+            else {
+                Fase58Ia.fijarEstado(ctx, conexionId,
+                    Fase58Ia.Estado58.EN_EJECUCION)
+                alCambiar()
+            } },
         "PAUSAR" to {
             Fase58Ia.fijarEstado(ctx, conexionId, Fase58Ia.Estado58.PAUSADO)
             alCambiar() },
         "REANUDAR" to {
-            Fase58Ia.fijarEstado(ctx, conexionId, Fase58Ia.Estado58.EN_EJECUCION)
-            alCambiar() },
+            if (alIniciarReal != null) alIniciarReal()
+            else {
+                Fase58Ia.fijarEstado(ctx, conexionId,
+                    Fase58Ia.Estado58.EN_EJECUCION)
+                alCambiar()
+            } },
         "DETENER" to {
             Fase58Ia.fijarEstado(ctx, conexionId, Fase58Ia.Estado58.DETENIDO)
             alCambiar() }
@@ -915,8 +968,9 @@ fun PanelIaLocal58() {
                     try {
                         resultados = withContext(Dispatchers.IO) {
                             Fase58Ia.buscarHf58(busqueda) }
-                        mensaje = "${resultados.size} MODELOS REALES DE " +
-                            "HUGGING FACE"
+                        mensaje = "${resultados.size} MODELOS CON GGUF " +
+                            "DESCARGABLE DE HUGGING FACE (SIN GGUF NO " +
+                            "APARECEN)"
                     } catch (e: Exception) {
                         mensaje = "ERROR AL CONSULTAR HUGGING FACE: " +
                             e.javaClass.simpleName
@@ -936,17 +990,15 @@ fun PanelIaLocal58() {
                 "LICENCIA ${m.licencia.uppercase()}" +
                 if (m.gated) " · REQUIERE ACEPTAR CONDICIONES" else "",
                 color = Suave43, fontSize = 10.sp)
-            if (m.archivosGguf.isEmpty()) Text(
-                "SIN ARCHIVO GGUF EN EL REPOSITORIO: NO DESCARGABLE " +
-                "PARA EJECUCION LOCAL EN ESTA APP",
-                color = Rojo43, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             m.archivosGguf.take(4).forEach { archivo ->
                 val destino = File(Fase58Ia.carpetaModelos(ctx),
                     m.repo.replace("/", "__") + "__" +
                         archivo.substringAfterLast("/"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(archivo.substringAfterLast("/"),
-                        color = Suave43, fontSize = 11.sp, maxLines = 1,
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Fase 62: el nombre lleva el mismo diseno de boton
+                    // industrial que DESCARGAR, no texto simple.
+                    Chip43(archivo.substringAfterLast("/"),
                         modifier = Modifier.weight(1f))
                     if (destino.exists()) Chip43("DESCARGADO", elegido = true)
                     else Chip43("DESCARGAR") {
@@ -975,9 +1027,9 @@ fun PanelIaLocal58() {
             fontWeight = FontWeight.ExtraBold)
         descargados.forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(f.name, color = Crema42, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold, maxLines = 1)
+                Column(Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Chip43(f.name, modifier = Modifier.fillMaxWidth())
                     Text("%.2f GB · PRIVADO".format(f.length() / 1e9),
                         color = Suave43, fontSize = 10.sp)
                     Text("PRÓXIMAMENTE · MOTOR LOCAL DE EJECUCION",
@@ -994,9 +1046,10 @@ fun PanelIaLocal58() {
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("REPOSITORIOS EXTERNOS DE IA", color = Crema42,
             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Text("PEGA LA URL DE TU SERVIDOR (FREELLMAPI U OTRO COMPATIBLE " +
-            "CON OPENAI) O UN REPOSITORIO GITHUB PARA IDENTIFICARLO. " +
-            "UN ENLACE GITHUB NO ES UN SERVIDOR ACTIVO.",
+        Text("PEGA LA URL DE TU SERVIDOR O EL ENLACE GITHUB DE " +
+            "FREELLMAPI: SE CONECTA AL SERVIDOR DE TU APP FREELLMAPI " +
+            "EN ESTE TELEFONO (PUERTO 3001) Y TRAE SUS MODELOS " +
+            "REALES. OTRO ENLACE GITHUB SOLO IDENTIFICA EL CODIGO.",
             color = Suave43, fontSize = 11.sp)
         Campo52(urlRepo, { urlRepo = it },
             "URL DEL SERVIDOR O REPOSITORIO")
@@ -1005,8 +1058,19 @@ fun PanelIaLocal58() {
             if (repo == null) mensaje = "URL NO RECONOCIDA"
             else {
                 Fase58Ia.guardarRepositorio(ctx, repo)
-                urlRepo = ""; tick++
-                mensaje = "DETECTADO: ${repo.tipo} · ${repo.nombre.uppercase()}"
+                urlRepo = ""; repoAbierto = repo.id; tick++
+                mensaje = "DETECTADO: ${repo.tipo} · " +
+                    "${repo.nombre.uppercase()} · ACTIVANDO…"
+                // Fase 62: se activa de verdad al agregarlo, trayendo
+                // los modelos reales sin pasos extra.
+                if (ocupado == null) {
+                    ocupado = repo.id
+                    alcance.launch {
+                        mensaje = withContext(Dispatchers.IO) {
+                            Fase58Ia.activarRepo62(ctx, repo) }
+                        ocupado = null; tick++
+                    }
+                }
             }
         }
     } }
@@ -1028,7 +1092,8 @@ fun PanelIaLocal58() {
                         maxLines = 1)
                     Text("${repo.tipo} · ${repo.urlBase}", color = Suave43,
                         fontSize = 10.sp, maxLines = 2)
-                    Text("$estado · ${modelos.size} MODELOS" +
+                    Text("${Fase62Core.etiquetaEstado62(estado)} · " +
+                        "${modelos.size} MODELOS" +
                         if (elegido.isNotBlank()) " · ELEGIDO: $elegido" else "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
@@ -1072,7 +1137,18 @@ fun PanelIaLocal58() {
                         repoAbierto = null; tick++
                         mensaje = "REPOSITORIO ELIMINADO" }
                 ))
-                Controles58(ctx, repo.id, tick, { tick++ })
+                Controles58(ctx, repo.id, tick, { tick++ },
+                    alIniciarReal = {
+                        if (ocupado == null) {
+                            ocupado = repo.id
+                            mensaje = "ACTIVANDO ${repo.nombre.uppercase()}…"
+                            alcance.launch {
+                                mensaje = withContext(Dispatchers.IO) {
+                                    Fase58Ia.activarRepo62(ctx, repo) }
+                                ocupado = null; tick++
+                            }
+                        }
+                    })
                 modelos.take(40).forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(m.id, color = Crema42, fontSize = 12.sp,

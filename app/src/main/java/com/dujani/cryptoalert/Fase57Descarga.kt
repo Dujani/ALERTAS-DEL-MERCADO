@@ -40,7 +40,8 @@ object Descarga57 {
     const val CANAL = "actualizacion_descarga"
     const val NOTIF_ID = 5701
 
-    fun carpeta(ctx: Context) = File(ctx.filesDir, "actualizaciones").apply { mkdirs() }
+    fun carpeta(ctx: Context) =
+        File(ctx.filesDir, Fase62Core.CARPETA_ACTUALIZACIONES).apply { mkdirs() }
     fun parcial(ctx: Context, etiqueta: String) =
         File(carpeta(ctx), "actualizacion-$etiqueta.apk.part")
     fun destino(ctx: Context, etiqueta: String) =
@@ -107,13 +108,19 @@ object Descarga57 {
     fun abrirInstalador(ctx: Context, etiqueta: String): Boolean {
         val archivo = destino(ctx, etiqueta)
         if (!archivo.exists()) return false
-        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", archivo)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        return runCatching { ctx.startActivity(intent) }.isSuccess
+        // Fase 62: getUriForFile tambien dentro de runCatching; si la
+        // ruta no estuviera declarada en file_paths la app ya no se
+        // cierra, devuelve false y la pantalla lo dice.
+        return runCatching {
+            val uri = FileProvider.getUriForFile(ctx,
+                "${ctx.packageName}.fileprovider", archivo)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            ctx.startActivity(intent)
+        }.isSuccess
     }
 
     fun notificacion(ctx: Context, titulo: String, texto: String,
@@ -221,13 +228,17 @@ class ServicioDescarga57 : Service() {
                     Descarga57.guardarEstado(this@ServicioDescarga57, 100,
                         "DESCARGADA Y VERIFICADA. TOCA INSTALAR PARA CONFIRMAR LA INSTALACION.",
                         false)
-                    val uri = FileProvider.getUriForFile(this@ServicioDescarga57,
-                        "$packageName.fileprovider", destino)
-                    val instalador = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(uri, "application/vnd.android.package-archive")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
+                    val instalador = runCatching {
+                        val uri = FileProvider.getUriForFile(
+                            this@ServicioDescarga57,
+                            "$packageName.fileprovider", destino)
+                        Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri,
+                                "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                    }.getOrNull()
                     terminar(etiqueta, "Actualización descargada",
                         "Toca para instalar $etiqueta.", instalador)
                     return@launch

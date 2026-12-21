@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="actualizacion" path="." />
+    <!-- Fase 62: la descarga vive en filesDir/actualizaciones desde la
+         fase 57; sin esta raiz FileProvider lanzaba
+         IllegalArgumentException al tocar INSTALAR y la app se cerraba. -->
+    <files-path name="actualizaciones" path="actualizaciones/" />
 </paths>

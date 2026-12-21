@@ -1,0 +1,42 @@
+package com.dujani.cryptoalert
+
+import java.util.Locale
+
+/**
+ * Fase 62: cierre al instalar, FreeLLMAPI real y lista GGUF.
+ *
+ * Causa raiz del cierre (registro revisado en codigo): desde la
+ * fase 57 la APK descargada vive en filesDir/actualizaciones, pero
+ * res/xml/file_paths.xml solo declaraba cache-path. Al tocar
+ * INSTALAR, FileProvider.getUriForFile lanzaba
+ * IllegalArgumentException ("Failed to find configured root") fuera
+ * de cualquier runCatching y la app se cerraba. Correccion: raiz
+ * files-path "actualizaciones/" declarada y getUriForFile protegido.
+ */
+object Fase62Core {
+    /** Carpeta de la descarga; debe coincidir con file_paths.xml. */
+    const val CARPETA_ACTUALIZACIONES = "actualizaciones"
+
+    /** Servidor de la app FreeLLMAPI de Dujani en el mismo telefono. */
+    const val URL_FREELLMAPI_LOCAL = "http://127.0.0.1:3001"
+
+    /** El enlace GitHub de FreeLLMAPI (o su nombre) identifica el
+     *  servidor local de su app, no un repositorio sin modelos. */
+    fun esFreeLlmApi62(entrada: String): Boolean {
+        val t = entrada.lowercase(Locale.US)
+        return "freellmapi" in t &&
+            ("github.com" in t || t.trim() == "freellmapi")
+    }
+
+    /** Solo modelos con archivo GGUF: los demas formatos no se
+     *  ejecutan en local y no aparecen en la lista. */
+    fun soloConGguf62(
+        modelos: List<Fase58Ia.ModeloLocal58>
+    ): List<Fase58Ia.ModeloLocal58> =
+        modelos.filter { it.archivosGguf.isNotEmpty() }
+
+    /** Estado legible: EN_EJECUCION se muestra EN EJECUCIÓN. */
+    fun etiquetaEstado62(estado: String): String =
+        Fase58Ia.Estado58.entries.firstOrNull { it.name == estado }
+            ?.etiqueta ?: estado.replace('_', ' ')
+}

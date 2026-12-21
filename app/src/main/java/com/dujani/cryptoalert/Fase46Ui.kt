@@ -100,7 +100,8 @@ fun Secciones46(nav: Nav43) {
                         alTocar = { nav.ir(a.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
-                            Icon(icono46(a.numero), null,
+                            if (a.numero == "006") CampanaIndustrial54(52)
+                            else Icon(icono46(a.numero), null,
                                 tint = Fase48Core.naranja,
                                 modifier = Modifier.size(46.dp))
                             Spacer(Modifier.width(9.dp))

@@ -620,7 +620,8 @@ import kotlin.math.sin
                     .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica),
                     contentAlignment = Alignment.Center) {
                     TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-                    Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
+                    if (titulo == "Notificaciones") CampanaIndustrial54(34, activo)
+                    else Icon(icono, null, tint = Ambar41, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(11.dp))
                 Text(titulo.uppercase(), color = Crema42, fontSize = 17.sp,

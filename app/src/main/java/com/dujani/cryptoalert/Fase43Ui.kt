@@ -610,6 +610,11 @@ fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
  *  para filas, datos y apartados de toda la aplicacion. */
 @Composable
 fun IconoDiseno49(icono: ImageVector, tam: Int = 46) {
+    // Fase 54: las campanas con el diseño industrial de la app.
+    if (icono == androidx.compose.material.icons.Icons.Filled.Notifications ||
+        icono == androidx.compose.material.icons.Icons.Filled.NotificationsActive) {
+        CampanaIndustrial54(tam); return
+    }
     Box(Modifier.size(tam.dp).shadow(8.dp, CircleShape,
             spotColor = Ambar41.copy(alpha = .55f)).clip(CircleShape)
         .background(Brush.radialGradient(listOf(

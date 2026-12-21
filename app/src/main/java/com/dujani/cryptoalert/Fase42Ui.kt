@@ -127,8 +127,7 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 Column(Modifier.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(contentAlignment = Alignment.TopEnd) {
-                        Icon(Icons.Filled.Notifications, "ALERTAS", tint = Ambar41,
-                            modifier = Modifier.size(24.dp))
+                        CampanaIndustrial54(30)
                         if (alertas > 0) Box(Modifier.size(15.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(Rojo), contentAlignment = Alignment.Center) {

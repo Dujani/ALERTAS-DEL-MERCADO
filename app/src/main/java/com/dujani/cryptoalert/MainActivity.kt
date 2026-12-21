@@ -2215,7 +2215,9 @@ fun App(
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
-                                    Icon(icono, titulo,
+                                    if (titulo == "ALERTAS")
+                                        CampanaIndustrial54(32, elegido)
+                                    else Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
                                     if (titulo == "ALERTAS" && state.alertas.isNotEmpty()) {

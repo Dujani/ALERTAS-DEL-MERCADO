@@ -54,7 +54,7 @@ object Fase43Core {
         Pantalla43("032","APRENDIZAJE IA","Mejora solo con muestra medida","Actualizar aprendizaje","Señales",listOf("nivel progreso","senales patrones mejora","lo aprendido")),
         Pantalla43("033","VIGILANCIA 24/7","Sin servidor conectado se declara","Conectar servidor","Ajustes",listOf("proximamente","radar estado","funciones en espera")),
         Pantalla43("034","BACKEND Y SERVIDOR","Servidor Casa o Rentado","Configurar servidor","Ajustes",listOf("proximamente","servidor base datos motor sincronizacion","API historial usuarios")),
-        Pantalla43("035","NOTIFICACIONES PUSH FCM","Sin Firebase se declara","Conectar Firebase","Alertas",listOf("proximamente","campana telefono","push proyecto token prueba","tipo avisos")),
+        Pantalla43("035","NOTIFICACIONES PUSH FCM","Firebase configurado","Conectar Firebase","Alertas",listOf("proximamente","campana telefono","push proyecto token prueba","tipo avisos")),
         Pantalla43("036","AUTODIAGNÓSTICO","Latencia real por fuente","Ejecutar diagnóstico","Ajustes",listOf("estado general salud","conexion datos IA notificaciones almacenamiento actualizaciones","progreso")),
         Pantalla43("037","FUENTES","Estado medido de cada proveedor","Probar conexión","Señales",listOf("resumen latencia actualizado","filas fuente interruptor")),
         Pantalla43("038","AJUSTES","Activos, sondeo y modos","Guardar ajustes","Ajustes",listOf("notificaciones idioma moneda intervalo tema sonido vibracion sensibilidad")),

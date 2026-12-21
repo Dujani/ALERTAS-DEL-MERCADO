@@ -70,7 +70,7 @@ object Fase46Core {
             Funcion46("006", "Alertas", "Vigilancia activa en tiempo real"),
             Funcion46("007", "Reglas de alerta", "Configura cuando avisarte"),
             Funcion46("008", "Detalle de alerta", "Evidencias y puntuación explicable"),
-            Funcion46("035", "Notificaciones push FCM", "Sin Firebase se declara", true)
+            Funcion46("035", "Notificaciones push FCM", "Firebase configurado", true)
         )),
         Apartado46("041", "Manual", "Guía de uso", listOf(
             Funcion46("041", "Manual", "Guía en español buscable")

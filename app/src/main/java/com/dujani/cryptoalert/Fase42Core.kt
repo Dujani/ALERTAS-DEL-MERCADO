@@ -49,7 +49,7 @@ object Fase42Core {
         Pantalla42("032","APRENDIZAJE","Mejora solo con muestra medida"),
         Pantalla42("033","VIGILANCIA 24/7","Sin servidor conectado se declara"),
         Pantalla42("034","BACKEND","Servidor Casa o Rentado"),
-        Pantalla42("035","PUSH FCM","Sin Firebase se declara"),
+        Pantalla42("035","PUSH FCM","Firebase configurado"),
         Pantalla42("036","AUTODIAGNÓSTICO","Latencia real por fuente"),
         Pantalla42("037","FUENTES","Estado medido de cada proveedor"),
         Pantalla42("038","AJUSTES","Activos, sondeo y modos"),

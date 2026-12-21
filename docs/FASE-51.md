@@ -26,9 +26,19 @@ ALERTAS (2026-12-20):
   listaba reglas (0), así que tocarla parecía no funcionar.
   Ahora ALERTAS lista ALERTAS DISPARADAS (N) con cada
   alerta tocable hacia su detalle (008), en los filtros
-  Todas y Disparadas. Sin Firebase las alertas dentro de
-  la app y la campana funcionan igual; el push con la app
-  cerrada sigue PRÓXIMAMENTE hasta su proyecto Firebase.
+  Todas y Disparadas.
+- Firebase integrado: `app/google-services.json` del
+  proyecto Alertas de mercado (`cryptoalertai-a2c3e`,
+  paquete `com.dujani.cryptoalert` verificado) con el
+  plugin `com.google.gms.google-services` 4.4.2 y
+  firebase-messaging (BoM 34.11.0). El token FCM se pide
+  al abrir y se guarda local; el servicio
+  `ServicioPushFcm` ya existía. Para enviar push con la
+  app cerrada sigue haciendo falta el servidor que envíe
+  (backend Casa/Rentado con la credencial del proyecto);
+  sin servidor no se finge envío 24/7.
+- Nombre de la aplicación: ALERTAS DEL MERCADO en
+  cabecera y Alertas del mercado en el escritorio.
 
 Versión 1.1.36-fase51 vc53, rama
 `fase51-radar-sin-contorno` desde fase50 `1a9f6b1`.

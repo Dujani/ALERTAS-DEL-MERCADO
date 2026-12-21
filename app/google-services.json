@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "446161806944",
+    "project_id": "cryptoalertai-a2c3e",
+    "storage_bucket": "cryptoalertai-a2c3e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446161806944:android:054eb5e7e8a9ade7f44505",
+        "android_client_info": {
+          "package_name": "com.dujani.cryptoalert"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfFZAtzPxyUtqauNFaE3DGx200gTRTCTE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

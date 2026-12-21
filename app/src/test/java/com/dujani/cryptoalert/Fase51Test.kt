@@ -9,7 +9,7 @@ class Fase51Test {
     @Test fun radarSinContornoFondoAlPanel() {
         assertTrue(Fase51Core.radarSinContorno)
         assertTrue(Fase51Core.fondoAmpliadoAlPanel)
-        assertEquals(5, Fase51Core.puntos.size)
+        assertEquals(7, Fase51Core.puntos.size)
     }
 
     @Test fun campanaLlevaADisparadasVisibles() {

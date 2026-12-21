@@ -224,7 +224,7 @@ class ServicioPushFcm : FirebaseMessagingService() {
     override fun onMessageReceived(mensaje: RemoteMessage) {
         val datos = mensaje.data
         val titulo = mensaje.notification?.title
-            ?: datos["titulo"] ?: "Crypto Alert AI"
+            ?: datos["titulo"] ?: "Alertas del mercado"
         val cuerpo = mensaje.notification?.body
             ?: datos["detalle"] ?: "Nueva alerta del servidor"
         val nivel = datos["nivel"] ?: "MODERADO"

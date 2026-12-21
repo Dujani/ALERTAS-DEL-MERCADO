@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -67,7 +68,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // FCM preparado (fase 7): BoM oficial verificado 2026-12-17.
-    // Sin google-services.json del proyecto de Dujani no hay push real.
+    // Fase 51: google-services.json del proyecto Alertas de
+    // mercado (cryptoalertai-a2c3e) integrado; token FCM real.
     implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
     implementation("com.google.firebase:firebase-messaging")
     // Motores visuales compatibles (fase 17): Haze cristal/blur y

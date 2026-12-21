@@ -6,14 +6,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 // Fase 48: 12 puntos de Dujani (2026-12-20 18:34-18:42 CST).
-// Nombre ALERTAS DE MERCADO, icono impregnado, fuera PANTALLA NNN,
+// Nombre ALERTAS DEL MERCADO, icono impregnado, fuera PANTALLA NNN,
 // campana a la derecha, Secciones al centro de la barra inferior,
 // tarjetas sin azul, velocimetro sin fondo encima y con la info
 // detras de la aguja, retroceso dentro de la app, contornos en
 // Ajustes, tema COBRE INDUSTRIAL con fuente/contorno/ancho 0-100
 // y todas las letras en mayusculas.
 object Fase48Core {
-    val nombreApp = "ALERTAS DE MERCADO"
+    val nombreApp = "ALERTAS DEL MERCADO"
     val subtituloApp = "SEÑALES INTELIGENTES"
     // Barra inferior: Secciones en el centro, entre Senales y Alertas.
     val barraInferior = listOf("INICIO", "SEÑALES", "SECCIONES", "ALERTAS", "AJUSTES")
@@ -34,7 +34,7 @@ object Fase48Core {
     fun escalaControles(ancho: Int): Float =
         0.7f + ancho.coerceIn(0, 100) / 100f * 0.6f
     val puntos = listOf(
-        "ALERTAS DE MERCADO conservando SEÑALES INTELIGENTES",
+        "ALERTAS DEL MERCADO conservando SEÑALES INTELIGENTES",
         "icono mas pequeno completo impregnado en el relieve",
         "fuera icono PANTALLA NNN arriba a la derecha",
         "campana a la derecha con letra centrada debajo",

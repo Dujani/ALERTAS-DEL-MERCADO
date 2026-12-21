@@ -85,11 +85,11 @@ class Fase54Test {
         assertEquals(btc.fuente, sol.fuente)
         assertEquals("SOLUSD", sol.claveFuente)
         val visibles = Fase46Core.apartados
-            .filter { it.pantalla !in setOf("001", "006", "038") }
+            .filter { it.numero !in setOf("001", "006", "038") }
         assertEquals(5, visibles.size)
         // Funciones no eliminadas: siguen en el catalogo.
-        assertTrue(Fase46Core.apartados.any { it.pantalla == "001" })
-        assertTrue(Fase46Core.apartados.any { it.pantalla == "006" })
-        assertTrue(Fase46Core.apartados.any { it.pantalla == "038" })
+        assertTrue(Fase46Core.apartados.any { it.numero == "001" })
+        assertTrue(Fase46Core.apartados.any { it.numero == "006" })
+        assertTrue(Fase46Core.apartados.any { it.numero == "038" })
     }
 }

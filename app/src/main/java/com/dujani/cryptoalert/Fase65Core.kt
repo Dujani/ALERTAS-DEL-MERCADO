@@ -1,0 +1,193 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.cryptoalert
+
+/** Fase 65: Noticias universales de todo el mercado.
+ *  Detecta que mercado, divisa, criptomoneda, materia prima,
+ *  indice o empresa afecta cada noticia, ordenado por peso de
+ *  menciones (titular x3, resumen x1). Semaforo: ROJO el que
+ *  mas afecta, AMARILLO los que afectan menos. Sin activo
+ *  detectado no se manda a BTC ni a ningun expediente ajeno. */
+data class Afectado65(
+    val def: AssetDef?, val mercado: String, val simbolo: String,
+    val nombre: String, val puntos: Int, val semaforo: String
+)
+
+object Fase65Core {
+    val mercados: List<String> get() = Mercados54.lista.map { it.titulo }
+
+    private fun defExtra(simbolo: String, nombre: String, clave: String) =
+        AssetDef("m65-" + simbolo.lowercase(), simbolo, nombre,
+            Categoria.ACCIONES, "Yahoo Finance", clave, 2, "USD")
+
+    /** Alias sin acentos por simbolo: empresas y nombres comunes
+     *  de todo el mercado, no solo cripto. */
+    private val ALIAS: Map<String, List<String>> = mapOf(
+        "BTC" to listOf("bitcoin", "btc", "satoshi"),
+        "ETH" to listOf("ethereum", "ether", "eth", "vitalik"),
+        "SOL" to listOf("solana", "sol"),
+        "XRP" to listOf("xrp", "ripple"),
+        "ADA" to listOf("cardano", "ada"),
+        "DOGE" to listOf("dogecoin", "doge"),
+        "LINK" to listOf("chainlink", "link"),
+        "AVAX" to listOf("avalanche", "avax"),
+        "HBAR" to listOf("hedera", "hbar"),
+        "XLM" to listOf("stellar", "xlm", "lumens"),
+        "AAPL" to listOf("apple", "aapl", "iphone", "tim cook"),
+        "MSFT" to listOf("microsoft", "msft", "satya nadella", "azure"),
+        "NVDA" to listOf("nvidia", "nvda", "jensen huang"),
+        "AMZN" to listOf("amazon", "amzn", "andy jassy"),
+        "GOOGL" to listOf("google", "alphabet", "googl", "deepmind",
+            "gemini", "sundar pichai", "youtube"),
+        "META" to listOf("meta", "facebook", "instagram", "whatsapp",
+            "zuckerberg"),
+        "TSLA" to listOf("tesla", "tsla", "elon musk"),
+        "JPM" to listOf("jpmorgan", "jp morgan", "jpm", "jamie dimon"),
+        "COIN" to listOf("coinbase", "coin", "brian armstrong"),
+        "MSTR" to listOf("strategy", "microstrategy", "michael saylor"),
+        "EUR/USD" to listOf("euro", "eur/usd", "banco central europeo",
+            "bce", "ecb", "lagarde"),
+        "GBP/USD" to listOf("libra esterlina", "gbp/usd", "banco de inglaterra"),
+        "USD/JPY" to listOf("yen", "usd/jpy", "banco de japon"),
+        "USD/MXN" to listOf("peso mexicano", "usd/mxn", "banxico",
+            "superpeso", "mexico", "mexicano", "mexicana"),
+        "USD" to listOf("dolar", "dollar", "dxy", "reserva federal",
+            "federal reserve", "fomc", "powell", "fed"),
+        "ORO" to listOf("oro", "gold", "xau", "lingote"),
+        "PLATA" to listOf("plata", "silver", "xag"),
+        "WTI" to listOf("petroleo", "oil", "wti", "brent", "crude",
+            "opep", "opec", "gasolina"),
+        "GAS" to listOf("gas natural", "natural gas"),
+        "COBRE" to listOf("cobre", "copper"),
+        "PLATINO" to listOf("platino", "platinum"),
+        "MAIZ" to listOf("maiz", "corn"),
+        "TRIGO" to listOf("trigo", "wheat", "granos"),
+        "S&P 500" to listOf("s&p 500", "s&p500", "sp500",
+            "standard & poor", "wall street"),
+        "NASDAQ" to listOf("nasdaq"),
+        "DOW" to listOf("dow jones", "dow"),
+        "VIX" to listOf("vix", "volatilidad"),
+        "FTSE" to listOf("ftse", "londres"),
+        "NIKKEI" to listOf("nikkei", "tokio"),
+        "HANG SENG" to listOf("hang seng", "hong kong"),
+        "IPC" to listOf("ipc", "bolsa mexicana", "bmv"),
+        "US10Y" to listOf("bono del tesoro", "bonos del tesoro",
+            "rendimiento del tesoro", "treasury", "us10y", "bonos"),
+        "SPY" to listOf("spy", "etf del s&p"),
+        "QQQ" to listOf("qqq", "etf del nasdaq"),
+        "IBIT" to listOf("ibit", "etf de bitcoin", "bitcoin etf"),
+        "ETHA" to listOf("etha", "etf de ethereum", "ethereum etf"),
+        "VNQ" to listOf("reits", "bienes raices cotizados",
+            "sector inmobiliario")
+    )
+
+    private fun catalogo(): List<Pair<AssetDef, String>> {
+        val deMercados = Mercados54.lista.flatMap { m ->
+            m.activos.map { it to m.titulo } }
+        val principales = ACTIVOS.map { d ->
+            d to when (d.categoria) {
+                Categoria.CRIPTO -> "CRIPTO"
+                Categoria.METALES, Categoria.ENERGIA -> "MATERIAS PRIMAS"
+                Categoria.INDICES -> "INDICES"
+                Categoria.DIVISAS -> "FOREX"
+                Categoria.ACCIONES -> "ACCIONES"
+            }
+        }
+        val extras = listOf(
+            defExtra("COIN", "Coinbase", "COIN") to "ACCIONES",
+            defExtra("MSTR", "Strategy", "MSTR") to "ACCIONES")
+        // Un simbolo una sola vez: manda el activo principal
+        // (BTC de Kraken) sobre el duplicado de Mercados54.
+        val vistos = HashSet<String>()
+        return (principales + extras + deMercados).filter {
+            vistos.add(it.first.simbolo.uppercase()) }
+    }
+
+    private fun contiene(texto: String, alias: String): Boolean =
+        Regex("(?<![a-z0-9])" + Regex.escape(alias) + "(?![a-z0-9])")
+            .containsMatchIn(texto)
+
+    /** Afectados ordenados: el primero es el que mas afecta. */
+    fun afectados(e: Expediente): List<Afectado65> {
+        val titulo = sinAcentos(e.titulo + " " +
+            e.items.joinToString(" ") { it.tituloMostrado })
+        val resumen = sinAcentos(e.items.joinToString(" ") {
+            it.resumenMostrado })
+        val crudos = catalogo().mapNotNull { (def, mercado) ->
+            val alias = ALIAS[def.simbolo.uppercase()]
+                ?: listOf(sinAcentos(def.nombre), def.simbolo.lowercase())
+            var puntos = 0
+            alias.forEach { a ->
+                if (contiene(titulo, a)) puntos += 3
+                if (contiene(resumen, a)) puntos += 1
+            }
+            if (def.id in e.activos) puntos += 2
+            if (puntos <= 0) null
+            else Afectado65(def, mercado, def.simbolo, def.nombre,
+                puntos, "AMARILLO")
+        }.sortedByDescending { it.puntos }
+        val maximo = crudos.firstOrNull()?.puntos ?: return emptyList()
+        return crudos.map {
+            if (it.puntos == maximo) it.copy(semaforo = "ROJO") else it }
+    }
+
+    /** Mercado (de la lista Mercados) al que pertenece la noticia:
+     *  el del afectado principal; sin afectado, null. */
+    fun mercadoDe(e: Expediente): String? = afectados(e).firstOrNull()?.mercado
+
+    fun perteneceAMercado(e: Expediente, mercado: String): Boolean =
+        afectados(e).any { it.mercado == mercado }
+
+    /** Etiqueta de quien publico: fuente(s) y quien declara. */
+    fun quienPublico(e: Expediente): String {
+        val fuentes = e.fuentes.joinToString(" · ")
+            .ifBlank { "SIN FUENTE IDENTIFICADA" }
+        val quien = e.clasificacion.quien?.takeIf { it.isNotBlank() }
+        return if (quien != null) "PUBLICO: $fuentes · DECLARA: $quien"
+        else "PUBLICO: $fuentes"
+    }
+
+    /** Resumen extenso y especifico construido solo con los datos
+     *  reales del expediente: titular, resumenes de las fuentes,
+     *  afectados con semaforo, estado, tono y clasificacion.
+     *  No inventa hechos ni reproduce articulos completos. */
+    fun resumenExtenso(e: Expediente): String {
+        val af = afectados(e)
+        val partes = ArrayList<String>()
+        partes += "QUE PASO: " + e.titulo.trim().trimEnd('.') + "."
+        val resumenes = e.items.map { it.resumenMostrado.trim() }
+            .filter { it.length > 40 }.distinct().take(3)
+        if (resumenes.isNotEmpty())
+            partes += "DETALLE DE LAS FUENTES: " +
+                resumenes.joinToString(" ") {
+                    it.trim().trimEnd('.') + "." }
+        if (af.isNotEmpty()) {
+            val principal = af.first()
+            partes += "MERCADO QUE MAS AFECTA (ROJO): " +
+                principal.simbolo + " · " + principal.nombre +
+                " · " + principal.mercado + "."
+            val resto = af.drop(1)
+            if (resto.isNotEmpty())
+                partes += "TAMBIEN AFECTA (AMARILLO): " +
+                    resto.joinToString(", ") {
+                        it.simbolo + " (" + it.mercado + ")" } + "."
+        } else {
+            partes += "MERCADO AFECTADO: aun sin activo concreto " +
+                "detectado en el titular ni en el resumen; no se " +
+                "asigna a BTC ni a ningun mercado al azar."
+        }
+        partes += "QUIEN LO PUBLICO: " + e.fuentes.joinToString(", ") +
+            (e.clasificacion.quien?.let { "; declara $it" } ?: "") +
+            ". Actor: " + e.clasificacion.actor.etiqueta +
+            ". Acontecimiento: " +
+            e.clasificacion.acontecimiento.etiqueta + "."
+        partes += "VERIFICACION: " + e.estado.etiqueta + ". " +
+            e.motivoEstado
+        partes += "TONO: " + e.tono + " (orientativo, no es un " +
+            "hecho ni una prediccion; coincidir en el tiempo no " +
+            "prueba causalidad)."
+        if (e.contradicciones.isNotEmpty())
+            partes += "CIFRAS EN CONTRASTE: " +
+                e.contradicciones.joinToString(" ")
+        return partes.joinToString("\n\n")
+    }
+}

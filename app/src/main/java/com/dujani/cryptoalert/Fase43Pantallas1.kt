@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -703,29 +705,36 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 }
 
 @Composable fun P010(state: UiState, nav: Nav43) {
-    var filtro by remember { mutableStateOf("Todo") }
-    val lista = state.expedientes.filter { e -> when (filtro) {
-        "Todo" -> true
-        "Regulación" -> e.categorias.any { it.contains("regul", true) } ||
-            e.titulo.contains("SEC", true) || e.titulo.contains("regul", true)
-        "ETF" -> e.titulo.contains("ETF", true)
-        else -> e.activos.any { it.equals(filtro, true) } ||
-            e.titulo.contains(filtro, true) } }
+    // Fase 65: Noticias universales de todo el mercado. Los
+    // botones son la lista de Mercados (diez mercados), mismo
+    // diseno Chip43, en lugar de TODO/BTC/ETH/REGULAC/ETF.
+    var filtro by remember { mutableStateOf<String?>(null) }
+    val lista = state.expedientes.filter { e ->
+        filtro == null || Fase65Core.perteneceAMercado(e, filtro!!) }
     Cuerpo43 {
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("Todo", "BTC", "ETH", "Regulación", "ETF").forEach { f ->
-                Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
+        Row(Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Fase65Core.mercados.forEach { m ->
+                Chip43(m, elegido = filtro == m) {
+                    filtro = if (filtro == m) null else m }
             }
         }
         val principal = lista.firstOrNull()
-        if (principal == null) SinDato43("SIN TITULARES VERIFICADOS EN ESTE FILTRO TODAVÍA.")
+        if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")
         else {
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.verExpediente(principal.id) }) { Column {
-                Row { Chip43("IMPACTO " + if (principal.hayPrimaria) "ALTO" else "MEDIO",
-                        elegido = true)
+                val af65 = Fase65Core.afectados(principal)
+                Row { Chip43("🔴 " + (af65.firstOrNull()?.let {
+                        it.simbolo + " · " + it.mercado }
+                        ?: "MERCADO POR IDENTIFICAR"),
+                        elegido = true, color = Rojo43)
                     Spacer(Modifier.weight(1f))
                     Text(principal.estado.etiqueta, color = Verde43,
                         fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                if (af65.size > 1) Text("🟡 TAMBIÉN AFECTA: " +
+                    af65.drop(1).joinToString(", ") { it.simbolo },
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(7.dp))
                 Text(principal.titulo, color = Crema42, fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold)
@@ -733,15 +742,21 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     it.resumenTraducido.ifBlank { it.resumen } } ?: "",
                     color = Suave43, fontSize = 13.sp, maxLines = 3,
                     overflow = TextOverflow.Ellipsis)
-                Text(principal.fuentes.joinToString(" · ") + " · " +
+                Text(Fase65Core.quienPublico(principal) + " · " +
                     hora43(principal.ultimaPublicacionEn) + " CDMX",
                     color = Cobre41, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             } }
         }
-        lista.drop(1).take(5).forEach { e ->
+        lista.drop(1).take(12).forEach { e ->
+            val af65 = Fase65Core.afectados(e)
             Fila43(Icons.Filled.Newspaper, e.titulo,
-                e.fuentes.firstOrNull().orEmpty() + " · " + hora43(e.ultimaPublicacionEn) + " CDMX",
-                e.estado.etiqueta, Verde43, alTocar = { nav.verExpediente(e.id) })
+                Fase65Core.quienPublico(e) + " · " +
+                    hora43(e.ultimaPublicacionEn) + " CDMX",
+                (if (af65.isEmpty()) "🟡 SIN MERCADO CLARO"
+                 else "🔴 " + af65.first().simbolo) +
+                    " · " + e.estado.etiqueta,
+                if (af65.isEmpty()) Ambar41 else Rojo43,
+                alTocar = { nav.verExpediente(e.id) })
         }
         // Fase 56: Sentimiento y Activar alertas debajo de Noticias.
         principal?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
@@ -764,42 +779,95 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 }
 
 @Composable fun P011(state: UiState, nav: Nav43, expedienteId: String) {
+    // Fase 65: al abrir la noticia manda directo al mercado,
+    // divisa, criptomoneda, materia prima o empresa que mas
+    // afecte; si son varias se ven los apartados de cada una.
+    // Sin afectado detectado ya no cae en el expediente BTC.
     val e = state.expedientes.firstOrNull { it.id == expedienteId }
         ?: state.expedientes.firstOrNull()
-    val def = e?.activos?.firstOrNull()?.let { def43(state, it) } ?: ACTIVOS[0]
-    val q = state.quotes[def.id]
+    val afectados65 = e?.let { Fase65Core.afectados(it) } ?: emptyList()
+    val principal65 = afectados65.firstOrNull()
+    val def = principal65?.def
+    val q = def?.let { state.quotes[it.id] }
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 56); Spacer(Modifier.width(12.dp))
+                if (def != null) IconoActivo43(def.simbolo, 56)
+                else Icon(Icons.Filled.Newspaper, null, tint = Ambar41,
+                    modifier = Modifier.size(56.dp))
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("${def.simbolo}/USDT", color = Crema42, fontSize = 25.sp,
+                    Text(def?.let { it.simbolo + " · " + it.nombre }
+                        ?: "NOTICIA · MERCADO POR IDENTIFICAR",
+                        color = Crema42, fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold)
                     Text(e?.titulo ?: "Expediente sin titulares todavía",
-                        color = Suave43, fontSize = 13.sp, maxLines = 2,
+                        color = Suave43, fontSize = 13.sp, maxLines = 3,
                         overflow = TextOverflow.Ellipsis)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(precio43(def, q), color = Crema42, fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Chip43("RIESGO " + if (state.anomalias.any { it.assetId == def.id }) "ALTO" else "MEDIO",
-                        elegido = true)
+                    if (def != null) Text(precio43(def, q), color = Crema42,
+                        fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    Chip43(if (principal65 != null)
+                        "🔴 MÁS AFECTA · " + principal65.mercado
+                        else "🟡 SIN MERCADO CLARO",
+                        elegido = true,
+                        color = if (principal65 != null) Rojo43 else Ambar41)
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Grafico43(q?.serie ?: cierres43(state, def.id), velas = true)
+            if (def != null) {
+                Spacer(Modifier.height(8.dp))
+                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true)
+                Boton43("ABRIR " + def.simbolo + " · " +
+                    (principal65?.mercado ?: "")) { nav.abrirActivo(def) }
+            }
         } }
+        if (afectados65.size > 1) {
+            Etiqueta43("APARTADOS DE CADA MERCADO AFECTADO", Ambar41, 13)
+            afectados65.forEach { af ->
+                val d = af.def
+                val qq = d?.let { state.quotes[it.id] }
+                Placa43(Modifier.fillMaxWidth(),
+                    alTocar = { if (d != null) nav.abrirActivo(d) }) { Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (d != null) IconoActivo43(d.simbolo, 44)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(af.simbolo + " · " + af.nombre,
+                                color = Crema42, fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold)
+                            Text(af.mercado, color = Suave43, fontSize = 12.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(if (d != null) precio43(d, qq) else "SIN DATO",
+                                color = Crema42, fontWeight = FontWeight.ExtraBold)
+                            Text(qq?.let { formatoVariacion(it.variacion24h) }
+                                ?: "SIN DATO",
+                                color = if ((qq?.variacion24h ?: 0.0) >= 0)
+                                    Verde43 else Rojo43,
+                                fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Chip43(if (af.semaforo == "ROJO")
+                        "🔴 ES EL QUE MÁS AFECTA"
+                        else "🟡 AFECTA MENOS",
+                        elegido = true,
+                        color = if (af.semaforo == "ROJO") Rojo43 else Ambar41)
+                } }
+            }
+        }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("RESUMEN IA")
+                Spacer(Modifier.width(8.dp)); Etiqueta43("RESUMEN IA EXTENSO")
                 Spacer(Modifier.weight(1f))
                 Text(e?.estado?.etiqueta ?: "SIN DATO", color = Verde43,
                     fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-            Text(e?.motivoEstado ?: "Sin expediente: no se inventa un resumen.",
+            Text(e?.let { Fase65Core.resumenExtenso(it) }
+                ?: "Sin expediente: no se inventa un resumen.",
                 color = Crema42, fontSize = 15.sp)
-            Text("TONO: " + (e?.tono ?: "SIN DATO") + " · Fuentes: " +
-                (e?.fuentes?.joinToString(", ") ?: "ninguna"),
-                color = Suave43, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Chip43(e?.let { Fase65Core.quienPublico(it) }
+                ?: "PUBLICÓ: SIN FUENTE", elegido = true)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITALIZACIÓN", "sin fuente", Modifier.weight(1f))
@@ -818,10 +886,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")
         e?.items?.take(5)?.forEach { item ->
             Fila43(Icons.Filled.Article, item.tituloTraducido.ifBlank { item.titulo },
-                item.fuente + " · " + hora43(item.publicadoEn) + " CDMX",
+                "PUBLICÓ: " + item.fuente + " · " + hora43(item.publicadoEn) + " CDMX",
                 if (item.primaria) "PRIMARIA" else "", Verde43)
         }
-        Boton43("ABRIR EXPEDIENTE COMPLETO") { nav.ir("010") }
+        Boton43("VOLVER A NOTICIAS") { nav.ir("010") }
     }
 }
 

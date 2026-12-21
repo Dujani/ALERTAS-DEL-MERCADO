@@ -1350,7 +1350,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
         "022" -> P022(state, vm, nav); "023" -> P023(state, vm, nav)
         "024" -> P024(state, vm, nav); "025" -> P025(state, nav, def)
         "026" -> P026(state, nav, def); "027" -> P027(state, nav)
-        "028" -> P028(state, nav, def); "029" -> P029(state, nav)
+        "028" -> Simulador69(state, vm, nav, def); "029" -> P029(state, nav)
         "030" -> P030(state, nav); "031" -> P031(state, vm, nav)
         "032" -> P032(state, nav); "033" -> P033(state, nav)
         "034" -> P034(state, vm, nav); "035" -> P035(state, vm, nav)

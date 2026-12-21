@@ -36,6 +36,27 @@ class Fase69Test {
         assertEquals(Fase69Core.extra69(100), Fase69Core.extra69(500), 0.001f)
     }
 
+    @Test fun simuladorRiesgoYApalancamiento0a100() {
+        assertEquals(RiesgoSimulador.CONSERVADOR,
+            Fase69SimCore.exposicion69(0))
+        assertEquals(RiesgoSimulador.MODERADO,
+            Fase69SimCore.exposicion69(50))
+        assertEquals(RiesgoSimulador.AGRESIVO,
+            Fase69SimCore.exposicion69(100))
+        // Sin apalancamiento el valor no se mueve; con x10 un
+        // +10 % duplica y un -20 % no baja de cero.
+        assertEquals(1000.0, Fase69SimCore
+            .valorConApalancamiento69(1000.0, 10.0, 0), 0.01)
+        assertEquals(2000.0, Fase69SimCore
+            .valorConApalancamiento69(1000.0, 10.0, 10), 0.01)
+        assertEquals(0.0, Fase69SimCore
+            .valorConApalancamiento69(1000.0, -20.0, 10), 0.01)
+        assertTrue(Fase69SimCore.tamanoPrincipal69 >= 14)
+        assertTrue(Fase69SimCore.tamanoDescripcion69 < 14)
+        assertEquals(listOf("CAPITAL", "ENTRADA", "OBJETIVO", "STOP"),
+            Fase69SimCore.titulos69)
+    }
+
     @Test fun inventarioCubreMenusYSubmenus() {
         assertTrue(Fase69Core.contornos69.contains("menus y submenus"))
         assertTrue(Fase69Core.contornos69.size >= 12)

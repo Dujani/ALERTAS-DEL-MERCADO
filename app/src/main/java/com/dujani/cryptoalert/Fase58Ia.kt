@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -227,6 +228,14 @@ object Fase58Ia {
 
     fun ultimaComprobacion(ctx: Context, conexionId: String): Long =
         prefs(ctx).getLong("en.$conexionId", 0L)
+
+    /** Fase 69: ultima causa real de la conexion, visible bajo
+     *  el estado (nunca un ERROR sin motivo). */
+    fun fijarMensaje69(ctx: Context, conexionId: String, mensaje: String) {
+        prefs(ctx).edit().putString("mensaje.$conexionId", mensaje).apply()
+    }
+    fun mensaje69(ctx: Context, conexionId: String): String =
+        prefs(ctx).getString("mensaje.$conexionId", "") ?: ""
 
     fun guardarCatalogo(ctx: Context, conexionId: String,
                         modelos: List<Modelo58>) {
@@ -599,8 +608,10 @@ object Fase58Ia {
                     fijarEstado(ctx, repo.id,
                         if (modelos.isEmpty()) Estado58.SIN_MODELOS
                         else Estado58.CONECTADO)
-                    if (modelos.isEmpty()) "SERVIDOR SIN MODELOS EN /v1/models"
-                    else "${modelos.size} MODELOS REALES DEL SERVIDOR"
+                    val ok = if (modelos.isEmpty())
+                        "SERVIDOR SIN MODELOS EN /v1/models"
+                        else "${modelos.size} MODELOS REALES DEL SERVIDOR"
+                    fijarMensaje69(ctx, repo.id, ok); ok
                 }
                 r.codigo == 401 || r.codigo == 403 -> {
                     fijarEstado(ctx, repo.id, Estado58.AUTENTICACION)
@@ -622,11 +633,23 @@ object Fase58Ia {
             }
         } catch (e: Exception) {
             fijarEstado(ctx, repo.id, Estado58.ERROR)
-            "SIN ALCANCE: ${e.javaClass.simpleName}" +
-                if (repo.tipo == "FREELLMAPI")
-                    " · ENCIENDE EL MOTOR DE TU APP FREELLMAPI " +
-                    "(PUERTO 3001) Y TOCA INICIAR OTRA VEZ"
-                else ""
+            // Fase 69: causa raiz verificada en el telefono de
+            // Dujani: nadie escucha en 127.0.0.1:3001 cuando el
+            // motor de FreeLLMAPI esta apagado (conexion
+            // rechazada inmediata). No es la clave ni la URL.
+            val causa = when (e) {
+                is java.net.ConnectException ->
+                    "CAUSA VERIFICADA: NADIE ESCUCHA EN " +
+                    "127.0.0.1:3001, EL MOTOR DE TU APP " +
+                    "FREELLMAPI ESTA APAGADO. ABRELA, ENCIENDE " +
+                    "EL MOTOR Y ESTE APARTADO SE CONECTA SOLO"
+                is java.net.SocketTimeoutException ->
+                    "CAUSA: EL SERVIDOR TARDA DEMASIADO EN " +
+                    "RESPONDER (MOTOR ARRANCANDO O SATURADO)"
+                else -> "SIN ALCANCE: ${e.javaClass.simpleName}"
+            }
+            fijarMensaje69(ctx, repo.id, causa)
+            causa
         }
     }
 
@@ -984,6 +1007,28 @@ fun PanelIaLocal58() {
     val (libre, total) = remember(tick) { Fase58Ia.memoriaGb(ctx) }
     val descargados = remember(tick) { Fase58Ia.descargados(ctx) }
     val repos = remember(tick) { Fase58Ia.repositorios(ctx) }
+    // Fase 69: al abrir el apartado se verifica solo el
+    // servidor FreeLLMAPI de este telefono (127.0.0.1:3001),
+    // con reintentos por si el motor esta arrancando; solo se
+    // marca activado y modelos cuando responde de verdad.
+    LaunchedEffect(Unit) {
+        val repo = Fase58Ia.repositorios(ctx)
+            .firstOrNull { it.tipo == "FREELLMAPI" } ?: return@LaunchedEffect
+        if (ocupado != null) return@LaunchedEffect
+        ocupado = repo.id
+        mensaje = "VERIFICANDO FREELLMAPI EN ESTE TELEFONO…"
+        var intento = 0
+        var resultado = ""
+        while (intento < 3) {
+            resultado = withContext(Dispatchers.IO) {
+                Fase58Ia.activarRepo62(ctx, repo) }
+            if (Fase58Ia.catalogo(ctx, repo.id).isNotEmpty()) break
+            intento++
+            if (intento < 3) delay(4000L)
+        }
+        mensaje = resultado
+        ocupado = null; tick++
+    }
 
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1153,6 +1198,11 @@ fun PanelIaLocal58() {
                         if (elegido.isNotBlank()) " · ELEGIDO: $elegido" else "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
+                    val causa69 = remember(tick) {
+                        Fase58Ia.mensaje69(ctx, repo.id) }
+                    if (causa69.isNotBlank()) Text(causa69,
+                        color = if (modelos.isEmpty()) Rojo43 else Verde43,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Chip43(if (repoAbierto == repo.id) "CERRAR" else "VER",
                     elegido = repoAbierto == repo.id) {

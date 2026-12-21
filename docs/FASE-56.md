@@ -33,3 +33,8 @@ Sensibilidad sin la letra suelta: la letra del nivel cambia al mover el deslizad
 ## Anadido: senal destacada mas fuerte
 
 La senal destacada de Inicio ya no es BTC fija: es la mas fuerte entre los activos seguidos con cotizacion real (fuerza y, en empate, confianza) y cambia sola cuando otra la supera, con su icono, nombre y precio. En el panel de senal, AUTO · MAS FUERTE es el modo por defecto y tocar una criptomoneda la fija.
+
+
+## Anadido: Acerca de
+
+Apartado Acerca de debajo de Seguridad en Ajustes: cabecera centrada con icono industrial, nombre y version real instalada, y licencias (AndroidX/Compose, Kotlin, OkHttp, Firebase, ML Kit, Haze, SceneView/Filament, iconos Material y fuentes de datos) con texto justificado en placas industriales con relieve y colores.

@@ -619,6 +619,7 @@ import kotlin.math.sin
     var verApis by remember { mutableStateOf(false) }
     var verApisGratuitas by remember { mutableStateOf(false) }
     var verMonedas by remember { mutableStateOf(false) }
+    var verAcercaDe by remember { mutableStateOf(false) }
     Cuerpo43 {
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
@@ -718,6 +719,13 @@ import kotlin.math.sin
             alTocar = { nav.ir("039") })
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
+        // Fase 56: Acerca de debajo de Seguridad, centrado, licencias
+        // justificadas, diseno industrial.
+        Fila43(Icons.Filled.Info, "Acerca de",
+            "Versión y licencias justificadas",
+            if (verAcercaDe) "ABIERTO" else "INFO",
+            alTocar = { verAcercaDe = !verAcercaDe })
+        if (verAcercaDe) PanelAcercaDe56()
         // Fase 55: Administracion de APIs universal en Ajustes.
         Fila43(Icons.Filled.Api, "Administración de APIs",
             "Identificación · verificación · seguridad · monitoreo",

@@ -58,7 +58,10 @@ fun icono46(numero: String): ImageVector = when (numero) {
 fun Submenu46(apartadoNumero: String, nav: Nav43) {
     val apartado = Fase46Core.apartados.firstOrNull { it.numero == apartadoNumero }
         ?: return
-    val funciones = apartado.funciones.filter { it.numero != apartadoNumero }
+    // Fase 57: en Ajustes no repetir Actualizacion ni
+    // Seguridad, que ya tienen su fila principal.
+    val funciones = apartado.funciones.filter {
+        Fase57Core.mostrarEnSubmenu57(apartadoNumero, it.numero) }
     if (funciones.isEmpty()) return
     Etiqueta43("FUNCIONES DE ${apartado.titulo.uppercase()}", Fase48Core.naranja, 13)
     funciones.forEach { f ->

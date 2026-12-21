@@ -15,3 +15,6 @@
 - Retroceso con botón y gesto (predictive back activado): vuelve
   al momento anterior exacto; en Ajustes cierra primero la última
   opción abierta, sin salir ni saltar al menú principal.
+- Seguridad (y Actualización) ya no se repiten en Funciones de
+  Ajustes: queda su fila principal. Acerca de va al final de
+  Ajustes.

@@ -40,6 +40,13 @@ class Fase57Test {
         assertEquals("001", Fase57Core.destinoAtras57("001", emptyList()))
     }
 
+    @Test fun seguridadNoRepetidaEnAjustes() {
+        assertEquals(false, Fase57Core.mostrarEnSubmenu57("038", "040"))
+        assertEquals(false, Fase57Core.mostrarEnSubmenu57("038", "039"))
+        assertEquals(true, Fase57Core.mostrarEnSubmenu57("038", "036"))
+        assertEquals(true, Fase57Core.mostrarEnSubmenu57("005", "040"))
+    }
+
     @Test fun descargaReanudaYProgreso() {
         assertEquals(null, Fase57Core.rangoReanudar57(0))
         assertEquals("bytes=500-", Fase57Core.rangoReanudar57(500))

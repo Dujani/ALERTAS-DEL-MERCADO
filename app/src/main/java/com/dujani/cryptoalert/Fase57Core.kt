@@ -11,6 +11,15 @@ object Fase57Core {
     const val TAMANO_BOTON_ACTUALIZACION_SP = 16
     const val TAMANO_AVISARME_SP = 16
 
+    /** Actualizacion (039) y Seguridad (040) ya tienen su fila
+     *  principal en Ajustes: no se repiten en Funciones de
+     *  Ajustes. Acerca de va al final de todo el apartado. */
+    val REPETIDAS_EN_AJUSTES57 = setOf("039", "040")
+
+    fun mostrarEnSubmenu57(apartadoNumero: String, funcionNumero: String): Boolean =
+        funcionNumero != apartadoNumero &&
+            !(apartadoNumero == "038" && funcionNumero in REPETIDAS_EN_AJUSTES57)
+
     /** "$ 1,486.29 USD" / "$ 1,486.29 MXN": signo al inicio,
      *  cantidad en medio y divisa al final. */
     fun formatoDinero57(simbolo: String, cantidad: String, codigo: String): String {

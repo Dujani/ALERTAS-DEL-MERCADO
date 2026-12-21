@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -572,8 +574,15 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     // de Material ni colores viejos cian/verde.
     if (dialogoVisible) {
         androidx.compose.ui.window.Dialog(
-            onDismissRequest = { if (progreso < 0) dialogoVisible = false }) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
+            onDismissRequest = { if (progreso < 0) dialogoVisible = false },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false)) {
+            // Fase 55: ventana 60 % menos alta que en la captura
+            // (antes el fondo a pantalla completa la estiraba a
+            // todo el alto); placa industrial compacta centrada.
+            Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Placa43(Modifier.fillMaxWidth().heightIn(max = Fase55Core.ventanaAltoMaxDp.dp)) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Download, null, tint = Ambar41)
                     Spacer(Modifier.size(8.dp))
@@ -596,7 +605,9 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                     Spacer(Modifier.height(6.dp))
                     Etiqueta43("NOVEDADES", Ambar41, 11)
                     Text(rel.notas.take(600).uppercase(), color = Crema42,
-                        fontSize = 12.sp)
+                        fontSize = 12.sp,
+                        modifier = Modifier.heightIn(max = Fase55Core.novedadesAltoMaxDp.dp)
+                            .verticalScroll(rememberScrollState()))
                 }
                 if (progreso in 0..100) {
                     Spacer(Modifier.height(10.dp))
@@ -620,6 +631,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                     if (progreso < 0) dialogoVisible = false
                 }
             } }
+            }
         }
     }
 

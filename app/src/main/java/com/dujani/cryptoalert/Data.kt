@@ -1120,7 +1120,7 @@ object Red {
         coroutineScope {
             try {
                 val (json, ms) = get(
-                    "https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,XRPUSD,XLMUSD,HBARUSD"
+                    "https://api.kraken.com/0/public/Ticker?pair=" + paresKraken.values.joinToString(",")
                 )
                 val base = parseKrakenTicker(json, ahora)
                 // 0.4.2: pintar precios YA con el ticker; las velas OHLC
@@ -1150,7 +1150,7 @@ object Red {
                                 ProviderStatus(
                                     "Kraken", true, ms,
                                     "Precios y velas de 6 criptomonedas",
-                                    ahora, "5/6 activos"
+                                    ahora, "${base.size}/6 activos"
                                 )
                             )
                             enriquecida

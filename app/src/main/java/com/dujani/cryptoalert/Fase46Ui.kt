@@ -96,7 +96,7 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
 @Composable
 fun Secciones46(nav: Nav43) {
     Cuerpo43 {
-        Fase46Core.apartados.filter { it.numero !in setOf("001", "006", "038") }.chunked(2).forEach { par ->
+        Fase46Core.apartados.filter { it.numero !in setOf("001", "006", "038", "041") }.chunked(2).forEach { par ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 par.forEach { a ->
                     // Fase 52: mismo diseño que la barra inferior.
@@ -104,10 +104,7 @@ fun Secciones46(nav: Nav43) {
                         alTocar = { nav.ir(a.numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
-                            if (a.numero == "006") CampanaIndustrial54(52)
-                            else Icon(icono46(a.numero), null,
-                                tint = Fase48Core.naranja,
-                                modifier = Modifier.size(46.dp))
+                            IconoIndustrial55(icono46(a.numero))
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(a.titulo.uppercase(), color = Crema42, fontSize = 19.sp,
@@ -124,15 +121,14 @@ fun Secciones46(nav: Nav43) {
         }
         // Fase 52: Auto Trading y Seguridad activados.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BotonSeccion52(Modifier.weight(1f).height(120.dp),
+            BotonSeccion52(Modifier.weight(1f).height(158.dp),
                 alTocar = { nav.ir("049") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
-                    Icon(Icons.Filled.SmartToy, null, tint = Fase48Core.naranja,
-                        modifier = Modifier.size(46.dp))
+                    IconoIndustrial55(Icons.Filled.SmartToy)
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("AUTO TRADING", color = Crema42, fontSize = 19.sp,
+                        Text("AUTO TRADING", color = Crema42, fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold, maxLines = 1)
                         Text("PAPER PRIMERO · REAL BLOQUEADO", color = Suave43,
                             fontSize = 11.sp, maxLines = 2)
@@ -141,12 +137,11 @@ fun Secciones46(nav: Nav43) {
                         fontWeight = FontWeight.ExtraBold)
                 }
             }
-            BotonSeccion52(Modifier.weight(1f).height(120.dp),
+            BotonSeccion52(Modifier.weight(1f).height(158.dp),
                 alTocar = { nav.ir("040") }) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxSize()) {
-                    Icon(Icons.Filled.Security, null, tint = Fase48Core.naranja,
-                        modifier = Modifier.size(46.dp))
+                    IconoIndustrial55(Icons.Filled.Security)
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
                         Text("SEGURIDAD", color = Crema42, fontSize = 19.sp,
@@ -159,5 +154,42 @@ fun Secciones46(nav: Nav43) {
                 }
             }
         }
+        // Fase 55: Manual debajo de Auto y Seguridad, centrado
+        // con el icono del librito.
+        BotonSeccion52(Modifier.fillMaxWidth().height(110.dp),
+            alTocar = { nav.ir("041") }) {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxSize()) {
+                IconoIndustrial55(Icons.Filled.MenuBook)
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("MANUAL", color = Crema42, fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text("GUÍA DE USO", color = Suave43, fontSize = 11.sp,
+                        maxLines = 1)
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("›", color = Ambar41, fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+        }
+    }
+}
+
+/** Fase 55: icono de Secciones con diseno industrial de la app:
+ *  placa octogonal, textura de acero, marco mecanizado con
+ *  tornillos (relieve) y colores cobre/ambar, sin excepcion. */
+@Composable
+fun IconoIndustrial55(icono: ImageVector, tam: Int = 58) {
+    Box(Modifier.size(tam.dp).clip(forma42Chica)
+        .background(Brush.verticalGradient(listOf(
+            Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
+        .border(1.2.dp, Fase47Core.bordeMetalico, forma42Chica),
+        contentAlignment = Alignment.Center) {
+        TexturaMetal44(.65f)
+        MarcoMetal44(forma42Chica)
+        Icon(icono, null, tint = Fase48Core.naranja,
+            modifier = Modifier.size((tam * 0.62f).dp))
     }
 }

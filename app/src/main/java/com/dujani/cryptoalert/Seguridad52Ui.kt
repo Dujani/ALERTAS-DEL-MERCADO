@@ -235,6 +235,19 @@ fun PuertaSeguridad52(contenido: @Composable () -> Unit) {
             Seguridad52.ultimoDesbloqueo == 0L)
             Seguridad52.bloqueado = true
     }
+    // Fase 55: huella automatica al abrir la app (y cada vez que
+    // se bloquea), sin tocar boton; PIN queda como respaldo.
+    var huellaPedida by remember { mutableStateOf(false) }
+    LaunchedEffect(Seguridad52.bloqueado) {
+        if (Seguridad52.bloqueado && Seguridad52.huellaActiva(ctx) &&
+            !huellaPedida) {
+            huellaPedida = true
+            Seguridad52.pedirHuella(ctx,
+                { Seguridad52.desbloquear() },
+                { mensaje = it })
+        }
+        if (!Seguridad52.bloqueado) huellaPedida = false
+    }
     if (!Seguridad52.bloqueado) { contenido(); return }
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column(

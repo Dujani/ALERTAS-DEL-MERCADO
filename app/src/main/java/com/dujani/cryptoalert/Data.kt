@@ -813,7 +813,7 @@ data class Ajustes(
     val temaAnchoControles: Int = 50,
     /** Fase 54: fuente descargada/subida (nombre y archivo). */
     val fuentePersonalizada: String = "",
-    val fuentePersonalizadaArchivo: String = 
+    val fuentePersonalizadaArchivo: String = ""
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -931,7 +931,7 @@ class AjustesRepo(private val context: Context) {
             temaContorno = p[claveTemaContorno] ?: 60,
             temaAnchoControles = p[claveTemaAncho] ?: 50,
             fuentePersonalizada = p[claveFuentePers] ?: "",
-            fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: 
+            fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: ""
         )
     }
 

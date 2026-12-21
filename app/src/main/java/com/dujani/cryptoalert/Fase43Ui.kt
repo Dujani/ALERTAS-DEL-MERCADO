@@ -104,7 +104,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+            modifier = Modifier.padding(horizontal = if (tamanoSp <= 11) 5.dp else 12.dp, vertical = 7.dp))
     }
 }
 

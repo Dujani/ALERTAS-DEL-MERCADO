@@ -16,6 +16,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
 /**
  * Fase 63: todas las letras en mayusculas sin excepcion.
@@ -49,6 +51,23 @@ object Fase63Core {
     )
 }
 
+
+/** Fase 67: escala el tamano segun la barra principal o de
+ *  descripcion (0-100) elegida en FUENTES, en toda la app. */
+@Composable
+private fun tamano67(fontSize: TextUnit, style: TextStyle): TextUnit {
+    val tema = LocalTema48.current
+    if (tema.tamanoPrincipal == 50 && tema.tamanoDescripcion == 50)
+        return fontSize
+    val base = when {
+        fontSize.isSpecified -> fontSize.value
+        style.fontSize.isSpecified -> style.fontSize.value
+        else -> return fontSize
+    }
+    return Fase67Core.tamanoEscalado67(base, tema.tamanoPrincipal,
+        tema.tamanoDescripcion).sp
+}
+
 @Composable
 fun Text(
     text: String,
@@ -72,7 +91,8 @@ fun Text(
 ) {
     androidx.compose.material3.Text(
         text = Fase63Core.mayusculas63(text), modifier = modifier,
-        color = color, autoSize = autoSize, fontSize = fontSize,
+        color = color, autoSize = autoSize,
+        fontSize = tamano67(fontSize, style),
         fontStyle = fontStyle, fontWeight = fontWeight,
         fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign,
@@ -109,7 +129,8 @@ fun Text(
         text.spanStyles, text.paragraphStyles)
     androidx.compose.material3.Text(
         text = enMayusculas, modifier = modifier,
-        color = color, autoSize = autoSize, fontSize = fontSize,
+        color = color, autoSize = autoSize,
+        fontSize = tamano67(fontSize, style),
         fontStyle = fontStyle, fontWeight = fontWeight,
         fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign,

@@ -2183,7 +2183,9 @@ fun App(
     )
     // Fase 45: cada pantalla usa la piel exacta de su imagen 001-048.
     val tema48 = Tema48(state.ajustes.temaFuente,
-        state.ajustes.temaContorno, state.ajustes.temaAnchoControles)
+        state.ajustes.temaContorno, state.ajustes.temaAnchoControles,
+        state.ajustes.tamanoFuentePrincipal,
+        state.ajustes.tamanoFuenteDescripcion)
     // Fase 54: fuente personalizada descargada/subida aplicada
     // a todas las letras (LocalTextStyle + tipografia Material).
     val ctx54 = androidx.compose.ui.platform.LocalContext.current

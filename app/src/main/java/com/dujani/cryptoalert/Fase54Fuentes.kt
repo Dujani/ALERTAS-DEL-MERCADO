@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -228,35 +232,72 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
             if (ocupado.isEmpty()) subir.launch(arrayOf("*/*"))
         }
         Spacer(Modifier.height(8.dp))
-        Etiqueta43("DESCARGAR FUENTES", Ambar41, 12)
-        Fase54Core.catalogo.chunked(2).forEach { fila ->
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                fila.forEach { nombre ->
-                    Chip43(
-                        if (ocupado == nombre) "DESCARGANDO..."
-                        else nombre.uppercase(),
-                        elegido = state.ajustes.temaFuente == "PERSONALIZADA" &&
-                            state.ajustes.fuentePersonalizada == nombre,
-                        modifier = Modifier.weight(1f)) {
-                        if (ocupado.isEmpty()) {
-                            ocupado = nombre
-                            alcance.launch {
-                                val r = withContext(Dispatchers.IO) {
-                                    runCatching {
-                                        Fuentes54.descargar(ctx, nombre) }
+        // Fase 67: DESCARGAR FUENTES es un boton; al apretarlo
+        // se abre la ventana con scroll y las 100 fuentes en
+        // dos columnas, mismo diseno de botones de antes.
+        var verDescargar67 by remember { mutableStateOf(false) }
+        Chip43("DESCARGAR FUENTES", elegido = verDescargar67,
+            modifier = Modifier.fillMaxWidth()) {
+            verDescargar67 = true }
+        if (verDescargar67) Dialog(
+            onDismissRequest = { verDescargar67 = false }) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Row {
+                    Etiqueta43("DESCARGAR FUENTES", Ambar41, 13)
+                    Spacer(Modifier.weight(1f))
+                    Chip43("CERRAR") { verDescargar67 = false }
+                }
+                Text("100 FUENTES PARA DESCARGAR Y APLICAR A " +
+                    "TODAS LAS LETRAS.", color = Suave43,
+                    fontSize = 11.sp)
+                Spacer(Modifier.height(8.dp))
+                Column(Modifier.heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState())) {
+                    Fase67Core.catalogoFuentes67.chunked(2)
+                        .forEach { fila ->
+                        Row(horizontalArrangement =
+                            Arrangement.spacedBy(7.dp)) {
+                            fila.forEach { nombre ->
+                                Chip43(
+                                    if (ocupado == nombre)
+                                        "DESCARGANDO..."
+                                    else nombre.uppercase(),
+                                    elegido =
+                                        state.ajustes.temaFuente ==
+                                            "PERSONALIZADA" &&
+                                        state.ajustes
+                                            .fuentePersonalizada ==
+                                            nombre,
+                                    modifier = Modifier.weight(1f)) {
+                                    if (ocupado.isEmpty()) {
+                                        ocupado = nombre
+                                        alcance.launch {
+                                            val r = withContext(
+                                                Dispatchers.IO) {
+                                                runCatching {
+                                                    Fuentes54.descargar(
+                                                        ctx, nombre) }
+                                            }
+                                            ocupado = ""
+                                            r.onSuccess { (n, a) ->
+                                                aplicar(n, a)
+                                                verDescargar67 = false }
+                                                .onFailure {
+                                                    mensaje = "ERROR: " +
+                                                    (it.message ?:
+                                                        "DESCARGA FALLIDA")
+                                                        .uppercase() }
+                                        }
+                                    }
                                 }
-                                ocupado = ""
-                                r.onSuccess { (n, a) -> aplicar(n, a) }
-                                    .onFailure { mensaje = "ERROR: " +
-                                        (it.message ?: "DESCARGA FALLIDA")
-                                            .uppercase() }
                             }
+                            if (fila.size == 1)
+                                Spacer(Modifier.weight(1f))
                         }
+                        Spacer(Modifier.height(7.dp))
                     }
                 }
-                if (fila.size == 1) Spacer(Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(7.dp))
+            } }
         }
         if (mensaje.isNotBlank())
             Text(mensaje, color = Verde43, fontSize = 12.sp,

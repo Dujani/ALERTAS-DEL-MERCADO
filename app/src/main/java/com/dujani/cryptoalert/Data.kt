@@ -830,7 +830,11 @@ data class Ajustes(
     /** Fase 57: idioma elegido (etiqueta BCP 47, cualquier idioma). */
     val idioma: String = "es-MX",
     /** Fase 62: estilo de fuente NORMAL, BOLD o ITÁLICA. */
-    val estiloFuente: String = "NORMAL"
+    val estiloFuente: String = "NORMAL",
+    /** Fase 67: tamano de fuente principal y de descripcion,
+     *  barras 0-100 aplicadas a toda la aplicacion. */
+    val tamanoFuentePrincipal: Int = 50,
+    val tamanoFuenteDescripcion: Int = 50
 ) {
     fun seguidosExtraDefs(): List<AssetDef> =
         seguidosExtra.mapNotNull { decodificarSeguido(it) }
@@ -899,6 +903,10 @@ class AjustesRepo(private val context: Context) {
     private val claveIdioma57 = stringPreferencesKey("idioma57")
     private val claveEstiloFuente62 =
         stringPreferencesKey("estilo_fuente62")
+    private val claveTamanoPrincipal67 =
+        intPreferencesKey("tamano_fuente_principal67")
+    private val claveTamanoDescripcion67 =
+        intPreferencesKey("tamano_fuente_descripcion67")
 
     val flujo: Flow<Ajustes> = context.dataStore.data.map { p ->
         Ajustes(
@@ -956,7 +964,11 @@ class AjustesRepo(private val context: Context) {
             moneda = p[claveMoneda56] ?: "USD",
             idioma = p[claveIdioma57] ?: "es-MX",
             estiloFuente = Fase62Core.estiloFuenteValido62(
-                p[claveEstiloFuente62] ?: "NORMAL")
+                p[claveEstiloFuente62] ?: "NORMAL"),
+            tamanoFuentePrincipal =
+                (p[claveTamanoPrincipal67] ?: 50).coerceIn(0, 100),
+            tamanoFuenteDescripcion =
+                (p[claveTamanoDescripcion67] ?: 50).coerceIn(0, 100)
         )
     }
 
@@ -1017,6 +1029,10 @@ class AjustesRepo(private val context: Context) {
             p[claveIdioma57] = a.idioma
             p[claveEstiloFuente62] =
                 Fase62Core.estiloFuenteValido62(a.estiloFuente)
+            p[claveTamanoPrincipal67] =
+                a.tamanoFuentePrincipal.coerceIn(0, 100)
+            p[claveTamanoDescripcion67] =
+                a.tamanoFuenteDescripcion.coerceIn(0, 100)
         }
     }
 

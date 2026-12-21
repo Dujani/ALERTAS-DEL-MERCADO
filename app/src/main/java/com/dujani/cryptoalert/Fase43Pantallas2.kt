@@ -715,7 +715,33 @@ import kotlin.math.sin
                 modifier = Modifier.fillMaxWidth()) {
                 alternar57("fuentes", verModificarFuentes) { verModificarFuentes = it } }
             if (verModificarFuentes) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
+                // Fase 67: debajo del boton FUENTES, tamano
+                // principal y tamano de descripcion con barras
+                // 0-100, aplicados a toda la aplicacion.
+                Row { Text("TAMAÑO PRINCIPAL", color = Suave43,
+                        modifier = Modifier.weight(1f))
+                    Text("${state.ajustes.tamanoFuentePrincipal} / 100",
+                        color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+                Deslizador43(state.ajustes.tamanoFuentePrincipal
+                    .toFloat(), 0f..100f) {
+                    vm.guardarAjustes(state.ajustes.copy(
+                        tamanoFuentePrincipal = it.toInt()
+                            .coerceIn(0, 100))) }
+                Row { Text("TAMAÑO DE DESCRIPCIÓN", color = Suave43,
+                        modifier = Modifier.weight(1f))
+                    Text("${state.ajustes.tamanoFuenteDescripcion} / 100",
+                        color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+                Deslizador43(state.ajustes.tamanoFuenteDescripcion
+                    .toFloat(), 0f..100f) {
+                    vm.guardarAjustes(state.ajustes.copy(
+                        tamanoFuenteDescripcion = it.toInt()
+                            .coerceIn(0, 100))) }
+                Text("EL TAMAÑO PRINCIPAL CAMBIA TÍTULOS Y BOTONES; " +
+                    "EL DE DESCRIPCIÓN, LOS TEXTOS DE APOYO. SE " +
+                    "APLICA AL MOMENTO EN TODA LA APLICACIÓN.",
+                    color = Suave43, fontSize = 11.sp)
+                Spacer(Modifier.height(10.dp))
                 Etiqueta43("TIPO DE FUENTE", Ambar41, 12)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {

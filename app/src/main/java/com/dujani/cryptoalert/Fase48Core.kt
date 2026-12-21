@@ -54,6 +54,9 @@ object Fase48Core {
 data class Tema48(
     val fuente: String = "SISTEMA",
     val contorno: Int = 60,
-    val anchoControles: Int = 50
+    val anchoControles: Int = 50,
+    /** Fase 67: barras 0-100 de tamano principal/descripcion. */
+    val tamanoPrincipal: Int = 50,
+    val tamanoDescripcion: Int = 50
 )
 val LocalTema48 = compositionLocalOf { Tema48() }

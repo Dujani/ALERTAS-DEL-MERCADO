@@ -919,8 +919,19 @@ import kotlin.math.sin
         // y descarga en servicio de segundo plano: retroceder
         // o salir de la app ya no la cancela.
         if (rel != null) Boton43(
-            "DESCARGAR E INSTALAR ${rel.etiqueta.uppercase()} · " +
-                Fase51Core.tamano51(rel.tamanoBytes),
+            // Fase 60: al 100 % con archivo verificado el
+            // boton dice INSTALAR, no DESCARGAR E INSTALAR.
+            when (Fase60Core.accion60(Actualizacion51.progreso,
+                Descarga57.destino(ctx, rel.etiqueta).exists())) {
+                Fase60Core.Accion60.INSTALAR ->
+                    "INSTALAR ${rel.etiqueta.uppercase()} · " +
+                        Fase51Core.tamano51(rel.tamanoBytes)
+                Fase60Core.Accion60.DESCARGANDO ->
+                    "DESCARGANDO… ${Actualizacion51.progreso} %"
+                Fase60Core.Accion60.DESCARGAR ->
+                    "DESCARGAR E INSTALAR ${rel.etiqueta.uppercase()} · " +
+                        Fase51Core.tamano51(rel.tamanoBytes)
+            },
             tamanoSp = Fase57Core.TAMANO_BOTON_ACTUALIZACION_SP) {
             if (Actualizacion51.progreso >= 100 &&
                 Descarga57.destino(ctx, rel.etiqueta).exists()) {

@@ -68,7 +68,16 @@ object Descarga57 {
             .putString("sha", rel.digestSha256)
             .putBoolean("descargando", true)
             .apply()
-        guardarEstado(ctx, Actualizacion51.progreso.coerceAtLeast(0),
+        if (destino(ctx, rel.etiqueta).exists()) {
+            // Ya descargada y verificada: al 100 % toca INSTALAR.
+            guardarEstado(ctx, 100,
+                "DESCARGADA Y VERIFICADA. TOCA INSTALAR PARA CONFIRMAR LA INSTALACION.",
+                false)
+            return
+        }
+        guardarEstado(ctx,
+            Fase57Core.progreso57(parcial(ctx, rel.etiqueta).length(),
+                rel.tamanoBytes),
             "DESCARGANDO EN SEGUNDO PLANO: PUEDES RETROCEDER O SALIR, NO SE CANCELA.",
             true)
         val intent = Intent(ctx, ServicioDescarga57::class.java)
@@ -82,6 +91,11 @@ object Descarga57 {
         Actualizacion51.mensaje = p.getString("mensaje", null)
         val etiqueta = p.getString("etiqueta", null) ?: return
         val url = p.getString("url", null) ?: return
+        if (destino(ctx, etiqueta).exists()) {
+            // Descargada en una sesion anterior: INSTALAR listo.
+            Actualizacion51.progreso = 100
+            return
+        }
         if (p.getBoolean("descargando", false) &&
             !destino(ctx, etiqueta).exists()) {
             iniciar(ctx, ReleaseRepo(etiqueta, p.getString("nombre", "") ?: "",
@@ -205,7 +219,7 @@ class ServicioDescarga57 : Service() {
                         parcial.copyTo(destino, overwrite = true); parcial.delete()
                     }
                     Descarga57.guardarEstado(this@ServicioDescarga57, 100,
-                        "DESCARGADA Y VERIFICADA EN SEGUNDO PLANO. TOCA DESCARGAR E INSTALAR PARA CONFIRMAR LA INSTALACION.",
+                        "DESCARGADA Y VERIFICADA. TOCA INSTALAR PARA CONFIRMAR LA INSTALACION.",
                         false)
                     val uri = FileProvider.getUriForFile(this@ServicioDescarga57,
                         "$packageName.fileprovider", destino)

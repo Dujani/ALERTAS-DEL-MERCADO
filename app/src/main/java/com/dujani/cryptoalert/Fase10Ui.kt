@@ -505,14 +505,12 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     var release by remember { mutableStateOf<ReleaseRepo?>(null) }
     var dialogoVisible by remember { mutableStateOf(false) }
     var tarjetaVisible by remember { mutableStateOf(false) }
-    var progreso by remember { mutableIntStateOf(-1) }
-    var mensaje by remember { mutableStateOf<String?>(null) }
     var ultimaConsulta by remember { mutableStateOf(0L) }
     var enPrimerPlano by remember { mutableStateOf(true) }
     val cicloVida = LocalLifecycleOwner.current.lifecycle
 
     fun consultar(forzar: Boolean = false) {
-        if (ModoCaptura.activo || progreso in 0..99) return
+        if (ModoCaptura.activo || Actualizacion51.progreso in 0..99) return
         val ahora = System.currentTimeMillis()
         if (!forzar && ahora - ultimaConsulta < 45_000L) return
         ultimaConsulta = ahora
@@ -523,6 +521,11 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 val esOtra = release?.etiqueta != r.release.etiqueta
                 release = r.release
                 Actualizacion51.release = r.release
+                // 100 % de otra version sin archivo de esta:
+                // no se muestra como descargada.
+                if (Actualizacion51.progreso >= 100 &&
+                    !Descarga57.destino(ctx, r.release.etiqueta).exists())
+                    Actualizacion51.progreso = -1
                 // Avisarme desactivado: no avisa hasta que el
                 // usuario comprueba a mano en Actualizacion.
                 if (Fase51Core.debeAvisar51(Actualizacion51.avisarme, false)) {
@@ -557,11 +560,31 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     }
 
     val rel = release ?: return
-    // Fase 57: descarga en segundo plano, no atada a esta ventana.
-    LaunchedEffect(Actualizacion51.progreso) { progreso = Actualizacion51.progreso }
+    // Fase 60: progreso y mensaje directos del estado
+    // compartido; el servicio en segundo plano los actualiza
+    // y esta ventana los refleja sin salir de ella.
+    val progreso = Actualizacion51.progreso
+    val mensaje = Actualizacion51.mensaje
+    val archivoListo = Descarga57.destino(ctx, rel.etiqueta).exists()
+    val accion60 = Fase60Core.accion60(progreso, archivoListo)
     fun actualizar() {
+        // Descargar ahi mismo, sin mandar a Actualizacion:
+        // la ventana se queda abierta con el progreso 0-100
+        // y al 100 % el boton pasa a INSTALAR.
         if (Actualizacion51.progreso in 0..99) return
         Descarga57.iniciar(ctx, rel)
+    }
+    fun instalar60() {
+        if (!Descarga57.abrirInstalador(ctx, rel.etiqueta))
+            Actualizacion51.mensaje =
+                "DESCARGADA: ANDROID NO ABRIO EL INSTALADOR, TOCA LA NOTIFICACION."
+    }
+    // Al completar el 100 % con la ventana cerrada, la
+    // tarjeta reaparece con INSTALAR (si avisos activos).
+    LaunchedEffect(accion60) {
+        if (accion60 == Fase60Core.Accion60.INSTALAR && !dialogoVisible &&
+            Fase51Core.debeAvisar51(Actualizacion51.avisarme, false))
+            tarjetaVisible = true
     }
 
     // Fase 53: ventana de actualizacion con el MISMO diseno
@@ -617,10 +640,11 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                     Text(it.uppercase(), color = Suave43, fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(12.dp))
-                Boton43("DESCARGAR") {
-                    if (progreso < 0) {
-                        dialogoVisible = false; tarjetaVisible = false
-                        irActualizacion()
+                Boton43(Fase60Core.etiquetaBoton60(progreso, archivoListo)) {
+                    when (accion60) {
+                        Fase60Core.Accion60.INSTALAR -> instalar60()
+                        Fase60Core.Accion60.DESCARGAR -> actualizar()
+                        Fase60Core.Accion60.DESCARGANDO -> Unit
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -662,15 +686,15 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.weight(1f)) {
-                        Boton43("DESCARGAR") {
-                            if (progreso < 0) {
-                                tarjetaVisible = false; irActualizacion()
+                        Boton43(Fase60Core.etiquetaBoton60(progreso, archivoListo)) {
+                            when (accion60) {
+                                Fase60Core.Accion60.INSTALAR -> instalar60()
+                                Fase60Core.Accion60.DESCARGAR -> actualizar()
+                                Fase60Core.Accion60.DESCARGANDO -> Unit
                             }
                         }
                     }
-                    Chip43("VER NOVEDADES") {
-                        if (progreso < 0) dialogoVisible = true
-                    }
+                    Chip43("VER NOVEDADES") { dialogoVisible = true }
                 }
             } }
         }

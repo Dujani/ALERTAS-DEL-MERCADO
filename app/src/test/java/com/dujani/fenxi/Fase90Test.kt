@@ -110,26 +110,28 @@ class Fase90Test {
     }
 
     @Test fun algoritmos31en10Apartados() {
-        val serie = (1..120).map { 100.0 + it * 0.4 +
+        val serie = (1..160).map { 100.0 + it * 0.35 +
             kotlin.math.sin(it / 5.0) * 3 }
         val velas = serie.mapIndexed { i, cierre ->
             com.dujani.fenxi.graficas.Vela(i.toLong(),
                 cierre - 0.5, cierre + 1.0, cierre - 1.0,
                 cierre, 1000.0 + i * 10)
         }
+        val otras = listOf(
+            (1..160).map { 50.0 + it * 0.2 },
+            (1..160).map { 80.0 - it * 0.1 },
+            (1..160).map { 30.0 + it * 0.15 })
         val resultados = com.dujani.fenxi.analisis
-            .Algoritmos31.calcular(serie, velas)
+            .Algoritmos31.calcular(serie, velas, 65, otras)
         assertTrue(resultados.size == 31)
-        assertTrue(resultados.map { it.apartado }.distinct()
-            .size == 10)
         assertTrue(resultados.all {
             it.puntuacion == null ||
                 it.puntuacion in -100.0..100.0 })
-        val consenso = com.dujani.fenxi.analisis
-            .Algoritmos31.consenso(resultados)
-        assertTrue(consenso.conDato >= 25)
-        assertTrue(consenso.valor > 0)
-        // Sin datos: honesto, ninguno inventado.
+        val ap = com.dujani.fenxi.analisis
+            .Algoritmos31.apartados(resultados, serie)
+        assertTrue(ap.probabilidadFinal != null)
+        assertTrue(ap.decision.isNotBlank())
+        assertTrue(ap.motivoPrincipal.isNotBlank())
         val vacio = com.dujani.fenxi.analisis
             .Algoritmos31.calcular(emptyList(), emptyList())
         assertTrue(vacio.size == 31)

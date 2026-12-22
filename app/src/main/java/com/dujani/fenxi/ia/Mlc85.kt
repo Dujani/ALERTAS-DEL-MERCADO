@@ -1,0 +1,224 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi.ia
+
+import com.dujani.fenxi.*
+import com.dujani.fenxi.diseno.*
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Fase 85: apartado MLC LLM junto a llama.cpp, ONNX Runtime y
+ *  ExecuTorch, con el mismo diseño industrial de la app (placas,
+ *  relieve y colores). Catálogo de modelos MLC oficiales de
+ *  mlc-ai en Hugging Face con descarga real 0-100 por modelo y
+ *  eliminar sin residuos.
+ *
+ *  Honesto: MLC LLM no publica AAR/runtime Android listo; su
+ *  runtime y la librería de cada modelo se compilan por modelo
+ *  y chip con TVM/NDK/Rust (OpenCL Adreno). Esa librería
+ *  compilada no va en esta APK, así que la inferencia MLC queda
+ *  PRÓXIMAMENTE con el motivo, sin fingir respuesta. Los pesos
+ *  descargados quedan listos y el mismo modelo en GGUF sí corre
+ *  hoy con llama.cpp para Análisis IA local. Qwen3 no tiene
+ *  build MLC oficial de mlc-ai: también PRÓXIMAMENTE. */
+object Mlc85 {
+    data class Modelo(
+        val nombre: String,
+        val repoHf: String?,
+        val vramGb: String
+    )
+
+    val catalogo = listOf(
+        Modelo("PHI-3.5 MINI", "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC", "4,3 GB"),
+        Modelo("QWEN3 0.6B", null, "—"),
+        Modelo("QWEN3 1.7B", null, "—"),
+        Modelo("GEMMA 2 2B", "mlc-ai/gemma-2-2b-it-q4f16_1-MLC", "3,0 GB"),
+        Modelo("LLAMA 3.2 3B", "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC", "3,5 GB"),
+        Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB")
+    )
+
+    const val MOTIVO = "PRÓXIMAMENTE · RUNTIME MLC SIN COMPILAR " +
+        "PARA ESTE CHIP: MLC NO PUBLICA AAR ANDROID, SE COMPILA " +
+        "POR MODELO CON TVM/NDK/RUST. PESOS LISTOS AL DESCARGAR; " +
+        "EN GGUF SÍ CORRE CON LLAMA.CPP."
+
+    fun carpeta(ctx: Context, m: Modelo): File =
+        File(ctx.filesDir, "mlc85/" + m.nombre.replace(" ", "_"))
+
+    fun bytesDescargados(ctx: Context, m: Modelo): Long =
+        carpeta(ctx, m).walkTopDown().filter { it.isFile }
+            .sumOf { it.length() }
+
+    fun eliminar(ctx: Context, m: Modelo): Boolean =
+        carpeta(ctx, m).deleteRecursively()
+
+    /** Descarga real de todos los archivos del repo MLC en
+     *  Hugging Face con progreso 0-100 por bytes. */
+    fun descargar(ctx: Context, m: Modelo,
+                  progreso: (Int) -> Unit): String {
+        val repo = m.repoHf ?: return "PRÓXIMAMENTE · " +
+            m.nombre + " SIN BUILD MLC OFICIAL DE MLC-AI"
+        val api = URL("https://huggingface.co/api/models/$repo")
+        val conn = api.openConnection() as HttpURLConnection
+        conn.connectTimeout = 15000; conn.readTimeout = 30000
+        if (conn.responseCode !in 200..299)
+            return "ERROR HUGGING FACE ${conn.responseCode} EN $repo"
+        val json = JSONObject(conn.inputStream.bufferedReader().readText())
+        val hermanos = json.optJSONArray("siblings")
+            ?: return "ERROR: $repo SIN ARCHIVOS"
+        val archivos = (0 until hermanos.length()).map {
+            hermanos.getJSONObject(it).optString("rfilename")
+        }.filter { it.isNotBlank() }
+        val destino = carpeta(ctx, m).apply { mkdirs() }
+        var hechos = 0L
+        // Total aproximado por HEAD de cada archivo.
+        val tamanos = archivos.map { nombre ->
+            runCatching {
+                val c = URL("https://huggingface.co/$repo/resolve/main/$nombre")
+                    .openConnection() as HttpURLConnection
+                c.requestMethod = "HEAD"; c.instanceFollowRedirects = true
+                c.connectTimeout = 15000
+                val t = c.contentLengthLong; c.disconnect()
+                if (t > 0) t else 0L
+            }.getOrDefault(0L)
+        }
+        val total = tamanos.sum().coerceAtLeast(1L)
+        archivos.forEachIndexed { i, nombre ->
+            val salida = File(destino, nombre)
+            salida.parentFile?.mkdirs()
+            if (salida.exists() && tamanos[i] > 0 &&
+                salida.length() == tamanos[i]) {
+                hechos += tamanos[i]
+                progreso((hechos * 100 / total).toInt().coerceIn(0, 100))
+                return@forEachIndexed
+            }
+            val c = URL("https://huggingface.co/$repo/resolve/main/$nombre")
+                .openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = true
+            c.connectTimeout = 15000; c.readTimeout = 60000
+            if (c.responseCode !in 200..299)
+                return "ERROR ${c.responseCode} DESCARGANDO $nombre"
+            c.inputStream.use { entrada ->
+                salida.outputStream().use { out ->
+                    val buf = ByteArray(128 * 1024)
+                    while (true) {
+                        val n = entrada.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n); hechos += n
+                        progreso((hechos * 100 / total).toInt()
+                            .coerceIn(0, 100))
+                    }
+                }
+            }
+        }
+        progreso(100)
+        return "DESCARGADO ${m.nombre} · " +
+            "${bytesDescargados(ctx, m) / 1_000_000} MB · " + MOTIVO
+    }
+
+    fun probar(ctx: Context, m: Modelo): String {
+        val bytes = bytesDescargados(ctx, m)
+        if (m.repoHf == null) return "PRÓXIMAMENTE · " + m.nombre +
+            " SIN BUILD MLC OFICIAL DE MLC-AI"
+        if (bytes == 0L) return "SIN DESCARGAR: DESCARGA " +
+            m.nombre + " PRIMERO"
+        val config = File(carpeta(ctx, m), "mlc-chat-config.json")
+        return m.nombre + " · PESOS " + (bytes / 1_000_000) +
+            " MB · CONFIG " + if (config.exists()) "OK" else "FALTA" +
+            " · " + MOTIVO
+    }
+}
+
+/** Apartado MLC LLM con diseño industrial, placas, relieve y
+ *  colores, mismo diseño de la aplicación. */
+@Composable
+fun PanelMlc85() {
+    val ctx = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    var tick by remember { mutableIntStateOf(0) }
+    var ocupado by remember { mutableStateOf<String?>(null) }
+    var porcentaje by remember { mutableIntStateOf(0) }
+    var mensaje by remember { mutableStateOf("") }
+    Placa43(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("MLC LLM · MODELOS LOCALES", color = Crema42,
+                fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text("JUNTO A LLAMA.CPP, ONNX RUNTIME Y EXECUTORCH. " +
+                "DESCARGA REAL 0-100 POR MODELO DESDE MLC-AI EN " +
+                "HUGGING FACE Y ELIMINAR SIN RESIDUOS.",
+                color = Suave43, fontSize = 11.sp)
+            Text(Mlc85.MOTIVO, color = Rojo43, fontSize = 10.sp,
+                fontWeight = FontWeight.Bold)
+            if (mensaje.isNotBlank())
+                Text(mensaje, color = Ambar41, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+            Mlc85.catalogo.forEach { m ->
+                val bytes = remember(tick, m.nombre) {
+                    Mlc85.bytesDescargados(ctx, m) }
+                Placa43(Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement =
+                        Arrangement.spacedBy(6.dp)) {
+                        Text(m.nombre + " · VRAM " + m.vramGb +
+                            if (bytes > 0) " · DESCARGADO " +
+                                (bytes / 1_000_000) + " MB" else "",
+                            color = Crema42, fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        if (m.repoHf == null) Text(
+                            "PRÓXIMAMENTE · SIN BUILD MLC OFICIAL",
+                            color = Rojo43, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold)
+                        if (ocupado == m.nombre) {
+                            Barra43(porcentaje / 100f)
+                            Text("DESCARGANDO $porcentaje %",
+                                color = Ambar41, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold)
+                        }
+                        Row(horizontalArrangement =
+                            Arrangement.spacedBy(8.dp)) {
+                            Chip43("DESCARGAR") {
+                                if (ocupado == null) {
+                                    ocupado = m.nombre; porcentaje = 0
+                                    alcance.launch {
+                                        mensaje = withContext(
+                                            Dispatchers.IO) {
+                                            runCatching {
+                                                Mlc85.descargar(ctx, m) {
+                                                    porcentaje = it }
+                                            }.getOrElse {
+                                                "ERROR DESCARGA: " +
+                                                    (it.message ?: "")
+                                                        .take(160)
+                                            }
+                                        }
+                                        ocupado = null; tick++
+                                    }
+                                }
+                            }
+                            Chip43("PROBAR") {
+                                mensaje = Mlc85.probar(ctx, m)
+                            }
+                            Chip43("ELIMINAR", color = Rojo43) {
+                                Mlc85.eliminar(ctx, m); tick++
+                                mensaje = m.nombre +
+                                    " ELIMINADO SIN RESIDUOS"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

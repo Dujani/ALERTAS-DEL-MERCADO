@@ -1259,7 +1259,8 @@ fun PanelIaLocal58() {
             "IDENTIFICA PROVEEDOR, TECNOLOGIA, FORMATOS Y RUNTIME; " +
             "AL AGREGARLO SE AUTENTICA SOLO, SE CONECTA SOLO Y " +
             "DESCARGA LO NECESARIO SOLO. LLAMA.CPP, ONNX RUNTIME " +
-            "Y EXECUTORCH EJECUTAN MODELOS DENTRO DE LA APP.",
+            "Y EXECUTORCH EJECUTAN MODELOS DENTRO DE LA APP; " +
+            "MLC LLM TIENE SU APARTADO DEBAJO.",
             color = Suave43, fontSize = 11.sp)
         AdministradorUniversalIa.adaptadores.forEach { a ->
             if (a.runtimeEnApk) Text(
@@ -1273,6 +1274,7 @@ fun PanelIaLocal58() {
                 color = Rojo43, fontSize = 10.sp,
                 fontWeight = FontWeight.Bold)
         }
+        PanelMlc85()
         Campo52(urlRepo, { urlRepo = it },
             "URL DEL SERVIDOR O REPOSITORIO")
         Boton43("DETECTAR Y AGREGAR REPOSITORIO") {

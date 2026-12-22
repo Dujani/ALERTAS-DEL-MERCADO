@@ -48,3 +48,17 @@ google-services.json lleva el paquete nuevo, pero el proyecto
 Firebase tiene registrada la app vieja; para push real hay que
 registrar `com.dujani.fenxi` en la consola Firebase y sustituir
 el json. Sin eso, push sigue sin emisor como antes.
+
+## MLC LLM
+Apartado MLC LLM junto a llama.cpp/ONNX/ExecuTorch con diseño
+industrial, placas, relieve y colores del mismo diseño de la
+app. Catálogo: Phi-3.5 mini, Qwen3 0.6B/1.7B, Gemma 2 2B,
+Llama 3.2 3B y Mistral 7B, descarga real 0-100 por modelo desde
+los repos MLC oficiales de mlc-ai en Hugging Face (Qwen3 sin
+build MLC oficial: PRÓXIMAMENTE) y eliminar sin residuos.
+Verificado 2026-12-22: MLC no publica AAR Android; binary-mlc-llm-libs
+solo trae la APK demo y el runtime/librería de cada modelo se
+compila por modelo y chip con TVM/NDK/Rust/OpenCL. Sin esa
+librería compilada en la APK la inferencia MLC queda
+PRÓXIMAMENTE honesto en pantalla y al probar, sin fingir
+respuesta; Análisis IA local sigue con llama.cpp/GGUF.

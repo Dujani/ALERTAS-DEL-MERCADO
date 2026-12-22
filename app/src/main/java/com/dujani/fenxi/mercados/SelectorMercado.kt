@@ -114,9 +114,11 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
+                // Fase 89: simbolo siempre horizontal en Detalle,
+                // nunca partido en vertical letra a letra.
                 Text("${def.simbolo}$sufijo", color = Crema42, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
+                    softWrap = false, overflow = TextOverflow.Ellipsis)
                 Text(def.nombre + " · " + precio43(def, q) +
                     " · TOCA PARA ELEGIR MERCADO",
                     color = Suave43, fontSize = 12.sp, maxLines = 1,

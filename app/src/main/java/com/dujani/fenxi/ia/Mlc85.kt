@@ -43,8 +43,8 @@ object Mlc85 {
 
     val catalogo = listOf(
         Modelo("PHI-3.5 MINI", "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC", "4,3 GB"),
-        Modelo("QWEN3 0.6B", null, "—"),
-        Modelo("QWEN3 1.7B", null, "—"),
+        Modelo("QWEN3 0.6B", "mlc-ai/Qwen3-0.6B-q4f16_0-MLC", "1,5 GB"),
+        Modelo("QWEN3 1.7B", "mlc-ai/Qwen3-1.7B-q4f16_0-MLC", "2,2 GB"),
         Modelo("GEMMA 2 2B", "mlc-ai/gemma-2-2b-it-q4f16_1-MLC", "3,0 GB"),
         Modelo("LLAMA 3.2 3B", "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC", "3,5 GB"),
         Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB")

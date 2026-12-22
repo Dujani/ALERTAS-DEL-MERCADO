@@ -122,7 +122,9 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
                     else Brush.verticalGradient(listOf(IndustrialRetrofuturistaCore.superficieElevada, IndustrialRetrofuturistaCore.fondoSecundario)))
         .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno), TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica) // Fase 61: solo contorno naranja
     if (alTocar != null) m = m.clickable { alTocar() }
-    Box(m, contentAlignment = Alignment.Center) {
+    // Fase 89: todos los botones iguales, mismo alto minimo;
+    // COMPRA/LARGO y VENTA/CORTO conservan tamano y color.
+    Box(m.altoMinContorno69(40f), contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44()
         FondoShaderOmega(forma42Chica, color)
@@ -289,7 +291,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
             }
-            Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+            // Fase 89: grafica visible en Detalle, mas alta y
+            // con aviso horizontal si aun no llegan velas.
+            if (serie.size < 2 && velasReales.isEmpty() && !cargandoTF)
+                Text("SIN VELAS REALES TODAVIA · LA GRAFICA SE " +
+                    "DIBUJA AL LLEGAR DATOS", color = Suave43,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, softWrap = false)
+            Canvas(Modifier.fillMaxWidth().height(190.dp)) {
                 // Fase 83: rejilla solo interior, sin las lineas
                 // de borde que formaban el rectangulo interior.
                 for (i in 1..4) drawLine(
@@ -760,7 +769,7 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
 @Composable
 fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
            modifier: Modifier = Modifier, icono: ImageVector? = null,
-           tamanoValorSp: Int = 20, tamanoEtiquetaSp: Int = 10) {
+           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
     Placa43(modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {
@@ -775,7 +784,7 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
 @Composable
 fun Dato43(etiqueta: String, valor: String, modifier: Modifier,
            icono: androidx.compose.ui.graphics.vector.ImageVector? = null,
-           tamanoValorSp: Int = 20, tamanoEtiquetaSp: Int = 10) {
+           tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
     Dato43(etiqueta, valor, Crema42, modifier, icono, tamanoValorSp,
         tamanoEtiquetaSp)
 }

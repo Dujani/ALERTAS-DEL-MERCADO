@@ -130,18 +130,25 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
             // Fase 86: nombre de la cabecera con el mismo diseno
             // graffiti blanco/naranja del icono principal elegido;
             // espacio del 20 % entre nombre, subtitulo y aviso.
+            // Fase 88: cabecera movida a la derecha, en el
+            // medio justo entre los dos contornos (zorro a la
+            // izquierda y compartir a la derecha); nombre,
+            // SEÑALES INTELIGENTES y ACTUALIZANDO centrados.
             Column(Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Image(painterResource(R.drawable.nombre_graffiti86),
                     TemaAjustesCore.nombreApp,
                     Modifier.width(118.dp).height(34.dp),
                     contentScale = ContentScale.Fit,
-                    alignment = Alignment.CenterStart)
+                    alignment = Alignment.Center)
                 Text(Idioma57.t(TemaAjustesCore.subtituloApp), color = TemaAjustesCore.naranja,
                     fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp, maxLines = 1)
+                    letterSpacing = 2.sp, maxLines = 1,
+                    textAlign = TextAlign.Center)
                 if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41,
-                    fontSize = 10.sp, lineHeight = 10.sp, maxLines = 1)
+                    fontSize = 10.sp, lineHeight = 10.sp, maxLines = 1,
+                    textAlign = TextAlign.Center)
             }
             // Fase 78: compartir universal sustituye la campanita.
             UniversalShareAction(alertas)

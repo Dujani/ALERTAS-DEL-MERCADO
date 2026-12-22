@@ -136,7 +136,7 @@ fun Boton26(
     alTocar: () -> Unit
 ) {
     Box(
-        modifier.height(50.dp)
+        modifier.heightIn(min = 50.dp)
             .shadow(12.dp, forma26, spotColor = color.copy(alpha = 0.6f))
             .clip(forma26)
             .background(
@@ -151,7 +151,8 @@ fun Boton26(
         Text(
             texto, color = if (principal) Color(0xFF180F05) else color,
             fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            maxLines = 2, softWrap = true,
+            overflow = TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )

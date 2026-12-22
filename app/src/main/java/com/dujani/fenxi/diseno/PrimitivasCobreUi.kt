@@ -195,7 +195,7 @@ private fun Ornamento42(modifier: Modifier = Modifier) {
 @Composable
 fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
                  tamanoSp: Int = 16, alTocar: () -> Unit) {
-    Box(modifier.fillMaxWidth().height(
+    Box(modifier.fillMaxWidth().heightIn(min =
         AlturaContornosCore.altura68(58f,
             LocalTema48.current.alturaContornos).dp)
         .shadow(IndustrialRetrofuturistaCore.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha=.85f))
@@ -215,6 +215,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
         Text(Idioma57.t(texto).uppercase(),
             color = IndustrialRetrofuturistaCore.texto,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold,
+            maxLines = 2, softWrap = true,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 34.dp))

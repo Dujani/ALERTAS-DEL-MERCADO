@@ -135,7 +135,9 @@ fun Etiqueta27(texto: String, color: Color = Cian, destacada: Boolean = false) {
         Text(
             texto, color = if (destacada) Texto else color,
             fontSize = 11.sp, fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.5.sp, maxLines = 1,
+            letterSpacing = 0.5.sp, maxLines = 1, softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize
+                .StepBased(minFontSize = 7.sp, maxFontSize = 11.sp),
             overflow = TextOverflow.Ellipsis
         )
     }

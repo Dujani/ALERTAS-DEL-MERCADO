@@ -37,6 +37,25 @@ class Fase90Test {
         assertTrue(selector.contains("alTocar = { verLista = !verLista }"))
     }
 
+    @Test fun todosBotonesIgualesSinVertical() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(ruta: String) = File(raiz, ruta).readText()
+        val primitivas = leer(
+            "src/main/java/com/dujani/fenxi/diseno/PrimitivasPantallasUi.kt")
+        // Chip, etiqueta, proximamente y dato: horizontal con
+        // informacion completa (autoSize), nunca vertical.
+        assertTrue(primitivas.split("softWrap = false").size >= 5)
+        assertTrue(primitivas.contains("TextAutoSize"))
+        val ambar = leer(
+            "src/main/java/com/dujani/fenxi/diseno/PrimitivasCobreUi.kt")
+        assertTrue(ambar.contains("heightIn(min ="))
+        assertTrue(ambar.contains("maxLines = 2"))
+        val cuerpo = leer(
+            "src/main/java/com/dujani/fenxi/diseno/CuerpoTarjetasUi.kt")
+        assertTrue(cuerpo.contains("heightIn(min = 50.dp)"))
+    }
+
     @Test fun version90() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

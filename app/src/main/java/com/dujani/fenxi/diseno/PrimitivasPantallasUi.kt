@@ -108,8 +108,13 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
 
 @Composable
 fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
+    // Todos iguales: horizontal, informacion completa (la
+    // letra se achica antes que partirse en vertical).
     Text(Idioma57.t(texto).uppercase(), color = color, fontSize = tam.sp, fontWeight = FontWeight.Bold,
-        letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        letterSpacing = 1.sp, maxLines = 1, softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize
+            .StepBased(minFontSize = 7.sp, maxFontSize = tam.sp),
+        overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -131,6 +136,10 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize
+                .StepBased(minFontSize = 7.sp,
+                    maxFontSize = tamanoSp.sp),
             fontFamily = familiaFuente,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(
@@ -149,6 +158,9 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = Color(0xFFFF6B57), fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp,
+            maxLines = 1, softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize
+                .StepBased(minFontSize = 9.sp, maxFontSize = 22.sp),
             modifier = Modifier.rellenoContorno69(9f))
     }
 }
@@ -776,7 +788,11 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
             if (icono != null) IconoDiseno49(icono, 34)
             Etiqueta43(etiqueta, Suave43, tamanoEtiquetaSp)
             Text(Idioma57.t(valor).uppercase(), color = color, fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                maxLines = 1, softWrap = false,
+                autoSize = androidx.compose.foundation.text.TextAutoSize
+                    .StepBased(minFontSize = 7.sp,
+                        maxFontSize = tamanoValorSp.sp),
+                overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -1,3 +1,4 @@
+// © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.ajustes
 
 import com.dujani.fenxi.*

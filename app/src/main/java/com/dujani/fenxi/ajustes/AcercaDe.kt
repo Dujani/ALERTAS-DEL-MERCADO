@@ -1,3 +1,4 @@
+// © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.ajustes
 
 import com.dujani.fenxi.*
@@ -74,6 +75,16 @@ object AcercaDe56 {
         "ICONOS MATERIAL" to
             "Iconografia Material Symbols de Google, bajo licencia " +
             "Apache 2.0, dentro de placas industriales con relieve.",
+        "MOTORES IA LOCALES" to
+            "llama.cpp (MIT), ONNX Runtime de Microsoft (MIT), " +
+            "ExecuTorch de PyTorch (BSD) y catalogo MLC LLM de " +
+            "mlc-ai (Apache 2.0), cada uno bajo su licencia. Los " +
+            "modelos descargados (Phi, Qwen, Gemma, Llama, Mistral) " +
+            "conservan la licencia de su creador.",
+        "FĒNXĪ" to
+            "© 2026 Dujani. Todos los derechos reservados. Sin " +
+            "permiso escrito de Dujani no se puede copiar, " +
+            "modificar ni redistribuir esta aplicacion ni su codigo.",
         "DATOS Y FUENTES" to
             "Precios, noticias y tasas proceden de las fuentes publicas " +
             "y proveedores que la propia aplicacion identifica en cada " +
@@ -99,6 +110,7 @@ fun PanelAcercaDe56() {
         IconoIndustrial55(Icons.Filled.Info, 64)
         Text("FĒNXĪ", color = Crema42, fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text("© 2026 DUJANI · TODOS LOS DERECHOS RESERVADOS", color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text("SEÑALES INTELIGENTES", color = Ambar41, fontSize = 12.sp,
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text("VERSIÓN $version", color = Suave43, fontSize = 12.sp,

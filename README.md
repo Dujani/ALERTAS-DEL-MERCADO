@@ -1,5 +1,7 @@
 # FĒNXĪ
 
+© 2026 Dujani. Todos los derechos reservados. Sin permiso escrito de Dujani no se puede copiar, modificar ni redistribuir este código. Las bibliotecas y modelos de terceros conservan sus propias licencias, listadas en Ajustes → Acerca de → Licencias.
+
 Plataforma de inteligencia financiera para Android (Kotlin + Jetpack Compose),
 construida por fases con datos reales, evidencias y pruebas en cada entrega.
 

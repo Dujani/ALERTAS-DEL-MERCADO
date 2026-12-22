@@ -1,3 +1,4 @@
+// © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.trading
 
 import com.dujani.fenxi.*

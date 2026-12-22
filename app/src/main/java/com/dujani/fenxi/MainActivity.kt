@@ -2227,7 +2227,7 @@ fun App(
                     val apartados = listOf(
                         Triple("INICIO", Icons.Filled.Home, "001"),
                         Triple("OPORTUNIDADES", Icons.Filled.TrendingUp, "027"),
-                        Triple("MERCADO", Icons.Filled.CandlestickChart, "003"),
+                        Triple("MERCADO", Icons.Filled.BarChart, "003"),
                         Triple("SECCIONES", Icons.Filled.GridView, "043"),
                         Triple("AJUSTES", Icons.Filled.Settings, "038")
                     )

@@ -200,7 +200,7 @@ suspend fun compartirPantalla78(context: Context) {
 fun UniversalShareAction(alertas: Int = 0) {
     val context = LocalContext.current
     val alcance = rememberCoroutineScope()
-    Box(Modifier.width(64.dp).clip(forma42Chica)
+    Box(Modifier.width(44.dp).clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(
             IndustrialRetrofuturistaCore.metalOscuro, MetalOscuro42)))
         .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno),
@@ -217,9 +217,6 @@ fun UniversalShareAction(alertas: Int = 0) {
                 if (alertas > 0) Box(Modifier.width(8.dp)
                     .clip(CircleShape).background(Ambar41))
             }
-            Text("COMPARTIR", color = TemaAjustesCore.naranja, fontSize = 9.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-                textAlign = TextAlign.Center, maxLines = 1)
         }
     }
 }

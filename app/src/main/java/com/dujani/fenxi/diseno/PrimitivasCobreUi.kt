@@ -116,18 +116,13 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Icono impregnado: hundido en placa del mismo relieve
-            // gris/negro, completo y sin verse por encima.
-            Box(Modifier.tamanoContorno69(46).clip(forma42Chica)
-                .background(Brush.verticalGradient(listOf(
-                    IndustrialRetrofuturistaCore.fondoSecundario, IndustrialRetrofuturistaCore.metalOscuro)))
-                .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno), TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica) // Fase 61
+            // Fase 85: icono neon actual en la esquina superior
+            // izquierda, sin contorno y sin fondo dentro.
+            Box(Modifier.tamanoContorno69(46)
                 .clickable { alActualizar() },
                 contentAlignment = Alignment.Center) {
-                TexturaMetal44(.55f)
                 Image(painterResource(R.drawable.icono_principal49), null,
-                    Modifier.size(40.dp)) // Fase 67: icono globo/radar/campana/velas completo
-                MarcoMetal44(forma42Chica)
+                    Modifier.size(46.dp))
             }
             Spacer(Modifier.width(9.dp))
             // Fase 85: FENXI fuera del icono con los mismos colores

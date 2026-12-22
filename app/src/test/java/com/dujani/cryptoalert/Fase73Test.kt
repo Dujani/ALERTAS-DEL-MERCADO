@@ -151,7 +151,10 @@ class Fase73Test {
         assertEquals(Fase47Core.fondo, e.background)
         assertEquals(Fase47Core.superficieElevada, e.surface)
         assertEquals(Fase47Core.metalOscuro, e.surfaceVariant)
-        assertEquals(Fase47Core.bordeMetalico, e.outline)
+        // Fase 79: outline al Color de contornos global.
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFF7A1A), e.outline)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF00FF00),
+            Fase73Industrial.esquemaIndustrial73(0xFF00FF00.toInt()).outline)
         assertEquals(Fase47Core.rojoCritico, e.error)
         // Roles que antes quedaban en el morado/gris por
         // defecto de Material: ahora metal industrial.

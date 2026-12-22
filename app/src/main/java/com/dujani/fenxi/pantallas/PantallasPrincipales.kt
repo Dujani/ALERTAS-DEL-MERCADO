@@ -355,7 +355,13 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     var busqueda by remember { mutableStateOf("") }
     var filtro by remember { mutableStateOf("Todos") }
     var todos by remember { mutableStateOf(false) }
-    val base = if (todos) activos43(state) else activos43(state)
+    // Fase 88: VER TODOS LOS MERCADOS despliega el universo
+    // completo de los diez mercados + seguidos, mismo diseno
+    // de filas de acciones; antes el boton no cambiaba nada.
+    val base = if (todos)
+        (SelectorMercadoCore.universo71().map { it.second } +
+            activos43(state)).distinctBy { it.id }
+    else activos43(state)
     val lista = base.filter { def ->
         val q = state.quotes[def.id]
         (busqueda.isBlank() || def.simbolo.contains(busqueda, true) ||
@@ -380,7 +386,11 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Dato43("FUENTES ACTIVAS", "${state.estados.count { it.ok }}/${state.estados.size}",
                 Verde43, Modifier.weight(1f))
         }
-        Boton43("VER TODOS LOS MERCADOS") { todos = true; filtro = "Todos"; busqueda = "" }
+        ListasAlcistasBajistas88("TODOS LOS MERCADOS", base,
+            state.quotes) { nav.abrirActivo(it) }
+        Boton43(if (todos) "VER SOLO SEGUIDOS"
+            else "VER TODOS LOS MERCADOS") {
+            todos = !todos; filtro = "Todos"; busqueda = "" }
             Submenu46("003", nav)
     }
 }

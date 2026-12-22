@@ -1372,11 +1372,10 @@ import kotlin.math.sin
                 }
             }
         } }
-        listOf("Banxico", "BLS", "INEGI").forEach { organismo ->
-            Fila43(Icons.Filled.AccountBalance, organismo,
-                "Eventos por confirmar con fuente oficial", "PRÓXIMAMENTE", Rojo43)
-        }
-        SinDato43("EL CALENDARIO FED/BCE/BEA REAL ESTÁ EN CALENDARIO 022; BANXICO/BLS/INEGI SE ACTIVARÁ CON FUENTE OFICIAL VERIFICADA.")
+        // Fase 88: fuera Banxico/BLS/INEGI fijos arriba, sin
+        // quitar funciones: sus links oficiales siguen en los
+        // 42 links de abajo y el calendario real en 022.
+        SinDato43("EL CALENDARIO FED/BCE/BEA REAL ESTÁ EN CALENDARIO 022.")
         Etiqueta43("42 LINKS · MEXICO · EEUU · INTERNACIONALES · COMPLEMENTARIOS", Ambar41, 13)
         Enlaces51(RadarSinContornoCore.enlacesCalendario42)
         Boton43("AVÍSAME AL ACTIVARSE") { nav.ir("022") }

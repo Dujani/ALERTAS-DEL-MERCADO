@@ -1759,7 +1759,7 @@ object Red {
             try {
                 val q = URLEncoder.encode(texto, "UTF-8")
                 val (json, _) = getYahoo(
-                    "/v1/finance/search?q=$q&quotesCount=25&newsCount=0"
+                    "/v1/finance/search?q=$q&quotesCount=50&newsCount=0"
                 )
                 parseYahooSearch(json)
             } catch (_: Exception) { emptyList() }

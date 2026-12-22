@@ -1216,14 +1216,8 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
         if (proximo == null) {
             Text(
                 if (state.cargandoCalendario) "Cargando eventos oficiales Fed, BCE y BEA…"
-                else "Sin eventos próximos cargados: actualiza abajo. Banxico/BLS/INEGI sin fuente legible verificada.",
+                else "Sin eventos próximos cargados: actualiza abajo.",
                 color = TextoSuave, fontSize = 13.sp, lineHeight = 18.sp)
-            Spacer(Modifier.height(8.dp))
-            Column {
-                Text("BANXICO / BLS / INEGI", color = Texto, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
-                LeyendaProximamente()
-            }
         } else {
             Text("● EVENTO CLAVE", color = Rojo, fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)

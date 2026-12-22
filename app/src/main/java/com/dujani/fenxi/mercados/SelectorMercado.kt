@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -72,6 +73,21 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
     var preparacion by remember {
         mutableStateOf<CryptoViewModel.PreparacionIA?>(null) }
     val alcance = rememberCoroutineScope()
+    var universales by remember { mutableStateOf<List<ItemCatalogo>>(emptyList()) }
+    var buscandoUniversal by remember { mutableStateOf(false) }
+    LaunchedEffect(busqueda, verLista) {
+        if (!verLista || busqueda.trim().length < 2) {
+            universales = emptyList(); return@LaunchedEffect
+        }
+        delay(400)
+        buscandoUniversal = true
+        universales = runCatching {
+            (vm.buscarTradicional(busqueda.trim()) +
+                vm.buscarCripto(busqueda.trim()))
+                .distinctBy { it.id }
+        }.getOrDefault(emptyList())
+        buscandoUniversal = false
+    }
     val q = state.quotes[def.id]
     val universo = remember { SelectorMercadoCore.universo71() }
 
@@ -129,6 +145,43 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         Text("${filtrados.size} ACTIVOS DE TODOS LOS MERCADOS · " +
             "LA IA ANALIZA EL ELEGIDO AUTOMÁTICAMENTE",
             color = Suave43, fontSize = 11.sp)
+        if (buscandoUniversal) Text(
+            "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
+            color = Ambar41, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        val localesIds = filtrados.map { it.second.claveFuente }
+            .toSet()
+        val externos = universales.filter {
+            it.claveFuente !in localesIds }
+        if (externos.isNotEmpty()) Text(
+            externos.size.toString() +
+                " RESULTADOS UNIVERSALES YAHOO/COINGECKO · " +
+                "SIN INVENTAR: SOLO LO QUE DEVUELVE LA FUENTE",
+            color = Suave43, fontSize = 11.sp)
+        externos.take(50).forEach { item ->
+            val d = item.aDef()
+            Placa43(Modifier.fillMaxWidth(), alTocar = {
+                cambiarDef(d); verLista = false; analizar(d)
+            }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconoActivo43(d.simbolo, 42)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(d.simbolo + " · " + d.nombre,
+                            color = Crema42, fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                        Text(item.fuente.uppercase() + " · " +
+                            item.categoria.etiqueta.uppercase(),
+                            color = Suave43, fontSize = 11.sp)
+                    }
+                    Text(item.precio?.let {
+                        formatoPrecio(it, d.decimales) } ?: "SIN DATO",
+                        color = Crema42, fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold)
+                }
+            }
+        }
         Column(Modifier.heightIn(max = 430.dp)
             .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(7.dp)) {

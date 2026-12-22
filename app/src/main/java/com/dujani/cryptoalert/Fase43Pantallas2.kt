@@ -3,6 +3,7 @@ package com.dujani.cryptoalert
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -784,6 +785,86 @@ import kotlin.math.sin
                 temaAncho = it
                 vm.guardarAjustes(state.ajustes.copy(
                     temaAnchoControles = Fase54Core.ancho54(it.toInt()))) }
+            // Fase 78: COLOR DE CONTORNOS debajo de Altura,
+            // en Temas, sin apartado independiente.
+            Spacer(Modifier.height(10.dp))
+            val color78 = state.ajustes.colorContorno
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("COLOR DE CONTORNOS", color = Suave43,
+                    modifier = Modifier.weight(1f))
+                Box(Modifier.size(34.dp).clip(forma42Chica)
+                    .background(Color(color78))
+                    .border(2.dp, Color(color78), forma42Chica))
+                Spacer(Modifier.width(8.dp))
+                Text(Fase48Core.hexContorno78(color78), color = Ambar41,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+            val paleta78 = listOf(0xFFFF7A1A, 0xFFFF2D55, 0xFFFFCC00,
+                0xFF2ED573, 0xFF00C2FF, 0xFF7A5CFF, 0xFFFF00E5,
+                0xFFFFFFFF).map { it.toInt() }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                paleta78.forEach { c78 ->
+                    Box(Modifier.weight(1f).height(38.dp).clip(forma42Chica)
+                        .background(Color(c78))
+                        .border(if (c78 == color78) 3.dp else 1.dp,
+                            Color(c78), forma42Chica)
+                        .clickable {
+                            vm.guardarAjustes(state.ajustes.copy(
+                                colorContorno = c78)) })
+                }
+            }
+            val r78 = android.graphics.Color.red(color78)
+            val g78 = android.graphics.Color.green(color78)
+            val b78 = android.graphics.Color.blue(color78)
+            listOf(Triple("ROJO RGB", r78, 0), Triple("VERDE RGB", g78, 1),
+                Triple("AZUL RGB", b78, 2)).forEach { (et, valor, canal) ->
+                Row { Text(et, color = Suave43, modifier = Modifier.weight(1f))
+                    Text("$valor / 255", color = Ambar41,
+                        fontWeight = FontWeight.ExtraBold) }
+                Deslizador43(valor.toFloat(), 0f..255f) { v ->
+                    val nv = v.toInt().coerceIn(0, 255)
+                    val nuevo = android.graphics.Color.rgb(
+                        if (canal == 0) nv else r78,
+                        if (canal == 1) nv else g78,
+                        if (canal == 2) nv else b78)
+                    vm.guardarAjustes(state.ajustes.copy(
+                        colorContorno = nuevo)) }
+            }
+            val hsv78 = FloatArray(3).also {
+                android.graphics.Color.colorToHSV(color78, it) }
+            listOf(Triple("TONO HSV", hsv78[0], 360f),
+                Triple("SATURACIÓN HSV", hsv78[1] * 100, 100f),
+                Triple("BRILLO HSV", hsv78[2] * 100, 100f)
+            ).forEachIndexed { idx, (et, valor, maximo) ->
+                Row { Text(et, color = Suave43, modifier = Modifier.weight(1f))
+                    Text("${valor.toInt()}", color = Ambar41,
+                        fontWeight = FontWeight.ExtraBold) }
+                Deslizador43(valor, 0f..maximo) { v ->
+                    val h = hsv78.copyOf()
+                    h[idx] = if (idx == 0) v else v / 100f
+                    vm.guardarAjustes(state.ajustes.copy(
+                        colorContorno =
+                            android.graphics.Color.HSVToColor(h))) }
+            }
+            var hex78 by remember(color78) {
+                mutableStateOf(Fase48Core.hexContorno78(color78)) }
+            Campo52(hex78, { hex78 = it }, "CÓDIGO HEX #RRGGBB")
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Chip43("APLICAR HEX", modifier = Modifier.weight(1f)) {
+                    val limpio = hex78.trim().removePrefix("#")
+                    limpio.toIntOrNull(16)?.let { rgb ->
+                        if (limpio.length == 6) vm.guardarAjustes(
+                            state.ajustes.copy(colorContorno =
+                                (0xFF000000L or rgb.toLong()).toInt())) }
+                }
+                Chip43("RESTABLECER", modifier = Modifier.weight(1f)) {
+                    vm.guardarAjustes(state.ajustes.copy(
+                        colorContorno = 0xFFFF7A1A.toInt())) }
+            }
+            Text("COLOR GLOBAL DE TODOS LOS CONTORNOS, 24 BITS, " +
+                "INDEPENDIENTE DE LA ALTURA. NO CAMBIA TEXTOS, " +
+                "FONDOS NI VELAS.",
+                color = Suave43, fontSize = 11.sp)
             Text("SE APLICA AL MOMENTO Y PERSISTE AL REABRIR.",
                 color = Suave43, fontSize = 11.sp)
         } }

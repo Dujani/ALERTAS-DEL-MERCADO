@@ -140,9 +140,7 @@ fun Placa47(modifier: Modifier = Modifier,
         .background(Brush.verticalGradient(listOf(
             Fase47Core.metalOscuro, Fase47Core.superficieElevada,
             Fase47Core.fondoSecundario)))
-        .border(Fase47Core.bordePanel, Brush.verticalGradient(listOf(
-            Color(0xFFF2B84B), Color(0xFFFF7A1A),
-            Color(0xFF7A3E0E))), forma42)) { // Fase 61: solo contorno naranja
+        .border(Fase47Core.bordePanel, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)) { // Fase 61: solo contorno naranja
         TexturaAcero47()
         MarcoMecanizado47()
         // Fase 68: ALTURA DE CONTORNOS tambien en Placa47.

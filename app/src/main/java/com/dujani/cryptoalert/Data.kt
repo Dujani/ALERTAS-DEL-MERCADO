@@ -823,6 +823,8 @@ data class Ajustes(
     val temaFuente: String = "SISTEMA",
     val temaContorno: Int = 60,
     val temaAnchoControles: Int = 50,
+    /** Fase 78: color de contornos 24 bits (ARGB), predeterminado naranja. */
+    val colorContorno: Int = 0xFFFF7A1A.toInt(),
     /** Fase 54: fuente descargada/subida (nombre y archivo). */
     val fuentePersonalizada: String = "",
     val fuentePersonalizadaArchivo: String = "",
@@ -898,6 +900,7 @@ class AjustesRepo(private val context: Context) {
     private val claveTemaFuente = stringPreferencesKey("tema_fuente48")
     private val claveTemaContorno = intPreferencesKey("tema_contorno48")
     private val claveTemaAncho = intPreferencesKey("tema_ancho48")
+    private val claveColorContorno78 = intPreferencesKey("color_contorno_78")
     private val claveFuentePers = stringPreferencesKey("fuente_pers54")
     private val claveFuentePersArchivo = stringPreferencesKey("fuente_pers_archivo54")
     private val claveMoneda56 = stringPreferencesKey("moneda56")
@@ -960,6 +963,7 @@ class AjustesRepo(private val context: Context) {
             temaFuente = p[claveTemaFuente] ?: "SISTEMA",
             temaContorno = p[claveTemaContorno] ?: 60,
             temaAnchoControles = p[claveTemaAncho] ?: 50,
+            colorContorno = p[claveColorContorno78] ?: 0xFFFF7A1A.toInt(),
             fuentePersonalizada = p[claveFuentePers] ?: "",
             fuentePersonalizadaArchivo = p[claveFuentePersArchivo] ?: "",
             moneda = p[claveMoneda56] ?: "USD",
@@ -1024,6 +1028,7 @@ class AjustesRepo(private val context: Context) {
             p[claveTemaFuente] = a.temaFuente
             p[claveTemaContorno] = a.temaContorno.coerceIn(0, 100)
             p[claveTemaAncho] = a.temaAnchoControles.coerceIn(0, 100)
+            p[claveColorContorno78] = a.colorContorno
             p[claveFuentePers] = a.fuentePersonalizada
             p[claveFuentePersArchivo] = a.fuentePersonalizadaArchivo
             p[claveMoneda56] = a.moneda.uppercase()

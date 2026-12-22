@@ -142,8 +142,7 @@ fun UniversalShareAction(alertas: Int = 0) {
         .background(Brush.verticalGradient(listOf(
             Fase47Core.metalOscuro, MetalOscuro42)))
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.verticalGradient(listOf(Ambar41,
-                Color(0xFFFF7A1A), Color(0xFF000000))), forma42Chica)
+            Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
         .clickable { alcance.launch { compartirPantalla78(context) } },
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.7f)

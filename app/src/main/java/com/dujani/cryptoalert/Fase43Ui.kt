@@ -220,7 +220,7 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     }
     Box(modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
-            Color(0xFF17120E), Color(0xFF0B0908), Color(0xFF050403))))
+            Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
         .border(2.dp, Brush.verticalGradient(listOf(
             Color(0xFFB46A28), Color(0xFF7A3E0E), Color(0xFF4A2408))), forma42)
         .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
@@ -257,44 +257,47 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
                     return@Canvas
                 }
-                val min = serie.min(); val max = serie.max()
+                // Timeframe Controller: cambiar temporalidad
+                // reconstruye TODA la grafica OHLC desde la
+                // serie real horaria, no solo la ultima vela.
+                val estadoTF = TimeframeController.cambiar(
+                    "grafico43", tiempo, cierres = serie,
+                    baseMs = 3_600_000L, ahoraMs = ahora)
+                val velasTF = when (estadoTF) {
+                    is ChartDataState.Datos -> estadoTF.velas
+                    is ChartDataState.Insuficiente -> estadoTF.velas
+                    else -> emptyList()
+                }
+                if (velasTF.isEmpty()) return@Canvas
+                val visiblesTF = velasTF.takeLast(36)
+                val min = visiblesTF.minOf { it.minimo }
+                val max = visiblesTF.maxOf { it.maximo }
                 val rango = if (max - min == 0.0) 1.0 else max - min
                 fun yDe(v: Double): Float = size.height -
                     ((v - min) / rango).toFloat() * (size.height * .84f) -
                     size.height * .08f
-                val visibles = minOf(serie.size, 36).coerceAtLeast(2)
-                val paso = size.width / visibles
-                val desde = serie.size - visibles
-                // Linea de media cobre bajo las barras.
+                val paso = size.width / visiblesTF.size
                 val media = Path()
-                for (i in desde until serie.size) {
-                    val ventana = serie.subList(maxOf(0, i - 6), i + 1)
-                    val x = paso * (i - desde) + paso / 2f
-                    val y = yDe(ventana.average())
-                    if (i == desde) media.moveTo(x, y) else media.lineTo(x, y)
+                visiblesTF.forEachIndexed { i, v ->
+                    val ventana = visiblesTF.subList(maxOf(0, i - 6), i + 1)
+                    val x = paso * i + paso / 2f
+                    val y = yDe(ventana.map { it.cierre }.average())
+                    if (i == 0) media.moveTo(x, y) else media.lineTo(x, y)
                 }
                 drawPath(media, Color(0xFFD98A4A), style = Stroke(2.6f))
                 val fraccion = Fase69GrafCore.fraccionBarra69(ahora, tiempo)
-                for (i in maxOf(1, desde) until serie.size) {
-                    val sube = serie[i] >= serie[i - 1]
-                    val c = if (sube) Color(0xFF2ED573) else Color(0xFFE63B3B)
-                    val x = paso * (i - desde) + paso / 2f
-                    val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
-                    val esUltima = i == serie.size - 1
-                    // La ultima barra crece con el tiempo real
-                    // transcurrido; al completarse cambia.
-                    val ancho = paso * .62f *
-                        if (esUltima) maxOf(.18f, fraccion) else 1f
-                    drawLine(c, Offset(x, minOf(y1, y2) - 9f),
-                        Offset(x, maxOf(y1, y2) + 9f), 2f)
-                    drawRect(Brush.horizontalGradient(listOf(
-                        c.copy(alpha = .55f), c,
-                        Color.White.copy(alpha = .35f), c)),
-                        Offset(x - ancho / 2f, minOf(y1, y2)),
-                        Size(ancho, maxOf(4f, abs(y2 - y1))))
-                    drawRect(c, Offset(x - ancho / 2f, minOf(y1, y2)),
-                        Size(ancho, maxOf(4f, abs(y2 - y1))),
-                        style = Stroke(1.4f))
+                visiblesTF.forEachIndexed { i, v ->
+                    val c = if (v.alcista) Color(0xFF2ED573) else Color(0xFFE63B3B)
+                    val x = paso * i + paso / 2f
+                    val esUltima = i == visiblesTF.size - 1
+                    val ancho = paso * .62f * if (esUltima) maxOf(.18f, fraccion) else 1f
+                    drawLine(c, Offset(x, yDe(v.maximo)), Offset(x, yDe(v.minimo)), 2f)
+                    val yA = yDe(v.apertura); val yC = yDe(v.cierre)
+                    drawRect(Brush.horizontalGradient(listOf(c.copy(alpha = .55f), c, Color.White.copy(alpha = .35f), c)),
+                        Offset(x - ancho / 2f, minOf(yA, yC)),
+                        Size(ancho, maxOf(4f, kotlin.math.abs(yC - yA))))
+                    drawRect(c, Offset(x - ancho / 2f, minOf(yA, yC)),
+                        Size(ancho, maxOf(4f, kotlin.math.abs(yC - yA))), style = Stroke(1.4f))
                 }
             }
         }

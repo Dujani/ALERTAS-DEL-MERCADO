@@ -592,7 +592,7 @@ import kotlin.math.sin
         state.estados.forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.tamanoContorno69(50).clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF000000))))
+                    .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.3.dp, if (e.ok) Verde43 else Rojo43, CircleShape),
                     contentAlignment = Alignment.Center) {
                     Text(e.nombre.take(1), color = Ambar41, fontSize = 20.sp,
@@ -1282,7 +1282,7 @@ import kotlin.math.sin
         Placa43(Modifier.fillMaxWidth()) { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(110.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF000000))))
+                .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                 .border(2.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Radar, null, tint = Ambar41,
                     modifier = Modifier.size(62.dp))

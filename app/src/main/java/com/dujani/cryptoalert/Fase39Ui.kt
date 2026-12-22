@@ -67,7 +67,7 @@ fun SenalDestacadaIA39(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF2A180C)).border(1.2.dp, Cian39, RoundedCornerShape(4.dp)),
+                .background(Color(0xFF000000)).border(1.2.dp, Cian39, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center) {
                 Text("IA", color = Cian39, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -76,7 +76,7 @@ fun SenalDestacadaIA39(
                 fontWeight = FontWeight.ExtraBold, maxLines = 1)
             Spacer(Modifier.width(9.dp))
             if (senal != null) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF06281A))
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF000000))
                     .border(1.2.dp, Verde39, RoundedCornerShape(50))
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text("● CONFIANZA ${senal.confianza}%", color = Verde39,
@@ -160,7 +160,7 @@ fun SenalDestacadaIA39(
                         Box(Modifier.weight(1f).height(13.dp).clip(RoundedCornerShape(3.dp))
                             .background(if (activa)
                                 Brush.verticalGradient(listOf(Color(0xFF7DFFD4), Color(0xFF00C853)))
-                                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF25150C)))))
+                                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))))
                     }
                 }
             }
@@ -187,7 +187,7 @@ fun SenalDestacadaIA39(
         Box(Modifier.fillMaxWidth().height(46.dp)
             .shadow(12.dp, formaBiselada(8.dp), spotColor = Verde39)
             .clip(formaBiselada(8.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFF3E1F16), Color(0xFF065F46), Color(0xFF3E1F16))))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
             .border(1.4.dp, Brush.horizontalGradient(listOf(Cian39, Verde39)), formaBiselada(8.dp))
             .clickable { abrirActivo(def) },
             contentAlignment = Alignment.Center) {

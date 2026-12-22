@@ -81,7 +81,7 @@ fun IconoVolumen22(simbolo: String, color: Color = Cian, tamano: Int = 34) {
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(
-                    listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.35f), Color(0xFF190D05))
+                    listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.35f), Color(0xFF000000))
                 )
             )
             .border(1.dp, color.copy(alpha = 0.85f), CircleShape),
@@ -243,7 +243,7 @@ fun Subtarjetas22(
 fun Subtarjeta22(contenido: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF25170A), Color(0xFF150B05))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
             .border(1.dp, Cian.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) { contenido() }

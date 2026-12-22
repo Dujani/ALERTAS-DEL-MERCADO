@@ -35,7 +35,7 @@ fun Fondo200(modifier: Modifier = Modifier) {
         infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Restart),
         label = "barrido200"
     )
-    Box(modifier.fillMaxSize().background(Color(0xFF160804))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF000000))) {
         Image(
             painterResource(R.drawable.textura200_fase40), null,
             Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f

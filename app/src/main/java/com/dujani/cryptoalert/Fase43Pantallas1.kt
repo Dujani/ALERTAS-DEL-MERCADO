@@ -896,7 +896,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.verExpediente(e.id) }) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(48).clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF000000))))
+                        .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                         .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Campaign, null, tint = Ambar41) }
                     Spacer(Modifier.width(11.dp))
@@ -986,7 +986,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth()) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(50).clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0xFF6B3A14), Color(0xFF000000))))
+                        .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                         .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
                         Text(e.nombre.take(1), color = Ambar41, fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold) }
@@ -1380,7 +1380,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         eventos.take(5).forEach { e ->
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
-                    .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Event, null, tint = Ambar41) }
                 Spacer(Modifier.width(11.dp))
@@ -1469,7 +1469,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth(), alTocar = { modo = nombre }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
-                        .background(Brush.verticalGradient(listOf(Color(0xFF3A2817), Color(0xFF1A120B))))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                         .border(1.1.dp, if (modo == nombre) Ambar41 else Cobre41, forma42Chica),
                         contentAlignment = Alignment.Center) {
                         Icon(when (nombre) { "Local" -> Icons.Filled.PhoneAndroid

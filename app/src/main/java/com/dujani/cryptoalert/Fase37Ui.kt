@@ -79,7 +79,7 @@ private fun Chip37(texto: String, color: Color) {
     Box(
         Modifier.shadow(8.dp, RoundedCornerShape(50), spotColor = color)
             .clip(RoundedCornerShape(50))
-            .background(Brush.verticalGradient(listOf(color.copy(alpha = .34f), color.copy(alpha = .1f), Color(0xFF160B04))))
+            .background(Brush.verticalGradient(listOf(color.copy(alpha = .34f), color.copy(alpha = .1f), Color(0xFF000000))))
             .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) { Text(texto, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
@@ -315,7 +315,7 @@ fun Reglas37(state: UiState, vm: CryptoViewModel, nueva: () -> Unit, editar: (Re
         }
         Box(
             Modifier.fillMaxWidth().clip(forma42)
-                .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                 .border(1.4.dp, Verde37, forma42)
                 .clickable { nueva() }.padding(vertical = 15.dp),
             contentAlignment = Alignment.Center
@@ -472,7 +472,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                     }
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.fillMaxWidth().clip(forma42)
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF412416), Color(0xFF0B5C2E))))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                         .border(1.2.dp, Cian37, forma42)
                         .clickable { seguimiento = true }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                         Text("VER SEGUIMIENTO ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)

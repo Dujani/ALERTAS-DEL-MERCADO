@@ -188,7 +188,7 @@ fun PantallaAlertas(
                             PestanaAlertas.HISTORIAL -> "Historial"
                         }) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -408,7 +408,7 @@ fun PantallaAlertas(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -429,7 +429,7 @@ fun PantallaAlertas(
                             onClick = { filtroNivel = null },
                             label = { Text("TODAS") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -480,7 +480,7 @@ fun PantallaAlertas(
                         onClick = { creando = true },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Verde, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Verde
                         ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
@@ -1023,7 +1023,7 @@ fun EditorRegla(
                         },
                         label = { Text(activo.simbolo) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -1091,7 +1091,7 @@ fun EditorRegla(
                         },
                         label = { Text(t.etiqueta) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave,
                             disabledLabelColor = TextoSuave.copy(alpha = 0.4f)
                         )
@@ -1127,7 +1127,7 @@ fun EditorRegla(
                             },
                             label = { Text(d.etiqueta) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -1210,7 +1210,7 @@ fun EditorRegla(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -1246,7 +1246,7 @@ fun EditorRegla(
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Verde, contentColor = Fondo
+                    containerColor = Color(0xFF000000), contentColor = Verde
                 ),
                 shape = RoundedCornerShape(14.dp)
             ) {

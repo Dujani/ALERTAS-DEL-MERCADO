@@ -2223,7 +2223,7 @@ fun App(
         typography = tipografia54,
         shapes = Fase73Industrial.formasIndustriales73()) {
     Scaffold(
-        containerColor = Fondo,
+        containerColor = Color(0xFF000000),
         topBar = {
             CabeceraCobre42(
                 numero = pantalla43,
@@ -3114,7 +3114,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                             },
                             label = { Text("${nivel.etiqueta} ${nivel.minimo}+") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -3198,7 +3198,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -3233,7 +3233,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                             onClick = { vm.guardarAjustes(ajustes.copy(intervaloMin = min)) },
                             label = { Text(etiqueta) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -3257,7 +3257,7 @@ fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
                             onClick = { vm.guardarAjustes(ajustes.copy(sondeoSegundos = seg)) },
                             label = { Text(etiqueta) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                                 labelColor = TextoSuave
                             )
                         )
@@ -3677,7 +3677,7 @@ fun PantallaDetalleActivo(
                         Button(
                             onClick = { reintento++ },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Cian, contentColor = Fondo
+                                containerColor = Color(0xFF000000), contentColor = Cian
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
@@ -3811,7 +3811,7 @@ fun PantallaDetalleActivo(
                 onClick = crearAlerta,
                 modifier = Modifier.fillMaxWidth().altoContorno69(52f),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Verde, contentColor = Fondo
+                    containerColor = Color(0xFF000000), contentColor = Verde
                 ),
                 shape = RoundedCornerShape(14.dp)
             ) {
@@ -3843,7 +3843,7 @@ fun PantallaDetalleActivo(
                 },
                 modifier = Modifier.fillMaxWidth().altoContorno69(50f),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Tarjeta2,
+                    containerColor = Color(0xFF000000),
                     contentColor = if (seguido) Ambar else Cian
                 ),
                 shape = RoundedCornerShape(14.dp)

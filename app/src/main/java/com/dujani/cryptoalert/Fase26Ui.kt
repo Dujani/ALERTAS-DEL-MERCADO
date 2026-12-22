@@ -89,7 +89,7 @@ fun Tarjeta26(
         .clip(forma26)
         .background(
             Brush.verticalGradient(
-                listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
+                listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
             )
         )
         .border(1.4.dp, Brush.verticalGradient(listOf(Ambar41, Cobre41.copy(alpha=.6f))), forma26)

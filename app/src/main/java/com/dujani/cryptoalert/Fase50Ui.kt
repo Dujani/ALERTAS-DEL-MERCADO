@@ -37,10 +37,10 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
             .shadow(8.dp, forma42Chica, spotColor = color.copy(alpha = .55f))
             .clip(forma42Chica)
             .background(Brush.radialGradient(
-                listOf(Color(0xFF2B2118), Color(0xFF100D0A), Color(0xFF050403))))
+                listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
             .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
                 Brush.verticalGradient(listOf(Color(0xFFFFD9A0),
-                    Color(0xFFB46A28), Color(0xFF5E340E))), forma42Chica),
+                    Color(0xFFB46A28), Color(0xFF000000))), forma42Chica),
         contentAlignment = Alignment.Center
     ) {
         // Fase 54: placa industrial con relieve y colores.

@@ -982,7 +982,7 @@ fun PantallaInformes(state: UiState, vm: CryptoViewModel) {
     textoVisible?.let { (titulo, texto) ->
         AlertDialog(
             onDismissRequest = { textoVisible = null },
-            containerColor = Tarjeta,
+            containerColor = Color(0xFF000000),
             title = { Text(titulo, color = Texto, fontWeight = FontWeight.ExtraBold) },
             text = {
                 LazyColumn(Modifier.height(420.dp)) {

@@ -75,7 +75,7 @@ fun Chip27(
         .background(
             if (elegido) Brush.horizontalGradient(listOf(color, Verde))
             else Brush.verticalGradient(
-                listOf(color.copy(alpha = 0.16f), Color(0xFF1B1006))
+                listOf(color.copy(alpha = 0.16f), Color(0xFF000000))
             )
         )
         .border(1.dp, color.copy(alpha = 0.8f), forma27Chica)

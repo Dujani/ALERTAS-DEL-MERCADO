@@ -254,7 +254,7 @@ fun PantallaIntermercado(
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Cian,
                                 selectedLabelColor = Fondo,
-                                containerColor = Tarjeta2, labelColor = Texto
+                                containerColor = Color(0xFF000000), labelColor = Texto
                             )
                         )
                     }
@@ -854,7 +854,7 @@ fun PantallaIntermercado(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Cian, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Cian
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("PERMITIR NOTIFICACIONES", fontWeight = FontWeight.Bold) }

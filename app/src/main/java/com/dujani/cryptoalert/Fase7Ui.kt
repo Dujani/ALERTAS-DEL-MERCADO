@@ -641,7 +641,7 @@ private fun FormularioServidor(state: UiState, vm: CryptoViewModel) {
         val urlDestino = url.trim()
         AlertDialog(
             onDismissRequest = { mostrarPrevia = false },
-            containerColor = MotorDiseno.tarjeta,
+            containerColor = Color(0xFF000000),
             title = {
                 Text("VISTA PREVIA DE SINCRONIZACIÓN", color = Texto,
                     fontWeight = FontWeight.Bold)

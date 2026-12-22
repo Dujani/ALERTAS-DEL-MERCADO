@@ -60,7 +60,7 @@ fun IconoInteligenciaIA56(tam: Int = 150) {
             // Mango mecanizado de la lupa, detras de la lente.
             drawLine(
                 brush = Brush.linearGradient(
-                    listOf(Color(0xFF8A4B00), Color(0xFFF5A623), Color(0xFF5E3408))),
+                    listOf(Color(0xFF8A4B00), Color(0xFFF5A623), Color(0xFF000000))),
                 start = centro + Offset(radio * 0.72f, radio * 0.72f),
                 end = Offset(size.width * 0.92f, size.height * 0.92f),
                 strokeWidth = size.minDimension * 0.11f, cap = StrokeCap.Round)
@@ -72,7 +72,7 @@ fun IconoInteligenciaIA56(tam: Int = 150) {
             // Cristal de la lente con profundidad industrial.
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0xFF2A3646), Color(0xFF141B26), Color(0xFF070A10)),
+                    listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000)),
                     center = centro, radius = radio),
                 radius = radio, center = centro)
             // Aro cobre en relieve: sombra, cuerpo y luz superior.
@@ -80,7 +80,7 @@ fun IconoInteligenciaIA56(tam: Int = 150) {
                 style = Stroke(size.minDimension * 0.075f))
             drawCircle(
                 brush = Brush.sweepGradient(
-                    listOf(Color(0xFFFFD9A0), Color(0xFFB87333), Color(0xFF5E3408),
+                    listOf(Color(0xFFFFD9A0), Color(0xFFB87333), Color(0xFF000000),
                         Color(0xFFF5A623), Color(0xFFFFD9A0)),
                     center = centro),
                 radius = radio, center = centro,

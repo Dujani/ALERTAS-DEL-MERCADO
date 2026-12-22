@@ -49,7 +49,7 @@ private fun PanelApartado39(
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2A180C))
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF000000))
                 .border(1.2.dp, Cian39, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
                 Text(numero, color = Cian39, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -58,7 +58,7 @@ private fun PanelApartado39(
                 Text(titulo, color = Texto, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                 Text(subtitulo, color = TextoSuave, fontSize = 11.sp, maxLines = 1)
             }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF06281A))
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF000000))
                 .border(1.2.dp, Verde39, RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 4.dp)) {
                 Text("● $chip", color = Verde39, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
@@ -100,7 +100,7 @@ private fun Fila39(
 
 @Composable
 private fun ProximamenteRojo39() {
-    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF2A0608))
+    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF000000))
         .border(1.4.dp, Rojo39, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp)) {
         Text("PRÓXIMAMENTE", color = Rojo39, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
     }
@@ -333,7 +333,7 @@ fun ApartadosFaltantes39(state: UiState, irA: (Seccion) -> Unit) {
             BotonPrincipal39("🧠 Análisis IA  ›") { irA(Seccion.IA) }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(Modifier.weight(1f).height(46.dp).clip(forma42)
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF5F0E14), Color(0xFFB81E2A))))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.2.dp, Rojo39, forma42)
                     .clickable { irA(Seccion.ALERTAS) }, contentAlignment = Alignment.Center) {
                     Text("⏹ DETENER", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)

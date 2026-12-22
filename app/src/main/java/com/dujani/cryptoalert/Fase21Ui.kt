@@ -84,7 +84,7 @@ fun Tarjeta21(
         .clip(RoundedCornerShape(16.dp))
         .background(
             Brush.verticalGradient(
-                listOf(Color(0xFF281909), Color(0xFF1A0E06), Color(0xFF020A14))
+                listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
             )
         )
         .border(1.dp, acento.copy(alpha = 0.42f), RoundedCornerShape(16.dp))
@@ -208,7 +208,7 @@ fun Boton21(
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (principal) Brush.linearGradient(listOf(color, Verde))
-                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF1A0E06)))
+                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
             )
             .border(1.dp, if (principal) Color.White.copy(alpha = 0.35f) else color.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .clickable { alTocar() }

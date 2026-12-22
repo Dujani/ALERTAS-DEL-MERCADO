@@ -645,7 +645,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                                 .toInt())
                     }
                     .clip(forma42Chica)
-                    .background(Color(0xFF0B100C).copy(alpha = .92f))
+                    .background(Color(0xFF000000).copy(alpha = .92f))
                     .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -668,7 +668,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .clip(forma42Chica)
-                .background(Color(0xFF0E1A10).copy(alpha = .95f))
+                .background(Color(0xFF000000).copy(alpha = .95f))
                 .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
                 .padding(horizontal = 14.dp).rellenoContorno69(5f))
     }

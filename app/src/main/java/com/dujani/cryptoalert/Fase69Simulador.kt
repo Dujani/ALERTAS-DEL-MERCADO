@@ -80,9 +80,9 @@ private fun GraficoVelasCobre69(velas: List<Vela>, tiempo: String,
                                 alCambiarTiempo: (String) -> Unit) {
     Box(Modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
-            Color(0xFF17120E), Color(0xFF0B0908), Color(0xFF050403))))
+            Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
         .border(2.dp, Brush.verticalGradient(listOf(
-            Color(0xFFB46A28), Color(0xFF7A3E0E), Color(0xFF4A2408))), forma42)
+            Color(0xFFB46A28), Color(0xFF000000), Color(0xFF000000))), forma42)
         .padding(horizontal = 10.dp).rellenoContorno69(10f)) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {

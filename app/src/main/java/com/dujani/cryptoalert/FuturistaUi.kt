@@ -229,7 +229,7 @@ fun VelocimetroMiedoCodicia(
                 Button(
                     onClick = reintentar,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
@@ -567,7 +567,7 @@ fun PantallaBallenas(
                     onClick = { filtroActivo = null },
                     label = { Text("TODO ACTIVO", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                        selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                         labelColor = TextoSuave
                     )
                 )
@@ -578,7 +578,7 @@ fun PantallaBallenas(
                         onClick = { filtroActivo = def.id },
                         label = { Text(def.simbolo, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -595,7 +595,7 @@ fun PantallaBallenas(
                     onClick = { filtroTipo = null },
                     label = { Text("TODO TIPO", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Verde, selectedLabelColor = Fondo,
+                        selectedContainerColor = Color(0xFF000000), selectedLabelColor = Verde,
                         labelColor = TextoSuave
                     )
                 )
@@ -639,7 +639,7 @@ fun PantallaBallenas(
                     Button(
                         onClick = { reintento++ },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Cian, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Cian
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
@@ -976,7 +976,7 @@ fun PantallaMercadoCompleto(
                         onClick = { pestana = t; busqueda = ""; resultadosBusqueda = emptyList() },
                         label = { Text(t) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -1008,7 +1008,7 @@ fun PantallaMercadoCompleto(
                     },
                     enabled = busqueda.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) { Text("BUSCAR", fontWeight = FontWeight.Bold) }
@@ -1062,7 +1062,7 @@ fun PantallaMercadoCompleto(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Cian, selectedLabelColor = Fondo,
+                            selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
                             labelColor = TextoSuave
                         )
                     )
@@ -1101,7 +1101,7 @@ fun PantallaMercadoCompleto(
                     Button(
                         onClick = { cargarPrimera() },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Cian, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Cian
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
@@ -1207,7 +1207,7 @@ fun PantallaMercadoCompleto(
                     },
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Tarjeta2, contentColor = Cian
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     ),
                     shape = RoundedCornerShape(14.dp)
                 ) {

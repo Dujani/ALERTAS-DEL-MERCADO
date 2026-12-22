@@ -85,7 +85,7 @@ private fun Panel24(acento: Color = Cian, contenido: @Composable () -> Unit) {
             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF281909), Color(0xFF1B1006), Color(0xFF010A13))
+                    listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
                 )
             )
             .border(
@@ -201,7 +201,7 @@ private fun Medidor24(nivel: Int, color: Color, modifier: Modifier = Modifier, e
 private fun IconoActivo24(simbolo: String, color: Color, tamano: Int = 40) {
     Box(
         Modifier.size(tamano.dp).clip(CircleShape)
-            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF1B1007))))
+            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), Color(0xFF000000))))
             .border(1.dp, color.copy(alpha = 0.8f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
@@ -984,7 +984,7 @@ private fun PanelFlujos24(state: UiState, ballenas: Boolean, irA: (Seccion) -> U
 private fun NodoFlujo24(nombre: String, conDato: Boolean?, color: Color, modifier: Modifier) {
     Column(
         modifier.clip(RoundedCornerShape(13.dp))
-            .background(Color(0xFF1B1007).copy(alpha = 0.92f))
+            .background(Color(0xFF000000).copy(alpha = 0.92f))
             .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(13.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -1512,7 +1512,7 @@ private fun PanelFuentes24(state: UiState, vigilancia: Boolean, irA: (Seccion) -
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(
-                    if (salud >= 60) Verde else Ambar, Color(0xFF1B1007))))
+                    if (salud >= 60) Verde else Ambar, Color(0xFF000000))))
                 .border(1.dp, (if (salud >= 60) Verde else Ambar).copy(alpha = 0.8f), CircleShape),
                 contentAlignment = Alignment.Center) {
                 Text("●", color = Texto, fontSize = 13.sp)

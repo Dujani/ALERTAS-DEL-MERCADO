@@ -423,7 +423,7 @@ private fun VistaAnalisisIA(
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Verde, contentColor = Fondo
+                    containerColor = Color(0xFF000000), contentColor = Verde
                 )
             ) {
                 if (generando) {
@@ -488,7 +488,7 @@ private fun VistaAnalisisIA(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     )
                 ) { Text("BUSCAR") }
             }
@@ -530,7 +530,7 @@ private fun VistaAnalisisIA(
         )
         AlertDialog(
             onDismissRequest = { preparacion = null },
-            containerColor = Tarjeta,
+            containerColor = Color(0xFF000000),
             title = {
                 Text("VISTA PREVIA EXACTA DEL ENVÍO", color = Texto)
             },
@@ -582,7 +582,7 @@ private fun VistaAnalisisIA(
                         ejecutar(prep)
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Verde, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Verde
                     )
                 ) {
                     Text(
@@ -768,7 +768,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                             )
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Cian, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Cian
                         )
                     ) { Text("GUARDAR SERVIDOR") }
                 }
@@ -837,7 +837,7 @@ private fun VistaModosIA(state: UiState, vm: CryptoViewModel) {
                         )
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     )
                 ) { Text("GUARDAR PROVEEDOR") }
                 Spacer(Modifier.height(6.dp))
@@ -999,7 +999,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                         modifier = Modifier.weight(1f).height(50.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Verde, contentColor = Fondo
+                            containerColor = Color(0xFF000000), contentColor = Verde
                         )
                     ) { Text("✓ GUARDAR", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
@@ -1143,7 +1143,7 @@ private fun VistaClaveGastoIA(state: UiState, vm: CryptoViewModel) {
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Verde, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Verde
                     )
                 ) { Text("✓ GUARDAR LÍMITE", fontWeight = FontWeight.Bold) }
             }

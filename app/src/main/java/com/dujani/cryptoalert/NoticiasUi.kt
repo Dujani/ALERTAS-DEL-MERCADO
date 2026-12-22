@@ -1006,7 +1006,7 @@ private fun PantallaReglasNoticias(
                     onClick = { creando = true },
                     modifier = Modifier.fillMaxWidth().height(44.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Cian, contentColor = Fondo
+                        containerColor = Color(0xFF000000), contentColor = Cian
                     ),
                     shape = RoundedCornerShape(14.dp)
                 ) {
@@ -1119,7 +1119,7 @@ private fun PantallaReglasNoticias(
                                 enabled = puedeGuardar,
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Verde, contentColor = Fondo
+                                    containerColor = Color(0xFF000000), contentColor = Verde
                                 )
                             ) { Text("GUARDAR ALERTA", fontWeight = FontWeight.Bold) }
                         }

@@ -117,7 +117,7 @@ private fun Chip35(texto: String, color: Color) {
             .clip(RoundedCornerShape(50))
             .background(
                 Brush.verticalGradient(
-                    listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF160B04))
+                    listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF000000))
                 )
             )
             .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
@@ -561,7 +561,7 @@ private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
             .clip(forma42Chica)
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
-                else Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF160B05)))
+                else Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
             )
             .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), forma42Chica)
             .clickable { alTocar() }
@@ -1093,7 +1093,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                     Modifier.weight(1f).clip(forma42)
                         .background(
                             Brush.horizontalGradient(
-                                listOf(Color(0xFF3E1D14), Color(0xFF06351F), Color(0xFF0A4A24))
+                                listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
                             )
                         )
                         .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), forma42)

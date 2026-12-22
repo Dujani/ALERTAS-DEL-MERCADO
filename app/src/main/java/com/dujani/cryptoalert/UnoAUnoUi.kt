@@ -70,7 +70,7 @@ fun PanelInicio(
         .clip(forma)
         .background(
             Brush.linearGradient(
-                listOf(Color(0xFF2F1908), Color(0xFF1F1006), Color(0xFF01050F)),
+                listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000)),
                 start = Offset(0f, 0f), end = Offset(600f, 900f)
             )
         )
@@ -82,7 +82,7 @@ fun PanelInicio(
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         FondoShaderOmega(forma, acento)
-        Box(Modifier.fillMaxSize().background(Color(0xFF01040C).copy(alpha = .48f)))
+        Box(Modifier.fillMaxSize().background(Color(0xFF000000).copy(alpha = .48f)))
         // Borde interior fino y corchetes de esquina, como la referencia.
         Canvas(Modifier.fillMaxSize()) {
             val i = 5f; val l = 20f
@@ -174,7 +174,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             Text("SEÑAL DESTACADA IA", color = CianRef, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
             Spacer(Modifier.width(7.dp))
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF06281A))
+                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF000000))
                     .border(1.dp, VerdeRef.copy(alpha = .6f), RoundedCornerShape(50))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
@@ -247,7 +247,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Spacer(Modifier.height(6.dp))
         Box(
             Modifier.fillMaxWidth().height(32.dp).clip(formaBiselada(9.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF3E1D14), Color(0xFF06351F), Color(0xFF0A4A24))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
                 .border(1.4.dp, Brush.horizontalGradient(listOf(CianRef, VerdeRef)), formaBiselada(9.dp))
                 .clickable { irA(Seccion.IA) },
             contentAlignment = Alignment.Center
@@ -429,7 +429,7 @@ private fun EtiquetaRadar(simbolo: String, q: Quote?, def: AssetDef?, color: Col
 @Composable
 private fun NivelSenal(titulo: String, valor: Double?, color: Color, modifier: Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(7.dp)).background(Color(0xFF1B0D06))
+        modifier.clip(RoundedCornerShape(7.dp)).background(Color(0xFF000000))
             .border(1.dp, color.copy(alpha = .65f), RoundedCornerShape(7.dp))
             .padding(horizontal = 3.dp, vertical = 5.dp)
     ) {
@@ -543,7 +543,7 @@ fun RadarOmega(state: UiState, activos: List<AssetDef>, modifier: Modifier = Mod
             drawCircle(VerdeRef.copy(alpha = .14f), rg * 1.22f, c)
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Color(0xFFBFFFF0), Color(0xFF1E9E8A), Color(0xFF4E2416), Color(0xFF1B0D05)),
+                    listOf(Color(0xFFBFFFF0), Color(0xFF1E9E8A), Color(0xFF000000), Color(0xFF000000)),
                     center = Offset(c.x - rg * .42f, c.y - rg * .48f), radius = rg * 1.65f
                 ), rg, c
             )

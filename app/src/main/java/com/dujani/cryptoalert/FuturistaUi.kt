@@ -90,7 +90,8 @@ fun FondoFuturista(modifier: Modifier = Modifier) {
     FondoOmega(modifier)
 }
 
-/** Borde luminoso degradado para tarjetas cristal. */
+/** Borde luminoso al Color de contornos global. */
+@Composable
 fun Modifier.bordeNeon(): Modifier = this.border(
     1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27  // Fase 27
 )

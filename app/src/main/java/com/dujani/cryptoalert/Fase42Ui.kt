@@ -172,11 +172,12 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
         .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42) // Fase 61: solo contorno naranja
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
         TexturaAcero47(.8f)
+        val contorno79 = Color(LocalTema48.current.colorContorno)
         Canvas(Modifier.matchParentSize()) {
             drawRect(Brush.verticalGradient(listOf(
                 Color.White.copy(alpha = .38f), Color.Transparent,
                 Color.Black.copy(alpha = .28f))))
-            drawLine(Color(LocalTema48.current.colorContorno).copy(alpha = .95f),
+            drawLine(contorno79.copy(alpha = .95f),
                 Offset(20f, 3f), Offset(size.width - 20f, 3f), 3.5f)
         }
         MarcoMetal44()

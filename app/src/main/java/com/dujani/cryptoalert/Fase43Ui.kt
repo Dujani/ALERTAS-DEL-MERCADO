@@ -524,10 +524,6 @@ fun Anillo43(porcentaje: Int, texto: String, tam: Int = 132) {
 @Composable
 fun Radar43(state: UiState, modifier: Modifier = Modifier,
             margenChipsTop: Int = 12, vm: CryptoViewModel? = null) {
-    val transicion = rememberInfiniteTransition(label = "radar73")
-    val giro by transicion.animateFloat(0f, 360f,
-        infiniteRepeatable(tween(Fase54Core.rotacionRadarMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "barrido73")
     // Fase 73: cotizaciones reales de los diez mercados para
     // los 50 botones (mismo mecanismo que Inteligencia IA).
     LaunchedEffect(vm) {
@@ -590,7 +586,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             // verdes en la mitad izquierda y rojos en la mitad
             // derecha. Va encima del interior (en la fase 72 se
             // dibujaba antes y el rectangulo opaco lo tapaba) y
-            // debajo de lineas, barrido y botones: es textura
+            // debajo de los botones: es textura
             // de fondo, no puntitos sueltos.
             var fila = 0
             var y = 7f
@@ -611,52 +607,6 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                 }
                 y += Fase73Core.separacionPuntitos73; fila++
             }
-            // Fase 72: circulos (elipses) de borde a borde del
-            // rectangulo, sin el circulo gris exterior.
-            for (f in Fase72Core.circulos72) {
-                drawOval(verdeSuave64.copy(alpha = if (f == 1f) .75f else .38f),
-                    topLeft = Offset(centro.x - size.width / 2f * f,
-                        centro.y - size.height / 2f * f),
-                    size = Size(size.width * f, size.height * f),
-                    style = Stroke(1.4f))
-            }
-            // Fase 72: lineas verticales y horizontales que
-            // cruzan todo el rectangulo.
-            for (f in Fase72Core.lineas72) {
-                val x = centro.x + size.width / 2f * f
-                drawLine(verdeSuave64.copy(alpha = .30f),
-                    Offset(x, 0f), Offset(x, size.height), 1.1f)
-                val yy = centro.y + size.height / 2f * f
-                drawLine(verdeSuave64.copy(alpha = .30f),
-                    Offset(0f, yy), Offset(size.width, yy), 1.1f)
-            }
-            // Radios cada 30 grados hasta el borde del
-            // rectangulo (el barrido llega a todos los puntos).
-            for (i in 0 until 12) {
-                val ang = i * 30.0 * PI / 180.0
-                drawLine(verdeSuave64.copy(alpha = .30f), centro,
-                    Offset(centro.x + (radioBarrido * cos(ang)).toFloat(),
-                        centro.y + (radioBarrido * sin(ang)).toFloat()), 1.1f)
-            }
-            // Sector de barrido verde con estela escaneando
-            // todo el rectangulo.
-            for (k in 5 downTo 1) {
-                drawArc(verde64.copy(alpha = .05f + .045f * (6 - k)),
-                    startAngle = giro - 11f * k, sweepAngle = 11f,
-                    useCenter = true,
-                    topLeft = Offset(centro.x - radioBarrido,
-                        centro.y - radioBarrido),
-                    size = Size(radioBarrido * 2, radioBarrido * 2))
-            }
-            val angHaz = giro * PI / 180.0
-            val punta = Offset(
-                centro.x + (radioBarrido * cos(angHaz)).toFloat(),
-                centro.y + (radioBarrido * sin(angHaz)).toFloat())
-            drawLine(verde64.copy(alpha = .35f), centro, punta, 9f,
-                cap = StrokeCap.Round)
-            drawLine(verde64, centro, punta, 3.2f, cap = StrokeCap.Round)
-            drawLine(Color(0xFFD8FFE2), centro, punta, 1.2f,
-                cap = StrokeCap.Round)
             // Fase 72: sin puntitos sueltos y sin el aro gris
             // con remaches; los grados quedan en los bordes
             // del rectangulo.
@@ -671,10 +621,6 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                         isAntiAlias = true
                     })
             }
-            // Centro del radar.
-            drawCircle(verde64.copy(alpha = .5f), 11f, centro,
-                style = Stroke(1.8f))
-            drawCircle(Color(0xFFD8FFE2), 4f, centro)
         }
         // Fase 73: 50 botones en movimiento por todo el
         // rectangulo, mismo diseno que los que ya se movian:

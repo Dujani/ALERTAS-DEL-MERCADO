@@ -20,3 +20,8 @@
   LocalTema48. Sin redondez: formas Material CutCornerShape
   octogonales aplicadas en la raiz (antes RoundedCornerShape
   y nunca se aplicaban: auditoria fase 75).
+
+- Radares sin lineas: fuera circulos verdes, lineas verdes
+  (rejilla y radios) y linea/sector que escanea, en todos los
+  radares (Radar43 compartido). Conservan fondo de puntitos
+  verde/rojo y 50 botones en movimiento.

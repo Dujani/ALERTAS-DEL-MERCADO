@@ -198,12 +198,40 @@ import kotlin.math.sin
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
                 senalIA39(def, q)?.let { senal ->
-                    Text("ENTRADA " + formatoPrecio(senal.entrada, MayusculasCore.decimales63(senal.entrada)) +
-                        " · OBJETIVO " + formatoPrecio(senal.objetivo, MayusculasCore.decimales63(senal.objetivo)) +
-                        " · STOP " + formatoPrecio(senal.stopLoss, MayusculasCore.decimales63(senal.stopLoss)) +
-                        " · FUERZA " + senal.fuerzaEtiqueta,
-                        color = Ambar41, fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(7.dp))
+                    // Boton compra/venta segun la senal real.
+                    Chip43(if (senal.alcista) "↑ COMPRA / LARGO"
+                        else "↓ VENTA / CORTO", elegido = false,
+                        color = if (senal.alcista) Verde43 else Rojo43,
+                        modifier = Modifier.fillMaxWidth()) {
+                        nav.abrirActivo(def) }
+                    Spacer(Modifier.height(7.dp))
+                    // Entrada, objetivo y stop centrados.
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Dato43("ENTRADA",
+                            formatoPrecio(senal.entrada,
+                                MayusculasCore.decimales63(senal.entrada)),
+                            Crema42, Modifier.weight(1f))
+                        Dato43("OBJETIVO",
+                            formatoPrecio(senal.objetivo,
+                                MayusculasCore.decimales63(senal.objetivo)),
+                            Verde43, Modifier.weight(1f))
+                        Dato43("STOP",
+                            formatoPrecio(senal.stopLoss,
+                                MayusculasCore.decimales63(senal.stopLoss)),
+                            Rojo43, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    // FUERZA centrada, alcista o bajista.
+                    Text("FUERZA " + senal.fuerzaEtiqueta + " · " +
+                        senal.fuerza + " % · " +
+                        if (senal.alcista) "ALCISTA" else "BAJISTA",
+                        color = if (senal.alcista) Verde43 else Rojo43,
+                        fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                    Barra43(senal.fuerza / 100f,
+                        if (senal.alcista) Verde43 else Rojo43)
                 }
             } }
         }

@@ -76,6 +76,18 @@ class Fase90Test {
         assertTrue(p003.contains("def.simbolo.contains(busqueda"))
     }
 
+    @Test fun botonCompraVentaDerecha() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val pantalla = File(raiz,
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
+            .readText()
+        assertTrue(pantalla.contains("↑ COMPRA / LARGO"))
+        assertTrue(pantalla.contains("↓ VENTA / CORTO"))
+        assertTrue(pantalla.contains(
+            "color = if (senal?.alcista == true) Verde43"))
+    }
+
     @Test fun version90() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

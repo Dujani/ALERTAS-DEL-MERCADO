@@ -177,13 +177,19 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Icon(Icons.Filled.Psychology, null,
                     tint = Color(0xFF38BDF8))
                 Spacer(Modifier.width(8.dp))
-                Etiqueta43("SEÑAL DESTACADA IA", Color(0xFF38BDF8), 13)
-                Spacer(Modifier.weight(1f))
-                // Fase 63: COMPRA / LARGO en verde y
-                // VENTA / CORTO en rojo segun la senal.
+                Column(Modifier.weight(1f)) {
+                    Etiqueta43("SEÑAL DESTACADA IA",
+                        Color(0xFF38BDF8), 13)
+                }
+                Spacer(Modifier.width(8.dp))
+                // Boton compra/venta: mismo tamano y posicion
+                // a la derecha de la imagen, color original
+                // verde compra / rojo venta segun la senal.
                 Chip43(senal?.let { if (it.alcista) "↑ COMPRA / LARGO" else "↓ VENTA / CORTO" }
                     ?: "SIN DATOS", elegido = false,
-                    color = Color(0xFF38BDF8))
+                    color = if (senal?.alcista == true) Verde43
+                        else Rojo43,
+                    modifier = Modifier.weight(1f))
             }
             if (senal == null) {
                 Text("SIN COTIZACIONES PARA CALCULAR LA SEÑAL MÁS FUERTE",

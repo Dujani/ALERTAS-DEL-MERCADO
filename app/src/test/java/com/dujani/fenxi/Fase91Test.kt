@@ -25,6 +25,22 @@ class Fase91Test {
         assertTrue(wf.contains("mlc_llm package"))
     }
 
+    @Test fun botonActivoMismaInfoTodosIguales() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val selector = File(raiz,
+            "src/main/java/com/dujani/fenxi/mercados/SelectorMercado.kt")
+            .readText()
+        // Mismo boton en todos los apartados: icono, simbolo
+        // (BTC y el que toque), nombre, precio y toca.
+        assertTrue(selector.contains("IconoActivo43(def.simbolo, 52)"))
+        assertTrue(selector.contains("\${def.simbolo}\$sufijo"))
+        assertTrue(selector.contains("Text(def.nombre"))
+        assertTrue(selector.contains("precio43(def, q)"))
+        assertTrue(selector.contains("TOCA PARA ELEGIR MERCADO"))
+        assertTrue(selector.contains("alTocar = { verLista = !verLista }"))
+    }
+
     @Test fun chipElitePrioritarioSeConserva() {
         assertTrue(Mlc87.clasificar("Qualcomm", "SM8750", "sun")
             == Mlc87.Variante.ELITE)

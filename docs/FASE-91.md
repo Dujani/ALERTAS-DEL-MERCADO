@@ -27,3 +27,9 @@
 - v1.1.76 Alfa vc93, actualiza encima de v1.1.75.
   Nada instalado por Muse; pendiente comprobacion en el
   RedMagic de Dujani.
+
+- Boton de activo (contorno verde elegido): misma
+  informacion en todos los apartados porque es el mismo
+  SelectorMercado71: icono a la izquierda, simbolo
+  (BTC y el que toque), nombre, precio y TOCA PARA
+  ELEGIR MERCADO; al tocar abre la misma lista.

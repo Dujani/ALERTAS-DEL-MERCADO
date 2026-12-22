@@ -9,6 +9,7 @@ import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.mediaMovil
 import com.dujani.fenxi.ia.rsi
+import com.dujani.fenxi.nucleo.AssetDef
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -842,7 +843,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             "ENTRENADOS EN EL TELÉFONO CON LA SERIE REAL",
             color = Suave43, fontSize = 11.sp)
         // Los 10 apartados unificados
-        fun filaApartado(numero: Int, nombre: String,
+        @Composable fun filaApartado(numero: Int, nombre: String,
                          valor: String, fraccion: Float,
                          positivo: Boolean?) {
             Row(verticalAlignment = Alignment.CenterVertically) {

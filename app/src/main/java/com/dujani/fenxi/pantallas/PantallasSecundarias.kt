@@ -188,6 +188,14 @@ import kotlin.math.sin
                     }
                 }
                 Spacer(Modifier.height(7.dp))
+                // OPORTUNIDAD centrado y alineado con su barra.
+                Text("OPORTUNIDAD " + p.oportunidad + " %",
+                    color = if ((senalIA39(def, q)?.alcista
+                            ?: (p.oportunidad >= p.riesgo)))
+                        Verde43 else Rojo43,
+                    fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
                 // Barra verde alcista, roja bajista.
                 Barra43(p.oportunidad / 100f,
                     if ((senalIA39(def, q)?.alcista

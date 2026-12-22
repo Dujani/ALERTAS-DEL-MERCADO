@@ -200,6 +200,32 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
+        // Fase 88: tema espejo sincrono: al abrir, el contorno
+        // ya sale con su color elegido, sin segundos del color
+        // anterior mientras DataStore carga.
+        runCatching {
+            val p = app.getSharedPreferences("tema88",
+                android.content.Context.MODE_PRIVATE)
+            if (p.contains("color")) _state.update { st ->
+                st.copy(ajustes = st.ajustes.copy(
+                    colorContorno = p.getInt("color",
+                        st.ajustes.colorContorno),
+                    temaContorno = p.getInt("contorno",
+                        st.ajustes.temaContorno),
+                    temaAnchoControles = p.getInt("altura",
+                        st.ajustes.temaAnchoControles),
+                    temaFuente = p.getString("fuente",
+                        st.ajustes.temaFuente)
+                        ?: st.ajustes.temaFuente,
+                    estiloFuente = p.getString("estilo",
+                        st.ajustes.estiloFuente)
+                        ?: st.ajustes.estiloFuente,
+                    fuentePersonalizadaArchivo =
+                        p.getString("archivo",
+                            st.ajustes.fuentePersonalizadaArchivo)
+                            ?: st.ajustes.fuentePersonalizadaArchivo))
+            }
+        }
         viewModelScope.launch {
             ajustesRepo.flujo.collect { a ->
                 // Fase 56: si hay un guardado mas nuevo en curso, la
@@ -207,6 +233,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 // (eso desincronizaba el ancho al arrastrar).
                 if (ajustesPorGuardar56 == null)
                     _state.update { it.copy(ajustes = a) }
+                appRef.getSharedPreferences("tema88",
+                    android.content.Context.MODE_PRIVATE).edit()
+                    .putInt("color", a.colorContorno)
+                    .putInt("contorno", a.temaContorno)
+                    .putInt("altura", a.temaAnchoControles)
+                    .putString("fuente", a.temaFuente)
+                    .putString("estilo", a.estiloFuente)
+                    .putString("archivo",
+                        a.fuentePersonalizadaArchivo).apply()
                 Moneda56.aplicarCache(appRef, a.moneda)
                 Idioma57.aplicar(appRef, a.idioma)
                 if (!ModoCaptura.activo && Moneda56.necesitaDescarga())
@@ -1624,6 +1659,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(ajustes = a) }
         Fuentes54.espejo(appRef, a.temaFuente,
             a.fuentePersonalizadaArchivo)
+        appRef.getSharedPreferences("tema88",
+            android.content.Context.MODE_PRIVATE).edit()
+            .putInt("color", a.colorContorno)
+            .putInt("contorno", a.temaContorno)
+            .putInt("altura", a.temaAnchoControles)
+            .putString("fuente", a.temaFuente)
+            .putString("estilo", a.estiloFuente)
+            .putString("archivo", a.fuentePersonalizadaArchivo)
+            .apply()
         val yaGuardando = ajustesPorGuardar56 != null
         ajustesPorGuardar56 = a
         if (yaGuardando) return

@@ -967,7 +967,7 @@ import kotlin.math.sin
 @Composable fun P039(state: UiState, nav: Nav43) {
     // Fase 51: apartado Actualizacion real. Detecta Alpha,
     // Beta, Release y Estable sin excepcion desde el repo
-    // ALERTAS-DEL-MERCADO; NUEVA y TAMANO son los reales de
+    // FENXI; NUEVA y TAMANO son los reales de
     // la release. Avisarme desactivado: no avisa hasta que
     // se comprueba aqui a mano.
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -1005,7 +1005,7 @@ import kotlin.math.sin
                 modifier = Modifier.size(72.dp))
             Text("ACTUALIZACIÓN", color = Crema42, fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold)
-            Text("ALPHA, BETA, RELEASE Y ESTABLE SIN EXCEPCIÓN DESDE ALERTAS-DEL-MERCADO; SIN RELEASE REAL NO SE INVENTA NINGUNA VERSIÓN.",
+            Text("ALPHA, BETA, RELEASE Y ESTABLE SIN EXCEPCIÓN DESDE FENXI; SIN RELEASE REAL NO SE INVENTA NINGUNA VERSIÓN.",
                 color = Suave43, fontSize = 13.sp)
         } }
         // Fase 57: el valor bajo INSTALADA, NUEVA y TAMANO

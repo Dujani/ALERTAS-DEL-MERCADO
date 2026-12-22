@@ -67,7 +67,7 @@ fun urlApkValida(url: String): Boolean {
     val u = runCatching { URL(url) }.getOrNull() ?: return false
     return u.protocol == "https" &&
         (u.host == "github.com" || u.host.endsWith(".githubusercontent.com")) &&
-        (url.contains("/Dujani/ALERTAS-DEL-MERCADO/") || url.contains("/Dujani/FENXI/")) &&
+        (url.contains("/Dujani/FENXI/") || url.contains("/Dujani/ALERTAS-DEL-MERCADO/")) &&
         url.substringBefore('?').endsWith(".apk", ignoreCase = true)
 }
 
@@ -203,9 +203,9 @@ private fun bajarConReintento(url: String, intentos: Int = 3): Pair<Int, String>
 /** Consulta Atom + update.json sin caché, con reintento; sin API. */
 fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
     return try {
-        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases.atom")
+        val (codigo, atom) = bajarConReintento("https://github.com/Dujani/FENXI/releases.atom")
         if (codigo == 404) return ResultadoActualizacion.SinRelease(
-            "El repositorio Dujani/ALERTAS-DEL-MERCADO aún no publica releases. Sin release no hay actualización que ofrecer."
+            "El repositorio Dujani/FENXI aún no publica releases. Sin release no hay actualización que ofrecer."
         )
         val entradas = parsearAtomReleases(atom)
         val reciente = releaseMasReciente(entradas) ?: return ResultadoActualizacion.SinRelease(
@@ -216,8 +216,8 @@ fun consultarActualizacion(versionActual: String): ResultadoActualizacion {
         // update.json de esa release exacta (aunque se salten números);
         // respaldo: latest/download/update.json.
         val urls = listOf(
-            "https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases/download/${reciente.etiqueta}/update.json",
-            "https://github.com/Dujani/ALERTAS-DEL-MERCADO/releases/latest/download/update.json"
+            "https://github.com/Dujani/FENXI/releases/download/${reciente.etiqueta}/update.json",
+            "https://github.com/Dujani/FENXI/releases/latest/download/update.json"
         )
         for (u in urls) {
             val (c, texto) = runCatching { bajarConReintento(u) }.getOrNull() ?: continue

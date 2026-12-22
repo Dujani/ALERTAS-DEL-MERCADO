@@ -125,7 +125,7 @@ object RedServidor {
         con.setRequestProperty("Accept", "application/json")
         con.setRequestProperty(
             "User-Agent",
-            "FENXI/0.7 (Android; github.com/Dujani/ALERTAS-DEL-MERCADO)"
+            "FENXI/0.7 (Android; github.com/Dujani/FENXI)"
         )
         if (token.isNotBlank()) {
             con.setRequestProperty("Authorization", "Bearer $token")

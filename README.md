@@ -1,4 +1,4 @@
-# Crypto Alert AI
+# FĒNXĪ
 
 Plataforma de inteligencia financiera para Android (Kotlin + Jetpack Compose),
 construida por fases con datos reales, evidencias y pruebas en cada entrega.

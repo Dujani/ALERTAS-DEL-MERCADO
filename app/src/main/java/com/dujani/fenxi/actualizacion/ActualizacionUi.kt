@@ -227,7 +227,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                     Chip43(RadarSinContornoCore.tamano51(rel.tamanoBytes))
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("DESDE EL REPOSITORIO OFICIAL ALERTAS-DEL-MERCADO.",
+                Text("DESDE EL REPOSITORIO OFICIAL FENXI.",
                     color = Suave43, fontSize = 12.sp)
                 if (rel.notas.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))

@@ -1087,7 +1087,7 @@ object Red {
         con.readTimeout = 12000
         con.requestMethod = "POST"
         con.doOutput = true
-        con.setRequestProperty("User-Agent", "FENXI/0.4 (Android; github.com/Dujani/ALERTAS-DEL-MERCADO)")
+        con.setRequestProperty("User-Agent", "FENXI/0.4 (Android; github.com/Dujani/FENXI)")
         con.setRequestProperty("Content-Type", "application/json")
         con.setRequestProperty("Accept-Encoding", "gzip")
         try {
@@ -1111,7 +1111,7 @@ object Red {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 6000
         con.readTimeout = 8000
-        con.setRequestProperty("User-Agent", "FENXI/0.4 (Android; github.com/Dujani/ALERTAS-DEL-MERCADO)")
+        con.setRequestProperty("User-Agent", "FENXI/0.4 (Android; github.com/Dujani/FENXI)")
         con.setRequestProperty("Accept", "application/json, application/rss+xml, text/xml")
         con.setRequestProperty("Accept-Encoding", "gzip")
         try {

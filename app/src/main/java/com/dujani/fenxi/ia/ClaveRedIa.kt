@@ -118,7 +118,7 @@ object RedIA {
         con.setRequestProperty("Content-Type", "application/json")
         con.setRequestProperty(
             "User-Agent",
-            "FENXI/0.6 (Android; github.com/Dujani/ALERTAS-DEL-MERCADO)"
+            "FENXI/0.6 (Android; github.com/Dujani/FENXI)"
         )
         cabeceras.forEach { (k, v) -> con.setRequestProperty(k, v) }
         try {

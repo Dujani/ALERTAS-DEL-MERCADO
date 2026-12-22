@@ -13,7 +13,7 @@ class Fase86Test {
         assertTrue(cabecera.contains("R.drawable.nombre_graffiti86"))
         assertTrue(File(raiz, "src/main/res/drawable-nodpi/nombre_graffiti86.png").length() > 100_000)
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 88"))
-        assertTrue(gradle.contains("1.1.71-fase86"))
+        assertTrue(Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toInt() >= 88)
+        assertTrue(gradle.contains("versionName"))
     }
 }

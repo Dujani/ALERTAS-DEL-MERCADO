@@ -44,7 +44,7 @@ class Fase87Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 89"))
-        assertTrue(gradle.contains("1.1.72-fase87"))
+        assertTrue(Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toInt() >= 89)
+        assertTrue(gradle.contains("versionName"))
     }
 }

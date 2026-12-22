@@ -133,9 +133,8 @@ private fun GraficoVelasCobre69(velas: List<Vela>, tiempo: String,
                             Offset(cx, y(v.minimo)), 2f)
                         val arriba = y(maxOf(v.apertura, v.cierre))
                         val abajo = y(minOf(v.apertura, v.cierre))
-                        drawRect(Brush.horizontalGradient(listOf(
-                            color.copy(alpha = .55f), color,
-                            Color.White.copy(alpha = .35f), color)),
+                        // Fase 78: velas solidas rojas y verdes.
+                        drawRect(color,
                             topLeft = Offset(cx - ancho / 2f, arriba),
                             size = Size(ancho, maxOf(3f, abajo - arriba)))
                         drawRect(color, topLeft = Offset(cx - ancho / 2f, arriba),

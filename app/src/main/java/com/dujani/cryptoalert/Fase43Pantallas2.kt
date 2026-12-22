@@ -1330,7 +1330,7 @@ fun PantallaCobre43(numero: String, state: UiState, vm: CryptoViewModel,
                     nav: Nav43, def: AssetDef, cambiarDef: (AssetDef) -> Unit,
                     alertaId: Long, expedienteId: String) {
     when (numero) {
-        "001" -> P001(state, nav); "002" -> P002(state, nav, vm)
+        "001" -> P001(state, nav, vm); "002" -> P002(state, nav, vm)
         "003" -> P003(state, nav); "004" -> P004(state, vm, nav, def, cambiarDef)
         "005" -> P005(state, vm, nav, def, cambiarDef)
         "006" -> P006(state, vm, nav)

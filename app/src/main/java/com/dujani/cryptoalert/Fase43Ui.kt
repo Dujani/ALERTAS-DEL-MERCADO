@@ -330,7 +330,8 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     val ancho = paso * .62f
                     drawLine(c, Offset(x, yDe(v.maximo)), Offset(x, yDe(v.minimo)), 2f)
                     val yA = yDe(v.apertura); val yC = yDe(v.cierre)
-                    drawRect(Brush.horizontalGradient(listOf(c.copy(alpha = .55f), c, Color.White.copy(alpha = .35f), c)),
+                    // Fase 78: velas solidas rojas y verdes, sin degradado.
+                    drawRect(c,
                         Offset(x - ancho / 2f, minOf(yA, yC)),
                         Size(ancho, maxOf(4f, kotlin.math.abs(yC - yA))))
                     drawRect(c, Offset(x - ancho / 2f, minOf(yA, yC)),
@@ -380,8 +381,8 @@ fun Spark43(serie: List<Double>, positivo: Boolean,
             val ancho = paso * .62f
             drawLine(c, Offset(x, minOf(y1, y2) - 3f),
                 Offset(x, maxOf(y1, y2) + 3f), 1.4f)
-            drawRect(Brush.horizontalGradient(listOf(
-                c.copy(alpha = .55f), c, Color.White.copy(alpha = .3f), c)),
+            // Fase 78: velas solidas rojas y verdes.
+            drawRect(c,
                 Offset(x - ancho / 2f, minOf(y1, y2)),
                 Size(ancho, maxOf(2.5f, abs(y2 - y1))))
         }

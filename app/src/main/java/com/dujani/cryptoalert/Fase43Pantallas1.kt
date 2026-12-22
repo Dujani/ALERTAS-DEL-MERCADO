@@ -34,7 +34,15 @@ class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
 
 fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL", 2, "USD")
 
-@Composable fun P001(state: UiState, nav: Nav43) {
+@Composable fun P001(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
+    // Fase 78: cotizaciones reales de todo el mercado para que
+    // compitan las 10 senales mas fuertes, refresco cada minuto.
+    LaunchedEffect(vm) {
+        while (true) {
+            vm?.cargarMercado54(Mercados54.lista.flatMap { it.activos })
+            delay(60_000L)
+        }
+    }
     val miedo = state.miedoCodicia
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
@@ -99,7 +107,19 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         }
         // Fase 56: la destacada es la senal mas fuerte entre todos
         // los activos seguidos y cambia sola con los datos reales.
-        val destacada = senalMasFuerte56(activos43(state), state.quotes)
+        // Fase 78: las 10 mas fuertes de todo el mercado con
+        // cotizacion real rotan cada 10 segundos.
+        val top78 = Fase78Core.top10_78(
+            Fase71SelectorCore.universo71().map { it.second } +
+                activos43(state), state.quotes)
+        var paso78 by remember { mutableIntStateOf(0) }
+        LaunchedEffect(top78.size) {
+            while (top78.size > 1) {
+                delay(Fase78Core.rotacionMs78); paso78++
+            }
+        }
+        val destacada = top78.getOrNull(
+            Fase78Core.indiceRotacion78(paso78, top78.size))
         val defSenal = destacada?.first ?: ACTIVOS[0]
         val senal = destacada?.second
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
@@ -132,7 +152,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         // Fase 63: todo el texto al mismo tamano
                         // que HIPOTESIS, NO RECOMENDACION (10 sp)
                         // y en mayusculas sin excepcion.
-                        Text("LA MÁS FUERTE AHORA · CAMBIA SOLA · " +
+                        Text("${Fase78Core.indiceRotacion78(paso78, top78.size) + 1} DE ${top78.size} MÁS FUERTES · ROTA CADA 10 S · " +
                             (if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
                             " · FUERZA " + senal.fuerzaEtiqueta,
                             color = if (senal.alcista) Verde43 else Rojo43,
@@ -311,10 +331,26 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 
 @Composable fun P005(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,
                    cambiar: (AssetDef) -> Unit) {
+    // Fase 78: en el apartado rotan las 10 mas fuertes cada
+    // 10 segundos; si Dujani elige a mano, se respeta su eleccion.
+    var manual78 by remember { mutableStateOf(false) }
+    LaunchedEffect(vm) {
+        vm.cargarMercado54(Mercados54.lista.flatMap { it.activos })
+    }
+    val top78 = Fase78Core.top10_78(
+        Fase71SelectorCore.universo71().map { it.second } +
+            activos43(state), state.quotes)
+    var paso78 by remember { mutableIntStateOf(0) }
+    LaunchedEffect(top78.map { it.first.id }, manual78) {
+        while (!manual78 && top78.size > 1) {
+            delay(Fase78Core.rotacionMs78); paso78++
+            cambiar(top78[Fase78Core.indiceRotacion78(paso78, top78.size)].first)
+        }
+    }
     val q = state.quotes[def.id]
     val senal = senalIA39(def, q)
     Cuerpo43 {
-        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
+        SelectorMercado71(state, vm, def, { manual78 = true; cambiar(it) }, precio43(def, q), "/USDT", mostrarInfo = true)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))

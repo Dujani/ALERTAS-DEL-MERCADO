@@ -87,7 +87,9 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
         .background(Brush.verticalGradient(listOf(
             Fase47Core.metalOscuro,
             Fase47Core.fondoSecundario)))
-        .border(DisenoBarraSecciones52.contornoDp.dp, Fase47Core.bordeMetalico, forma42)
+        // Fase 78: contorno naranja como las demas opciones.
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
+            Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF7A3E0E))), forma42)
         .clickable { alTocar() }) {
         TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
         MarcoMetal44()

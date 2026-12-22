@@ -745,6 +745,12 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             }
         // Fase 67: sentimiento de mercado y ACTIVAR ALERTAS DE
         // NOTICIAS debajo de los botones de mercados.
+        // Fase 78: Sentimiento y Activar alertas encima de Analisis IA.
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Etiqueta43("SENTIMIENTO DEL MERCADO")
+            Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
+        } }
+        Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
         val principal56 = lista.firstOrNull()
         principal56?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
@@ -756,11 +762,6 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
         } } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("SENTIMIENTO DEL MERCADO")
-            Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
-        } }
-        Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
         val principal = lista.firstOrNull()
         if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")
         else {

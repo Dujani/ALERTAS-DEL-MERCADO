@@ -50,10 +50,11 @@ object Mlc85 {
         Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB")
     )
 
-    const val MOTIVO = "PRÓXIMAMENTE · RUNTIME MLC SIN COMPILAR " +
-        "PARA ESTE CHIP: MLC NO PUBLICA AAR ANDROID, SE COMPILA " +
-        "POR MODELO CON TVM/NDK/RUST. PESOS LISTOS AL DESCARGAR; " +
-        "EN GGUF SÍ CORRE CON LLAMA.CPP."
+    const val MOTIVO = "PRÓXIMAMENTE · LIBRERIA MLC DE ESTE " +
+        "MODELO AUN NO INCLUIDA EN LA APK PARA TU CHIP. LA APP " +
+        "DETECTA EL CHIP PRIMERO Y ELIGE SU LIBRERIA; EL MOTOR " +
+        "ES ACTUALIZABLE PARA FUTURAS SNAPDRAGON. PESOS LISTOS " +
+        "AL DESCARGAR; EN GGUF SÍ CORRE CON LLAMA.CPP."
 
     fun carpeta(ctx: Context, m: Modelo): File =
         File(ctx.filesDir, "mlc85/" + m.nombre.replace(" ", "_"))
@@ -136,9 +137,15 @@ object Mlc85 {
         if (bytes == 0L) return "SIN DESCARGAR: DESCARGA " +
             m.nombre + " PRIMERO"
         val config = File(carpeta(ctx, m), "mlc-chat-config.json")
+        val chip = Mlc87.detectarChip()
+        val lib = Mlc87.libreriaInstalada(ctx, chip,
+            m.nombre.lowercase().replace(" ", "_")
+                .replace(".", "_"))
         return m.nombre + " · PESOS " + (bytes / 1_000_000) +
             " MB · CONFIG " + if (config.exists()) "OK" else "FALTA" +
-            " · " + MOTIVO
+            " · CHIP " + chip.descripcion + " · VARIANTE " +
+            chip.variante.etiqueta + " · LIBRERIA " +
+            (lib ?: "NO INCLUIDA") + " · " + MOTIVO
     }
 }
 
@@ -162,6 +169,28 @@ fun PanelMlc85() {
                 color = Suave43, fontSize = 11.sp)
             Text(Mlc85.MOTIVO, color = Rojo43, fontSize = 10.sp,
                 fontWeight = FontWeight.Bold)
+            val chip87 = remember { Mlc87.detectarChip() }
+            Text("CHIP DETECTADO PRIMERO: " + chip87.descripcion +
+                " · VARIANTE " + chip87.variante.etiqueta +
+                " · MOTOR ACTUALIZABLE PARA FUTURAS SNAPDRAGON",
+                color = Ambar41, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+            Chip43("COMPROBAR MOTOR MLC") {
+                if (ocupado == null) {
+                    ocupado = "MOTOR"
+                    alcance.launch {
+                        mensaje = withContext(Dispatchers.IO) {
+                            runCatching {
+                                Mlc87.comprobarActualizacion(ctx)
+                            }.getOrElse {
+                                "ERROR COMPROBANDO MOTOR: " +
+                                    (it.message ?: "").take(160)
+                            }
+                        }
+                        ocupado = null
+                    }
+                }
+            }
             if (mensaje.isNotBlank())
                 Text(mensaje, color = Ambar41, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold)

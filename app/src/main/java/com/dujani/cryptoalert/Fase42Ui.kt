@@ -118,28 +118,8 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                     letterSpacing = 2.sp, maxLines = 1)
                 if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41, fontSize = 10.sp)
             }
-            // Campana en el sitio de PANTALLA NNN, letra centrada debajo.
-            Box(Modifier.width(64.dp).clip(forma42Chica)
-                .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, MetalOscuro42)))
-                .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Brush.verticalGradient(listOf(Ambar41, Color(0xFFFF7A1A), Color(0xFF000000))), forma42Chica) // Fase 61
-                .clickable { irAlertas() }, contentAlignment = Alignment.Center) {
-                TexturaMetal44(.7f)
-                MarcoMetal44(forma42Chica)
-                Column(Modifier.rellenoContorno69(4f),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Fase 62: campana sin badge numerico; solo
-                    // senal (punto ambar) si hay alertas.
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        CampanaIndustrial54(30)
-                        if (alertas > 0) Box(Modifier.size(8.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(Ambar41))
-                    }
-                    Text(Idioma57.t("ALERTAS"), color = Fase48Core.naranja, fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-                        textAlign = TextAlign.Center, maxLines = 1)
-                }
-            }
+            // Fase 78: compartir universal sustituye la campanita.
+            UniversalShareAction(alertas)
         }
     }
 }

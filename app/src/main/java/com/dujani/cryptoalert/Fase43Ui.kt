@@ -16,6 +16,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
@@ -898,7 +900,18 @@ fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
 /** Contenedor de cuerpo: scroll con separacion de placa de imagen. */
 @Composable
 fun Cuerpo43(contenido: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+    val scroll78 = rememberScrollState()
+    // Fase 78: registro para la captura completa al compartir.
+    androidx.compose.runtime.SideEffect { Compartir78.scroll = scroll78 }
+    Column(Modifier.fillMaxSize()
+        .onGloballyPositioned { c ->
+            val pos = c.positionInWindow()
+            Compartir78.rectContenido = android.graphics.Rect(
+                pos.x.toInt(), pos.y.toInt(),
+                (pos.x + c.size.width).toInt(),
+                (pos.y + c.size.height).toInt())
+        }
+        .verticalScroll(scroll78)
         .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = contenido)
 }

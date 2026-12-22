@@ -4,7 +4,7 @@ package com.dujani.cryptoalert
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -110,13 +110,13 @@ object Fase73Industrial {
 
     /** Radios mecanizados cortos de placa en todos los
      *  tamanos: botones, chips, campos, tarjetas y dialogos
-     *  dejan la esquina redondeada generica amplia. */
+     *  sin redondez: esquina cortada octogonal (fase 75). */
     fun formasIndustriales73(): Shapes = Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(Fase47Core.radioControl),
-        medium = RoundedCornerShape(Fase47Core.radioPanel),
-        large = RoundedCornerShape(Fase47Core.radioPanel),
-        extraLarge = RoundedCornerShape(10.dp)
+        extraSmall = CutCornerShape(4.dp),
+        small = CutCornerShape(Fase47Core.radioControl),
+        medium = CutCornerShape(Fase47Core.radioPanel),
+        large = CutCornerShape(Fase47Core.radioPanel),
+        extraLarge = CutCornerShape(10.dp)
     )
 
     /** Acentos con significado real, sin cambiar funciones. */

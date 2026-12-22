@@ -13,3 +13,10 @@
 
 - Excepcion: los radares conservan su fondo (verde con puntitos
   verde/rojo); PanelRadar51/Radar43 no se tocaron.
+
+- Sistema global de contornos: Contornos75 administrador
+  central; CONTORNO y ALTURA globales e independientes,
+  persistidos en DataStore, aplicados en tiempo real via
+  LocalTema48. Sin redondez: formas Material CutCornerShape
+  octogonales aplicadas en la raiz (antes RoundedCornerShape
+  y nunca se aplicaban: auditoria fase 75).

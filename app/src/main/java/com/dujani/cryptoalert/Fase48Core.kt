@@ -30,11 +30,11 @@ object Fase48Core {
         else -> FontFamily.Default
     }
     /** Contorno 0-100 -> ancho de borde real en dp (0 = sin borde). */
-    fun bordeDp(contorno: Int) = (contorno.coerceIn(0, 100) / 40f).dp
+    fun bordeDp(contorno: Int) = Contornos75.bordeDp(contorno)
     /** Fase 68: ALTURA DE CONTORNOS 0-100 -> escala vertical
      *  real (50 = altura actual). Solo altura, nunca ancho. */
     fun escalaAlturaContornos(valor: Int): Float =
-        Fase68Core.escalaAltura68(valor)
+        Contornos75.escalaAltura(valor)
     /** Nombre anterior de la misma escala; se conserva para
      *  las pruebas de fases pasadas. */
     fun escalaControles(valor: Int): Float =

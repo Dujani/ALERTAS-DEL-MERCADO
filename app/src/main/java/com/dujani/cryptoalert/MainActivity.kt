@@ -2220,7 +2220,8 @@ fun App(
                     androidx.compose.ui.text.font.FontStyle.Italic
                 else androidx.compose.ui.text.font.FontStyle.Normal)) {
     MaterialTheme(colorScheme = MaterialTheme.colorScheme,
-        typography = tipografia54, shapes = MaterialTheme.shapes) {
+        typography = tipografia54,
+        shapes = Fase73Industrial.formasIndustriales73()) {
     Scaffold(
         containerColor = Fondo,
         topBar = {

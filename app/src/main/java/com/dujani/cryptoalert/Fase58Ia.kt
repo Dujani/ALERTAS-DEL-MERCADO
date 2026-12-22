@@ -626,7 +626,13 @@ object Fase58Ia {
         }
         val base79 = if (esIntegrado79) MotorInterno78.BASE78
             else repo.urlBase
-        val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        // Fase 81: el motor integrado exige autenticacion; la
+        // clave unificada se obtiene sola (setup/login igual
+        // que FreeLLMAPI), sin pedir pegarla a mano.
+        val clave = if (esIntegrado79)
+            MotorInterno78.claveUnificada81(ctx, repo.id)
+                ?: BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        else BovedaProveedores.leer(ctx, repo.id).orEmpty()
         return try {
             val r = http58(base79 + "/v1/models",
                 cabeceras = if (clave.isBlank()) emptyMap()
@@ -646,11 +652,12 @@ object Fase58Ia {
                 }
                 r.codigo == 401 || r.codigo == 403 -> {
                     fijarEstado(ctx, repo.id, Estado58.AUTENTICACION)
-                    "ERROR ${r.codigo}: EL SERVIDOR PIDE CLAVE VALIDA" +
-                        if (repo.tipo == "FREELLMAPI")
-                            " · PEGA LA CLAVE DEL MOTOR INTEGRADO " +
-                            "EN CLAVE DEL SERVIDOR Y GUARDALA"
-                        else ""
+                    val causa81 = "ERROR ${r.codigo}: EL SERVIDOR " +
+                        "PIDE CLAVE VALIDA" +
+                        MotorInterno78.ultimoError78
+                            .takeIf { esIntegrado79 && it.isNotBlank() }
+                            ?.let { " · $it" }.orEmpty()
+                    fijarMensaje69(ctx, repo.id, causa81); causa81
                 }
                 else -> {
                     fijarEstado(ctx, repo.id, Estado58.ERROR)
@@ -738,7 +745,10 @@ object Fase58Ia {
             return "MOTOR INTEGRADO NO RESPONDIO: TOCA INICIAR"
         val base79 = if (esIntegrado79) MotorInterno78.BASE78
             else repo.urlBase
-        val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        val clave = if (esIntegrado79)
+            MotorInterno78.claveUnificada81(ctx, repo.id)
+                ?: BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        else BovedaProveedores.leer(ctx, repo.id).orEmpty()
         return try {
             val r = http58(base79 + "/v1/chat/completions", "POST",
                 JSONObject().put("model", modelo).put("max_tokens", 16)

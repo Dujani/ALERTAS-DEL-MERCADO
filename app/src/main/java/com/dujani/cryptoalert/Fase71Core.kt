@@ -614,11 +614,17 @@ object MarketAlertsAIProvider {
             return "DETENIDO: INICIA EL REPOSITORIO PARA INFERIR"
         // Fase 79: inferir con el motor integrado lo enciende
         // aqui mismo si estaba apagado, sin abrir FreeLLMAPI.
-        if (repo.tipo == "FREELLMAPI" && "127.0.0.1" in repo.urlBase &&
-            !MotorInterno78.asegurar78(ctx))
+        val esIntegrado81 = repo.tipo == "FREELLMAPI" &&
+            "127.0.0.1" in repo.urlBase
+        if (esIntegrado81 && !MotorInterno78.asegurar78(ctx))
             return "MOTOR INTEGRADO NO RESPONDIO: TOCA INICIAR EN " +
                 "ADMINISTRADOR DE IA LOCAL"
-        val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        // Fase 81: clave unificada automatica del motor
+        // integrado (autenticacion igual que FreeLLMAPI).
+        val clave = if (esIntegrado81)
+            MotorInterno78.claveUnificada81(ctx, repo.id)
+                ?: BovedaProveedores.leer(ctx, repo.id).orEmpty()
+        else BovedaProveedores.leer(ctx, repo.id).orEmpty()
         val det = UniversalAIManager.detectar71(repo.urlBase)
         val inicio = System.currentTimeMillis()
         return try {

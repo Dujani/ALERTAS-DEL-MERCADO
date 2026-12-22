@@ -65,6 +65,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var backtest by remember { mutableStateOf<Backtest52?>(null) }
     var capitalTexto by remember { mutableStateOf(e.capitalVirtual.toInt().toString()) }
     var apartado52 by remember { mutableIntStateOf(0) }
+    var verSimbolos88 by remember { mutableStateOf(false) }
 
     fun actualizar(bloque: () -> Unit) {
         bloque(); AlmacenTrading.guardar(ctx, e); tick++
@@ -232,11 +233,33 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     actualizar { e.mercado = m } }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("BTC", "ETH", "XRP", "XLM", "HBAR").forEach { s ->
-                Chip43(s, elegido = e.simbolo == s, modifier = Modifier.weight(1f)) {
-                    actualizar { e.simbolo = s } }
-            }
+        // Fase 88: fuera botones BTC/ETH/XRP/XLM/HBAR; la
+        // funcion de elegir simbolo queda en un solo boton
+        // con todos los simbolos disponibles.
+        Chip43("SÍMBOLO: " + e.simbolo + "  ▾", elegido = true,
+            modifier = Modifier.fillMaxWidth()) {
+            verSimbolos88 = true }
+        if (verSimbolos88) androidx.compose.ui.window.Dialog(
+            onDismissRequest = { verSimbolos88 = false }) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Etiqueta43("ELEGIR SÍMBOLO", Ambar41, 13)
+                Spacer(Modifier.height(8.dp))
+                ACTIVOS.map { it.simbolo }.distinct()
+                    .chunked(3).forEach { fila ->
+                    Row(horizontalArrangement =
+                        Arrangement.spacedBy(7.dp)) {
+                        fila.forEach { s ->
+                            Chip43(s, elegido = e.simbolo == s,
+                                modifier = Modifier.weight(1f)) {
+                                actualizar { e.simbolo = s }
+                                verSimbolos88 = false }
+                        }
+                        repeat(3 - fila.size) {
+                            Spacer(Modifier.weight(1f)) }
+                    }
+                    Spacer(Modifier.height(7.dp))
+                }
+            } }
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Text("${e.simbolo} · ${precioActual?.let { dinero52(it) } ?: "SIN DATO"}",

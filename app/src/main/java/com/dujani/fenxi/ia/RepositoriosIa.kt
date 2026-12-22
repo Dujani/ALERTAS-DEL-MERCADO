@@ -715,7 +715,7 @@ object RepositoriosIaExtra {
     const val rotacionIconosRadarMs71 = 10_000L
     const val iconosRadar71 = 8
     /** Descargar fuentes: 500 en total. */
-    const val totalFuentes71 = 500
+    const val totalFuentes71 = 1000
 
     private fun hash71(n: Int): Float {
         var x = (n * 2654435761L) and 0xFFFFFFFFL
@@ -749,9 +749,10 @@ object RepositoriosIaExtra {
         return x to y
     }
 
-    /** Catalogo de 500 fuentes: las 100 de la fase 67 primero y
-     *  el resto del catalogo real de Google Fonts (metadata),
-     *  sin duplicados. */
+    /** Catalogo de 1000 fuentes: mismas reglas que las
+     *  primeras 500 (las 100 de la fase 67 primero y el resto
+     *  del catalogo real de Google Fonts) y de la 501 a la
+     *  1000 en orden alfabetico, sin duplicados. */
     fun catalogo500_71(metadataJson: String): List<String> {
         val base = EtiquetadoNoticiasCore.catalogoFuentes67
         val vistas = base.map { it.lowercase() }.toMutableSet()
@@ -759,6 +760,12 @@ object RepositoriosIaExtra {
             .findAll(metadataJson).map { it.groupValues[1].trim() }
             .filter { it.isNotBlank() && vistas.add(it.lowercase()) }
             .toList()
-        return (base + resto).take(totalFuentes71)
+        val primeras500 = (base + resto).take(500)
+        val vistas500 = primeras500.map { it.lowercase() }.toSet()
+        val restoAlfabetico = resto
+            .filter { it.lowercase() !in vistas500 }
+            .sortedBy { it.lowercase() }
+        return (primeras500 + restoAlfabetico)
+            .take(totalFuentes71)
     }
 }

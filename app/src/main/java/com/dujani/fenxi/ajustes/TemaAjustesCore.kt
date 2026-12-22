@@ -104,6 +104,9 @@ data class Tema48(
     val tamanoPrincipal: Int = 50,
     val tamanoDescripcion: Int = 50,
     /** Fase 78: color global de contornos 24 bits. */
-    val colorContorno: Int = 0xFFFF7A1A.toInt()
+    val colorContorno: Int = 0xFFFF7A1A.toInt(),
+    /** Fase 88: estilo NORMAL/BOLD/ITALICA aplicado a todas
+     *  las fuentes de la app sin excepcion. */
+    val estiloFuente: String = "NORMAL"
 )
 val LocalTema48 = compositionLocalOf { Tema48() }

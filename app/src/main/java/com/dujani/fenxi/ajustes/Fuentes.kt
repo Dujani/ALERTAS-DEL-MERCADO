@@ -183,12 +183,12 @@ object Fuentes54 {
         return archivo.substringBeforeLast('.') to archivo
     }
 
-    /** Fase 71: catalogo real de 500 fuentes de Google Fonts.
+    /** Fase 71: catalogo real de 1000 fuentes de Google Fonts.
      *  Se lee el metadata oficial y se cachea en el telefono;
      *  sin red se usa la cache y, si no hay, las 100 de la
      *  fase 67 declarandolo en la ventana. */
     fun catalogo500(ctx: Context): List<String> {
-        val cache = File(carpeta(ctx), "catalogo500.txt")
+        val cache = File(carpeta(ctx), "catalogo1000.txt")
         runCatching {
             val json = leerUrl("https://fonts.google.com/metadata/fonts")
                 .toString(Charsets.UTF_8)
@@ -304,7 +304,7 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
         }
         Spacer(Modifier.height(8.dp))
         // Fase 71: DESCARGAR FUENTES abre ventana con scroll,
-        // dos columnas y 500 fuentes con el mismo diseno; cada
+        // dos columnas y 1000 fuentes con el mismo diseno; cada
         // nombre se ve con su propia fuente. Al descargar una
         // fuente la ventana NO se cierra: solo se cierra al
         // retroceder con boton o gesto de pantalla.
@@ -335,12 +335,12 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
                     cargandoCatalogo71 ->
                         "CARGANDO CATALOGO DE GOOGLE FONTS..."
                     catalogo71.size >= RepositoriosIaExtra.totalFuentes71 ->
-                        "500 FUENTES PARA DESCARGAR Y APLICAR A " +
+                        "1000 FUENTES PARA DESCARGAR Y APLICAR A " +
                             "TODAS LAS LETRAS. CADA NOMBRE SE VE " +
                             "CON SU PROPIA FUENTE."
                     else -> catalogo71.size.toString() +
                         " FUENTES (SIN RED PARA EL CATALOGO " +
-                        "COMPLETO DE 500)."
+                        "COMPLETO DE 1000)."
                 }, color = Suave43, fontSize = 11.sp)
                 if (mensaje.isNotBlank())
                     Text(mensaje, color = Verde43, fontSize = 12.sp,

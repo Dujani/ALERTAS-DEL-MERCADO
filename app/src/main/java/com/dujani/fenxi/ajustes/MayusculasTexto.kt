@@ -115,8 +115,14 @@ fun Text(
         text = MayusculasCore.mayusculas63(text), modifier = modifier,
         color = color, autoSize = autoSize,
         fontSize = tamano67(fontSize, style),
-        fontStyle = fontStyle, fontWeight = fontWeight,
-        fontFamily = fontFamily, letterSpacing = letterSpacing,
+        // Fase 88: tipo y estilo de fuente a todas sin
+        // excepcion; la vista previa conserva su familia.
+        fontStyle = if (LocalTema48.current.estiloFuente ==
+            "ITÁLICA") FontStyle.Italic else FontStyle.Normal,
+        fontWeight = if (LocalTema48.current.estiloFuente ==
+            "BOLD") FontWeight.Bold else fontWeight,
+        fontFamily = fontFamily ?: style.fontFamily,
+        letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign,
         lineHeight = lineHeight, overflow = overflow,
         softWrap = softWrap, maxLines = maxLines,
@@ -153,8 +159,14 @@ fun Text(
         text = enMayusculas, modifier = modifier,
         color = color, autoSize = autoSize,
         fontSize = tamano67(fontSize, style),
-        fontStyle = fontStyle, fontWeight = fontWeight,
-        fontFamily = fontFamily, letterSpacing = letterSpacing,
+        // Fase 88: tipo y estilo de fuente a todas sin
+        // excepcion; la vista previa conserva su familia.
+        fontStyle = if (LocalTema48.current.estiloFuente ==
+            "ITÁLICA") FontStyle.Italic else FontStyle.Normal,
+        fontWeight = if (LocalTema48.current.estiloFuente ==
+            "BOLD") FontWeight.Bold else fontWeight,
+        fontFamily = fontFamily ?: style.fontFamily,
+        letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign,
         lineHeight = lineHeight, overflow = overflow,
         softWrap = softWrap, maxLines = maxLines,

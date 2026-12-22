@@ -2141,7 +2141,7 @@ fun App(
         state.ajustes.temaContorno, state.ajustes.temaAnchoControles,
         state.ajustes.tamanoFuentePrincipal,
         state.ajustes.tamanoFuenteDescripcion,
-        state.ajustes.colorContorno)
+        state.ajustes.colorContorno, state.ajustes.estiloFuente)
     // Fase 54: fuente personalizada descargada/subida aplicada
     // a todas las letras (LocalTextStyle + tipografia Material).
     val ctx54 = androidx.compose.ui.platform.LocalContext.current
@@ -2152,21 +2152,21 @@ fun App(
     if (tema48.fuente != "PERSONALIZADA") Fuentes54.typefaceActual = null
     val tipografia54 = androidx.compose.material3.Typography().let { t ->
         t.copy(
-            displayLarge = t.displayLarge.copy(fontFamily = familia54),
-            displayMedium = t.displayMedium.copy(fontFamily = familia54),
-            displaySmall = t.displaySmall.copy(fontFamily = familia54),
-            headlineLarge = t.headlineLarge.copy(fontFamily = familia54),
-            headlineMedium = t.headlineMedium.copy(fontFamily = familia54),
-            headlineSmall = t.headlineSmall.copy(fontFamily = familia54),
-            titleLarge = t.titleLarge.copy(fontFamily = familia54),
-            titleMedium = t.titleMedium.copy(fontFamily = familia54),
-            titleSmall = t.titleSmall.copy(fontFamily = familia54),
-            bodyLarge = t.bodyLarge.copy(fontFamily = familia54),
-            bodyMedium = t.bodyMedium.copy(fontFamily = familia54),
-            bodySmall = t.bodySmall.copy(fontFamily = familia54),
-            labelLarge = t.labelLarge.copy(fontFamily = familia54),
-            labelMedium = t.labelMedium.copy(fontFamily = familia54),
-            labelSmall = t.labelSmall.copy(fontFamily = familia54))
+            displayLarge = t.displayLarge.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            displayMedium = t.displayMedium.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            displaySmall = t.displaySmall.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            headlineLarge = t.headlineLarge.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            headlineMedium = t.headlineMedium.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            headlineSmall = t.headlineSmall.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            titleLarge = t.titleLarge.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            titleMedium = t.titleMedium.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            titleSmall = t.titleSmall.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            bodyLarge = t.bodyLarge.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            bodyMedium = t.bodyMedium.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            bodySmall = t.bodySmall.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            labelLarge = t.labelLarge.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            labelMedium = t.labelMedium.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal),
+            labelSmall = t.labelSmall.copy(fontFamily = familia54, fontWeight = if (state.ajustes.estiloFuente == "BOLD") FontWeight.Bold else FontWeight.Normal, fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal))
     }
     CompositionLocalProvider(LocalPiel45 provides PielPantallasCore.porNumero(pantalla43),
         LocalTema48 provides tema48,

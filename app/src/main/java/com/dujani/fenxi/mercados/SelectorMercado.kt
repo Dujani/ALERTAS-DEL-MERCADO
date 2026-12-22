@@ -119,7 +119,13 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                 Text("${def.simbolo}$sufijo", color = Crema42, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, maxLines = 1,
                     softWrap = false, overflow = TextOverflow.Ellipsis)
-                Text(def.nombre + " · " + precio43(def, q) +
+                // Boton activo tal cual: imagen/icono a la
+                // izquierda, simbolo, nombre y precio, y al
+                // tocar abre la lista. Misma informacion, sin
+                // recortar nombre ni precio en una sola linea.
+                Text(def.nombre, color = Suave43, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(precio43(def, q) +
                     " · TOCA PARA ELEGIR MERCADO",
                     color = Suave43, fontSize = 12.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)

@@ -23,6 +23,20 @@ class Fase90Test {
         assertTrue(libs.first().contains("elite"))
     }
 
+    @Test fun botonActivoTalCual() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val selector = File(raiz,
+            "src/main/java/com/dujani/fenxi/mercados/SelectorMercado.kt")
+            .readText()
+        // Icono a la izquierda, simbolo, nombre, precio y toca.
+        assertTrue(selector.contains("IconoActivo43(def.simbolo, 52)"))
+        assertTrue(selector.contains("Text(def.nombre"))
+        assertTrue(selector.contains("precio43(def, q)"))
+        assertTrue(selector.contains("TOCA PARA ELEGIR MERCADO"))
+        assertTrue(selector.contains("alTocar = { verLista = !verLista }"))
+    }
+
     @Test fun version90() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

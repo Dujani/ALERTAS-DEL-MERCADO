@@ -70,7 +70,7 @@ class Fase69Test {
         assertEquals(5 * 60_000L, Fase69GrafCore.duracionMs69("5M"))
         assertEquals(30 * 24 * 60 * 60_000L,
             Fase69GrafCore.duracionMs69("1MES"))
-        assertEquals(8, Fase69GrafCore.tiempos.size)
+        assertEquals(12, Fase69GrafCore.tiempos.size)
     }
 
     @Test fun inventarioCubreMenusYSubmenus() {

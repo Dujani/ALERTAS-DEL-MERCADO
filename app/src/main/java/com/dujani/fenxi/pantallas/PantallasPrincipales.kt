@@ -102,22 +102,56 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 val q = state.quotes[def.id]
                 // Fase 58: tarjetas iguales (misma altura) y
                 // precio con letra menor para que no se corte.
-                Placa43(Modifier.weight(1f).height(132.dp),
+                Placa43(Modifier.weight(1f).height(150.dp),
                     alTocar = { nav.abrirActivo(def) }) {
-                    // Fase 58: tarjetas centradas.
-                    Column(Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconoActivo43(def.simbolo, 34); Spacer(Modifier.width(7.dp))
-                        Column { Text(def.simbolo, color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold); Text(def.nombre.uppercase(), color = Suave43, fontSize = 10.sp, maxLines = 1) } }
-                    Text(precio43(def, q), color = Crema42, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
-                        color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0,
+                    // Fase 85: icono pegado a la izquierda, fijo
+                    // sin moverse en las 3 tarjetas y en cada
+                    // rotacion; a la derecha, centrado en medio:
+                    // palabra a la altura de la mitad del icono,
+                    // subtitulo bajo la palabra, cantidad bajo el
+                    // subtitulo y porcentaje bajo la cantidad.
+                    // Uniforme en las 3.
+                    Column(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth()) {
+                        IconoActivo43(def.simbolo, 40)
+                        Column(Modifier.weight(1f),
+                            horizontalAlignment =
+                                Alignment.CenterHorizontally) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(def.simbolo, color = Crema42,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                textAlign = androidx.compose.ui.text
+                                    .style.TextAlign.Center)
+                            Text(def.nombre.uppercase(),
+                                color = Suave43, fontSize = 10.sp,
+                                maxLines = 1,
+                                textAlign = androidx.compose.ui.text
+                                    .style.TextAlign.Center)
+                            Text(precio43(def, q), color = Crema42,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                textAlign = androidx.compose.ui.text
+                                    .style.TextAlign.Center)
+                            Text(q?.let {
+                                    formatoVariacion(it.variacion24h) }
+                                    ?: "SIN DATO",
+                                color = if ((q?.variacion24h ?: 0.0)
+                                    >= 0) Verde43 else Rojo43,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                textAlign = androidx.compose.ui.text
+                                    .style.TextAlign.Center)
+                        }
+                    }
+                    Spark43(q?.serie ?: emptyList(),
+                        (q?.variacion24h ?: 0.0) >= 0,
                         Modifier.fillMaxWidth())
-                } }
+                    }
+                }
             }
         }
         // Fase 56: la destacada es la senal mas fuerte entre todos

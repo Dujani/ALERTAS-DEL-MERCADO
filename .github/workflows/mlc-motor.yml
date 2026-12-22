@@ -1,12 +1,19 @@
-name: MLC motor (TVM/NDK/Rust)
+name: MLC motor (TVM+MLC desde fuente)
 
-# Fase 89: compila de nuevo el motor MLC LLM para Android
-# (OpenCL Adreno, Snapdragon 8 en adelante; el Snapdragon 8
-# Elite de Dujani usa esta misma libreria OpenCL y la app la
-# elige prioritariamente al detectar el chip). Motor
-# actualizable: este workflow se puede relanzar cuando salgan
-# mas versiones Snapdragon o modelos nuevos, y publica la
-# libreria compilada como artefacto para incluirla en la APK.
+# Fase 90: compila TVM y MLC LLM DESDE FUENTE EMPAREJADOS.
+# Las ruedas oficiales mlc-llm-nightly-cpu y mlc-ai-nightly-cpu
+# no emparejan (fase 89: una llama tvm.tirx.is_buffer_var, ya
+# inexistente en la otra). Aqui no se usa ninguna rueda de
+# mlc-ai: se clona mlc-llm con sus submodulos y se compila
+# primero el TVM fijado en 3rdparty/tvm (la version exacta que
+# ese mlc-llm espera) y despues mlc_llm del mismo checkout.
+# Con esa pareja emparejada se ejecuta mlc_llm package para
+# Android OpenCL Adreno (Snapdragon 8 en adelante; el
+# Snapdragon 8 Elite de Dujani usa esta misma libreria OpenCL
+# y la app la elige prioritariamente al detectar el chip).
+# Motor actualizable: relanzable a mano cuando salgan mas
+# versiones Snapdragon o modelos nuevos; publica la libreria
+# compilada como artefacto para incluirla en la APK.
 # No instala nada en el telefono de Dujani.
 
 on:
@@ -25,16 +32,16 @@ on:
         required: true
         default: "qwen3_q4f16_0"
   push:
-    branches: ["fase89-mlc"]
+    branches: ["fase90-mlc-fuente"]
     paths: [".github/workflows/mlc-motor.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  compilar-mlc:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+  compilar-mlc-fuente:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     steps:
       - uses: actions/setup-java@v4
         with:
@@ -43,7 +50,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: NDK 27 y CMake
+      - name: NDK 27 y CMake Android
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.0.11718014 cmake;3.22.1"
@@ -51,16 +58,76 @@ jobs:
         run: |
           rustup target add aarch64-linux-android
           rustc --version; cargo --version
-      - name: Instalar mlc-llm (paquete binario oficial)
+      - name: LLVM 18, OpenCL y Ninja (host)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm-18 clang-18 libllvm18 \
+            llvm-18-dev ocl-icd-opencl-dev opencl-headers \
+            libzstd-dev ninja-build git-lfs
+          llvm-config-18 --version
+          cmake --version; ninja --version; gcc --version | head -1
+      - name: Clonar mlc-llm con submodulos (TVM fijado)
+        run: |
+          git clone --recursive --depth 1 \
+            https://github.com/mlc-ai/mlc-llm.git mlc-llm
+          cd mlc-llm
+          git rev-parse HEAD
+          git submodule status
+          ls android/MLCChat 3rdparty/tvm/python/tvm
+      - name: Dependencias Python (sin ruedas mlc-ai)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --pre -U -f https://mlc.ai/wheels mlc-llm-nightly-cpu mlc-ai-nightly-cpu psutil
-          python -c "import mlc_llm; print('mlc_llm OK')"
-          python -c "import tvm.tirx as tx; print('TIRX', [x for x in dir(tx) if 'buffer' in x.lower() or 'var' in x.lower()])"
-      - name: Clonar mlc-llm con submodulos (TVM)
+          python -m pip install apache-tvm-ffi numpy psutil \
+            safetensors sentencepiece tiktoken shortuuid tqdm \
+            requests ml_dtypes transformers datasets pandas \
+            fastapi uvicorn openai prompt_toolkit
+          python -m pip install torch \
+            --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch, transformers; print(torch.__version__)"
+      - name: Compilar TVM desde fuente (3rdparty/tvm)
         run: |
-          git clone --recursive --depth 1 https://github.com/mlc-ai/mlc-llm.git mlc-llm
-          ls mlc-llm/android/MLCChat
+          cd mlc-llm/3rdparty/tvm
+          mkdir -p build && cd build
+          cp ../cmake/config.cmake .
+          cat >> config.cmake <<'EOF'
+          set(CMAKE_BUILD_TYPE Release)
+          set(USE_LLVM "llvm-config-18 --ignore-libllvm --link-static")
+          set(HIDE_PRIVATE_SYMBOLS ON)
+          set(USE_CUDA OFF)
+          set(USE_ROCM OFF)
+          set(USE_METAL OFF)
+          set(USE_VULKAN OFF)
+          set(USE_OPENCL ON)
+          EOF
+          cmake .. -G Ninja
+          cmake --build . --parallel $(nproc)
+          ls -la libtvm.so libtvm_runtime.so
+      - name: Compilar mlc_llm desde fuente (mismo checkout)
+        run: |
+          cd mlc-llm
+          mkdir -p build && cd build
+          cat > config.cmake <<EOF
+          set(TVM_SOURCE_DIR $GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm)
+          set(CMAKE_BUILD_TYPE Release)
+          set(USE_CUDA OFF)
+          set(USE_CUTLASS OFF)
+          set(USE_CUBLAS OFF)
+          set(USE_ROCM OFF)
+          set(USE_VULKAN OFF)
+          set(USE_METAL OFF)
+          set(USE_OPENCL ON)
+          set(USE_OPENCL_ENABLE_HOST_PTR OFF)
+          EOF
+          cmake .. -G Ninja
+          cmake --build . --parallel $(nproc)
+          ls -la *.so
+      - name: Verificar pareja emparejada TVM+MLC
+        run: |
+          export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python"
+          python -c "import tvm; print('tvm OK', tvm.__file__)"
+          python -c "import mlc_llm; print('mlc_llm OK', mlc_llm.__file__)"
+          python -m mlc_llm --help | head -20
       - name: Configurar modelo a compilar
         env:
           MODELO: ${{ inputs.modelo || 'mlc-ai/Qwen3-0.6B-q4f16_0-MLC' }}
@@ -86,13 +153,12 @@ jobs:
           EOF
           cat mlc-llm/android/MLCChat/mlc-package-config.json
       - name: Compilar runtime y libreria del modelo (mlc_llm package)
-        env:
-          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/27.0.11718014
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/27.0.11718014"
           export TVM_NDK_CC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
           export TVM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm"
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package
@@ -101,7 +167,7 @@ jobs:
       - name: Subir libreria MLC compilada
         uses: actions/upload-artifact@v4
         with:
-          name: mlc-motor-android
+          name: mlc-motor-android-fuente
           path: |
             mlc-llm/android/MLCChat/dist/lib/mlc4j/output/**
             mlc-llm/android/MLCChat/dist/lib/mlc4j/src/main/java/**

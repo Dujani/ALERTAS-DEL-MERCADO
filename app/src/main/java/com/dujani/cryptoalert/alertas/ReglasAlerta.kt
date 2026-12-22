@@ -225,7 +225,6 @@ fun puntuarAlerta(
     return Desglose(magnitud, volumen, amplitud, frescura, notas)
 }
 
-        "no es una señal de compra o venta ni una predicción."
 
 // ---------- Seguimiento de reacción ----------
 

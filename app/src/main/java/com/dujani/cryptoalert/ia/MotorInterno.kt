@@ -1,6 +1,7 @@
 package com.dujani.cryptoalert.ia
 
 import com.dujani.cryptoalert.*
+import com.dujani.cryptoalert.R
 
 import com.dujani.cryptoalert.actualizacion.*
 import com.dujani.cryptoalert.ajustes.*

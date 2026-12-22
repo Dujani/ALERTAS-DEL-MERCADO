@@ -100,7 +100,6 @@ fun esRedLocal(host: String): Boolean {
         (partes[0] == 100 && partes[1] in 64..127)
 }
 
-    "$tipo · ${url.trim().trimEnd('/')}"
 
 /**
  * Payload exacto que se enviará al servidor (contrato backend/).

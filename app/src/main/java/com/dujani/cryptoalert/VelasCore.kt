@@ -11,7 +11,11 @@ data class Vela(
     val apertura: Double,
     val maximo: Double,
     val minimo: Double,
-    val cierre: Double
+    val cierre: Double,
+    // Fase 82: volumen real por vela de la fuente ya integrada
+    // (Kraken OHLC indice 6, Yahoo chart volume). 0 = la fuente
+    // no lo dio en esa vela; nunca se inventa.
+    val volumen: Double = 0.0
 ) {
     /** Verde si cierra por encima de la apertura; roja si por debajo. */
     val alcista: Boolean get() = cierre >= apertura
@@ -32,7 +36,8 @@ fun parseKrakenVelas(json: String): List<Vela> {
         val cierre = v.optString(4).toDoubleOrNull() ?: continue
         if (listOf(apertura, maximo, minimo, cierre).any { it <= 0 }) continue
         val hora = v.optLong(0) * 1000L
-        porHora[hora] = Vela(hora, apertura, maximo, minimo, cierre)
+        porHora[hora] = Vela(hora, apertura, maximo, minimo, cierre,
+            v.optString(6).toDoubleOrNull() ?: 0.0)
     }
     return porHora.values.sortedBy { it.tiempoEn }
 }
@@ -48,6 +53,7 @@ fun parseYahooVelas(json: String): List<Vela> {
     val maximos = q.optJSONArray("high") ?: return emptyList()
     val minimos = q.optJSONArray("low") ?: return emptyList()
     val cierres = q.optJSONArray("close") ?: return emptyList()
+    val volumenes = q.optJSONArray("volume")
     val porHora = LinkedHashMap<Long, Vela>()
     val n = listOf(
         tiempos.length(), aperturas.length(), maximos.length(),
@@ -63,7 +69,10 @@ fun parseYahooVelas(json: String): List<Vela> {
         val c = cierres.optDouble(i, 0.0)
         if (listOf(a, mx, mn, c).any { it <= 0 }) continue
         val hora = tiempos.optLong(i) * 1000L
-        porHora[hora] = Vela(hora, a, mx, mn, c)
+        porHora[hora] = Vela(hora, a, mx, mn, c,
+            if (volumenes != null && i < volumenes.length() &&
+                !volumenes.isNull(i))
+                volumenes.optDouble(i, 0.0) else 0.0)
     }
     return porHora.values.sortedBy { it.tiempoEn }
 }
@@ -82,7 +91,8 @@ fun agregarVelas(velas: List<Vela>, maxVelas: Int = 90): List<Vela> {
             apertura = tramo.first().apertura,
             maximo = tramo.maxOf { it.maximo },
             minimo = tramo.minOf { it.minimo },
-            cierre = tramo.last().cierre
+            cierre = tramo.last().cierre,
+            volumen = tramo.sumOf { it.volumen }
         )
     }
 }

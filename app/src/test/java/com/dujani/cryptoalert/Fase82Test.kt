@@ -53,6 +53,23 @@ class Fase82Test {
             0.001f)
     }
 
+    @Test fun vwapConVolumenRealKrakenYahoo() {
+        // Kraken OHLC: indice 6 = volumen real por vela.
+        val kraken = parseKrakenVelas(
+            """{"result":{"XXBTZUSD":[[1700000000,"100","110","90","105","104","2.5",10],[1700003600,"105","115","95","110","109","7.5",20]],"last":1700003600}}""")
+        assertEquals(2, kraken.size)
+        assertEquals(2.5, kraken[0].volumen, 0.001)
+        val vwap = vwap82(kraken)!!
+        // tipico1=101.667*2.5 + tipico2=106.667*7.5 / 10
+        assertEquals(105.4167, vwap, 0.001)
+        // Yahoo chart volume.
+        val yahoo = parseYahooVelas(
+            """{"chart":{"result":[{"timestamp":[1700000000],"indicators":{"quote":[{"open":[100.0],"high":[110.0],"low":[90.0],"close":[105.0],"volume":[12345]}]}}]}}""")
+        assertEquals(12345.0, yahoo[0].volumen, 0.001)
+        // Sin volumen: null honesto, no inventado.
+        assertNull(vwap82(listOf(Vela(0L, 1.0, 2.0, 1.0, 1.5))))
+    }
+
     @Test fun archivoModeloDirecto() {
         assertTrue(Conexion82.esArchivoModelo82(
             "https://example.com/m/modelo.gguf"))

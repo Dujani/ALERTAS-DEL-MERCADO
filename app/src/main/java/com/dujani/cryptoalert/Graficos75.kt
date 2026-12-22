@@ -58,7 +58,7 @@ object Graficos75 {
             .toSortedMap().map { (inicio, vs) ->
                 Vela(inicio, vs.first().apertura,
                     vs.maxOf { it.maximo }, vs.minOf { it.minimo },
-                    vs.last().cierre)
+                    vs.last().cierre, vs.sumOf { it.volumen })
             }
     }
 

@@ -19,7 +19,8 @@ data class VelaOHLCV(
     val volumen: Double? = null
 ) {
     val alcista: Boolean get() = cierre >= apertura
-    fun aVela() = Vela(tiempoEn, apertura, maximo, minimo, cierre)
+    fun aVela() = Vela(tiempoEn, apertura, maximo, minimo, cierre,
+        volumen ?: 0.0)
 }
 
 sealed interface ChartDataState {

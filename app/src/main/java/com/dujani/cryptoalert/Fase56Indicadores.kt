@@ -16,8 +16,10 @@ import kotlin.math.sqrt
  * Fase 56 (anadido): siglas completas y funcionales.
  * RSI, MACD, ATR, EMA, SMA y BB con su nombre completo, valor real
  * calculado de la serie/velas descargadas y barra amplia
- * industrial. VWAP se declara PRÓXIMAMENTE en rojo porque las
- * velas actuales no traen volumen por vela: no se inventa.
+ * industrial. Fase 82: VWAP funcionando con el volumen real
+ * por vela de las fuentes ya integradas (Kraken OHLC y Yahoo
+ * chart, que ya lo traian y se descartaba); sin volumen en la
+ * fuente se declara sin dato, nunca se inventa.
  * Sin la letra suelta de la puntuacion de anomalia en la interfaz.
  */
 
@@ -28,6 +30,18 @@ fun nivelSensibilidad56(umbral: Double): String = when {
     umbral <= 2.8 -> "SENSIBLE"
     umbral <= 3.4 -> "NORMAL"
     else -> "POCO SENSIBLE"
+}
+
+/** Fase 82: VWAP real = suma(precio tipico x volumen) /
+ *  suma(volumen), solo velas con volumen real de la fuente
+ *  (Kraken/Yahoo). Null honesto si ninguna vela trae volumen. */
+fun vwap82(velas: List<Vela>): Double? {
+    val conVolumen = velas.filter { it.volumen > 0 }
+    val total = conVolumen.sumOf { it.volumen }
+    if (conVolumen.isEmpty() || total <= 0) return null
+    return conVolumen.sumOf {
+        (it.maximo + it.minimo + it.cierre) / 3 * it.volumen
+    } / total
 }
 
 /** ATR: rango verdadero medio de Wilder sobre velas reales. */
@@ -127,15 +141,13 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
                 bbV.posicionPct > 100 -> Rojo43
                 bbV.posicionPct < 0 -> Verde43
                 else -> Ambar41 })
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN", color = Crema42,
-                    fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Text("SIN VOLUMEN POR VELA", color = Suave43, fontSize = 11.sp)
-            }
-            Spacer(Modifier.height(4.dp))
-            Proximamente43()
-        }
+        // Fase 82: VWAP con volumen real por vela (Kraken/Yahoo).
+        val vwapV = q?.velas?.let { vwap82(it) }
+        FilaIndicador56("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN" +
+            (q?.fuente?.let { " · " + it.uppercase() } ?: ""),
+            vwapV?.let { dinero(it) } ?: "SIN VOLUMEN EN LA FUENTE",
+            fraccionPrecio(vwapV),
+            if (precio != null && vwapV != null && precio >= vwapV)
+                Verde43 else Rojo43)
     } }
 }

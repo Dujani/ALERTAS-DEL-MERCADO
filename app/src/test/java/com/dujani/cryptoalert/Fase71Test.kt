@@ -30,7 +30,7 @@ class Fase71Test {
             "https://example.com/modelos/qwen-q4_k_m.gguf")
         assertEquals(UniversalAIManager.Tecnologia71.LLAMA_CPP,
             gguf?.tecnologia)
-        assertTrue(gguf!!.motivo.contains("PRÓXIMAMENTE"))
+        assertTrue(gguf!!.motivo.contains("LLAMA.CPP LO EJECUTA"))
 
         val onnx = UniversalAIManager.detectar71(
             "https://example.com/modelo.onnx")

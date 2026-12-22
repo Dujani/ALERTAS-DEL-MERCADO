@@ -96,24 +96,22 @@ object UniversalAIManager {
             listOf("GGUF", "ONNX", "PTE", "SAFETENSORS"),
             listOf("DETECTAR", "DESCARGAR MODELO", "INSTALAR MODELO"),
             ""),
-        Adaptador71(Tecnologia71.LLAMA_CPP, false, listOf("GGUF"),
-            listOf("DETECTAR", "DESCARGAR MODELO"),
-            "EL RUNTIME NATIVO LLAMA.CPP (JNI/NDK ARM64) AUN NO ESTA " +
-            "INTEGRADO EN LA APK: EL MODELO GGUF SE INSTALA DENTRO DE " +
-            "LA APP, PERO NO SE EJECUTA HASTA INTEGRAR Y PROBAR EL " +
-            "BINARIO NATIVO"),
-        Adaptador71(Tecnologia71.EXECUTORCH, false, listOf("PTE"),
-            listOf("DETECTAR", "DESCARGAR MODELO"),
-            "EXECUTORCH AUN NO ESTA INTEGRADO EN LA APK: FALTA SU " +
-            "RUNTIME ANDROID Y LA PRUEBA DE INFERENCIA EN EL REDMAGIC"),
+        // Fase 82: runtimes nativos reales integrados en la APK.
+        Adaptador71(Tecnologia71.LLAMA_CPP, true, listOf("GGUF"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            ""),
+        Adaptador71(Tecnologia71.EXECUTORCH, true, listOf("PTE"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            ""),
         Adaptador71(Tecnologia71.MLC_LLM, false, listOf("MLC"),
             listOf("DETECTAR"),
-            "MLC LLM AUN NO ESTA INTEGRADO EN LA APK: FALTA SU RUNTIME " +
-            "ANDROID Y MODELOS PREPARADOS PARA ARM64"),
-        Adaptador71(Tecnologia71.ONNX_RUNTIME, false, listOf("ONNX"),
-            listOf("DETECTAR", "DESCARGAR MODELO"),
-            "ONNX RUNTIME AUN NO ESTA INTEGRADO EN LA APK: FALTA LA " +
-            "DEPENDENCIA NATIVA Y LA PRUEBA DE INFERENCIA")
+            "MLC LLM NO PUBLICA RUNTIME ANDROID LISTO: SE COMPILA " +
+            "POR MODELO CON TVM/NDK/RUST Y CADA MODELO LLEVA SU " +
+            "LIBRERIA COMPILADA PARA EL CHIP; SIN ESO NO SE FINGE. " +
+            "EL MISMO MODELO EN GGUF SI CORRE AQUI CON LLAMA.CPP"),
+        Adaptador71(Tecnologia71.ONNX_RUNTIME, true, listOf("ONNX"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            "")
     )
 
     fun adaptadorDe(t: Tecnologia71): Adaptador71? =
@@ -202,20 +200,20 @@ object UniversalAIManager {
                 "Archivo de modelo", Tecnologia71.LLAMA_CPP,
                 ruta.substringAfterLast("/"), "MODELO GGUF",
                 listOf("GGUF"), "LLAMA.CPP", "SEGUN ORIGEN", true,
-                "EL ARCHIVO SE INSTALA DENTRO DE LA APP; EJECUCION " +
-                "PRÓXIMAMENTE HASTA INTEGRAR LLAMA.CPP NATIVO")
+                "SE DESCARGA SOLO, SE INSTALA DENTRO DE LA APP Y " +
+                "LLAMA.CPP LO EJECUTA EN EL TELEFONO")
             ruta.endsWith(".onnx") -> Deteccion71(
                 "Archivo de modelo", Tecnologia71.ONNX_RUNTIME,
                 ruta.substringAfterLast("/"), "MODELO ONNX",
                 listOf("ONNX"), "ONNX RUNTIME", "SEGUN ORIGEN", true,
-                "EL ARCHIVO SE INSTALA DENTRO DE LA APP; EJECUCION " +
-                "PRÓXIMAMENTE HASTA INTEGRAR ONNX RUNTIME")
+                "SE DESCARGA SOLO, SE INSTALA DENTRO DE LA APP Y " +
+                "ONNX RUNTIME LO EJECUTA EN EL TELEFONO")
             ruta.endsWith(".pte") -> Deteccion71(
                 "Archivo de modelo", Tecnologia71.EXECUTORCH,
                 ruta.substringAfterLast("/"), "MODELO EXECUTORCH",
                 listOf("PTE"), "EXECUTORCH", "SEGUN ORIGEN", true,
-                "EL ARCHIVO SE INSTALA DENTRO DE LA APP; EJECUCION " +
-                "PRÓXIMAMENTE HASTA INTEGRAR EXECUTORCH")
+                "SE DESCARGA SOLO, SE INSTALA DENTRO DE LA APP Y " +
+                "EXECUTORCH LO EJECUTA EN EL TELEFONO")
             else -> Deteccion71(host, Tecnologia71.DESCONOCIDA, host,
                 "RECURSO POR IDENTIFICAR", emptyList(),
                 "POR DETERMINAR", "NO DECLARADA", false,
@@ -547,7 +545,10 @@ object UniversalAIManager {
             return "DETENIDO: MOTOR INTERNO APAGADO"
         }
         return when (accion) {
-            "INICIAR", "REANUDAR" -> Fase58Ia.activarRepo62(ctx, repo)
+            // Fase 82: iniciar = autenticar, conectar y descargar
+            // lo necesario automaticamente, sin desconexion.
+            "INICIAR", "REANUDAR" ->
+                Conexion82.conectarAutomatico82(ctx, repo)
             "PAUSAR" -> {
                 Fase58Ia.fijarEstado(ctx, repo.id,
                     Fase58Ia.Estado58.PAUSADO)
@@ -595,13 +596,18 @@ object MarketAlertsAIProvider {
         val repoId = elegido.substringBefore("|")
         val modelo = elegido.substringAfter("|", "")
         if (repoId == "local") {
-            val formato = modelo.substringAfterLast(".", "").uppercase()
-            val adaptador = UniversalAIManager.adaptadores
-                .firstOrNull { formato in it.formatos }
-            return "PRÓXIMAMENTE · MODELO LOCAL INSTALADO ($modelo) " +
-                "SIN RUNTIME EN LA APK: " +
-                (adaptador?.motivoProximamente
-                    ?: "FORMATO SIN ADAPTADOR REGISTRADO")
+            // Fase 82: inferencia local real con el runtime
+            // integrado segun formato (llama.cpp/ONNX/ExecuTorch).
+            val archivo = UniversalAIManager.modelosInstalados71(ctx)
+                .firstOrNull { it.name == modelo }
+                ?: Fase58Ia.descargados(ctx)
+                    .firstOrNull { it.name == modelo }
+                ?: return "MODELO LOCAL YA NO ESTA INSTALADO: $modelo"
+            return Motores82.probarLocal82(ctx, archivo,
+                "Mercado: $mercado. $prompt " +
+                "No inventes datos; declara limitaciones.") +
+                "\n[" + modelo + " · LOCAL · ESTIMACION IA, " +
+                "NO DATO REAL]"
         }
         val repo = Fase58Ia.repositorios(ctx)
             .firstOrNull { it.id == repoId }

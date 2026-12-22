@@ -14,8 +14,8 @@ android {
         applicationId = "com.dujani.cryptoalert"
         minSdk = 29
         targetSdk = 36
-        versionCode = 83
-        versionName = "1.1.66-fase81"
+        versionCode = 84
+        versionName = "1.1.67-fase82"
     }
 
     buildTypes {
@@ -84,6 +84,14 @@ dependencies {
     // language-id 17.0.6 (última).
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
+    // Fase 82: motores locales reales dentro de la APK (nativas
+    // ARM64 + x86_64 emulador; armeabi/x86 excluidos arriba).
+    // Versiones verificadas en Maven Central el 2026-12-21:
+    // ONNX Runtime oficial Microsoft, ExecuTorch oficial PyTorch
+    // y llama.cpp via llamacpp-kotlin (MIT).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation("org.pytorch:executorch-android:1.5.1")
+    implementation("io.github.ljcamargo:llamacpp-kotlin:0.5.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

@@ -498,9 +498,14 @@ object Fase58Ia {
         File(ctx.filesDir, "modelos-ia-local").apply { mkdirs() }
 
     fun descargados(ctx: Context): List<File> =
-        carpetaModelos(ctx).listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".gguf", true) }
-            ?.sortedBy { it.name } ?: emptyList()
+        // Fase 82: GGUF/ONNX/PTE con runtime integrado, en la
+        // carpeta de modelos y en universal_ai/models.
+        (carpetaModelos(ctx).listFiles()?.toList().orEmpty() +
+            UniversalAIManager.modelosInstalados71(ctx))
+            .filter { it.isFile && listOf(".gguf", ".onnx", ".pte")
+                .any { ext -> it.name.endsWith(ext, true) } }
+            .distinctBy { it.absolutePath }
+            .sortedBy { it.name }
 
     fun sha256(archivo: File): String {
         val md = MessageDigest.getInstance("SHA-256")
@@ -1201,10 +1206,23 @@ fun PanelIaLocal58() {
                         tamanoSp = 11)
                     Text("%.2f GB · PRIVADO".format(f.length() / 1e9),
                         color = Suave43, fontSize = 10.sp)
-                    Text("PRÓXIMAMENTE · MOTOR LOCAL DE EJECUCION",
-                        color = Rojo43, fontSize = 11.sp,
+                    Text("OPERATIVO · " +
+                        Motores82.runtimePara(
+                            Motores82.formatoDe(f.name)) +
+                        " INTEGRADO EN LA APK",
+                        color = Verde43, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
+                Chip43("PROBAR") {
+                    if (ocupado == null) {
+                        ocupado = f.name
+                        mensaje = "PROBANDO ${f.name.uppercase()}…"
+                        alcance.launch {
+                            mensaje = withContext(Dispatchers.IO) {
+                                Motores82.probarLocal82(ctx, f) }
+                            ocupado = null; tick++
+                        }
+                    } }
                 Chip43("ELIMINAR", color = Rojo43) {
                     f.delete(); tick++; mensaje = "MODELO ELIMINADO" }
             }
@@ -1218,8 +1236,9 @@ fun PanelIaLocal58() {
         Text("PEGA CUALQUIER URL: GITHUB, HUGGING FACE, OLLAMA, " +
             "OPENAI-COMPATIBLE O FREELLMAPI. EL DETECTOR UNIVERSAL " +
             "IDENTIFICA PROVEEDOR, TECNOLOGIA, FORMATOS Y RUNTIME; " +
-            "LOS MODELOS SE INSTALAN DENTRO DE LA APP. UN ENLACE " +
-            "GITHUB SOLO IDENTIFICA EL CODIGO, NO SE EJECUTA.",
+            "AL AGREGARLO SE AUTENTICA SOLO, SE CONECTA SOLO Y " +
+            "DESCARGA LO NECESARIO SOLO. LLAMA.CPP, ONNX RUNTIME " +
+            "Y EXECUTORCH EJECUTAN MODELOS DENTRO DE LA APP.",
             color = Suave43, fontSize = 11.sp)
         UniversalAIManager.adaptadores.forEach { a ->
             if (a.runtimeEnApk) Text(
@@ -1247,13 +1266,13 @@ fun PanelIaLocal58() {
                     (det71?.let { " · " + it.tipoRecurso +
                         " · RUNTIME: " + it.runtimeNecesario } ?: "") +
                     " · ACTIVANDO…"
-                // Fase 62: se activa de verdad al agregarlo, trayendo
-                // los modelos reales sin pasos extra.
+                // Fase 82: al agregarlo se autentica solo, se
+                // conecta solo y descarga lo necesario solo.
                 if (ocupado == null) {
                     ocupado = repo.id
                     alcance.launch {
                         mensaje = withContext(Dispatchers.IO) {
-                            Fase58Ia.activarRepo62(ctx, repo) }
+                            Conexion82.conectarAutomatico82(ctx, repo) }
                         ocupado = null; tick++
                     }
                 }
@@ -1326,7 +1345,7 @@ fun PanelIaLocal58() {
                             ocupado = repo.id
                             alcance.launch {
                                 mensaje = withContext(Dispatchers.IO) {
-                                    UniversalAIManager.analizarRemoto71(ctx, repo) }
+                                    Conexion82.conectarAutomatico82(ctx, repo) }
                                 ocupado = null; tick++
                             }
                         } },

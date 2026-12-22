@@ -119,7 +119,7 @@ jobs:
           EOF
           cmake .. -G Ninja
           cmake --build . --parallel $(nproc) \
-            --target tvm_compiler tvm_runtime_extra \
+            --target tvm_compiler \
             mlc_llm mlc_llm_module
           find . -name "*.so" | head -30
       - name: Verificar pareja emparejada TVM+MLC

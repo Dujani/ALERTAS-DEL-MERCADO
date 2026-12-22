@@ -88,9 +88,6 @@ private fun DatoSim69(titulo: String, cantidad: String,
 fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 defInicial: AssetDef) {
     var elegido by remember { mutableStateOf(defInicial) }
-    var verLista by remember { mutableStateOf(false) }
-    var busqueda by remember { mutableStateOf("") }
-    var mercadoFiltro by remember { mutableStateOf("") }
     var capital by remember { mutableFloatStateOf(1000f) }
     var riesgo by remember { mutableFloatStateOf(25f) }
     var apalancamiento by remember { mutableFloatStateOf(1f) }
@@ -104,80 +101,14 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
     // Moneda detectada: la elegida en Ajustes (USD, MXN...).
     val moneda = state.ajustes.moneda.uppercase()
     LaunchedEffect(def.id) { vm.cargarMercado54(listOf(def)) }
-    val universo = remember {
-        (Mercados54.lista.flatMap { m -> m.activos.map { m.titulo to it } } +
-            ACTIVOS.map { it.categoria.name to it })
-            .distinctBy { it.second.id }
-    }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(def.simbolo + " · " + def.nombre, color = Crema42,
-                        fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("SIMULACIÓN SIN DINERO REAL · MONEDA $moneda",
-                        color = Suave43, fontSize = 12.sp)
-                }
-                Text(precio43(def, q), color = Crema42, fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold)
-            }
-        }
-        Chip43(if (verLista) "CERRAR LISTA DE ACTIVOS"
-               else "ELEGIR ACTIVO DE TODOS LOS MERCADOS",
-            elegido = verLista, modifier = Modifier.fillMaxWidth()) {
-            verLista = !verLista }
-        if (verLista) {
-            Buscador43(busqueda, "BUSCAR ACTIVO, EMPRESA, DIVISA…") {
-                busqueda = it }
-            Mercados54.lista.map { it.titulo }.chunked(4).forEach { fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    fila.forEach { titulo ->
-                        Chip43(titulo, elegido = mercadoFiltro == titulo,
-                            tamanoSp = 10, modifier = Modifier.weight(1f)) {
-                            mercadoFiltro =
-                                if (mercadoFiltro == titulo) "" else titulo }
-                    }
-                    repeat(4 - fila.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-            val filtrados = universo.filter { (mercado, d) ->
-                (mercadoFiltro.isEmpty() || mercado == mercadoFiltro) &&
-                (busqueda.isBlank() ||
-                    d.simbolo.contains(busqueda, true) ||
-                    d.nombre.contains(busqueda, true) ||
-                    mercado.contains(busqueda, true))
-            }
-            Text("${filtrados.size} ACTIVOS DE TODOS LOS MERCADOS",
-                color = Suave43, fontSize = 11.sp)
-            Column(Modifier.heightIn(max = 430.dp)
-                .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                filtrados.forEach { (mercado, d) ->
-                    Placa43(Modifier.fillMaxWidth(), alTocar = {
-                        elegido = d; verLista = false; iniciada = false
-                        resultado = null; aviso = ""
-                        vm.cargarMercado54(listOf(d))
-                    }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconoActivo43(d.simbolo, 42)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(d.simbolo + " · " + d.nombre,
-                                    color = Crema42, fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold, maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis)
-                                Text(mercado, color = Suave43, fontSize = 11.sp)
-                            }
-                            Text(precio43(d, state.quotes[d.id]),
-                                color = Crema42, fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
+        // Fase 86: mismo boton BTC/USDT que en Detalle, Senal,
+        // Reglas, Evidencias, Escenarios y Consolidacion: misma
+        // funcion, mismas opciones, mismo diseno y mismo
+        // buscador de todos los mercados (SelectorMercado71).
+        SelectorMercado71(state, vm, def, { d ->
+            elegido = d; iniciada = false; resultado = null; aviso = ""
+        }, precio43(def, q), "/USDT", mostrarInfo = true)
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             DatoSim69("CAPITAL", Moneda56.formatoDinero(capital.toDouble(), 2),
                 modifier = Modifier.weight(1f))

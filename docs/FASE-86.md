@@ -23,6 +23,13 @@ Mercado en el medio a la izquierda de Secciones (en vez de
 Alertas) y Ajustes. Alertas sigue accesible por la campana de
 la cabecera y su apartado.
 
+Botones BTC/USDT: todos iguales al del video de Detalle de
+activo (misma función, opciones, diseño y buscador de todos
+los mercados con categorías). El Simulador deja su selector
+propio y usa el mismo SelectorMercado71 que Detalle, Señal,
+Reglas, Evidencias, Escenarios y Consolidación; al elegir se
+reinicia la simulación y la IA analiza el elegido.
+
 Versión 1.1.71-fase86, versionCode 88, paquete
 com.dujani.fenxi; actualiza encima de la v1.1.70 Alfa del
 mismo paquete, no de la app vieja com.dujani.cryptoalert.

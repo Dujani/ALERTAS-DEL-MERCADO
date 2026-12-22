@@ -53,7 +53,7 @@ import kotlin.math.sin
         // Fase 71: grafico PRECIO Y EVIDENCIAS debajo del boton.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("PRECIO Y EVIDENCIAS")
-            Grafico43(q?.serie ?: serie, velas = true)
+            Grafico43(q?.serie ?: serie, velas = true, def = def, precioActual = q?.precio)
         } }
         if (ia != null) InfoAnalisis71(ia)
         if (evidencias.isEmpty()) SinDato43("SIN COTIZACIÓN NI ANÁLISIS: NO HAY EVIDENCIAS QUE MOSTRAR.")
@@ -92,7 +92,7 @@ import kotlin.math.sin
         // Fase 71: grafico PROYECCIÓN DE PRECIO debajo del boton.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("PROYECCIÓN DE PRECIO")
-            Grafico43(cierres43(state, def.id), velas = true)
+            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
             Text("PROBABILIDAD ESTIMADA POR REGLAS VISIBLES; NO ES UNA PROMESA DE RESULTADO.",
                 color = Suave43, fontSize = 12.sp)
         } }
@@ -226,7 +226,7 @@ import kotlin.math.sin
         } }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("VENTANAS HISTÓRICAS REALES")
-            Grafico43(cierres43(state, def.id), velas = true)
+            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
         } }
         resultado?.let { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1046,7 +1046,7 @@ import kotlin.math.sin
                 Chip43(if ((rango ?: 99.0) < 4) "RANGO ACTIVO" else "SIN RANGO",
                     elegido = (rango ?: 99.0) < 4)
             }
-            Grafico43(serie, velas = true)
+            Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("VOLATILIDAD", volatilidad?.let { "%.1f%%".format(it) } ?: "SIN DATO",

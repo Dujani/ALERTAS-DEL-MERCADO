@@ -1477,6 +1477,53 @@ object Red {
         }
 
     /**
+     * Fase 77: OHLC real de la temporalidad elegida. Kraken OHLC
+     * por intervalo exacto (15S/30S desde operaciones reales),
+     * Yahoo chart rango/intervalo, CoinGecko puntos reales.
+     * Sin resolucion en la fuente devuelve vacio, nunca inventa.
+     */
+    suspend fun velasTemporalidad(def: AssetDef, tiempo: String): List<Vela> =
+        withContext(Dispatchers.IO) {
+            try {
+                val velas = when {
+                    def.fuente == "Kraken" -> {
+                        val par = paresKraken[def.id]
+                            ?: return@withContext emptyList()
+                        val intervalo = Fase77Core.intervaloKraken77(tiempo)
+                        if (intervalo == null) {
+                            val (json, _) = get(
+                                "https://api.kraken.com/0/public/Trades?pair=$par")
+                            Fase77Core.velasDesdeOperacionesKraken(json, tiempo)
+                        } else {
+                            val (json, _) = get(
+                                "https://api.kraken.com/0/public/OHLC?pair=$par&interval=$intervalo")
+                            Fase77Core.ajustarResolucion77(
+                                parseKrakenVelas(json), tiempo)
+                        }
+                    }
+                    def.fuente == "CoinGecko" -> {
+                        val dias = Fase77Core.diasCoinGecko77(tiempo)
+                        val (json, _) = get(
+                            "https://api.coingecko.com/api/v3/coins/${def.claveFuente}" +
+                                "/market_chart?vs_currency=usd&days=$dias")
+                        Graficos75.velasDesdePuntos(
+                            parseCoinGeckoChart(json), tiempo)
+                    }
+                    else -> {
+                        val ri = Fase77Core.yahoo77(tiempo)
+                            ?: return@withContext emptyList()
+                        val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
+                        val (json, _) = getYahoo(
+                            "/v8/finance/chart/$simbolo?range=${ri.first}&interval=${ri.second}")
+                        Fase77Core.ajustarResolucion77(
+                            parseYahooVelas(json), tiempo)
+                    }
+                }
+                velas.sortedBy { it.tiempoEn }.takeLast(240)
+            } catch (_: Exception) { emptyList() }
+        }
+
+    /**
      * Series históricas diarias reales (fase 4), ahora en paralelo:
      * Kraken OHLC diario y Yahoo chart 6 meses/1 día.
      */

@@ -209,13 +209,44 @@ fun cierres43(state: UiState, id: String): List<Double> =
 fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               color: Color = Ambar41, velas: Boolean = false,
               tiempoInicial: String = "15M",
-              conTiempos: Boolean = true) {
+              conTiempos: Boolean = true,
+              def: AssetDef? = null, precioActual: Double? = null) {
     var tiempo by remember { mutableStateOf(tiempoInicial) }
     var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(tiempo) {
+    // Fase 77: velas OHLC reales de la temporalidad elegida.
+    // Al cambiarla se descarga y reconstruye TODA la grafica;
+    // la vela activa se mueve con el precio real cada 3 s y
+    // al terminar el intervalo se cierra y nace la siguiente.
+    var velasReales by remember(def?.id) {
+        mutableStateOf<List<Vela>>(emptyList()) }
+    var cargandoTF by remember { mutableStateOf(false) }
+    LaunchedEffect(def?.id, tiempo) {
+        if (def != null) {
+            cargandoTF = true
+            val nuevas = Red.velasTemporalidad(def, tiempo)
+            if (nuevas.isNotEmpty()) velasReales = nuevas
+            cargandoTF = false
+        }
+    }
+    LaunchedEffect(def?.id, tiempo) {
         while (true) {
             ahora = System.currentTimeMillis()
-            delay(1000L)
+            if (def != null) {
+                val q = Red.precioRapido(def)
+                if (q != null && q.precio > 0) {
+                    velasReales = Graficos75.actualizarEnCurso(
+                        velasReales, q.precio,
+                        System.currentTimeMillis(), tiempo)
+                }
+            }
+            delay(3000L)
+        }
+    }
+    LaunchedEffect(precioActual, tiempo) {
+        val precio = precioActual ?: return@LaunchedEffect
+        if (precio > 0 && velasReales.isNotEmpty()) {
+            velasReales = Graficos75.actualizarEnCurso(
+                velasReales, precio, System.currentTimeMillis(), tiempo)
         }
     }
     Box(modifier.fillMaxWidth().clip(forma42)
@@ -234,6 +265,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     }
                 }
                 Spacer(Modifier.height(7.dp))
+                if (def != null) Text(
+                    if (cargandoTF) "$tiempo · CARGANDO VELAS REALES…"
+                    else "$tiempo · ${velasReales.size} VELAS REALES · VELA ACTIVA EN VIVO",
+                    color = Suave43, fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
             }
             Canvas(Modifier.fillMaxWidth().height(150.dp)) {
                 for (i in 0..5) drawLine(
@@ -253,17 +290,19 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     drawLine(Color(0xFF3A1E06), Offset(c.x - 3f, c.y),
                         Offset(c.x + 3f, c.y), 1.6f)
                 }
-                if (serie.size < 2) {
+                if (serie.size < 2 && velasReales.isEmpty()) {
                     drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
                     return@Canvas
                 }
                 // Timeframe Controller: cambiar temporalidad
                 // reconstruye TODA la grafica OHLC desde la
                 // serie real horaria, no solo la ultima vela.
-                val estadoTF = TimeframeController.cambiar(
+                val velasTF = if (velasReales.isNotEmpty())
+                    velasReales.map { VelaOHLCV(it.tiempoEn, it.apertura,
+                        it.maximo, it.minimo, it.cierre) }
+                else when (val estadoTF = TimeframeController.cambiar(
                     "grafico43", tiempo, cierres = serie,
-                    baseMs = 3_600_000L, ahoraMs = ahora)
-                val velasTF = when (estadoTF) {
+                    baseMs = 86_400_000L, ahoraMs = ahora)) {
                     is ChartDataState.Datos -> estadoTF.velas
                     is ChartDataState.Insuficiente -> estadoTF.velas
                     else -> emptyList()
@@ -285,12 +324,10 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     if (i == 0) media.moveTo(x, y) else media.lineTo(x, y)
                 }
                 drawPath(media, Color(0xFFD98A4A), style = Stroke(2.6f))
-                val fraccion = Fase69GrafCore.fraccionBarra69(ahora, tiempo)
                 visiblesTF.forEachIndexed { i, v ->
                     val c = if (v.alcista) Color(0xFF2ED573) else Color(0xFFE63B3B)
                     val x = paso * i + paso / 2f
-                    val esUltima = i == visiblesTF.size - 1
-                    val ancho = paso * .62f * if (esUltima) maxOf(.18f, fraccion) else 1f
+                    val ancho = paso * .62f
                     drawLine(c, Offset(x, yDe(v.maximo)), Offset(x, yDe(v.minimo)), 2f)
                     val yA = yDe(v.apertura); val yC = yDe(v.cierre)
                     drawRect(Brush.horizontalGradient(listOf(c.copy(alpha = .55f), c, Color.White.copy(alpha = .35f), c)),
@@ -335,15 +372,12 @@ fun Spark43(serie: List<Double>, positivo: Boolean,
             if (i == desde) media.moveTo(x, y) else media.lineTo(x, y)
         }
         drawPath(media, Color(0xFFD98A4A), style = Stroke(1.8f))
-        val fraccion = Fase69GrafCore.fraccionBarra69(ahora, tiempo)
         for (i in maxOf(1, desde) until serie.size) {
             val c = if (serie[i] >= serie[i - 1]) Color(0xFF2ED573)
                 else Color(0xFFE63B3B)
             val x = paso * (i - desde) + paso / 2f
             val y1 = yDe(serie[i - 1]); val y2 = yDe(serie[i])
-            val esUltima = i == serie.size - 1
-            val ancho = paso * .62f *
-                if (esUltima) maxOf(.18f, fraccion) else 1f
+            val ancho = paso * .62f
             drawLine(c, Offset(x, minOf(y1, y2) - 3f),
                 Offset(x, maxOf(y1, y2) + 3f), 1.4f)
             drawRect(Brush.horizontalGradient(listOf(

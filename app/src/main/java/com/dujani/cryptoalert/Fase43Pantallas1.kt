@@ -283,7 +283,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             // Fase 69: grafico completo de la imagen, tiempos
             // 5M-1MES dentro del marco de cobre.
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
-                velas = true)
+                velas = true, def = def, precioActual = q?.precio)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
@@ -328,7 +328,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Chip43(senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "SIN DATOS", elegido = senal != null)
             }
             Spacer(Modifier.height(8.dp))
-            Grafico43(q?.serie ?: cierres43(state, def.id), velas = true)
+            Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
         } }
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
         else {
@@ -592,7 +592,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     Etiqueta43("PUNTUACIÓN", Suave43, 10)
                     Text("${a.puntuacion}/100", color = Ambar41, fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold) } }
-            Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true)
+            Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true, def = def, precioActual = q?.precio)
             Text("Umbral de la regla marcado por la descripción; fuente ${a.fuente}",
                 color = Suave43, fontSize = 11.sp)
         } }
@@ -806,7 +806,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             }
             if (def != null) {
                 Spacer(Modifier.height(8.dp))
-                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true)
+                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
                 Boton43("ABRIR " + def.simbolo + " · " +
                     (principal65?.mercado ?: "")) { nav.abrirActivo(def) }
             }
@@ -934,7 +934,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         Proximamente43()
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("MOVIMIENTOS GRANDES")
-            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41)
+            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
             Text("SIN PROVEEDOR CONECTADO NO SE MUESTRAN MOVIMIENTOS DE BALLENAS INVENTADOS.",
                 color = Suave43, fontSize = 13.sp)
         } }
@@ -1057,7 +1057,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("BTC · ORO · DÓLAR · NASDAQ · 30 DÍAS")
-            Grafico43(cierres43(state, "btc"))
+            Grafico43(cierres43(state, "btc"), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
             Text("SERIE REAL DE BTC; LAS CORRELACIONES DE ABAJO SE CALCULAN CON LAS SERIES DESCARGADAS.",
                 color = Suave43, fontSize = 12.sp)
         } }
@@ -1159,7 +1159,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Chip43(if (divergencias.isEmpty()) "SIN DIVERGENCIA" else "DIVERGENCIA",
                     elegido = divergencias.isNotEmpty())
             }
-            Grafico43(serie, velas = true)
+            Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
             Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)
         } }
@@ -1325,7 +1325,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Text("DEFILLAMA · TOTAL EN CIRCULACIÓN " +
                 (stable?.let { Moneda56.formatoAbreviado(it.totalUsd / 1_000_000_000, 1, "mil M") }
                     ?: "SIN DATO"), color = Suave43, fontSize = 12.sp)
-            Grafico43(state.quotes["btc"]?.serie ?: emptyList())
+            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("SEMANA", stable?.let { formatoVariacion(it.cambioSemanaUsd / 1_000_000) + " M" }

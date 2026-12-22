@@ -283,7 +283,7 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
         val velas = q?.velas?.takeIf { it.size >= 2 }
             ?: cierres43(state, def.id).zipWithNext { a, b ->
                 Vela(0L, a, maxOf(a, b), minOf(a, b), b) }
-        GraficoVelasCobre69(velas, tiempo) { tiempo = it }
+        Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
         if (aviso.isNotBlank()) SinDato43(aviso)
         resultado?.let { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {

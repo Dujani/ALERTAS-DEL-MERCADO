@@ -10,3 +10,6 @@
   superficies) en lineas background/gradient pasan a negro.
 - Tokens centrales ya negros desde fase 74; Fase75Core los fija
   y Fase75Test los verifica.
+
+- Excepcion: los radares conservan su fondo (verde con puntitos
+  verde/rojo); PanelRadar51/Radar43 no se tocaron.

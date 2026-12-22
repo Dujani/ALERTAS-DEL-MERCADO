@@ -152,25 +152,15 @@ import kotlin.math.sin
 }
 
 @Composable fun P027(state: UiState, nav: Nav43) {
-    var filtro by remember { mutableStateOf("Todas") }
+    // Sin TODAS/COMPRA/VENTA/ALTA: lista completa directa.
     val puntuaciones = activos43(state).mapNotNull { def ->
         state.quotes[def.id]?.let { q ->
             puntuarActivo(def, q, cierres43(state, def.id),
                 state.expedientes.count { def.id in it.activos }) } }
-        .filter { p -> when (filtro) {
-            "Compra" -> p.oportunidad >= p.riesgo
-            "Venta" -> p.riesgo > p.oportunidad
-            "Alta confianza" -> p.oportunidad >= 65
-            else -> true } }
         .sortedByDescending { it.oportunidad }
     Cuerpo43 {
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("Todas", "Compra", "Venta", "Alta confianza").forEach { f ->
-                Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
-            }
-        }
         if (puntuaciones.isEmpty())
-            SinDato43("SIN COTIZACIONES PARA PUNTUAR OPORTUNIDADES EN ESTE FILTRO.")
+            SinDato43("SIN COTIZACIONES PARA PUNTUAR OPORTUNIDADES.")
         puntuaciones.forEachIndexed { i, p ->
             val def = def43(state, p.def.id)
             val q = state.quotes[p.def.id]
@@ -188,13 +178,21 @@ import kotlin.math.sin
                             color = Suave43, fontSize = 13.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${p.oportunidad}%", color = Verde43, fontSize = 20.sp,
+                        val alcistaBarra = senalIA39(def, q)?.alcista
+                            ?: (p.oportunidad >= p.riesgo)
+                        Text("${p.oportunidad}%",
+                            color = if (alcistaBarra) Verde43 else Rojo43,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Text("CONFIANZA", color = Suave43, fontSize = 11.sp)
                     }
                 }
                 Spacer(Modifier.height(7.dp))
-                Barra43(p.oportunidad / 100f, Verde43)
+                // Barra verde alcista, roja bajista.
+                Barra43(p.oportunidad / 100f,
+                    if ((senalIA39(def, q)?.alcista
+                            ?: (p.oportunidad >= p.riesgo)))
+                        Verde43 else Rojo43)
                 Text("Riesgo ${p.riesgo}/100 · hipótesis con invalidación, no recomendación",
                     color = Suave43, fontSize = 11.sp)
                 senalIA39(def, q)?.let { senal ->

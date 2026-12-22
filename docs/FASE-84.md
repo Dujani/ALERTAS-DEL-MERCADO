@@ -71,3 +71,11 @@ los scripts abortan si `ro.kernel.qemu != 1`).
 
 Sin declarar perfecto ni sin errores: lo probado fuera del RedMagic
 no sustituye su comprobación; su captura manda.
+
+## Icono paleta neón elegido
+
+Dragón dorado/blanco neón con nombre FĒNXĪ, sin mercado ni IA, tal
+cual la imagen elegida: icono principal con fondo negro (mipmaps y
+adaptativo fondo negro + primer plano completo) e icono dentro de la
+app el mismo sin fondo (`icono_principal49` transparente). Sin
+cambiar el diseño.

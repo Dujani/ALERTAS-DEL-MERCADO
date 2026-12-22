@@ -167,11 +167,11 @@ class Fase71Test {
     }
 
     @Test fun catalogo500FuentesSinDuplicados() {
-        val json = (1..600).joinToString(",") {
+        val json = (1..1200).joinToString(",") {
             "{\"family\":\"Fuente $it\"}" }
         val lista = RepositoriosIaExtra.catalogo500_71(json)
-        assertEquals(500, lista.size)
-        assertEquals(500, lista.distinct().size)
+        assertEquals(1000, lista.size)
+        assertEquals(1000, lista.distinct().size)
         assertEquals(EtiquetadoNoticiasCore.catalogoFuentes67.first(),
             lista.first())
     }

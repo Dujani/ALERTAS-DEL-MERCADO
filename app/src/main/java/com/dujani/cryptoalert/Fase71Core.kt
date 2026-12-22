@@ -98,10 +98,10 @@ object UniversalAIManager {
             ""),
         // Fase 82: runtimes nativos reales integrados en la APK.
         Adaptador71(Tecnologia71.LLAMA_CPP, true, listOf("GGUF"),
-            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             ""),
         Adaptador71(Tecnologia71.EXECUTORCH, true, listOf("PTE"),
-            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             ""),
         Adaptador71(Tecnologia71.MLC_LLM, false, listOf("MLC"),
             listOf("DETECTAR"),
@@ -110,7 +110,7 @@ object UniversalAIManager {
             "LIBRERIA COMPILADA PARA EL CHIP; SIN ESO NO SE FINGE. " +
             "EL MISMO MODELO EN GGUF SI CORRE AQUI CON LLAMA.CPP"),
         Adaptador71(Tecnologia71.ONNX_RUNTIME, true, listOf("ONNX"),
-            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA LOCAL"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             "")
     )
 

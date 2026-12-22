@@ -1,0 +1,108 @@
+name: MLC motor (TVM/NDK/Rust)
+
+# Fase 89: compila de nuevo el motor MLC LLM para Android
+# (OpenCL Adreno, Snapdragon 8 en adelante; el Snapdragon 8
+# Elite de Dujani usa esta misma libreria OpenCL y la app la
+# elige prioritariamente al detectar el chip). Motor
+# actualizable: este workflow se puede relanzar cuando salgan
+# mas versiones Snapdragon o modelos nuevos, y publica la
+# libreria compilada como artefacto para incluirla en la APK.
+# No instala nada en el telefono de Dujani.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modelo:
+        description: "Repo MLC en Hugging Face (mlc-ai/...)"
+        required: true
+        default: "mlc-ai/Qwen3-0.6B-q4f16_0-MLC"
+      model_id:
+        description: "Identificador local del modelo"
+        required: true
+        default: "Qwen3-0.6B-q4f16_0-MLC"
+      model_lib:
+        description: "Prefijo de libreria del modelo"
+        required: true
+        default: "qwen3_q4f16_0"
+  push:
+    branches: ["fase89-mlc"]
+    paths: [".github/workflows/mlc-motor.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-mlc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: NDK 27 y CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.0.11718014 cmake;3.22.1"
+      - name: Rust para Android
+        run: |
+          rustup target add aarch64-linux-android
+          rustc --version; cargo --version
+      - name: Instalar mlc-llm (paquete binario oficial)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --pre -U -f https://mlc.ai/wheels mlc-llm-nightly mlc-ai-nightly
+          python -c "import mlc_llm; print('mlc_llm OK')"
+      - name: Clonar mlc-llm con submodulos (TVM)
+        run: |
+          git clone --recursive --depth 1 https://github.com/mlc-ai/mlc-llm.git mlc-llm
+          ls mlc-llm/android/MLCChat
+      - name: Configurar modelo a compilar
+        env:
+          MODELO: ${{ inputs.modelo || 'mlc-ai/Qwen3-0.6B-q4f16_0-MLC' }}
+          MODEL_ID: ${{ inputs.model_id || 'Qwen3-0.6B-q4f16_0-MLC' }}
+          MODEL_LIB: ${{ inputs.model_lib || 'qwen3_q4f16_0' }}
+        run: |
+          cat > mlc-llm/android/MLCChat/mlc-package-config.json <<EOF
+          {
+            "device": "android",
+            "model_list": [
+              {
+                "model": "HF://$MODELO",
+                "model_id": "$MODEL_ID",
+                "estimated_vram_bytes": 1500000000,
+                "model_lib": "$MODEL_LIB",
+                "overrides": {
+                  "context_window_size": 2048,
+                  "prefill_chunk_size": 512
+                }
+              }
+            ]
+          }
+          EOF
+          cat mlc-llm/android/MLCChat/mlc-package-config.json
+      - name: Compilar runtime y libreria del modelo (mlc_llm package)
+        env:
+          ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/27.0.11718014
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.0.11718014"
+          export TVM_NDK_CC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          export TVM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm"
+          export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
+          ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
+          cd mlc-llm/android/MLCChat
+          mlc_llm package
+          find dist -type f | head -50
+          ls -la dist/lib/mlc4j/output/arm64-v8a/ || true
+      - name: Subir libreria MLC compilada
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlc-motor-android
+          path: |
+            mlc-llm/android/MLCChat/dist/lib/mlc4j/output/**
+            mlc-llm/android/MLCChat/dist/lib/mlc4j/src/main/java/**
+            mlc-llm/android/MLCChat/dist/lib/mlc4j/src/main/assets/**
+          if-no-files-found: error

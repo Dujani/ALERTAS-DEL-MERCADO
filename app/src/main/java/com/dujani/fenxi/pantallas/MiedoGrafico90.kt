@@ -2,6 +2,7 @@
 package com.dujani.fenxi.pantallas
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*

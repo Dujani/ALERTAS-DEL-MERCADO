@@ -515,6 +515,33 @@ object UniversalAIManager {
                 Fase58Ia.Estado58.PROXIMAMENTE)
             return "PRÓXIMAMENTE · ${adaptador.motivoProximamente}"
         }
+        // Fase 78: FreeLLMAPI se enciende dentro de esta app
+        // (motor interno puerto 3002), sin abrir FreeLLMAPI.
+        val esFree78 = repo.tipo == "FREELLMAPI" ||
+            repo.urlBase.contains("3001") ||
+            repo.nombre.contains("freellmapi", true)
+        if (esFree78 && accion in listOf("INICIAR", "REANUDAR")) {
+            MotorInterno78.iniciar78(ctx)
+            val limite = System.currentTimeMillis() + 90_000
+            while (System.currentTimeMillis() < limite &&
+                !MotorInterno78.responde78()) Thread.sleep(1000)
+            if (!MotorInterno78.responde78()) {
+                Fase58Ia.fijarEstado(ctx, repo.id,
+                    Fase58Ia.Estado58.ERROR)
+                return "ERROR · MOTOR INTERNO NO RESPONDIO: " +
+                    MotorInterno78.ultimoError78
+            }
+            val interno = repo.copy(urlBase = MotorInterno78.BASE78)
+            Fase58Ia.guardarRepositorio(ctx, interno)
+            return "MOTOR INTERNO ENCENDIDO DENTRO DE LA APP · " +
+                Fase58Ia.activarRepo62(ctx, interno)
+        }
+        if (esFree78 && accion == "DETENER") {
+            MotorInterno78.detener78(ctx)
+            Fase58Ia.fijarEstado(ctx, repo.id,
+                Fase58Ia.Estado58.DETENIDO)
+            return "DETENIDO: MOTOR INTERNO APAGADO"
+        }
         return when (accion) {
             "INICIAR", "REANUDAR" -> Fase58Ia.activarRepo62(ctx, repo)
             "PAUSAR" -> {

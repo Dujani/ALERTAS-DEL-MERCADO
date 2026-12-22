@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 // Ajustes, tema COBRE INDUSTRIAL con fuente/contorno/altura 0-100
 // y todas las letras en mayusculas.
 object Fase48Core {
-    val nombreApp = "ALERTAS DEL MERCADO"
+    val nombreApp = "FĒNXĪ"
     val subtituloApp = "SEÑALES INTELIGENTES"
     // Barra inferior: Secciones en el centro, entre Senales y Alertas.
     val barraInferior = listOf("INICIO", "SEÑALES", "SECCIONES", "ALERTAS", "AJUSTES")

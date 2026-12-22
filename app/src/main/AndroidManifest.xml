@@ -10,7 +10,7 @@
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="ALERTAS DEL MERCADO"
+        android:label="Fēnxī"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.CryptoAlert"
@@ -40,6 +40,10 @@
         <!-- Fase 57: descarga de actualizacion en segundo plano. -->
         <service
             android:name=".ServicioDescarga57"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".MotorInterno78"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service

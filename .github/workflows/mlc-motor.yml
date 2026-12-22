@@ -94,7 +94,7 @@ jobs:
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
           cd mlc-llm/android/MLCChat
-          mlc_llm package
+          python -m mlc_llm package
           find dist -type f | head -50
           ls -la dist/lib/mlc4j/output/arm64-v8a/ || true
       - name: Subir libreria MLC compilada

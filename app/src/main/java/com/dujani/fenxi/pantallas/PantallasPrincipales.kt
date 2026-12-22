@@ -158,7 +158,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         // los activos seguidos y cambia sola con los datos reales.
         // Fase 78: las 10 mas fuertes de todo el mercado con
         // cotizacion real rotan cada 10 segundos.
-        val top78 = SenalDestacadaCore.top10_78(
+        val top78 = SenalDestacadaCore.top20_85(
             SelectorMercadoCore.universo71().map { it.second } +
                 activos43(state), state.quotes)
         var paso78 by remember { mutableIntStateOf(0) }
@@ -201,9 +201,20 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         // Fase 63: todo el texto al mismo tamano
                         // que HIPOTESIS, NO RECOMENDACION (10 sp)
                         // y en mayusculas sin excepcion.
-                        Text("${SenalDestacadaCore.indiceRotacion78(paso78, top78.size) + 1} DE ${top78.size} MÁS FUERTES · ROTA CADA 10 S · " +
-                            (if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA") +
-                            " · FUERZA " + senal.fuerzaEtiqueta,
+                        // Fase 85: uno debajo de otro.
+                        val pos85 = SenalDestacadaCore
+                            .indiceRotacion78(paso78, top78.size) / 2 + 1
+                        Text("$pos85 DE 10 " + if (senal.alcista)
+                                "MÁS FUERTES" else "MÁS DÉBILES",
+                            color = if (senal.alcista) Verde43 else Rojo43,
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("ROTA CADA 10 S",
+                            color = if (senal.alcista) Verde43 else Rojo43,
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA",
+                            color = if (senal.alcista) Verde43 else Rojo43,
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("FUERZA " + senal.fuerzaEtiqueta,
                             color = if (senal.alcista) Verde43 else Rojo43,
                             fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
@@ -373,7 +384,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     LaunchedEffect(vm) {
         vm.cargarMercado54(Mercados54.lista.flatMap { it.activos })
     }
-    val top78 = SenalDestacadaCore.top10_78(
+    val top78 = SenalDestacadaCore.top20_85(
         SelectorMercadoCore.universo71().map { it.second } +
             activos43(state), state.quotes)
     var paso78 by remember { mutableIntStateOf(0) }

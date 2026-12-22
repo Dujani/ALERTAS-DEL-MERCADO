@@ -59,6 +59,27 @@ object SenalDestacadaCore {
             .take(maximas78)
             .map { it.first to it.second }
 
+    /** Fase 85: 10 mas fuertes compra/alcista + 10 mas debiles
+     *  venta/bajista = 20 rotando cada 10 s, alternando. */
+    fun top20_85(defs: List<AssetDef>,
+                 quotes: Map<String, Quote>): List<Pair<AssetDef, SenalIA39>> {
+        val todas = defs.distinctBy { it.id }
+            .mapNotNull { def ->
+                val q = quotes[def.id] ?: return@mapNotNull null
+                senalIA39(def, q)?.let { Triple(def, it, impulso78(q)) }
+            }
+        val alcistas = todas.filter { it.second.alcista }
+            .sortedByDescending { it.third }.take(10)
+        val bajistas = todas.filter { !it.second.alcista }
+            .sortedBy { it.third }.take(10)
+        val salida = mutableListOf<Pair<AssetDef, SenalIA39>>()
+        for (i in 0 until maxOf(alcistas.size, bajistas.size)) {
+            alcistas.getOrNull(i)?.let { salida.add(it.first to it.second) }
+            bajistas.getOrNull(i)?.let { salida.add(it.first to it.second) }
+        }
+        return salida
+    }
+
     fun indiceRotacion78(paso: Int, total: Int): Int =
         if (total <= 0) 0 else ((paso % total) + total) % total
 }

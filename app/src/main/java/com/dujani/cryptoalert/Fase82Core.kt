@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicReference
  *   con llama.cpp.
  *
  * Conexion automatica al agregar: detectar, autenticar solo
- * (flujo tipo FreeLLMAPI /api/auth/* en cualquier servidor que lo
+ * (flujo tipo FreeLLMAPI /api/auth/... en cualquier servidor que lo
  * ofrezca, credenciales generadas guardadas cifradas), conectar,
  * traer modelos y descargar el archivo de modelo compatible mas
  * ligero cuando el repositorio es de modelos (Hugging Face,
@@ -280,7 +280,7 @@ object Conexion82 {
             if (Fase58Ia.catalogo(ctx, repo.id).isNotEmpty())
                 return "CONECTADO AUTOMATICAMENTE · $ultimo"
             // Autenticacion automatica en cualquier servidor que
-            // ofrezca el flujo /api/auth/* (como FreeLLMAPI).
+            // ofrezca el flujo /api/auth/... (como FreeLLMAPI).
             val clave = autenticacionAutomatica82(ctx, repo)
             if (clave != null) {
                 BovedaProveedores.guardar(ctx, repo.id, clave)

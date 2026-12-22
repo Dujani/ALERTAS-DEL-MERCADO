@@ -305,6 +305,15 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true, def = def, precioActual = q?.precio)
         } }
+        // Fase 82: Analisis IA debajo del grafico pero fuera
+        // de su contorno, encima de Max/Min 24H.
+        val senal = senalIA39(def, q)
+        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
+            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
+                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
+            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
+                color = Crema42, fontSize = 15.sp)
+        } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
                 ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
@@ -318,13 +327,6 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 ?: "SIN DATO", Modifier.weight(1f))
         }
         PanelIndicadores56(state, def, serie)
-        val senal = senalIA39(def, q)
-        Placa43(Modifier.fillMaxWidth(), alTocar = { nav.ir("005") }) { Column {
-            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
-            Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
-                color = Crema42, fontSize = 15.sp)
-        } }
         Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
     }
 }

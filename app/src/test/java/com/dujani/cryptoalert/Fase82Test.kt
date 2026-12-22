@@ -42,6 +42,17 @@ class Fase82Test {
             listOf("install.sh" to 1000L, "uai.py" to 2000L)))
     }
 
+    @Test fun compartirFullHd() {
+        // Ancho menor que 1080 se escala hasta Full HD.
+        assertEquals(1080f / 720f,
+            Compartir82Core.escalaFullHd82(720, 1600), 0.001f)
+        // Ya Full HD o mayor: sin reducir resolucion.
+        assertEquals(1f, Compartir82Core.escalaFullHd82(1080, 2400),
+            0.001f)
+        assertEquals(1f, Compartir82Core.escalaFullHd82(1440, 3200),
+            0.001f)
+    }
+
     @Test fun archivoModeloDirecto() {
         assertTrue(Conexion82.esArchivoModelo82(
             "https://example.com/m/modelo.gguf"))

@@ -150,7 +150,11 @@ suspend fun compartirPantalla78(context: Context) {
         imagen = capturar78(activity,
             Rect(0, 0, decor.width, decor.height))
     }
-    val bmp = imagen ?: return
+    val capturada = imagen ?: return
+    // Fase 82: Full HD alta resolucion en TODAS las imagenes
+    // compartidas: ancho minimo 1080 px (Full HD vertical),
+    // escalado con filtro de alta calidad, sin recortar nada.
+    val bmp = Compartir82Core.aFullHd82(capturada)
     val carpeta = File(context.cacheDir, "compartir78").apply { mkdirs() }
     val archivo = File(carpeta,
         "fenxi-${System.currentTimeMillis()}.png")
@@ -196,5 +200,27 @@ fun UniversalShareAction(alertas: Int = 0) {
                 fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                 textAlign = TextAlign.Center, maxLines = 1)
         }
+    }
+}
+
+/** Fase 82: Full HD (1920x1080; en vertical, ancho 1080 px)
+ *  para toda imagen compartida con el boton compartir. */
+object Compartir82Core {
+    const val ANCHO_FULL_HD82 = 1080
+    fun escalaFullHd82(ancho: Int, alto: Int): Float {
+        if (ancho <= 0 || alto <= 0) return 1f
+        val paraAncho = ANCHO_FULL_HD82.toFloat() / ancho
+        // Tope de memoria: alto maximo 32000 px.
+        val topeAlto = 32000f / alto
+        return minOf(maxOf(paraAncho, 1f), maxOf(topeAlto, 0.1f))
+    }
+    fun aFullHd82(bmp: Bitmap): Bitmap {
+        val escala = escalaFullHd82(bmp.width, bmp.height)
+        if (escala == 1f) return bmp
+        val nuevo = Bitmap.createScaledBitmap(bmp,
+            maxOf(1, (bmp.width * escala).toInt()),
+            maxOf(1, (bmp.height * escala).toInt()), true)
+        if (nuevo !== bmp) bmp.recycle()
+        return nuevo
     }
 }

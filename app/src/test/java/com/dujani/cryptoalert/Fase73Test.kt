@@ -174,13 +174,13 @@ class Fase73Test {
         // los tamanos, sin esquina redondeada generica amplia.
         val f = Fase73Industrial.formasIndustriales73()
         assertEquals(
-            androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+            androidx.compose.foundation.shape.CutCornerShape(4.dp),
             f.extraSmall)
         assertEquals(
-            androidx.compose.foundation.shape.RoundedCornerShape(
+            androidx.compose.foundation.shape.CutCornerShape(
                 Fase47Core.radioControl), f.small)
         assertEquals(
-            androidx.compose.foundation.shape.RoundedCornerShape(
+            androidx.compose.foundation.shape.CutCornerShape(
                 Fase47Core.radioPanel), f.medium)
         assertEquals(f.medium, f.large)
         // Inventario auditado sin funciones inventadas.

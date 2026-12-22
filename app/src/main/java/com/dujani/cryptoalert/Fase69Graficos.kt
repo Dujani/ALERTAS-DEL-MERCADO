@@ -16,19 +16,9 @@ package com.dujani.cryptoalert
  * los 15, y asi con cada tiempo; 1MES = 30 dias).
  */
 object Fase69GrafCore {
-    val tiempos = listOf("5M", "15M", "30M", "1H", "4H", "1D", "1S", "1MES")
+    val tiempos = Graficos75.temporalidades
 
-    fun duracionMs69(tiempo: String): Long = when (tiempo.uppercase()) {
-        "5M" -> 5 * 60_000L
-        "15M" -> 15 * 60_000L
-        "30M" -> 30 * 60_000L
-        "1H" -> 60 * 60_000L
-        "4H" -> 4 * 60 * 60_000L
-        "1D" -> 24 * 60 * 60_000L
-        "1S" -> 7 * 24 * 60 * 60_000L
-        "1MES" -> 30 * 24 * 60 * 60_000L
-        else -> 15 * 60_000L
-    }
+    fun duracionMs69(tiempo: String): Long = Graficos75.duracionMs(tiempo)
 
     /** Inicio de la barra en curso, alineado a la hora real. */
     fun inicioBarra69(ahoraMs: Long, tiempo: String): Long {

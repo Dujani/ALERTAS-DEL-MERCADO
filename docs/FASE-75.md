@@ -25,3 +25,10 @@
   (rejilla y radios) y linea/sector que escanea, en todos los
   radares (Radar43 compartido). Conservan fondo de puntitos
   verde/rojo y 50 botones en movimiento.
+
+- Sistema universal de graficos: Graficos75 motor OHLC unico,
+  temporalidades 15S 30S 1M 5M 15M 30M 1H 4H 12H 1D 1S 1MES
+  en los botones de Grafico43 (scroll horizontal), velas
+  japonesas desde datos reales Kraken/Yahoo/CoinGecko/ticks;
+  15S/30S con ticks en vivo (sin historico de segundos en
+  fuentes gratuitas, declarado). Otros graficos intactos.

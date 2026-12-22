@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -225,10 +226,11 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
         .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
         Column {
             if (conTiempos) {
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     Fase69GrafCore.tiempos.forEach { t ->
                         Chip43(t, elegido = t == tiempo, tamanoSp = 11,
-                            modifier = Modifier.weight(1f)) { tiempo = t }
+                            modifier = Modifier.width(52.dp)) { tiempo = t }
                     }
                 }
                 Spacer(Modifier.height(7.dp))

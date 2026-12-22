@@ -9,14 +9,24 @@
   Grafico43, GraficoVelas, GraficoGrande, GraficoVelasInicio
   y VelasDensas32). Queda solo el contorno exterior de la
   placa que contiene cada grafica.
-- VWAP: decia SIN VOLUMEN EN LA FUENTE en DXY porque un
-  indice no se negocia en si mismo y Yahoo (DX-Y.NYB) no da
-  volumen por vela. Ahora se calcula con el volumen real
-  por vela de su futuro equivalente (DX=F; ES=F para S&P 500,
-  NQ=F para Nasdaq, YM=F para Dow) y se etiqueta
-  FUTURO DX=F · YAHOO FINANCE. Si el futuro no responde, se
-  declara INDICE SIN VOLUMEN PROPIO (y DIVISA SIN VOLUMEN
-  PROPIO en divisas al contado), sin inventar volumen.
+- VWAP automatico para cualquier mercado: decia SIN VOLUMEN
+  EN LA FUENTE en DXY porque un indice no se negocia en si
+  mismo y Yahoo (DX-Y.NYB) no da volumen por vela. Ahora,
+  sin que Dujani elija, se detecta sola la fuente
+  equivalente con volumen real y se prueban en orden hasta
+  que una responda con volumen: DXY -> futuro ICE DX=F y si
+  no ETF UUP; S&P 500 -> ES=F/SPY; Nasdaq -> NQ=F/QQQ; Dow
+  -> YM=F/DIA; VIX, FTSE, Nikkei, Hang Seng e IPC -> futuro
+  o ETF equivalente; divisas al contado -> futuro CME
+  (6E/6B/6A/6J/6M/6C/6S); rendimientos de bonos -> futuro
+  (ZN/ZF/ZB) o ETF; negociables (accion, ETF, cripto,
+  futuro, materia prima) -> su propio simbolo en Yahoo
+  (cripto Kraken -> par Yahoo). La fuente usada se declara
+  en pantalla: FUENTE AUTOMATICA: FUTURO ICE DX=F · YAHOO
+  FINANCE, con la unidad de esa fuente; barra y color solo
+  se comparan si el VWAP esta en la misma escala que el
+  precio. Si ninguna responde con volumen, se declara
+  INDICE/DIVISA SIN VOLUMEN PROPIO, sin inventar volumen.
   Donde la fuente da volumen (Kraken/Yahoo) VWAP sigue con
   su valor real de la fase 82.
 - v1.1.68 Alfa vc85, instalable encima de v1.1.67, sin

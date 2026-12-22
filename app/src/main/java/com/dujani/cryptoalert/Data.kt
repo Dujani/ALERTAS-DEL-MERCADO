@@ -1528,18 +1528,25 @@ object Red {
             } catch (_: Exception) { emptyList() }
         }
 
-    /** Fase 83: VWAP del futuro equivalente de un indice
-     *  (DX=F para DXY, ES=F/NQ=F/YM=F), con el volumen real
-     *  por vela que Yahoo si publica del futuro. Null honesto
-     *  si el futuro no responde o no trae volumen. */
-    suspend fun vwapFuturo83(simbolo: String): Double? =
+    /** Fase 83: VWAP automatico para cualquier mercado: se
+     *  prueban en orden las fuentes equivalentes con volumen
+     *  real (propio simbolo negociable, futuro ICE DX=F y
+     *  ETF UUP para DXY, etc.) y se devuelve el VWAP con la
+     *  fuente que respondio, para declararla en pantalla.
+     *  Null honesto si ninguna trae volumen. */
+    suspend fun vwapAutomatico83(
+        def: AssetDef): Pair<Double, FuenteVwap83>? =
         withContext(Dispatchers.IO) {
-            try {
-                val cod = URLEncoder.encode(simbolo, "UTF-8")
-                val (json, _) = getYahoo(
-                    "/v8/finance/chart/$cod?range=5d&interval=15m")
-                vwap82(parseYahooVelas(json))
-            } catch (_: Exception) { null }
+            for (fuente in fuentesVwap83(def)) {
+                val vwap = try {
+                    val cod = URLEncoder.encode(fuente.simbolo, "UTF-8")
+                    val (json, _) = getYahoo(
+                        "/v8/finance/chart/$cod?range=5d&interval=15m")
+                    vwap82(parseYahooVelas(json))
+                } catch (_: Exception) { null }
+                if (vwap != null) return@withContext vwap to fuente
+            }
+            null
         }
 
     /**

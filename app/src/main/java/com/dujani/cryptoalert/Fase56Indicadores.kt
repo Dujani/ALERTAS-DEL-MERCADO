@@ -49,18 +49,77 @@ fun vwap82(velas: List<Vela>): Double? {
     } / total
 }
 
-/** Fase 83: un indice (DXY, Nasdaq, S&P 500) no se negocia en
- *  si mismo y Yahoo no da volumen por vela; el volumen real
- *  esta en su futuro equivalente, que si se negocia. VWAP se
- *  calcula con las velas con volumen de ese futuro y se
- *  etiqueta como futuro, sin fingir volumen del indice. */
-fun simboloFuturoVwap83(def: AssetDef): String? = when (def.claveFuente) {
-    "DX-Y.NYB" -> "DX=F"
-    "^GSPC" -> "ES=F"
-    "^IXIC", "^NDX" -> "NQ=F"
-    "^DJI" -> "YM=F"
-    else -> null
+/** Fase 83: fuente candidata con volumen real para VWAP.
+ *  descripcion y unidad se declaran en pantalla: la fuente
+ *  usada nunca se esconde ni se finge volumen del indice. */
+data class FuenteVwap83(val simbolo: String,
+                        val descripcion: String,
+                        val unidad: String)
+
+/** Fase 83: VWAP automatico para cualquier mercado. Si las
+ *  velas del activo no traen volumen (indice o divisa al
+ *  contado, que no se negocian en si mismos), se detecta
+ *  sola la fuente equivalente que si se negocia y si publica
+ *  volumen por vela, en orden: primero el propio simbolo en
+ *  Yahoo si es negociable, despues su futuro (DX futuro ICE
+ *  para DXY) y despues su ETF (UUP para DXY). Sin que Dujani
+ *  elija nada; la fuente que responda con volumen se declara. */
+fun fuentesVwap83(def: AssetDef): List<FuenteVwap83> {
+    val clave = def.claveFuente.uppercase()
+    fun f(simbolo: String, descripcion: String, unidad: String) =
+        FuenteVwap83(simbolo, descripcion, unidad)
+    val equivalentes = when (clave) {
+        "DX-Y.NYB" -> listOf(
+            f("DX=F", "FUTURO ICE DX=F", "PTS"),
+            f("UUP", "ETF UUP", "USD"))
+        "^GSPC" -> listOf(f("ES=F", "FUTURO ES=F", "PTS"),
+            f("SPY", "ETF SPY", "USD"))
+        "^IXIC", "^NDX" -> listOf(f("NQ=F", "FUTURO NQ=F", "PTS"),
+            f("QQQ", "ETF QQQ", "USD"))
+        "^DJI" -> listOf(f("YM=F", "FUTURO YM=F", "PTS"),
+            f("DIA", "ETF DIA", "USD"))
+        "^VIX" -> listOf(f("VX=F", "FUTURO VX=F", "PTS"),
+            f("VIXY", "ETF VIXY", "USD"))
+        "^FTSE" -> listOf(f("EWU", "ETF EWU", "USD"))
+        "^N225" -> listOf(f("EWJ", "ETF EWJ", "USD"))
+        "^HSI" -> listOf(f("EWH", "ETF EWH", "USD"))
+        "^MXX" -> listOf(f("EWW", "ETF EWW", "USD"))
+        "^TNX" -> listOf(f("ZN=F", "FUTURO ZN=F", "PTS"),
+            f("TLT", "ETF TLT", "USD"))
+        "^FVX" -> listOf(f("ZF=F", "FUTURO ZF=F", "PTS"),
+            f("IEF", "ETF IEF", "USD"))
+        "^TYX" -> listOf(f("ZB=F", "FUTURO ZB=F", "PTS"),
+            f("TLT", "ETF TLT", "USD"))
+        "^IRX" -> listOf(f("BIL", "ETF BIL", "USD"))
+        "EURUSD=X" -> listOf(f("6E=F", "FUTURO CME 6E=F", ""))
+        "GBPUSD=X" -> listOf(f("6B=F", "FUTURO CME 6B=F", ""))
+        "AUDUSD=X" -> listOf(f("6A=F", "FUTURO CME 6A=F", ""))
+        "USDJPY=X" -> listOf(f("6J=F", "FUTURO CME 6J=F", ""))
+        "MXN=X", "USDMXN=X" -> listOf(
+            f("6M=F", "FUTURO CME 6M=F", ""))
+        "USDCAD=X" -> listOf(f("6C=F", "FUTURO CME 6C=F", ""))
+        "USDCHF=X" -> listOf(f("6S=F", "FUTURO CME 6S=F", ""))
+        else -> emptyList()
+    }
+    if (equivalentes.isNotEmpty()) return equivalentes
+    // Negociable (accion, ETF, cripto, futuro, materia prima):
+    // su propio simbolo en Yahoo, y en cripto Kraken el par
+    // Yahoo equivalente, por si las velas cargadas no traian
+    // volumen. Indice/divisa sin equivalente: ninguna, se
+    // declara sin volumen propio.
+    val propio = when {
+        clave.startsWith("^") || clave.endsWith("=X") -> null
+        def.fuente == "Kraken" ->
+            f(def.simbolo.uppercase() + "-USD",
+                def.simbolo.uppercase() + "-USD", "USD")
+        else -> f(def.claveFuente, def.claveFuente,
+            def.unidad.uppercase())
+    }
+    return listOfNotNull(propio)
 }
+
+fun simboloFuturoVwap83(def: AssetDef): String? =
+    fuentesVwap83(def).firstOrNull()?.simbolo
 
 /** Fase 83: texto honesto cuando no hay volumen: solo indices
  *  y divisas al contado carecen de volumen propio; en el resto
@@ -170,34 +229,51 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
                 bbV.posicionPct > 100 -> Rojo43
                 bbV.posicionPct < 0 -> Verde43
                 else -> Ambar41 })
-        // Fase 82/83: VWAP con volumen real por vela
-        // (Kraken/Yahoo). En indices sin volumen propio (DXY)
-        // se busca el futuro equivalente con volumen real y
-        // se etiqueta como futuro; si tampoco responde, se
-        // declara indice sin volumen propio, sin inventar.
+        // Fase 82/83: VWAP automatico para cualquier mercado.
+        // Con volumen en sus velas, ese; sin volumen (indice
+        // o divisa al contado), se detecta sola la fuente
+        // equivalente con volumen real (futuro ICE DX=F y si
+        // no ETF UUP para DXY, etc.), se calcula sin que
+        // Dujani elija y se declara la fuente usada. Si
+        // ninguna responde con volumen, se declara sin
+        // volumen propio, sin inventar.
         val vwapPropio = q?.velas?.let { vwap82(it) }
-        val futuro83 = if (vwapPropio == null)
-            simboloFuturoVwap83(def) else null
-        var vwapFuturo by remember(def.id) {
-            mutableStateOf<Double?>(null) }
-        LaunchedEffect(def.id, futuro83) {
-            if (futuro83 != null)
-                vwapFuturo = Red.vwapFuturo83(futuro83)
+        var vwapAuto by remember(def.id) {
+            mutableStateOf<Pair<Double, FuenteVwap83>?>(null) }
+        LaunchedEffect(def.id, vwapPropio == null) {
+            if (vwapPropio == null)
+                vwapAuto = Red.vwapAutomatico83(def)
         }
-        val vwapV = vwapPropio ?: vwapFuturo
+        val vwapV = vwapPropio ?: vwapAuto?.first
+        val fuenteAuto = vwapAuto?.second
+        // Barra/color solo comparables si el VWAP esta en la
+        // misma escala que el precio (futuro DX=F si, ETF UUP
+        // no): con otra escala, barra neutra y ambar.
+        val mismaEscala = precio != null && vwapV != null &&
+            precio > 0 && vwapV in precio * 0.5..precio * 2.0
         FilaIndicador56("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN" +
             when {
-                vwapFuturo != null && futuro83 != null ->
-                    " · FUTURO $futuro83 · YAHOO FINANCE"
+                fuenteAuto != null && vwapPropio == null ->
+                    " · FUENTE AUTOMÁTICA: " +
+                        fuenteAuto.descripcion + " · YAHOO FINANCE"
                 else -> q?.fuente?.let { " · " + it.uppercase() } ?: ""
             },
             vwapV?.let {
-                if (def.unidad == "USD") dinero(it)
-                else formatoNumero(it, def.decimales) + " " +
-                    def.unidad.uppercase()
+                val unidad = if (vwapPropio == null && fuenteAuto != null)
+                    fuenteAuto.unidad else def.unidad.uppercase()
+                when {
+                    unidad == "USD" -> dinero(it)
+                    unidad.isBlank() ->
+                        formatoNumero(it, def.decimales.coerceAtLeast(4))
+                    else -> formatoNumero(it, def.decimales) +
+                        " " + unidad
+                }
             } ?: textoSinVolumen83(def),
-            fraccionPrecio(vwapV),
-            if (precio != null && vwapV != null && precio >= vwapV)
-                Verde43 else Rojo43)
+            if (mismaEscala) fraccionPrecio(vwapV) else 0.5f,
+            when {
+                !mismaEscala -> Ambar41
+                precio!! >= vwapV!! -> Verde43
+                else -> Rojo43
+            })
     } }
 }

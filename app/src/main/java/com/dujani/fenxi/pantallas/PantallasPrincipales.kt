@@ -259,9 +259,38 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.fillMaxWidth())
                         Barra43(confianzaCal / 100f, colorConfianza)
-                        Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp)
+                        Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth())
                     }
                 }
+                Spacer(Modifier.height(7.dp))
+                // RIESGO, variacion y confianza en frase completa.
+                val riesgoSenal = (100 - senal.confianza)
+                    .coerceIn(0, 100)
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Dato43("RIESGO", "$riesgoSenal / 100",
+                        if (riesgoSenal >= 60) Rojo43 else Ambar41,
+                        Modifier.weight(1f))
+                    Dato43("VARIACIÓN 24 H",
+                        formatoVariacion(senal.variacion24h),
+                        if (senal.variacion24h >= 0) Verde43 else Rojo43,
+                        Modifier.weight(1f))
+                    Dato43("CONFIANZA", "${senal.confianza} %",
+                        if (senal.alcista) Verde43 else Rojo43,
+                        Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(7.dp))
+                Text("CONFIANZA ${senal.confianza} % · RIESGO " +
+                    "$riesgoSenal DE 100 · VARIACIÓN 24 H " +
+                    formatoVariacion(senal.variacion24h) +
+                    " · FUERZA " + senal.fuerzaEtiqueta + " " +
+                    senal.fuerza + " % · " +
+                    if (senal.alcista) "ALCISTA" else "BAJISTA",
+                    color = Crema42, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(7.dp))
                 Row {
                     Text("ENTRADA ${formatoPrecio(senal.entrada, MayusculasCore.decimales63(senal.entrada))}",

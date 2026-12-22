@@ -180,6 +180,20 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
     marca50("SHV", "SHV", 0xFF66BB6A), marca50("MINT", "MINT", 0xFF00838F),
     marca50("ICSH", "ICSH", 0xFF0057B8), marca50("JPST", "JPST", 0xFF8A6D3B),
     marca50("TFLO", "TFLO", 0xFF2E7D32),
+    // Fase 88: empresas de la lista amplia.
+    marca50("BRK.B", "B", 0xFF0039A6), marca50("LLY", "Lilly", 0xFFD52B1E),
+    marca50("UNH", "U", 0xFF002677), marca50("PG", "P&G", 0xFF003DA5),
+    marca50("BAC", "BofA", 0xFF012169), marca50("ADBE", "A", 0xFFED1C24),
+    marca50("CSCO", "Cisco", 0xFF1BA0D7), marca50("TXN", "TI", 0xFFCC0000),
+    marca50("AMGN", "Amgen", 0xFF0063A3), marca50("HON", "Honeywell", 0xFFEE3124),
+    marca50("CAT", "CAT", 0xFFFFCD11), marca50("SHOP", "S", 0xFF96BF48),
+    marca50("BABA", "Alibaba", 0xFFFF6A00), marca50("TSM", "TSMC", 0xFFC8102E),
+    marca50("ASML", "ASML", 0xFF0F238C), marca50("SAP", "SAP", 0xFF008FD3),
+    marca50("NVO", "Novo", 0xFF001965), marca50("AZN", "AstraZeneca", 0xFF830051),
+    marca50("SHEL", "Shell", 0xFFFFD500), marca50("TM", "Toyota", 0xFFEB0A1E),
+    marca50("SONY", "SONY", 0xFFFFFFFF), marca50("AMX", "AMX", 0xFF00B0F0),
+    marca50("WALMEX", "W", 0xFF0071DC), marca50("FEMSA", "FEMSA", 0xFFE31837),
+    marca50("CEMEX", "CEMEX", 0xFF003DA5), marca50("GFNORTE", "Banorte", 0xFFEB0029),
 ).associateBy { it.clave }
 
 private val ALIAS_MARCA_50 = mapOf(

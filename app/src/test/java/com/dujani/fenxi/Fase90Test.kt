@@ -56,6 +56,26 @@ class Fase90Test {
         assertTrue(cuerpo.contains("heightIn(min = 50.dp)"))
     }
 
+    @Test fun mercadosVerTodosBajoBuscador() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val pantalla = File(raiz,
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
+            .readText()
+        val p003 = pantalla.substring(
+            pantalla.indexOf("fun P003"),
+            pantalla.indexOf("fun P004"))
+        // Buscador primero, VER TODOS debajo, sin filtros.
+        assertTrue(p003.indexOf("Buscador43") <
+            p003.indexOf("VER TODOS LOS MERCADOS"))
+        assertTrue(!p003.contains("Favoritos"))
+        assertTrue(!p003.contains("Ganadores"))
+        assertTrue(!p003.contains("Perdedores"))
+        // Lista fija solo 5+5 y buscador funcional.
+        assertTrue(p003.contains("ListasAlcistasBajistas88"))
+        assertTrue(p003.contains("def.simbolo.contains(busqueda"))
+    }
+
     @Test fun version90() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

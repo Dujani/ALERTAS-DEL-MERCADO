@@ -354,45 +354,49 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
 
 @Composable fun P003(state: UiState, nav: Nav43) {
     var busqueda by remember { mutableStateOf("") }
-    var filtro by remember { mutableStateOf("Todos") }
     var todos by remember { mutableStateOf(false) }
-    // Fase 88: VER TODOS LOS MERCADOS despliega el universo
-    // completo de los diez mercados + seguidos, mismo diseno
-    // de filas de acciones; antes el boton no cambiaba nada.
-    val base = if (todos)
-        (SelectorMercadoCore.universo71().map { it.second } +
-            activos43(state)).distinctBy { it.id }
-    else activos43(state)
-    val lista = base.filter { def ->
-        val q = state.quotes[def.id]
-        (busqueda.isBlank() || def.simbolo.contains(busqueda, true) ||
-            def.nombre.contains(busqueda, true)) && when (filtro) {
-            "Favoritos" -> def.id in state.ajustes.activosActivos
-            "Ganadores" -> (q?.variacion24h ?: 0.0) > 0
-            "Perdedores" -> (q?.variacion24h ?: 0.0) < 0
-            else -> true
+    // Mercados: buscador funcional arriba, VER TODOS debajo
+    // del buscador, sin Todos/Favoritos/Ganadores/Perdedores.
+    // Lista fija solo 5 alcistas + 5 bajistas; al buscar se
+    // filtra todo el universo y VER TODOS despliega todo.
+    val universo = (SelectorMercadoCore.universo71()
+        .map { it.second } + activos43(state)).distinctBy { it.id }
+    val resultados = if (busqueda.isBlank()) emptyList()
+        else universo.filter { def ->
+            def.simbolo.contains(busqueda, true) ||
+                def.nombre.contains(busqueda, true)
         }
-    }
     Cuerpo43 {
-        Buscador43(busqueda, "Buscar activo, par o símbolo…") { busqueda = it }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Todos", "Favoritos", "Ganadores", "Perdedores").forEach { f ->
-                Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
+        Buscador43(busqueda, "Buscar activo, par o símbolo…") {
+            busqueda = it }
+        Boton43(if (todos) "VER SOLO 5 + 5"
+            else "VER TODOS LOS MERCADOS") {
+            todos = !todos }
+        when {
+            busqueda.isNotBlank() -> {
+                if (resultados.isEmpty()) SinDato43(
+                    "NINGÚN ACTIVO COINCIDE CON LA BÚSQUEDA.")
+                resultados.forEach { def ->
+                    FilaActivo43(def, state.quotes[def.id]) {
+                        nav.abrirActivo(def) } }
             }
+            todos -> {
+                universo.forEach { def ->
+                    FilaActivo43(def, state.quotes[def.id]) {
+                        nav.abrirActivo(def) } }
+            }
+            else -> ListasAlcistasBajistas88(
+                "TODOS LOS MERCADOS", universo,
+                state.quotes) { nav.abrirActivo(it) }
         }
-        if (lista.isEmpty()) SinDato43("NINGÚN ACTIVO COINCIDE CON EL FILTRO O AÚN NO HAY COTIZACIONES.")
-        lista.forEach { def -> FilaActivo43(def, state.quotes[def.id]) { nav.abrirActivo(def) } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("ACTIVOS SEGUIDOS", "${activos43(state).size}", Modifier.weight(1f))
-            Dato43("FUENTES ACTIVAS", "${state.estados.count { it.ok }}/${state.estados.size}",
+            Dato43("ACTIVOS SEGUIDOS", "${activos43(state).size}",
+                Modifier.weight(1f))
+            Dato43("FUENTES ACTIVAS",
+                "${state.estados.count { it.ok }}/${state.estados.size}",
                 Verde43, Modifier.weight(1f))
         }
-        ListasAlcistasBajistas88("TODOS LOS MERCADOS", base,
-            state.quotes) { nav.abrirActivo(it) }
-        Boton43(if (todos) "VER SOLO SEGUIDOS"
-            else "VER TODOS LOS MERCADOS") {
-            todos = !todos; filtro = "Todos"; busqueda = "" }
-            Submenu46("003", nav)
+        Submenu46("003", nav)
     }
 }
 

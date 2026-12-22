@@ -116,12 +116,13 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Fase 85: icono neon actual en la esquina superior
-            // izquierda, sin contorno y sin fondo dentro.
+            // Fase 85: icono zorro tal cual en la esquina superior
+            // izquierda, sin contorno y sin fondo dentro; el de
+            // escritorio sigue neon con fondo negro.
             Box(Modifier.tamanoContorno69(46)
                 .clickable { alActualizar() },
                 contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.icono_principal49), null,
+                Image(painterResource(R.drawable.icono_zorro85), null,
                     Modifier.size(46.dp))
             }
             Spacer(Modifier.width(9.dp))

@@ -22,7 +22,9 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
@@ -107,7 +109,9 @@ fun PanelAcercaDe56() {
     Placa43(Modifier.fillMaxWidth()) { Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        IconoIndustrial55(Icons.Filled.Info, 64)
+        // Fase 85: icono zorro tal cual dentro de la app.
+        Image(painterResource(R.drawable.icono_zorro85), null,
+            Modifier.size(96.dp))
         Text("FĒNXĪ", color = Crema42, fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
         Text("© 2026 DUJANI · TODOS LOS DERECHOS RESERVADOS", color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

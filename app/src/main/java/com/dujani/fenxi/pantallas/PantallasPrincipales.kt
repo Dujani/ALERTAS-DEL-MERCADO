@@ -284,14 +284,63 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         PanelRadar51(state, "RADAR EN VIVO",
             if (state.wsConectado) "● EN VIVO" else "○ SONDEO",
             if (state.wsConectado) Verde43 else Ambar41, vm = vm)
+        // Fase 85 tarjetas radar: titulo en tamano de letra
+        // principal y numero como descripcion debajo. Miedo en
+        // rojo con cuantas en rojo arriba; Codicia solo cuantas
+        // en verde. Volumen medio en porcentaje: poca fuerza en
+        // rojo diagonal y fuerza arriba en verde.
+        val rojos85 = conDato.count { it.variacion24h < 0 }
+        val miedo85 = state.miedoCodicia?.valor
+        val vol85 = conDato.mapNotNull { it.volumenRatio }
+            .takeIf { it.isNotEmpty() }?.average()
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("MIEDO / CODICIA", state.miedoCodicia?.valor?.toString() ?: "SIN DATO",
-                Modifier.weight(1f))
-            Dato43("EN VERDE", if (conDato.isEmpty()) "SIN DATO" else "$verdes/${conDato.size}",
-                Verde43, Modifier.weight(1f))
-            Dato43("VOLUMEN MEDIO", conDato.mapNotNull { it.volumenRatio }
-                .takeIf { it.isNotEmpty() }?.let { "x${"%.2f".format(it.average())}" } ?: "SIN DATO",
-                Modifier.weight(1f))
+            Placa43(Modifier.weight(1f)) { Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()) {
+                val esMiedo = (miedo85 ?: 50) < 50
+                val esCodicia = (miedo85 ?: 50) > 50
+                Text(when { miedo85 == null -> "MIEDO / CODICIA"
+                        esMiedo -> "MIEDO"; esCodicia -> "CODICIA"
+                        else -> "NEUTRAL" },
+                    color = when { esMiedo -> Rojo43
+                        esCodicia -> Verde43; else -> Ambar41 },
+                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1)
+                if (esMiedo) Text("$rojos85 EN ROJO", color = Rojo43,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                if (esCodicia) Text("$verdes EN VERDE", color = Verde43,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(miedo85?.toString() ?: "SIN DATO",
+                    color = when { esMiedo -> Rojo43
+                        esCodicia -> Verde43; else -> Crema42 },
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            } }
+            Placa43(Modifier.weight(1f)) { Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()) {
+                Text("EN VERDE", color = Verde43, fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(if (conDato.isEmpty()) "SIN DATO"
+                    else "$verdes/${conDato.size}", color = Verde43,
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            } }
+            Placa43(Modifier.weight(1f)) { Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()) {
+                Text("VOLUMEN MEDIO", color = Crema42, fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                if (vol85 != null && vol85 >= 1.0)
+                    Text("↗ FUERZA +${((vol85 - 1) * 100).toInt()}%",
+                        color = Verde43, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold)
+                Text(vol85?.let { "${(it * 100).toInt()}%" } ?: "SIN DATO",
+                    color = when { vol85 == null -> Crema42
+                        vol85 >= 1.0 -> Verde43; else -> Rojo43 },
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                if (vol85 != null && vol85 < 1.0)
+                    Text("↘ POCA FUERZA", color = Rojo43,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            } }
         }
         Etiqueta43("MOVIMIENTOS DETECTADOS", Ambar41, 13)
         val movs = activos43(state).filter { state.quotes[it.id] != null }

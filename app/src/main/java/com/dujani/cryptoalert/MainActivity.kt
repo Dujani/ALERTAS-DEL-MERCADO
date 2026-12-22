@@ -3431,7 +3431,8 @@ fun GraficoGrande(puntos: List<PuntoGrafico>, positivo: Boolean) {
             size.height - margenY - ((v - min) / rango).toFloat() *
                 (size.height - margenY * 2)
         // Rejilla horizontal suave (cuartiles del rango visible)
-        for (f in 0..4) {
+        // Fase 83: rejilla sin lineas de borde.
+        for (f in 1..3) {
             val gy = margenY + (size.height - margenY * 2) * f / 4
             drawLine(
                 Borde.copy(alpha = 0.55f),

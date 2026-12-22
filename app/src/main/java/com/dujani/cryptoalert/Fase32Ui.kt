@@ -166,10 +166,7 @@ fun VelasDensas32(velas: List<Vela>, modifier: Modifier = Modifier) {
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun y(v: Double) =
             size.height - 2f - ((v - min) / rango).toFloat() * (size.height - 4f)
-        drawLine(
-            Cian.copy(alpha = 0.25f), Offset(0f, size.height - 1f),
-            Offset(size.width, size.height - 1f), 1f
-        )
+        // Fase 83: sin linea/contorno interior en la grafica.
         val paso = size.width / visibles.size
         val ancho = maxOf(2.5f, paso * 0.62f)
         visibles.forEachIndexed { i, vela ->

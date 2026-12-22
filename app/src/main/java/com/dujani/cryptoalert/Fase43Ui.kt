@@ -250,10 +250,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 velasReales, precio, System.currentTimeMillis(), tiempo)
         }
     }
+    // Fase 83: sin contorno interior rectangular (el mas
+    // cercano al centro); queda solo el contorno exterior de
+    // la placa que contiene la grafica, en todos los apartados.
     Box(modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
             Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-        .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
         .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
         Column {
             if (conTiempos) {
@@ -273,11 +275,13 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Spacer(Modifier.height(4.dp))
             }
             Canvas(Modifier.fillMaxWidth().height(150.dp)) {
-                for (i in 0..5) drawLine(
+                // Fase 83: rejilla solo interior, sin las lineas
+                // de borde que formaban el rectangulo interior.
+                for (i in 1..4) drawLine(
                     Color(0xFF8A5A2A).copy(alpha = .22f),
                     Offset(0f, size.height * i / 5f),
                     Offset(size.width, size.height * i / 5f), 1f)
-                for (i in 0..7) drawLine(
+                for (i in 1..6) drawLine(
                     Color(0xFF8A5A2A).copy(alpha = .16f),
                     Offset(size.width * i / 7f, 0f),
                     Offset(size.width * i / 7f, size.height), 1f)

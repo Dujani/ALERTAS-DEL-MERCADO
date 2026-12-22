@@ -2,6 +2,11 @@ package com.dujani.cryptoalert
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +47,30 @@ fun vwap82(velas: List<Vela>): Double? {
     return conVolumen.sumOf {
         (it.maximo + it.minimo + it.cierre) / 3 * it.volumen
     } / total
+}
+
+/** Fase 83: un indice (DXY, Nasdaq, S&P 500) no se negocia en
+ *  si mismo y Yahoo no da volumen por vela; el volumen real
+ *  esta en su futuro equivalente, que si se negocia. VWAP se
+ *  calcula con las velas con volumen de ese futuro y se
+ *  etiqueta como futuro, sin fingir volumen del indice. */
+fun simboloFuturoVwap83(def: AssetDef): String? = when (def.claveFuente) {
+    "DX-Y.NYB" -> "DX=F"
+    "^GSPC" -> "ES=F"
+    "^IXIC", "^NDX" -> "NQ=F"
+    "^DJI" -> "YM=F"
+    else -> null
+}
+
+/** Fase 83: texto honesto cuando no hay volumen: solo indices
+ *  y divisas al contado carecen de volumen propio; en el resto
+ *  es la fuente la que no lo dio en esas velas. */
+fun textoSinVolumen83(def: AssetDef): String = when {
+    def.categoria == Categoria.INDICES || def.unidad == "pts" ->
+        "ÍNDICE SIN VOLUMEN PROPIO"
+    def.categoria == Categoria.DIVISAS ->
+        "DIVISA SIN VOLUMEN PROPIO"
+    else -> "SIN VOLUMEN EN LA FUENTE"
 }
 
 /** ATR: rango verdadero medio de Wilder sobre velas reales. */
@@ -141,11 +170,32 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
                 bbV.posicionPct > 100 -> Rojo43
                 bbV.posicionPct < 0 -> Verde43
                 else -> Ambar41 })
-        // Fase 82: VWAP con volumen real por vela (Kraken/Yahoo).
-        val vwapV = q?.velas?.let { vwap82(it) }
+        // Fase 82/83: VWAP con volumen real por vela
+        // (Kraken/Yahoo). En indices sin volumen propio (DXY)
+        // se busca el futuro equivalente con volumen real y
+        // se etiqueta como futuro; si tampoco responde, se
+        // declara indice sin volumen propio, sin inventar.
+        val vwapPropio = q?.velas?.let { vwap82(it) }
+        val futuro83 = if (vwapPropio == null)
+            simboloFuturoVwap83(def) else null
+        var vwapFuturo by remember(def.id) {
+            mutableStateOf<Double?>(null) }
+        LaunchedEffect(def.id, futuro83) {
+            if (futuro83 != null)
+                vwapFuturo = Red.vwapFuturo83(futuro83)
+        }
+        val vwapV = vwapPropio ?: vwapFuturo
         FilaIndicador56("VWAP · PRECIO MEDIO PONDERADO POR VOLUMEN" +
-            (q?.fuente?.let { " · " + it.uppercase() } ?: ""),
-            vwapV?.let { dinero(it) } ?: "SIN VOLUMEN EN LA FUENTE",
+            when {
+                vwapFuturo != null && futuro83 != null ->
+                    " · FUTURO $futuro83 · YAHOO FINANCE"
+                else -> q?.fuente?.let { " · " + it.uppercase() } ?: ""
+            },
+            vwapV?.let {
+                if (def.unidad == "USD") dinero(it)
+                else formatoNumero(it, def.decimales) + " " +
+                    def.unidad.uppercase()
+            } ?: textoSinVolumen83(def),
             fraccionPrecio(vwapV),
             if (precio != null && vwapV != null && precio >= vwapV)
                 Verde43 else Rojo43)

@@ -1528,6 +1528,20 @@ object Red {
             } catch (_: Exception) { emptyList() }
         }
 
+    /** Fase 83: VWAP del futuro equivalente de un indice
+     *  (DX=F para DXY, ES=F/NQ=F/YM=F), con el volumen real
+     *  por vela que Yahoo si publica del futuro. Null honesto
+     *  si el futuro no responde o no trae volumen. */
+    suspend fun vwapFuturo83(simbolo: String): Double? =
+        withContext(Dispatchers.IO) {
+            try {
+                val cod = URLEncoder.encode(simbolo, "UTF-8")
+                val (json, _) = getYahoo(
+                    "/v8/finance/chart/$cod?range=5d&interval=15m")
+                vwap82(parseYahooVelas(json))
+            } catch (_: Exception) { null }
+        }
+
     /**
      * Series históricas diarias reales (fase 4), ahora en paralelo:
      * Kraken OHLC diario y Yahoo chart 6 meses/1 día.

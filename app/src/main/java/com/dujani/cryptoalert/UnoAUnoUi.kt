@@ -701,11 +701,12 @@ fun GraficoVelasInicio(velas: List<Vela>, modifier: Modifier = Modifier) {
         fun y(v: Double) = (altoGraf - ((v - lo) / (hi - lo)).toFloat() * altoGraf)
         fun x(i: Int) = anchoGraf * (i + .5f) / velas.size
         // Rejilla horizontal/vertical.
-        for (g in 0..4) {
+        // Fase 83: rejilla sin lineas de borde (sin rectangulo interior).
+        for (g in 1..3) {
             val gy = altoGraf * g / 4
             drawLine(CianRef.copy(alpha = .13f), Offset(0f, gy), Offset(anchoGraf, gy), 1f)
         }
-        for (g in 0..5) {
+        for (g in 1..4) {
             val gx = anchoGraf * g / 5
             drawLine(CianRef.copy(alpha = .08f), Offset(gx, 0f), Offset(gx, altoGraf), 1f)
         }

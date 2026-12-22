@@ -282,25 +282,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     val rsiValor = rsi(serie)
     Cuerpo43 {
         SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
-        // Fase 82: BTC/USDT y precio fuera del contorno del
-        // grafico; dentro de su contorno solamente el grafico,
-        // como en los otros apartados donde aparece grafico.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivo43(def.simbolo, 56); Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("${def.simbolo}/USDT", color = Crema42, fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text((def.nombre + " · " + (q?.fuente ?: "SIN FUENTE")).uppercase(),
-                    color = Suave43, fontSize = 12.sp)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(precio43(def, q), color = Crema42, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text(q?.let { formatoVariacion(it.variacion24h) + " (24 h)" } ?: "SIN DATO",
-                    color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
-                    fontWeight = FontWeight.Bold)
-            }
-        }
+        // Fase 83: fuera el apartado de en medio (simbolo/precio
+        // repetido) entre el selector y la grafica; el selector
+        // ya muestra simbolo, nombre y precio. Dentro del
+        // contorno solamente el grafico.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
                 velas = true, def = def, precioActual = q?.precio)

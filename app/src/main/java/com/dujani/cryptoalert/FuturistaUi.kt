@@ -165,7 +165,8 @@ fun GraficoVelas(velas: List<Vela>) {
         fun y(v: Double) =
             size.height - margen - ((v - min) / rango).toFloat() *
                 (size.height - margen * 2)
-        for (f in 0..4) {
+        // Fase 83: rejilla sin lineas de borde.
+        for (f in 1..3) {
             val gy = margen + (size.height - margen * 2) * f / 4
             drawLine(Borde.copy(alpha = 0.5f), Offset(0f, gy), Offset(size.width, gy), 1f)
         }

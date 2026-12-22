@@ -78,10 +78,10 @@ private fun DatoSim69(titulo: String, cantidad: String,
 @Composable
 private fun GraficoVelasCobre69(velas: List<Vela>, tiempo: String,
                                 alCambiarTiempo: (String) -> Unit) {
+    // Fase 83: sin contorno interior rectangular.
     Box(Modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
             Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-        .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
         .padding(horizontal = 10.dp).rellenoContorno69(10f)) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -105,10 +105,10 @@ private fun GraficoVelasCobre69(velas: List<Vela>, tiempo: String,
                     fun y(v: Double) =
                         (size.height - ((v - minimo) / rango * size.height).toFloat())
                     // Rejilla tenue como la imagen.
-                    for (i in 0..5) drawLine(Color(0xFF8A5A2A).copy(alpha = .22f),
+                    for (i in 1..4) drawLine(Color(0xFF8A5A2A).copy(alpha = .22f),
                         Offset(0f, size.height * i / 5f),
                         Offset(size.width, size.height * i / 5f), 1f)
-                    for (i in 0..7) drawLine(Color(0xFF8A5A2A).copy(alpha = .16f),
+                    for (i in 1..6) drawLine(Color(0xFF8A5A2A).copy(alpha = .16f),
                         Offset(size.width * i / 7f, 0f),
                         Offset(size.width * i / 7f, size.height), 1f)
                     val paso = size.width / datos.size

@@ -29,16 +29,16 @@ timeout 15 adb logcat -c || true
 lanzar() {
   local seccion="$1" pestana="${2:-}"
   if [ -n "$pestana" ]; then
-    timeout 20 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
+    timeout 20 adb shell am start -W -n com.dujani.fenxi/.MainActivity \
       --es seccion "$seccion" --es pestana "$pestana" --ez ejemplo true >/dev/null 2>&1
   else
-    timeout 20 adb shell am start -W -n com.dujani.cryptoalert/.MainActivity \
+    timeout 20 adb shell am start -W -n com.dujani.fenxi/.MainActivity \
       --es seccion "$seccion" --ez ejemplo true >/dev/null 2>&1
   fi
 }
 foco_app() {
   for _ in 1 2 3; do
-    if timeout 10 adb shell pidof com.dujani.cryptoalert >/dev/null 2>&1; then
+    if timeout 10 adb shell pidof com.dujani.fenxi >/dev/null 2>&1; then
       return 0
     fi
     sleep 2
@@ -58,7 +58,7 @@ for s in "$@"; do
   for intento in 1 2 3 4 5; do
     lanzar "$seccion" "$pestana"
     sleep 6
-    if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.cryptoalert || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.cryptoalert || true; sleep 3; continue; fi
+    if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.fenxi || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.fenxi || true; sleep 3; continue; fi
     # Fase 29: el dialogo ANR de Pixel Launcher tapo RIESGOS en
     # la fase 28 (PSNR 7,25); se detiene el launcher del emulador
     # antes de capturar, la app sigue en primer plano.

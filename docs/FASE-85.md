@@ -34,3 +34,17 @@ desaparece, en visual y scroll.
 Versión 1.1.70-fase85, versionCode 87, instalable encima de 1.1.69.
 Sin declarar perfecto: comprobación en RedMagic pendiente, su
 captura manda.
+
+## Nombre y paquete
+Nombre en el teléfono y en todos los lugares visibles: FĒNXĪ
+(etiqueta del manifiesto, cabecera, Acerca de, Seguridad,
+notificaciones, informes y compartir; fuera Crypto Alert AI y
+ALERTAS DEL MERCADO como nombre de la app). Paquete nuevo
+`com.dujani.fenxi` (applicationId, namespace, código, pruebas y
+scripts CI). Avisado: NO actualiza encima de la instalada
+`com.dujani.cryptoalert`; es una app nueva, se instala aparte y
+empieza sin los datos/ajustes de la vieja. Firebase: el
+google-services.json lleva el paquete nuevo, pero el proyecto
+Firebase tiene registrada la app vieja; para push real hay que
+registrar `com.dujani.fenxi` en la consola Firebase y sustituir
+el json. Sin eso, push sigue sin emisor como antes.

@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.dujani.cryptoalert"
+    namespace = "com.dujani.fenxi"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.dujani.cryptoalert"
+        applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
         versionCode = 87

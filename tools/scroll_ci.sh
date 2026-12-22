@@ -29,14 +29,14 @@ MAX_TRAMOS=4
 png_valido() { [ -s "$1" ] && [ "$(stat -c%s "$1")" -gt 15000 ] && head -c 8 "$1" | grep -q PNG; }
 foco_app() {
   for _ in 1 2 3; do
-    if timeout 10 adb shell pidof com.dujani.cryptoalert >/dev/null 2>&1; then
+    if timeout 10 adb shell pidof com.dujani.fenxi >/dev/null 2>&1; then
       return 0
     fi
     sleep 2
   done
   return 1
 }
-lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.cryptoalert/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
+lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.fenxi/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
   for intento in 1 2 3 4 5; do
     if foco_app && timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "$1.tmp" >/dev/null && png_valido "$1.tmp"; then

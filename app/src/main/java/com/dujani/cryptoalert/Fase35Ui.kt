@@ -313,7 +313,7 @@ private fun MiedoCodicia35(state: UiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(34.dp).clip(formaBiselada(8.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07))))
+                        .background(Brush.linearGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                         .border(1.1.dp, Cian35.copy(alpha = .8f), formaBiselada(8.dp)),
                     contentAlignment = Alignment.Center
                 ) { Text("⬡", color = Cian35, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
@@ -561,7 +561,7 @@ private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
             .clip(forma42Chica)
             .background(
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
-                else Brush.horizontalGradient(listOf(Color(0xFF221207), Color(0xFF160B05)))
+                else Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF160B05)))
             )
             .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), forma42Chica)
             .clickable { alTocar() }
@@ -787,7 +787,7 @@ fun PantallaMercados35(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.weight(1f).clip(forma42)
-                        .background(Color(0xFF221207))
+                        .background(Color(0xFF000000))
                         .border(1.dp, Cian35.copy(alpha = .55f), forma42)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -803,7 +803,7 @@ fun PantallaMercados35(
                 }
                 Box(
                     Modifier.size(48.dp).clip(forma42)
-                        .background(Color(0xFF221207))
+                        .background(Color(0xFF000000))
                         .border(1.dp, Cian35.copy(alpha = .55f), forma42)
                         .clickable { abrirMercadoCompleto() },
                     contentAlignment = Alignment.Center
@@ -973,7 +973,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                         ) {
                             Box(
                                 Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))
-                                    .background(Color(0xFF48231B))
+                                    .background(Color(0xFF000000))
                                     .border(1.dp, Cian35.copy(alpha = .5f), RoundedCornerShape(9.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -1105,7 +1105,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                 }
                 Box(
                     Modifier.size(52.dp).clip(forma42)
-                        .background(Color(0xFF221207))
+                        .background(Color(0xFF000000))
                         .border(1.dp, Cian35.copy(alpha = .6f), forma42)
                         .clickable { sondeo = ajustes.sondeoSegundos; vm.actualizar() },
                     contentAlignment = Alignment.Center
@@ -1157,7 +1157,7 @@ private fun FilaSegmentada35(
         }
         Row(
             Modifier.clip(forma42Chica)
-                .background(Color(0xFF1B0D07))
+                .background(Color(0xFF000000))
                 .border(1.dp, Cian35.copy(alpha = .4f), forma42Chica)
                 .padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -1165,7 +1165,7 @@ private fun FilaSegmentada35(
             opciones.forEach { (valor, etiqueta) ->
                 Box(
                     Modifier.clip(RoundedCornerShape(8.dp))
-                        .background(if (valor == elegido) Color(0xFF48231B) else Color.Transparent)
+                        .background(if (valor == elegido) Color(0xFF000000) else Color.Transparent)
                         .border(
                             1.dp,
                             if (valor == elegido) Cian35 else Color.Transparent,

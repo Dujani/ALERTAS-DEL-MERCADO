@@ -35,9 +35,9 @@ half4 main(float2 coord) {
     // Fase 61: interior gris/negro como antes, sin tinte naranja.
     // El naranja vive solo en el contorno de la placa (borde
     // Compose), nunca en el fondo: luz neutra gris azulada.
-    float3 base = mix(float3(0.045, 0.055, 0.070), float3(0.105, 0.125, 0.145), diag);
+    float3 base = mix(float3(0.0, 0.0, 0.0), float3(0.018, 0.018, 0.020), diag); // Fase 75: negro brillante
     float3 luz = float3(0.85, 0.90, 0.95);
-    float3 col = base + luz * (fresnel * 0.05 + banda * 0.035 + foco * 0.04)
+    float3 col = base + luz * (fresnel * 0.10 + banda * 0.09 + foco * 0.07)
         + luz * focoInf * 0.02
         + float3(1.0) * reticula * 0.015
         + float3(1.0) * puntos * 0.02;
@@ -45,8 +45,8 @@ half4 main(float2 coord) {
     float bordeInf = smoothstep(0.90, 1.0, uv.y);
     col += luz * bordeInf * 0.04;
     float bordeSup = smoothstep(0.06, 0.0, uv.y);
-    col += float3(1.0) * bordeSup * 0.08;
-    return half4(col, 0.92);
+    col += float3(1.0) * bordeSup * 0.14;
+    return half4(col, 1.0);
 }
 """
 

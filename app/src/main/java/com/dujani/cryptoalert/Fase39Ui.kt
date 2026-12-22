@@ -91,7 +91,7 @@ fun SenalDestacadaIA39(
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.clip(RoundedCornerShape(50))
-                .background(if (selId == null) Color(0xFF48231B) else Color(0xFF1B0D07))
+                .background(if (selId == null) Color(0xFF000000) else Color(0xFF000000))
                 .border(1.2.dp, if (selId == null) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
                 .clickable { selId = null }
                 .padding(horizontal = 12.dp, vertical = 5.dp)) {
@@ -101,7 +101,7 @@ fun SenalDestacadaIA39(
             criptos.forEach { c ->
                 val sel = c.id == def.id
                 Box(Modifier.clip(RoundedCornerShape(50))
-                    .background(if (sel) Color(0xFF48231B) else Color(0xFF1B0D07))
+                    .background(if (sel) Color(0xFF000000) else Color(0xFF000000))
                     .border(1.2.dp, if (sel) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
                     .clickable { selId = c.id }
                     .padding(horizontal = 12.dp, vertical = 5.dp)) {
@@ -160,7 +160,7 @@ fun SenalDestacadaIA39(
                         Box(Modifier.weight(1f).height(13.dp).clip(RoundedCornerShape(3.dp))
                             .background(if (activa)
                                 Brush.verticalGradient(listOf(Color(0xFF7DFFD4), Color(0xFF00C853)))
-                                else Brush.verticalGradient(listOf(Color(0xFF3E1F20), Color(0xFF25150C)))))
+                                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF25150C)))))
                     }
                 }
             }
@@ -201,7 +201,7 @@ fun SenalDestacadaIA39(
 
 @Composable
 private fun CajaNivel39(etiqueta: String, valor: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(forma42Chica).background(Color(0xFF1B0D07))
+    Column(modifier.clip(forma42Chica).background(Color(0xFF000000))
         .border(1.2.dp, color.copy(alpha = .8f), forma42Chica)
         .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(etiqueta, color = TextoSuave, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)

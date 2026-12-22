@@ -213,7 +213,7 @@ fun Boton26(
             .clip(forma26)
             .background(
                 if (principal) Brush.linearGradient(listOf(color, Verde))
-                else Brush.verticalGradient(listOf(Color(0xFF2B1C0C), Color(0xFF1B1006)))
+                else Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
             )
             .border(1.dp, if (principal) Color.White.copy(alpha = 0.35f) else color.copy(alpha = 0.7f), forma26)
             .clickable { alTocar() }

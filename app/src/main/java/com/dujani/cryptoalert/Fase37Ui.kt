@@ -495,7 +495,7 @@ private fun Dato37(etiqueta: String, valor: String, color: Color) {
 private fun Barra37(etiqueta: String, valor: Double) {
     Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(etiqueta, color = TextoSuave, fontSize = 12.sp, modifier = Modifier.width(140.dp), maxLines = 1)
-        Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF48241E))) {
+        Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF000000))) {
             Box(Modifier.fillMaxWidth((valor / 100).toFloat().coerceIn(0f, 1f)).height(7.dp).clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(Cian37, Verde37))))
         }

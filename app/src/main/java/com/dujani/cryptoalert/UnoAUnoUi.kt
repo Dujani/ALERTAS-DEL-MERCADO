@@ -166,7 +166,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(26.dp).clip(formaBiselada(6.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF48231B), Color(0xFF1B0D07))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
                     .border(1.dp, CianRef, formaBiselada(6.dp)),
                 contentAlignment = Alignment.Center
             ) { Text("IA", color = CianRef, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
@@ -267,13 +267,13 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
                 Text("${btc?.simbolo ?: "BTC"} / USDT   ● EN VIVO", color = VerdeRef, fontSize = 10.sp, maxLines = 1)
             }
             Row(
-                Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFF1B0D07))
+                Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFF000000))
                     .border(1.dp, Borde, RoundedCornerShape(9.dp)).padding(2.dp)
             ) {
                 listOf("15m", "1H", "4H", "1D", "1S").forEach { t ->
                     Box(
                         Modifier.clip(RoundedCornerShape(7.dp))
-                            .background(if (t == marco) Color(0xFF48231B) else Color.Transparent)
+                            .background(if (t == marco) Color(0xFF000000) else Color.Transparent)
                             .border(1.dp, if (t == marco) CianRef else Color.Transparent, RoundedCornerShape(7.dp))
                             .clickable { marco = t }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -680,7 +680,7 @@ fun BarraFuerza(fraccion: Float) {
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(2.dp))
                     .background(
                         if (activa) Brush.horizontalGradient(listOf(CianRef, VerdeRef))
-                        else Brush.horizontalGradient(listOf(Color(0xFF3E1E1E), Color(0xFF3E1E1E)))
+                        else Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
                     )
             )
         }

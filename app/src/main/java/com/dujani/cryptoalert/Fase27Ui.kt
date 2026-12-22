@@ -130,7 +130,7 @@ fun CajaIcono27(
         .shadow(8.dp, forma27Chica, spotColor = color.copy(alpha = 0.55f))
         .clip(forma27Chica)
         .background(
-            Brush.verticalGradient(listOf(Color(0xFF2B1C0C), Color(0xFF1B1006)))
+            Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
         )
         .border(1.dp, color.copy(alpha = 0.7f), forma27Chica)
     if (alTocar != null) m = m.clickable { alTocar() }

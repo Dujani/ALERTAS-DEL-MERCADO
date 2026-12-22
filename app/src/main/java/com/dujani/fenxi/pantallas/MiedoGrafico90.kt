@@ -1,0 +1,132 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi.pantallas
+
+import com.dujani.fenxi.*
+import com.dujani.fenxi.diseno.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Miedo/codicia: al tocar alterna velocimetro y grafico de
+ *  velas con la misma altura e informacion. Temporalidades
+ *  7D, 1M, 3M, 6M y 1A con historial real de alternative.me
+ *  (limit=365, un valor diario). Velas por color segun el
+ *  valor: miedo rojo, neutral ambar, codicia verde. Sin dato
+ *  se declara, nunca se inventa. */
+object MiedoGrafico90 {
+    val temporalidades = listOf("7D", "1M", "3M", "6M", "1A")
+
+    fun dias(temporalidad: String): Int = when (temporalidad) {
+        "7D" -> 7; "1M" -> 30; "3M" -> 90; "6M" -> 180
+        else -> 365
+    }
+
+    fun zona(valor: Int): String = when {
+        valor < 45 -> "MIEDO"
+        valor <= 55 -> "NEUTRAL"
+        else -> "CODICIA"
+    }
+
+    data class Vela(val apertura: Int, val cierre: Int,
+                    val maximo: Int, val minimo: Int)
+
+    /** Historial cronologico (viejo a nuevo) de alternative.me. */
+    fun parseHistorial(json: String): List<Int> {
+        val datos = JSONObject(json).getJSONArray("data")
+        val valores = (0 until datos.length()).mapNotNull {
+            datos.getJSONObject(it).optString("value")
+                .toIntOrNull()?.takeIf { v -> v in 0..100 }
+        }
+        return valores.reversed()
+    }
+
+    /** Agrupa valores diarios en velas OHLC por cubeta. */
+    fun velas(valores: List<Int>, cubetas: Int = 30): List<Vela> {
+        if (valores.isEmpty()) return emptyList()
+        val porCubeta = maxOf(1, valores.size / cubetas)
+        return valores.chunked(porCubeta).map { grupo ->
+            Vela(grupo.first(), grupo.last(),
+                grupo.max(), grupo.min())
+        }
+    }
+
+    fun descargarHistorial(): List<Int> {
+        val conn = URL("https://api.alternative.me/fng/?limit=365")
+            .openConnection() as HttpURLConnection
+        conn.connectTimeout = 15000; conn.readTimeout = 30000
+        if (conn.responseCode !in 200..299) return emptyList()
+        return parseHistorial(
+            conn.inputStream.bufferedReader().readText())
+    }
+}
+
+@Composable
+fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
+    var historial by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var cargando by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        historial = withContext(Dispatchers.IO) {
+            runCatching { MiedoGrafico90.descargarHistorial() }
+                .getOrDefault(emptyList())
+        }
+        cargando = false
+    }
+    val dias = MiedoGrafico90.dias(temporalidad)
+    val valores = historial.takeLast(dias)
+    val velas = MiedoGrafico90.velas(valores)
+    Box(Modifier.fillMaxWidth().height(alto.dp),
+        contentAlignment = Alignment.Center) {
+        if (velas.isEmpty()) {
+            Text(if (cargando) "CARGANDO HISTORIAL REAL…"
+                else "SIN HISTORIAL: NO SE INVENTA EL GRAFICO",
+                color = Suave43, fontSize = 11.sp)
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val ancho = size.width / velas.size
+                fun y(v: Int) = size.height -
+                    (v.coerceIn(0, 100) / 100f) * size.height
+                // Zonas miedo / neutral / codicia de fondo.
+                drawRect(Color(0xFF3A0D08),
+                    topLeft = Offset(0f, y(45)),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, size.height - y(45)))
+                drawRect(Color(0xFF2A2008),
+                    topLeft = Offset(0f, y(55)),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, y(45) - y(55)))
+                drawRect(Color(0xFF0A2A14),
+                    topLeft = Offset(0f, 0f),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, y(55)))
+                velas.forEachIndexed { i, vela ->
+                    val color = when (MiedoGrafico90.zona(vela.cierre)) {
+                        "MIEDO" -> Rojo43
+                        "NEUTRAL" -> Ambar41
+                        else -> Verde43
+                    }
+                    val x = ancho * i + ancho / 2
+                    drawLine(color, Offset(x, y(vela.maximo)),
+                        Offset(x, y(vela.minimo)), strokeWidth = 2f)
+                    val arriba = y(maxOf(vela.apertura, vela.cierre))
+                    val abajo = y(minOf(vela.apertura, vela.cierre))
+                    drawRect(color,
+                        topLeft = Offset(x - ancho * 0.32f, arriba),
+                        size = androidx.compose.ui.geometry.Size(
+                            ancho * 0.64f,
+                            maxOf(3f, abajo - arriba)))
+                }
+            }
+        }
+    }
+}

@@ -59,10 +59,27 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         }
     }
     val miedo = state.miedoCodicia
+    var verGraficoMiedo by remember { mutableStateOf(false) }
+    var temporalidadMiedo by remember { mutableStateOf("1M") }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Etiqueta43("MIEDO / CODICIA"); Spacer(Modifier.weight(1f)); Text("ÍNDICE DE SENTIMIENTO", color = Suave43, fontSize = 11.sp) }
-            Medidor43(miedo?.valor ?: puntuacion43(state),
+        // Tocar alterna velocimetro / grafico, misma altura
+        // (158) y misma informacion debajo.
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { verGraficoMiedo = !verGraficoMiedo }) { Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Etiqueta43("MIEDO / CODICIA")
+                Spacer(Modifier.weight(1f))
+                if (verGraficoMiedo) {
+                    MiedoGrafico90.temporalidades.forEach { t ->
+                        Chip43(t, elegido = temporalidadMiedo == t,
+                            tamanoSp = 10) { temporalidadMiedo = t }
+                        Spacer(Modifier.width(4.dp))
+                    }
+                } else Text("ÍNDICE DE SENTIMIENTO · TOCA",
+                    color = Suave43, fontSize = 11.sp)
+            }
+            if (verGraficoMiedo) GraficoMiedo90(temporalidadMiedo, 158)
+            else Medidor43(miedo?.valor ?: puntuacion43(state),
                 miedo?.clasificacion ?: "SIN DATO DE ALTERNATIVE.ME", alto = 158)
             Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
                  else "SIN DATO: NO SE INVENTA EL ÍNDICE",

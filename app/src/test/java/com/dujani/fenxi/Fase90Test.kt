@@ -68,9 +68,9 @@ class Fase90Test {
         // Buscador primero, VER TODOS debajo, sin filtros.
         assertTrue(p003.indexOf("Buscador43") <
             p003.indexOf("VER TODOS LOS MERCADOS"))
-        assertTrue(!p003.contains("Favoritos"))
-        assertTrue(!p003.contains("Ganadores"))
-        assertTrue(!p003.contains("Perdedores"))
+        assertTrue(!p003.contains("listOf(\"Todos\""))
+        assertTrue(!p003.contains("filtro =="))
+        assertTrue(!p003.contains("var filtro"))
         // Lista fija solo 5+5 y buscador funcional.
         assertTrue(p003.contains("ListasAlcistasBajistas88"))
         assertTrue(p003.contains("def.simbolo.contains(busqueda"))
@@ -86,6 +86,27 @@ class Fase90Test {
         assertTrue(pantalla.contains("↓ VENTA / CORTO"))
         assertTrue(pantalla.contains(
             "color = if (senal?.alcista == true) Verde43"))
+    }
+
+    @Test fun miedoGraficoTemporalidades() {
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .temporalidades.containsAll(
+                listOf("3M", "6M", "1A")))
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .dias("3M") == 90)
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .dias("6M") == 180)
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .dias("1A") == 365)
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .zona(20) == "MIEDO")
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .zona(50) == "NEUTRAL")
+        assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
+            .zona(80) == "CODICIA")
+        val velas = com.dujani.fenxi.pantallas.MiedoGrafico90
+            .velas((1..90).map { it % 100 }, 30)
+        assertTrue(velas.size == 30)
     }
 
     @Test fun version90() {

@@ -234,8 +234,18 @@ object Fase58Ia {
     fun fijarMensaje69(ctx: Context, conexionId: String, mensaje: String) {
         prefs(ctx).edit().putString("mensaje.$conexionId", mensaje).apply()
     }
-    fun mensaje69(ctx: Context, conexionId: String): String =
-        prefs(ctx).getString("mensaje.$conexionId", "") ?: ""
+    fun mensaje69(ctx: Context, conexionId: String): String {
+        val guardado = prefs(ctx)
+            .getString("mensaje.$conexionId", "") ?: ""
+        // Fase 80: causas viejas del puerto 3001 pidiendo abrir
+        // FreeLLMAPI ya no aplican (motor integrado 3002): se
+        // limpian para no mostrar un puerto arriba y otro abajo.
+        if ("3001" in guardado || "ABRELA" in guardado.uppercase()) {
+            prefs(ctx).edit().remove("mensaje.$conexionId").apply()
+            return ""
+        }
+        return guardado
+    }
 
     fun guardarCatalogo(ctx: Context, conexionId: String,
                         modelos: List<Modelo58>) {

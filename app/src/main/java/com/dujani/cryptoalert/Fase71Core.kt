@@ -533,6 +533,13 @@ object UniversalAIManager {
             return "MOTOR INTERNO ENCENDIDO DENTRO DE LA APP · " +
                 Fase58Ia.activarRepo62(ctx, interno)
         }
+        if (esFree78 && accion == "PAUSAR") {
+            MotorInterno78.detener78(ctx)
+            Fase58Ia.fijarEstado(ctx, repo.id,
+                Fase58Ia.Estado58.PAUSADO)
+            return "PAUSADO: MOTOR INTEGRADO DETENIDO; " +
+                "REANUDAR LO VUELVE A ENCENDER"
+        }
         if (esFree78 && accion == "DETENER") {
             MotorInterno78.detener78(ctx)
             Fase58Ia.fijarEstado(ctx, repo.id,

@@ -14,7 +14,6 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.SecureRandom
-import java.util.Base64
 
 // Fase 78: mismo motor interno de FreeLLMAPI (Node ARM64 +
 // server.mjs, MIT) adaptado dentro de esta aplicacion. INICIAR
@@ -52,6 +51,17 @@ class MotorInterno78 : Service() {
             }
             return responde78()
         }
+
+        /** Fase 80: el servidor exige ENCRYPTION_KEY de 64
+         *  caracteres hex (32 bytes). La fase 78 generaba
+         *  Base64 de 44 y el motor se cerraba al arrancar:
+         *  causa raiz del ERROR 0 modelos en el RedMagic. */
+        fun claveHex80(bytes: ByteArray): String =
+            bytes.joinToString("") { "%02x".format(it) }
+
+        fun claveValida80(clave: String?): Boolean =
+            clave != null && clave.length == 64 &&
+                clave.all { it in '0'..'9' || it in 'a'..'f' }
 
         fun responde78(): Boolean = try {
             val c = URL("$BASE78/api/ping").openConnection()
@@ -91,12 +101,22 @@ class MotorInterno78 : Service() {
     private fun claveCifrado78(): String {
         val prefs = getSharedPreferences("motor78", MODE_PRIVATE)
         var clave = prefs.getString("clave", null)
-        if (clave.isNullOrBlank()) {
+        if (!claveValida80(clave)) {
+            // Clave vieja en Base64: el motor nunca arranco con
+            // ella. Se genera hex valida y cualquier base creada
+            // a medias se aparta como respaldo, sin borrarla.
             val bytes = ByteArray(32); SecureRandom().nextBytes(bytes)
-            clave = Base64.getEncoder().encodeToString(bytes)
+            clave = claveHex80(bytes)
             prefs.edit().putString("clave", clave).apply()
+            val datos = File(filesDir, "motor78/data")
+            listOf("freeapi.db", "freeapi.db-wal", "freeapi.db-shm")
+                .forEach { nombre ->
+                    val f = File(datos, nombre)
+                    if (f.exists()) f.renameTo(
+                        File(datos, "$nombre.respaldo80"))
+                }
         }
-        return clave
+        return clave!!
     }
 
     private fun preparar78(): File {
@@ -142,9 +162,16 @@ class MotorInterno78 : Service() {
                 "PATH" to applicationInfo.nativeLibraryDir + ":/system/bin"
             ))
             val p = pb.start(); proceso = p
+            val salida80 = java.util.Collections.synchronizedList(
+                mutableListOf<String>())
             Thread {
                 runCatching {
-                    p.inputStream.bufferedReader().forEachLine { }
+                    p.inputStream.bufferedReader().forEachLine { linea ->
+                        if (linea.isNotBlank()) {
+                            salida80.add(linea.take(200))
+                            while (salida80.size > 8) salida80.removeAt(0)
+                        }
+                    }
                 }
             }.start()
             // Espera a que responda de verdad antes de declarar activo.
@@ -157,7 +184,10 @@ class MotorInterno78 : Service() {
             proceso = null
             estado78 = if (detener) "DETENIDO" else "ERROR"
             if (!detener) ultimoError78 =
-                "El motor interno terminó con código $codigo"
+                "El motor interno terminó con código $codigo" +
+                salida80.lastOrNull { "error" in it.lowercase() ||
+                    "expected" in it.lowercase() }
+                    ?.let { ": $it" }.orEmpty()
         } catch (e: Exception) {
             estado78 = if (detener) "DETENIDO" else "ERROR"
             ultimoError78 = e.message ?: e.javaClass.simpleName

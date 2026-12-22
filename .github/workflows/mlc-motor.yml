@@ -84,31 +84,18 @@ jobs:
           python -m pip install torch \
             --index-url https://download.pytorch.org/whl/cpu
           python -c "import torch, transformers; print(torch.__version__)"
-      - name: Compilar TVM desde fuente (3rdparty/tvm)
+      - name: Compilar TVM+MLC desde fuente (mismo checkout)
         run: |
-          cd mlc-llm/3rdparty/tvm
-          mkdir -p build && cd build
-          cp ../cmake/config.cmake .
-          cat >> config.cmake <<'EOF'
-          set(CMAKE_BUILD_TYPE Release)
-          set(USE_LLVM "llvm-config-18 --ignore-libllvm --link-static")
-          set(HIDE_PRIVATE_SYMBOLS ON)
-          set(USE_CUDA OFF)
-          set(USE_ROCM OFF)
-          set(USE_METAL OFF)
-          set(USE_VULKAN OFF)
-          set(USE_OPENCL ON)
-          EOF
-          cmake .. -G Ninja
-          cmake --build . --parallel $(nproc)
-          ls -la libtvm.so libtvm_runtime.so
-      - name: Compilar mlc_llm desde fuente (mismo checkout)
-        run: |
+          # El CMake de mlc-llm incluye el TVM fijado en
+          # 3rdparty/tvm como subdirectorio y mapea USE_* a
+          # las opciones TVM_TIRX_USE_* de ese TVM: una sola
+          # compilacion produce la pareja emparejada.
           cd mlc-llm
           mkdir -p build && cd build
           cat > config.cmake <<EOF
           set(TVM_SOURCE_DIR $GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm)
           set(CMAKE_BUILD_TYPE Release)
+          set(USE_LLVM "llvm-config-18 --ignore-libllvm --link-static")
           set(USE_CUDA OFF)
           set(USE_CUTLASS OFF)
           set(USE_CUBLAS OFF)
@@ -119,12 +106,16 @@ jobs:
           set(USE_OPENCL_ENABLE_HOST_PTR OFF)
           EOF
           cmake .. -G Ninja
-          cmake --build . --parallel $(nproc)
-          ls -la *.so
+          cmake --build . --parallel $(nproc) \
+            --target tvm_compiler tvm_runtime_extra \
+            mlc_llm mlc_llm_module
+          find . -name "*.so" | head -30
       - name: Verificar pareja emparejada TVM+MLC
         run: |
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
           export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python"
+          export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
+          export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           python -c "import tvm; print('tvm OK', tvm.__file__)"
           python -c "import mlc_llm; print('mlc_llm OK', mlc_llm.__file__)"
           python -m mlc_llm --help | head -20
@@ -159,6 +150,8 @@ jobs:
           export TVM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm"
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
           export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python"
+          export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
+          export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package

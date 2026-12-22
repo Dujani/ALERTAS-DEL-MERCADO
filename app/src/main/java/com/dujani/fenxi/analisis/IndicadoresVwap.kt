@@ -294,5 +294,8 @@ fun PanelIndicadores56(state: UiState, def: AssetDef, serie: List<Double>) {
                 precio!! >= vwapV!! -> Verde43
                 else -> Rojo43
             })
+        // Fase 90: 31 algoritmos en 10 apartados, sin quitar
+        // nada de lo anterior.
+        PanelAlgoritmos31(state, def, serie)
     } }
 }

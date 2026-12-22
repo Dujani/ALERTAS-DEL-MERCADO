@@ -109,6 +109,33 @@ class Fase90Test {
         assertTrue(velas.size == 30)
     }
 
+    @Test fun algoritmos31en10Apartados() {
+        val serie = (1..120).map { 100.0 + it * 0.4 +
+            kotlin.math.sin(it / 5.0) * 3 }
+        val velas = serie.mapIndexed { i, cierre ->
+            com.dujani.fenxi.graficas.Vela(i.toLong(),
+                cierre - 0.5, cierre + 1.0, cierre - 1.0,
+                cierre, 1000.0 + i * 10)
+        }
+        val resultados = com.dujani.fenxi.analisis
+            .Algoritmos31.calcular(serie, velas)
+        assertTrue(resultados.size == 31)
+        assertTrue(resultados.map { it.apartado }.distinct()
+            .size == 10)
+        assertTrue(resultados.all {
+            it.puntuacion == null ||
+                it.puntuacion in -100.0..100.0 })
+        val consenso = com.dujani.fenxi.analisis
+            .Algoritmos31.consenso(resultados)
+        assertTrue(consenso.conDato >= 25)
+        assertTrue(consenso.valor > 0)
+        // Sin datos: honesto, ninguno inventado.
+        val vacio = com.dujani.fenxi.analisis
+            .Algoritmos31.calcular(emptyList(), emptyList())
+        assertTrue(vacio.size == 31)
+        assertTrue(vacio.all { it.puntuacion == null })
+    }
+
     @Test fun version90() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

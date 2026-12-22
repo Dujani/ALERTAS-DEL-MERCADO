@@ -2,6 +2,7 @@
 package com.dujani.fenxi.ajustes
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.R
 
 import com.dujani.fenxi.actualizacion.*
 import com.dujani.fenxi.alertas.*

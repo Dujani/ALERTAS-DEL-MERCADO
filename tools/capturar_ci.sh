@@ -55,7 +55,7 @@ for s in "$@"; do
   # referencia), no la vista previa de diseno.
   if [ "$s" = "ESTADOS" ]; then seccion="CONSOLIDACION"; pestana="Consolidación"; fi
   ok=0
-  for intento in 1 2 3; do
+  for intento in 1 2 3 4 5; do
     lanzar "$seccion" "$pestana"
     sleep 6
     if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.cryptoalert || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.cryptoalert || true; sleep 3; continue; fi
@@ -68,7 +68,7 @@ for s in "$@"; do
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi
     echo "screencap invalido en $s (intento $intento)"
-    timeout 15 adb wait-for-device || true
+    timeout 15 adb wait-for-device || { adb kill-server; sleep 2; adb start-server; timeout 30 adb wait-for-device || true; }
     sleep 3
   done
   rm -f "capturas/$s.png.tmp"

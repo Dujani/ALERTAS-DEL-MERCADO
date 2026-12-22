@@ -107,12 +107,14 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
     Box(modifier.clip(forma42)
         .background(Brush.verticalGradient(listOf(
             IndustrialRetrofuturistaCore.metalOscuro,
+            IndustrialRetrofuturistaCore.superficieElevada,
             IndustrialRetrofuturistaCore.fondoSecundario)))
         // Fase 78: contorno naranja como las demas opciones.
         .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno),
             TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42)
         .clickable { alTocar() }) {
-        TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
+        TexturaMetal44()
+        FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
         Box(Modifier.padding(horizontal = 13.dp).rellenoContorno69(11f)) { contenido() }
     }

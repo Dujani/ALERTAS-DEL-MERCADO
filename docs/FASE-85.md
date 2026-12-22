@@ -1,0 +1,36 @@
+# Fase 85 — Botones gris mate, cabecera neón y fallos emulador CI
+
+## Botones
+Todos los botones principales (Boton43/BotonAmbar42, Chip43 y
+BotonSeccion52) usan ahora el mismo color y relieve que la placa
+«Sin alertas disparadas» (Placa43/SinDato43): degradado
+metalOscuro/superficieElevada/fondoSecundario, TexturaMetal44 al
+50 %, FondoShaderOmega y MarcoMetal44. Fuera la banda blanca
+brillante (alpha .38) y la textura al 80 % que hacían ver el botón
+«Ver radar» negro brillante.
+
+## Cabecera
+FĒNXĪ fuera del icono con degradado neón dorado/blanco y resplandor
+ámbar, mismos colores del diseño de dentro del icono, no blanco
+plano. Espacio del 20 % (5 dp con renglones ajustados) entre
+FĒNXĪ, SEÑALES INTELIGENTES y ACTUALIZANDO….
+
+## Registros CI fase 84: por qué falló el scroll
+No fue el scroll de la app: murió el emulador qemu de CI.
+- scroll BALLENAS (job 157778159451, run 51094482352):
+  `ERROR | bad color buffer handle 210`, captura inválida en los
+  3 intentos y `adb: device 'emulator-5554' not found`.
+- scroll TODO_MERCADO: captura inválida tramo 3 tras relanzar.
+- visual 013-024: `device 'emulator-5554' not found` repetido.
+- En el run siguiente (51099422627) BALLENAS y TODO_MERCADO
+  pasaron y fallaron otros (visual 025-036, scroll INTERMERCADO)
+  con la misma firma: fallo intermitente del emulador, no de una
+  pantalla concreta.
+Corrección: `-gpu swiftshader` en vez de `swiftshader_indirect`
+(la ruta del color buffer que murió), max-parallel 10 → 6 y
+reintentos de captura 3 → 5 con reinicio de adb si el dispositivo
+desaparece, en visual y scroll.
+
+Versión 1.1.70-fase85, versionCode 87, instalable encima de 1.1.69.
+Sin declarar perfecto: comprobación en RedMagic pendiente, su
+captura manda.

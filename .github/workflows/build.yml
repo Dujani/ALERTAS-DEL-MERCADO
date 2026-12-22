@@ -64,7 +64,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 6
       matrix:
         include:
           - grupo: "001-012"
@@ -105,7 +105,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
           script: bash tools/capturar_ci.sh ${{ matrix.lista }}
       - name: Subir captura
@@ -152,7 +152,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 6
       matrix:
         pantalla: [INICIO, RADAR, NOTICIAS, ALERTAS, OPORTUNIDADES, RIESGOS, INTERMERCADO, IA, MERCADOS, FLUJOS, CALENDARIO, SIMULADOR, HISTORIAL, EVALUACION, INFORMES, FUENTES, VIGILANCIA, CONSOLIDACION, AJUSTES, BALLENAS, TODO_MERCADO, SECCIONES]
     steps:
@@ -185,7 +185,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2
           emulator-boot-timeout: 900
           script: bash tools/scroll_ci.sh ${{ matrix.pantalla }}
       - name: Subir capturas de scroll

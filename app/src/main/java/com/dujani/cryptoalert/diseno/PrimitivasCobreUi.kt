@@ -129,13 +129,25 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                 MarcoMetal44(forma42Chica)
             }
             Spacer(Modifier.width(9.dp))
-            Column(Modifier.weight(1f)) {
-                Text(TemaAjustesCore.nombreApp, color = Crema42,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
+            // Fase 85: FENXI fuera del icono con los mismos colores
+            // neon dorado/blanco del diseno de dentro, no blanco
+            // plano; espacio del 20 % entre los tres renglones.
+            Column(Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(TemaAjustesCore.nombreApp,
+                    style = TextStyle(
+                        brush = Brush.horizontalGradient(listOf(
+                            Color(0xFFFFFFFF), Color(0xFFFFD76A),
+                            Color(0xFFFF9E2C), Color(0xFFFFF3C4))),
+                        shadow = Shadow(Color(0xFFFF9E2C).copy(alpha = .85f),
+                            Offset(0f, 0f), 12f)),
+                    fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                    lineHeight = 17.sp, maxLines = 1)
                 Text(Idioma57.t(TemaAjustesCore.subtituloApp), color = TemaAjustesCore.naranja,
-                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp, maxLines = 1)
-                if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41, fontSize = 10.sp)
+                if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41,
+                    fontSize = 10.sp, lineHeight = 10.sp, maxLines = 1)
             }
             // Fase 78: compartir universal sustituye la campanita.
             UniversalShareAction(alertas)
@@ -185,20 +197,17 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
     Box(modifier.fillMaxWidth().height(
         AlturaContornosCore.altura68(58f,
             LocalTema48.current.alturaContornos).dp)
-        .shadow(IndustrialRetrofuturistaCore.elevacionControl, forma42, spotColor = Color.Black.copy(alpha=.9f))
+        .shadow(IndustrialRetrofuturistaCore.elevacionPanel, forma42, spotColor = Color.Black.copy(alpha=.85f))
         .clip(forma42)
         .background(Brush.verticalGradient(listOf(IndustrialRetrofuturistaCore.metalOscuro, IndustrialRetrofuturistaCore.superficieElevada, IndustrialRetrofuturistaCore.fondoSecundario)))
         .border(TemaAjustesCore.bordeDp(LocalTema48.current.contorno), TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42) // Fase 61: solo contorno naranja
         .clickable { alTocar() }, contentAlignment = Alignment.Center) {
-        TexturaAcero47(.8f)
-        val contorno79 = Color(LocalTema48.current.colorContorno)
-        Canvas(Modifier.matchParentSize()) {
-            drawRect(Brush.verticalGradient(listOf(
-                Color.White.copy(alpha = .38f), Color.Transparent,
-                Color.Black.copy(alpha = .28f))))
-            drawLine(contorno79.copy(alpha = .95f),
-                Offset(20f, 3f), Offset(size.width - 20f, 3f), 3.5f)
-        }
+        // Fase 85: mismo color y relieve gris mate que la placa
+        // Sin alertas disparadas (Placa43): textura al 50 % y
+        // shader de placa, sin la banda blanca brillante que
+        // hacia ver el boton negro brillante (Ver radar).
+        TexturaMetal44()
+        FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Idioma57.t(texto).uppercase(), color = IndustrialRetrofuturistaCore.texto, fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

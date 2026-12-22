@@ -123,7 +123,8 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m, contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.
-        TexturaMetal44(if (elegido) .35f else .65f)
+        TexturaMetal44()
+        FondoShaderOmega(forma42Chica, color)
         MarcoMetal44(forma42Chica)
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,

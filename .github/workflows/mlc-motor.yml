@@ -84,6 +84,11 @@ jobs:
           python -m pip install torch \
             --index-url https://download.pytorch.org/whl/cpu
           python -c "import torch, transformers; print(torch.__version__)"
+      - name: Cache compilacion TVM+MLC
+        uses: actions/cache@v4
+        with:
+          path: mlc-llm/build
+          key: fase90-mlc-build-v1
       - name: Compilar TVM+MLC desde fuente (mismo checkout)
         run: |
           # El CMake de mlc-llm incluye el TVM fijado en
@@ -113,7 +118,7 @@ jobs:
       - name: Verificar pareja emparejada TVM+MLC
         run: |
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
-          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/3rdparty/tvm-tirx/python"
           export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
           export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           python -c "import tvm; print('tvm OK', tvm.__file__)"
@@ -149,7 +154,7 @@ jobs:
           export TVM_NDK_CC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
           export TVM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm"
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
-          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python:$TVM_SOURCE_DIR/3rdparty/tvm-tirx/python"
           export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
           export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"

@@ -41,6 +41,22 @@ class Fase91Test {
         assertTrue(selector.contains("alTocar = { verLista = !verLista }"))
     }
 
+    @Test fun senalDestacadaComoOportunidad() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val inicio = File(raiz,
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
+            .readText()
+        assertTrue(inicio.contains(
+            "mismo diseno, informacion y"))
+        assertTrue(inicio.contains("SEÑAL DESTACADA IA"))
+        assertTrue(inicio.contains("IA CALIBRADA"))
+        assertTrue(inicio.contains("Riesgo \$riesgoSenal/100"))
+        assertTrue(inicio.contains("↑ COMPRA / LARGO"))
+        assertTrue(inicio.contains("Dato43(\"ENTRADA\""))
+        assertTrue(inicio.contains("FUERZA \" + senal.fuerzaEtiqueta"))
+    }
+
     @Test fun chipElitePrioritarioSeConserva() {
         assertTrue(Mlc87.clasificar("Qualcomm", "SM8750", "sun")
             == Mlc87.Variante.ELITE)

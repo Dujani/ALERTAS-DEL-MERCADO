@@ -188,121 +188,101 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             SenalDestacadaCore.indiceRotacion78(paso78, top78.size))
         val defSenal = destacada?.first ?: ACTIVOS[0]
         val senal = destacada?.second
+        // Senal destacada: mismo diseno, informacion y
+        // acomodo que la tarjeta de Oportunidad (P027).
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Fase 88: senal azul en icono, titulo y derecha.
                 Icon(Icons.Filled.Psychology, null,
                     tint = Color(0xFF38BDF8))
                 Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Etiqueta43("SEÑAL DESTACADA IA",
-                        Color(0xFF38BDF8), 13)
-                }
-                Spacer(Modifier.width(8.dp))
-                // Boton compra/venta: mismo tamano y posicion
-                // a la derecha de la imagen, color original
-                // verde compra / rojo venta segun la senal.
-                Chip43(senal?.let { if (it.alcista) "↑ COMPRA / LARGO" else "↓ VENTA / CORTO" }
-                    ?: "SIN DATOS", elegido = false,
-                    color = if (senal?.alcista == true) Verde43
-                        else Rojo43,
-                    modifier = Modifier.weight(1f))
+                Etiqueta43("SEÑAL DESTACADA IA",
+                    Color(0xFF38BDF8), 13)
+                Spacer(Modifier.weight(1f))
+                Text("IA CALIBRADA", color = Color(0xFF38BDF8),
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp)
             }
             if (senal == null) {
                 Text("SIN COTIZACIONES PARA CALCULAR LA SEÑAL MÁS FUERTE",
                     color = Crema42, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoActivo43(defSenal.simbolo, 52); Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1.15f)) {
-                        Text("${defSenal.simbolo} / USDT", color = Crema42, fontSize = 21.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Text(defSenal.nombre.uppercase() + " · " +
-                            precio43(defSenal, state.quotes[defSenal.id]),
-                            color = Suave43, fontSize = 11.sp, maxLines = 1)
-                        // Fase 63: todo el texto al mismo tamano
-                        // que HIPOTESIS, NO RECOMENDACION (10 sp)
-                        // y en mayusculas sin excepcion.
-                        // Fase 85: uno debajo de otro.
-                        val pos85 = SenalDestacadaCore
-                            .indiceRotacion78(paso78, top78.size) / 2 + 1
-                        Text("$pos85 DE 10 " + if (senal.alcista)
-                                "MÁS FUERTES" else "MÁS DÉBILES",
-                            color = if (senal.alcista) Verde43 else Rojo43,
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("ROTA CADA 10 S",
-                            color = if (senal.alcista) Verde43 else Rojo43,
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA",
-                            color = if (senal.alcista) Verde43 else Rojo43,
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("FUERZA " + senal.fuerzaEtiqueta,
-                            color = if (senal.alcista) Verde43 else Rojo43,
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("IA CALIBRADA", color = Color(0xFF38BDF8), fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth())
-                        val confianzaCal = confianzaCalibrada56(
-                            senal.confianza, casos43(state))
-                        // Fase 62: colores por nivel de confianza.
-                        val colorConfianza = when (
-                            InstalacionFreellmapiCore.nivelConfianza62(confianzaCal)) {
-                            "VERDE" -> Verde43
-                            "AMBAR" -> Ambar41
-                            else -> Rojo43
-                        }
-                        Text("$confianzaCal%", color = colorConfianza,
-                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth())
-                        Barra43(confianzaCal / 100f, colorConfianza)
-                        Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth())
-                    }
-                }
-                Spacer(Modifier.height(7.dp))
-                // RIESGO, variacion y confianza en frase completa.
+                val confianzaCal = confianzaCalibrada56(
+                    senal.confianza, casos43(state))
                 val riesgoSenal = (100 - senal.confianza)
                     .coerceIn(0, 100)
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Dato43("RIESGO", "$riesgoSenal / 100",
-                        if (riesgoSenal >= 60) Rojo43 else Ambar41,
-                        Modifier.weight(1f))
-                    Dato43("VARIACIÓN 24 H",
-                        formatoVariacion(senal.variacion24h),
-                        if (senal.variacion24h >= 0) Verde43 else Rojo43,
-                        Modifier.weight(1f))
-                    Dato43("CONFIANZA", "${senal.confianza} %",
-                        if (senal.alcista) Verde43 else Rojo43,
-                        Modifier.weight(1f))
+                val pos85 = SenalDestacadaCore
+                    .indiceRotacion78(paso78, top78.size) / 2 + 1
+                Spacer(Modifier.height(7.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("$pos85", color = Ambar41, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(9.dp))
+                    IconoActivo43(defSenal.simbolo, 48)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("${defSenal.simbolo}/USDT", color = Crema42,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(defSenal.nombre.uppercase() + " · " +
+                            precio43(defSenal, state.quotes[defSenal.id]) +
+                            " · " + formatoVariacion(senal.variacion24h),
+                            color = Suave43, fontSize = 13.sp, maxLines = 1)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("$confianzaCal%",
+                            color = if (senal.alcista) Verde43 else Rojo43,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text("CONFIANZA", color = Suave43, fontSize = 11.sp)
+                    }
                 }
                 Spacer(Modifier.height(7.dp))
-                Text("CONFIANZA ${senal.confianza} % · RIESGO " +
-                    "$riesgoSenal DE 100 · VARIACIÓN 24 H " +
-                    formatoVariacion(senal.variacion24h) +
-                    " · FUERZA " + senal.fuerzaEtiqueta + " " +
-                    senal.fuerza + " % · " +
-                    if (senal.alcista) "ALCISTA" else "BAJISTA",
-                    color = Crema42, fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                Text("CONFIANZA $confianzaCal % · " +
+                    if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA",
+                    color = if (senal.alcista) Verde43 else Rojo43,
+                    fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.fillMaxWidth())
+                Barra43(confianzaCal / 100f,
+                    if (senal.alcista) Verde43 else Rojo43)
+                Text("Riesgo $riesgoSenal/100 · hipótesis con invalidación, no recomendación",
+                    color = Suave43, fontSize = 11.sp)
+                Text("$pos85 DE 10 " + if (senal.alcista)
+                        "MÁS FUERTES" else "MÁS DÉBILES" +
+                    " · ROTA CADA 10 S",
+                    color = if (senal.alcista) Verde43 else Rojo43,
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(7.dp))
-                Row {
-                    Text("ENTRADA ${formatoPrecio(senal.entrada, MayusculasCore.decimales63(senal.entrada))}",
-                        color = Suave43, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("OBJETIVO ${formatoPrecio(senal.objetivo, MayusculasCore.decimales63(senal.objetivo))}",
-                        color = Verde43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("STOP ${formatoPrecio(senal.stopLoss, MayusculasCore.decimales63(senal.stopLoss))}",
-                        color = Rojo43, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Chip43(if (senal.alcista) "↑ COMPRA / LARGO"
+                    else "↓ VENTA / CORTO", elegido = false,
+                    color = if (senal.alcista) Verde43 else Rojo43,
+                    modifier = Modifier.fillMaxWidth()) {
+                    nav.abrirActivo(defSenal) }
+                Spacer(Modifier.height(7.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Dato43("ENTRADA",
+                        formatoPrecio(senal.entrada,
+                            MayusculasCore.decimales63(senal.entrada)),
+                        Crema42, Modifier.weight(1f))
+                    Dato43("OBJETIVO",
+                        formatoPrecio(senal.objetivo,
+                            MayusculasCore.decimales63(senal.objetivo)),
+                        Verde43, Modifier.weight(1f))
+                    Dato43("STOP",
+                        formatoPrecio(senal.stopLoss,
+                            MayusculasCore.decimales63(senal.stopLoss)),
+                        Rojo43, Modifier.weight(1f))
                 }
+                Spacer(Modifier.height(7.dp))
+                Text("FUERZA " + senal.fuerzaEtiqueta + " · " +
+                    senal.fuerza + " % · " +
+                    if (senal.alcista) "ALCISTA" else "BAJISTA",
+                    color = if (senal.alcista) Verde43 else Rojo43,
+                    fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
+                Barra43(senal.fuerza / 100f,
+                    if (senal.alcista) Verde43 else Rojo43)
             }
         } }
         Row(verticalAlignment = Alignment.CenterVertically) {

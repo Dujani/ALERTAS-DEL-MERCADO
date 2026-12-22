@@ -33,3 +33,11 @@
   SelectorMercado71: icono a la izquierda, simbolo
   (BTC y el que toque), nombre, precio y TOCA PARA
   ELEGIR MERCADO; al tocar abre la misma lista.
+
+- Senal destacada IA: mismo diseno, informacion y
+  acomodo que la tarjeta de Oportunidad: numero, icono,
+  simbolo/USDT, nombre, precio y variacion, porcentaje
+  con CONFIANZA a la derecha, barra verde alcista o
+  roja bajista, riesgo e hipotesis, boton compra/venta,
+  entrada/objetivo/stop centrados y FUERZA centrada
+  con su barra. Titulo e IA CALIBRADA en azul.

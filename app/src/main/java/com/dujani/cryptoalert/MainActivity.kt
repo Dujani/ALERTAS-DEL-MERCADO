@@ -1,54 +1,56 @@
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
 import android.app.Application
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.FactCheck
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Hub
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
@@ -57,45 +59,23 @@ import androidx.compose.material.icons.filled.Source
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -103,9 +83,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -115,9 +92,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.sin
 
 // Paleta tal cual las láminas aprobadas (diseno-aprobado/01-05):
@@ -127,7 +101,6 @@ import kotlin.math.sin
 // aprobadas (inventario y método en docs/CLONACION-DISENO.md).
 val Fondo = MotorDiseno.fondo
 val Tarjeta = MotorDiseno.tarjeta
-val Tarjeta2 = MotorDiseno.tarjeta2
 val Borde = MotorDiseno.borde
 val Cian = MotorDiseno.cian
 val Verde = MotorDiseno.verde
@@ -1770,8 +1743,8 @@ class MainActivity : ComponentActivity() {
                 // botones, listas y controles existentes dejan el
                 // morado/gris y la esquina redonda genericos de
                 // Material. Solo capa visual, sin funciones nuevas.
-                colorScheme = Fase73Industrial.esquemaIndustrial73(),
-                shapes = Fase73Industrial.formasIndustriales73()
+                colorScheme = IndustrialGlobalUi.esquemaIndustrial73(),
+                shapes = IndustrialGlobalUi.formasIndustriales73()
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.material3.LocalTextStyle provides
@@ -2053,21 +2026,6 @@ fun estadoEjemploCaptura(base: UiState = UiState()): UiState {
     )
 }
 
-// Fase 42: numero PANTALLA NNN de las 48 imagenes cobre por destino.
-fun numeroPantalla42(seccion: Seccion, verBallenas: Boolean, verTodas: Boolean,
-                     verMercadoCompleto: Boolean, hayDetalle: Boolean): String = when {
-    hayDetalle -> "004"; verBallenas -> "013"; verTodas -> "043"; verMercadoCompleto -> "003"
-    else -> when (seccion) {
-        Seccion.INICIO -> "001"; Seccion.RADAR -> "002"; Seccion.MERCADOS -> "003"
-        Seccion.ALERTAS -> "006"; Seccion.HISTORIAL -> "009"; Seccion.NOTICIAS -> "010"
-        Seccion.INTERMERCADO -> "015"; Seccion.RIESGOS -> "020"; Seccion.FLUJOS -> "021"
-        Seccion.CALENDARIO -> "022"; Seccion.IA -> "023"; Seccion.OPORTUNIDADES -> "027"
-        Seccion.SIMULADOR -> "028"; Seccion.EVALUACION -> "029"; Seccion.INFORMES -> "042"
-        Seccion.VIGILANCIA -> "033"; Seccion.FUENTES -> "037"; Seccion.AJUSTES -> "038"
-        Seccion.CONSOLIDACION -> "042"
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(
@@ -2133,7 +2091,7 @@ fun App(
     var pantalla43 by remember {
         mutableStateOf(
             seccionInicial?.removePrefix("PANTALLA_")?.takeIf { it.length == 3 }
-                ?: Fase43Core.numeroInicial(
+                ?: InventarioPantallasCore.numeroInicial(
                     seccionInicial28(seccionInicial),
                     seccionInicial == "BALLENAS", seccionInicial == "SECCIONES",
                     seccionInicial == "TODO_MERCADO", false
@@ -2144,7 +2102,7 @@ fun App(
     val historial48 = remember { mutableStateListOf<String>() }
     fun ir48(destino: String) {
         if (destino != pantalla43) {
-            val nuevo = Fase57Core.registrarHistorial57(
+            val nuevo = FormatoActualizacionCore.registrarHistorial57(
                 historial48.toList(), pantalla43, destino)
             historial48.clear(); historial48.addAll(nuevo)
             pantalla43 = destino
@@ -2155,7 +2113,7 @@ fun App(
     // anterior exacto, sin salir de la app ni ir al menu
     // principal salvo que no haya historial.
     BackHandler {
-        val destino = Fase57Core.destinoAtras57(pantalla43, historial48.toList())
+        val destino = FormatoActualizacionCore.destinoAtras57(pantalla43, historial48.toList())
         if (historial48.isNotEmpty())
             historial48.removeAt(historial48.lastIndex)
         pantalla43 = destino
@@ -2188,8 +2146,8 @@ fun App(
     val ctx54 = androidx.compose.ui.platform.LocalContext.current
     val familia54 = if (tema48.fuente == "PERSONALIZADA")
         Fuentes54.familia(ctx54, state.ajustes.fuentePersonalizadaArchivo)
-            ?: Fase48Core.familiaFuente("SISTEMA")
-        else Fase48Core.familiaFuente(tema48.fuente)
+            ?: TemaAjustesCore.familiaFuente("SISTEMA")
+        else TemaAjustesCore.familiaFuente(tema48.fuente)
     if (tema48.fuente != "PERSONALIZADA") Fuentes54.typefaceActual = null
     val tipografia54 = androidx.compose.material3.Typography().let { t ->
         t.copy(
@@ -2209,7 +2167,7 @@ fun App(
             labelMedium = t.labelMedium.copy(fontFamily = familia54),
             labelSmall = t.labelSmall.copy(fontFamily = familia54))
     }
-    CompositionLocalProvider(LocalPiel45 provides Fase45Core.porNumero(pantalla43),
+    CompositionLocalProvider(LocalPiel45 provides PielPantallasCore.porNumero(pantalla43),
         LocalTema48 provides tema48,
         androidx.compose.material3.LocalTextStyle provides
             androidx.compose.material3.LocalTextStyle.current.copy(
@@ -2221,9 +2179,9 @@ fun App(
                     androidx.compose.ui.text.font.FontStyle.Italic
                 else androidx.compose.ui.text.font.FontStyle.Normal)) {
     MaterialTheme(colorScheme =
-        Fase73Industrial.esquemaIndustrial73(tema48.colorContorno),
+        IndustrialGlobalUi.esquemaIndustrial73(tema48.colorContorno),
         typography = tipografia54,
-        shapes = Fase73Industrial.formasIndustriales73()) {
+        shapes = IndustrialGlobalUi.formasIndustriales73()) {
     Scaffold(
         containerColor = Color(0xFF000000),
         topBar = {
@@ -2242,9 +2200,9 @@ fun App(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
                     .clip(forma42)
                     .background(Brush.verticalGradient(listOf(
-                        Fase47Core.metalOscuro,
-                        Fase47Core.fondoSecundario)))
-                    .border(DisenoBarraSecciones52.contornoDp.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
+                        IndustrialRetrofuturistaCore.metalOscuro,
+                        IndustrialRetrofuturistaCore.fondoSecundario)))
+                    .border(DisenoBarraSecciones52.contornoDp.dp, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                     .padding(horizontal = 6.dp).rellenoContorno69(6f)
             ) {
                 TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
@@ -2255,8 +2213,8 @@ fun App(
                     val navActual = when (pantalla43) {
                         "001" -> "INICIO"; "043" -> "SECCIONES"
                         "006" -> "ALERTAS"; "038" -> "AJUSTES"
-                        else -> Fase43Core.porNumero(pantalla43).nav.uppercase()
-                            .let { if (it in Fase48Core.barraInferior) it else "SEÑALES" }
+                        else -> InventarioPantallasCore.porNumero(pantalla43).nav.uppercase()
+                            .let { if (it in TemaAjustesCore.barraInferior) it else "SEÑALES" }
                     }
                     val apartados = listOf(
                         Triple("INICIO", Icons.Filled.Home, "001"),
@@ -2271,7 +2229,7 @@ fun App(
                             // Fase 68: ALTURA DE CONTORNOS
                             // tambien en la barra inferior.
                             Modifier.weight(1f).height(
-                                Fase68Core.altura68(56f,
+                                AlturaContornosCore.altura68(56f,
                                     LocalTema48.current.alturaContornos).dp)
                                 .clickable { ir48(destino) },
                             contentAlignment = Alignment.Center
@@ -2279,9 +2237,9 @@ fun App(
                             if (elegido) Box(
                                 Modifier.matchParentSize().clip(forma42Chica)
                                     .background(Brush.verticalGradient(listOf(
-                                        Fase47Core.metalOscuro,
-                                        Fase47Core.superficieElevada)))
-                                    .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
+                                        IndustrialRetrofuturistaCore.metalOscuro,
+                                        IndustrialRetrofuturistaCore.superficieElevada)))
+                                    .border(1.4.dp, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                             ) {
                                 TexturaAcero47(.8f)
                                 MarcoMetal44(forma42Chica)
@@ -2318,7 +2276,7 @@ fun App(
         Box(Modifier.fillMaxSize().padding(padding)) {
             FondoCobre41()
             Column(Modifier.fillMaxSize()) {
-                val p43 = Fase43Core.porNumero(pantalla43)
+                val p43 = InventarioPantallasCore.porNumero(pantalla43)
                 TituloPantalla42(if (pantalla43 == "049")
                     Pantalla42("049", "AUTO TRADING",
                         "Paper primero · dinero real bloqueado")
@@ -2351,1525 +2309,9 @@ fun Tarjeta(
 }
 
 @Composable
-fun AvisoError(state: UiState) {
-    if (state.error != null) {
-        Tarjeta {
-            Text("⚠ ${state.error}", color = Ambar, fontSize = 13.sp)
-        }
-        Spacer(Modifier.height(10.dp))
-    }
-    if (state.cargando && state.quotes.isNotEmpty()) {
-        Text(
-            "Actualizando en segundo plano… se muestra lo último guardado.",
-            color = Cian, fontSize = 12.sp
-        )
-        Spacer(Modifier.height(10.dp))
-    }
-    if (state.cargando && state.quotes.isEmpty() && state.news.isEmpty()) {
-        Tarjeta {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(color = Cian, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(10.dp))
-                Text("CONSULTANDO FUENTES REALES…", color = TextoSuave)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-    }
-}
-
-@Composable
-fun Sparkline(serie: List<Double>, positivo: Boolean, modifier: Modifier = Modifier) {
-    if (serie.size < 2) {
-        Text("SIN SERIE", color = TextoSuave, fontSize = 11.sp, modifier = modifier)
-        return
-    }
-    val color = if (positivo) Verde else Rojo
-    Canvas(modifier.size(width = 84.dp, height = 34.dp)) {
-        val min = serie.min(); val max = serie.max()
-        val rango = if (max - min == 0.0) 1.0 else max - min
-        val path = Path()
-        serie.forEachIndexed { i, v ->
-            val x = size.width * i / (serie.size - 1)
-            val y = size.height - ((v - min) / rango).toFloat() * (size.height - 4f) - 2f
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path, color, style = Stroke(width = 2.5f, cap = StrokeCap.Round))
-    }
-}
-
-@Composable
-fun FilaActivo(
-    def: AssetDef,
-    quote: Quote?,
-    cargando: Boolean = false,
-    fuenteFallo: Boolean = false,
-    alTocar: (() -> Unit)? = null
-) {
-    // Fila clonada: icono circular, símbolo/nombre, precio y variación
-    // a la derecha y mini-velas, como fase01-inicio.
-    Tarjeta(alTocar = alTocar) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivoCircular(def.simbolo, 54)
-            Spacer(Modifier.width(11.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    def.simbolo, color = Texto,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 16.sp
-                )
-                Text(def.nombre, color = TextoSuave, fontSize = 12.sp)
-                when {
-                    quote != null -> Text(
-                        quote.fuente + " · " + antigüedad(
-                            quote.datoEn, System.currentTimeMillis()
-                        ),
-                        color = TextoSuave, fontSize = 10.sp
-                    )
-                    cargando -> Text(
-                        "Cargando precio…", color = Cian, fontSize = 12.sp
-                    )
-                    fuenteFallo -> Text(
-                        "La fuente no respondió · toca ↻ para reintentar",
-                        color = Ambar, fontSize = 12.sp
-                    )
-                    else -> Text(
-                        "Sin dato todavía · toca ↻ para actualizar",
-                        color = Ambar, fontSize = 12.sp
-                    )
-                }
-            }
-            if (quote != null) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        (if (def.unidad == "USD") "$" else "") +
-                            formatoPrecio(quote.precio, def.decimales),
-                        color = Texto, fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        formatoVariacion(quote.variacion24h) +
-                            if (quote.variacion24h >= 0) " ▲" else " ▼",
-                        color = if (quote.variacion24h >= 0) Verde else Rojo,
-                        fontWeight = FontWeight.Bold, fontSize = 13.sp
-                    )
-                    // Fase 19: icono de volumen solo con ratio real
-                    // de la fuente (sin volumen real no se inventa).
-                    quote.volumenRatio?.let { ratio ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.BarChart, "Volumen",
-                                tint = if (ratio >= 1.5) Ambar else TextoSuave,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(Modifier.width(2.dp))
-                            Text(
-                                "vol ×" + String.format(
-                                    java.util.Locale.US, "%.2f", ratio
-                                ),
-                                color = if (ratio >= 1.5) Ambar else TextoSuave,
-                                fontSize = 10.sp, fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                if (quote.velas.size >= 2) {
-                    MiniVelas(quote.velas)
-                } else {
-                    Sparkline(quote.serie, quote.variacion24h >= 0)
-                }
-            }
-            if (alTocar != null) {
-                Spacer(Modifier.width(2.dp))
-                Text("›", color = Cian, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-private fun fuenteFallo(state: UiState, def: AssetDef): Boolean =
-    state.estados.any { it.nombre == def.fuente && !it.ok }
-
-/** Fase 23: indicador compacto 2 columnas (icono, símbolo, precio,
- * variación y mini-velas) para la captura de Inicio de Dujani. */
-@Composable
-fun IndicadorCompacto23(def: AssetDef, q: Quote?, modifier: Modifier = Modifier, alTocar: () -> Unit) {
-    Tarjeta(modifier = modifier, alTocar = alTocar) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconoActivoCircular(def.simbolo, 36)
-            Spacer(Modifier.width(7.dp))
-            Column(Modifier.weight(1f)) {
-                Text(def.simbolo, color = Texto, fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp, maxLines = 1)
-                Text(def.nombre, color = TextoSuave, fontSize = 10.sp, maxLines = 1)
-            }
-            Text("›", color = Cian, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(4.dp))
-        if (q == null) {
-            Text("SIN DATO TODAVÍA", color = Ambar, fontSize = 11.sp, maxLines = 1)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text((if (def.unidad == "USD") "$" else "") +
-                        formatoPrecio(q.precio, def.decimales),
-                        color = Texto, fontWeight = FontWeight.ExtraBold,
-                        fontSize = 13.sp, maxLines = 1)
-                    Text(formatoVariacion(q.variacion24h) +
-                        if (q.variacion24h >= 0) " ▲" else " ▼",
-                        color = if (q.variacion24h >= 0) Verde else Rojo,
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                }
-                if (q.velas.size >= 2) MiniVelas(q.velas)
-                else Sparkline(q.serie, q.variacion24h >= 0)
-            }
-            Text(q.fuente + " · " + antigüedad(q.datoEn, System.currentTimeMillis()) +
-                (q.volumenRatio?.let { " · vol ×" + String.format(java.util.Locale.US, "%.2f", it) } ?: ""),
-                color = TextoSuave, fontSize = 9.5.sp, maxLines = 1)
-        }
-    }
-}
-
-@Composable
-fun PantallaInicio(
-    state: UiState, vm: CryptoViewModel, irA: (Seccion) -> Unit,
-    abrirActivo: (AssetDef) -> Unit = {},
-    abrirBallenas: () -> Unit = {},
-    abrirMercadoCompleto: () -> Unit = {}
-) {
-    // Fase 35: Inicio DESDE CERO conforme a fase01-inicio, en su
-    // orden exacto y a ancho completo. Fuera de Inicio lo que no
-    // esta en la imagen (radar+indice lado a lado, SENAL DESTACADA
-    // IA, Grafico en vivo, OPORTUNIDADES IA, botones Ballenas/Todo
-    // el mercado, rejilla 2 columnas): quedan en sus apartados.
-    val activos = universoSeguido(
-        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
-    )
-    LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { AvisoError(state) }
-        item { InicioFase01(state, activos, abrirActivo, irA) }
-    }
-}
-
-@Composable
-fun RadarCanvas(state: UiState, modifier: Modifier = Modifier) {
-    val activos = universoSeguido(
-        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
-    )
-    val barrido = anguloBarridoRadar()
-    Canvas(modifier) {
-        val centro = Offset(size.width / 2, size.height / 2)
-        val radioMax = size.minDimension / 2 - 6f
-        for (i in 1..3) {
-            drawCircle(Borde, radius = radioMax * i / 3, center = centro, style = Stroke(1.5f))
-        }
-        drawLine(Borde, Offset(centro.x - radioMax, centro.y), Offset(centro.x + radioMax, centro.y), 1.5f)
-        drawLine(Borde, Offset(centro.x, centro.y - radioMax), Offset(centro.x, centro.y + radioMax), 1.5f)
-        // Barrido de radar animado, tal cual la lámina (verde fosforescente).
-        drawArc(
-            color = Verde.copy(alpha = 0.20f), startAngle = barrido - 55f,
-            sweepAngle = 55f,
-            useCenter = true, topLeft = Offset(centro.x - radioMax, centro.y - radioMax),
-            size = Size(radioMax * 2, radioMax * 2)
-        )
-        val angBarrido = Math.toRadians(barrido.toDouble())
-        drawLine(
-            Verde,
-            centro,
-            Offset(
-                centro.x + (cos(angBarrido) * radioMax).toFloat(),
-                centro.y + (sin(angBarrido) * radioMax).toFloat()
-            ),
-            2.5f, cap = StrokeCap.Round
-        )
-        // Hexágono central IA de la lámina.
-        val hex = Path()
-        val rHex = radioMax * 0.22f
-        for (i in 0..5) {
-            val ang = PI / 3 * i - PI / 2
-            val px = centro.x + (cos(ang) * rHex).toFloat()
-            val py = centro.y + (sin(ang) * rHex).toFloat()
-            if (i == 0) hex.moveTo(px, py) else hex.lineTo(px, py)
-        }
-        hex.close()
-        drawPath(hex, Cian.copy(alpha = 0.75f), style = Stroke(2f))
-        activos.forEachIndexed { i, def ->
-            val q = state.quotes[def.id] ?: return@forEachIndexed
-            val angulo = 2 * PI * i / activos.size - PI / 2
-            val distancia = (abs(q.variacion24h) / 8.0).coerceIn(0.12, 1.0).toFloat() * radioMax
-            val punto = Offset(
-                centro.x + (cos(angulo) * distancia).toFloat(),
-                centro.y + (sin(angulo) * distancia).toFloat()
-            )
-            drawCircle(if (q.variacion24h >= 0) Verde else Rojo, radius = 6f, center = punto)
-            drawCircle(Cian.copy(alpha = 0.5f), radius = 10f, center = punto, style = Stroke(1.5f))
-        }
-        drawCircle(Cian, radius = 4f, center = centro)
-    }
-}
-
-@Composable
-fun PantallaRadar(
-    state: UiState, abrirBallenas: () -> Unit = {},
-    abrirActivo: (AssetDef) -> Unit = {}
-) {
-    val conDatos = universoSeguido(
-        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
-    )
-        .mapNotNull { def -> state.quotes[def.id]?.let { def to it } }
-        .sortedByDescending { abs(it.second.variacion24h) }
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { AvisoError(state) }
-        // Fase 23: sin segundo radar duplicado; el panel principal
-        // (globo con volumen) es el único radar, abajo la tabla real.
-        item {
-            Boton26(
-                "🐋 Ballenas y grandes movimientos",
-                Modifier.fillMaxWidth(), principal = false
-            ) { abrirBallenas() }
-        }
-        item {
-            TituloCuerpo26("Activos en el radar", "Mapa de calor · variación 24 h")
-        }
-        if (conDatos.isEmpty()) {
-            item { Tarjeta { Text("SIN DATOS TODAVÍA. ACTUALIZA CON EL BOTÓN ↻.", color = Ambar) } }
-        }
-        if (conDatos.isNotEmpty()) {
-            item {
-                // Fase 22: filas densas icono|nombre|precio+badge|
-                // mini-velas dentro de una sola tarjeta, con la barra
-                // segmentada de nivel (intensidad de la variación 24 h,
-                // misma escala /8 de antes) bajo cada fila.
-                Tarjeta {
-                    CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO"))
-                    conDatos.forEach { (def, q) ->
-                        val intensidad = (abs(q.variacion24h) / 8.0)
-                            .coerceIn(0.08, 1.0).toFloat()
-                        val color = if (q.variacion24h >= 0) Verde else Rojo
-                        Column {
-                            FilaDensa22(
-                                simbolo = def.simbolo,
-                                nombre = "${def.simbolo} · ${def.nombre} ›",
-                                subtitulo = q.fuente,
-                                valor = "${formatoPrecioActivo(def.unidad, q.precio, def.decimales)} ${codigoActivo(def.unidad)}",
-                                badge = formatoVariacion(q.variacion24h),
-                                badgePositivo = q.variacion24h >= 0,
-                                color = color,
-                                alTocar = { abrirActivo(def) },
-                                miniGrafico = {
-                                    if (q.velas.size >= 2) MiniVelas(q.velas)
-                                }
-                            )
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .padding(start = 42.dp, top = 2.dp, bottom = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                BarraSegmentada22(intensidad, color)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    "nivel 24 h", color = TextoSuave,
-                                    fontSize = 10.5.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun Chip(texto: String, color: Color) {
     ChipRelieve(texto, color)
 }
 
-@Composable
-fun PantallaMercados(
-    state: UiState, abrirMercadoCompleto: () -> Unit = {},
-    abrirActivo: (AssetDef) -> Unit = {}
-) {
-    var busqueda by remember { mutableStateOf("") }
-    var categoria by remember { mutableStateOf<Categoria?>(null) }
-    val universo = universoSeguido(
-        state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()
-    )
-    val visibles = universo.filter { def ->
-        (categoria == null || def.categoria == categoria) &&
-            (busqueda.isBlank() || def.simbolo.contains(busqueda, true) ||
-                def.nombre.contains(busqueda, true))
-    }
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { AvisoError(state) }
-        item { TituloCuerpo26("Categorías", "Busca y filtra tus activos seguidos") }
-        item {
-            OutlinedTextField(
-                value = busqueda, onValueChange = { busqueda = it },
-                label = { Text("BUSCAR ACTIVO…") }, singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Chip26("Todos", elegido = categoria == null) { categoria = null }
-                Categoria.entries.forEach { c ->
-                    Chip26(c.etiqueta, elegido = categoria == c) { categoria = c }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Variación: cripto frente a apertura 24 h de Kraken; resto frente al cierre anterior. " +
-                    "Oro, plata y petróleo son futuros, no precio spot.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Boton26(
-                "TODO EL MERCADO · buscar y seguir cualquiera",
-                Modifier.fillMaxWidth()
-            ) { abrirMercadoCompleto() }
-        }
-        if (visibles.isEmpty()) {
-            item {
-                Tarjeta {
-                    Text(
-                        "Ningún activo seguido coincide con «$busqueda». " +
-                            "Búscalo en Todo el mercado y síguelo con ★.",
-                        color = Ambar
-                    )
-                }
-            }
-        }
-        if (visibles.isNotEmpty()) {
-            item {
-                // Fase 22: tabla de la lámina en una sola tarjeta:
-                // cabecera ACTIVO|PRECIO|24H|GRÁFICO y filas densas
-                // con el mini-gráfico real (mini-velas o sparkline de
-                // la serie, como antes en FilaActivo, que sigue en
-                // Inicio sin tocar). Mismos datos y mismo toque.
-                Tarjeta {
-                    CabeceraTabla22(listOf("ACTIVO", "PRECIO", "24H", "GRÁFICO"))
-                    visibles.forEach { def ->
-                        val q = state.quotes[def.id]
-                        val estado = when {
-                            q != null -> q.fuente + " · " + antigüedad(
-                                q.datoEn, System.currentTimeMillis()
-                            )
-                            state.cargandoPrecios -> "Cargando precio…"
-                            fuenteFallo(state, def) ->
-                                "La fuente no respondió · toca ↻ para reintentar"
-                            else -> "Sin dato todavía · toca ↻ para actualizar"
-                        }
-                        val volumen = q?.volumenRatio?.let { ratio ->
-                            " · vol ×" + String.format(
-                                java.util.Locale.US, "%.2f", ratio
-                            )
-                        } ?: ""
-                        FilaDensa22(
-                            simbolo = def.simbolo,
-                            nombre = def.simbolo,
-                            subtitulo = def.nombre + " · " + estado + volumen,
-                            valor = if (q != null) {
-                                (if (def.unidad == "USD") "$" else "") +
-                                    formatoPrecio(q.precio, def.decimales)
-                            } else "",
-                            badge = if (q != null) {
-                                formatoVariacion(q.variacion24h) +
-                                    (if (q.variacion24h >= 0) " ▲" else " ▼")
-                            } else "",
-                            badgePositivo = (q?.variacion24h ?: 0.0) >= 0,
-                            color = if ((q?.variacion24h ?: 0.0) >= 0) Verde else Rojo,
-                            alTocar = { abrirActivo(def) },
-                            miniGrafico = {
-                                if (q != null) {
-                                    if (q.velas.size >= 2) {
-                                        MiniVelas(q.velas)
-                                    } else {
-                                        Sparkline(q.serie, q.variacion24h >= 0)
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun PantallaFuentes(state: UiState) {
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { AvisoError(state) }
-        item { TituloCuerpo26("Proveedores", "Salud medida de cada fuente real") }
-        item {
-            Text(
-                "Estado medido en la última actualización de esta sesión. " +
-                    "Sin claves API: solo endpoints públicos gratuitos verificados el 2026-12-17.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-        }
-        if (state.estados.isEmpty()) {
-            item {
-                Tarjeta {
-                    Text(
-                        if (state.cargando) "Comprobando fuentes…"
-                        else "Aún sin comprobación en esta sesión. Pulsa ↻ para medirlas.",
-                        color = Ambar
-                    )
-                }
-            }
-        }
-        if (state.estados.isNotEmpty()) {
-            item {
-                // Fase 22: una sola tarjeta con trío de resumen medido,
-                // cabecera de tabla y filas densas punto de estado|
-                // icono|nombre+detalle+cobertura|latencia+badge, como
-                // la lámina de fuentes. Mismos datos medidos.
-                val conLatencia = state.estados.filter { it.latenciaMs > 0 }
-                Tarjeta {
-                    TrioStats22(
-                        listOf(
-                            Triple(
-                                "${state.estados.count { it.ok }}",
-                                "fuentes activas", Verde
-                            ),
-                            Triple(
-                                "${state.estados.count { !it.ok }}",
-                                "con error", Rojo
-                            ),
-                            Triple(
-                                if (conLatencia.isEmpty()) "—" else
-                                    "${conLatencia.sumOf { it.latenciaMs } / conLatencia.size} ms",
-                                "latencia media", Cian
-                            )
-                        )
-                    )
-                    CabeceraTabla22(listOf("FUENTE", "ESTADO", "LATENCIA"))
-                    state.estados.forEach { e ->
-                        val colorEstado = if (e.ok) Verde else Rojo
-                        Column {
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                PuntoEstado26(colorEstado)
-                                Spacer(Modifier.width(8.dp))
-                                IconoVolumen22(
-                                    e.nombre.take(2).uppercase(), colorEstado, 32
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        e.nombre, color = Texto,
-                                        fontWeight = FontWeight.Bold, fontSize = 14.sp
-                                    )
-                                    Text(e.detalle, color = TextoSuave, fontSize = 12.sp)
-                                    Text(
-                                        "Cobertura: ${e.cobertura}" +
-                                            (if (e.latenciaMs > 0) {
-                                                " · latencia ${e.latenciaMs} ms"
-                                            } else "") +
-                                            " · comprobado " + antigüedad(
-                                                e.comprobadoEn,
-                                                System.currentTimeMillis()
-                                            ),
-                                        color = TextoSuave, fontSize = 12.sp
-                                    )
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                Column(horizontalAlignment = Alignment.End) {
-                                    if (e.latenciaMs > 0) {
-                                        Text(
-                                            "${e.latenciaMs} ms", color = Texto,
-                                            fontWeight = FontWeight.Bold, fontSize = 13.5.sp
-                                        )
-                                        Spacer(Modifier.height(3.dp))
-                                    }
-                                    Badge22(
-                                        if (e.ok) "ACTIVO" else "ERROR", e.ok
-                                    )
-                                }
-                            }
-                            Box(
-                                Modifier.fillMaxWidth().height(1.dp)
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(
-                                                Color.Transparent,
-                                                Cian.copy(alpha = 0.28f),
-                                                Color.Transparent
-                                            )
-                                        )
-                                    )
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        item { TituloCuerpo26("Atribución y límites", "Cobertura real y fuentes descartadas") }
-        item {
-            Tarjeta {
-                Text("ATRIBUCIÓN Y LÍMITES", color = Texto, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "• Kraken: API pública sin clave, precios, velas y WebSocket " +
-                        "de BTC, ETH, XRP, XLM y HBAR; operaciones y libro para ballenas.\n" +
-                        "• alternative.me: índice de miedo y codicia cripto 0-100, " +
-                        "actualización diaria.\n" +
-                        "• CoinGecko: mercado cripto completo y buscador, por lotes " +
-                        "bajo demanda.\n" +
-                        "• mempool.space, Blockscout, Horizon (Stellar), Hedera " +
-                        "mirror node y XRPL: grandes movimientos on-chain.\n" +
-                        "• SEC EDGAR: formularios 4 de insiders, con retraso.\n" +
-                        "• Yahoo Finance: endpoint público de gráficos sin clave; puede limitar peticiones (HTTP 429). " +
-                        "Oro, plata y petróleo son futuros COMEX/NYMEX.\n" +
-                        "• RSS de medios (Cointelegraph, Decrypt, The Block, CoinDesk, BBC, " +
-                        "El Economista, El País, Investing.com, The Guardian, TechCrunch, " +
-                        "Ars Technica): titulares y resumen breve con enlace al original; " +
-                        "el contenido pertenece a cada medio.\n" +
-                        "• Fuentes primarias oficiales: Reserva Federal, BCE, SEC y CFTC " +
-                        "(comunicados públicos).\n" +
-                        "• Descartados en la verificación del 2026-12-17: Binance (451), " +
-                        "Stooq (404), Banxico (404), FMI (403), Yahoo RSS (404) y Forbes (404).",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PantallaAjustes(state: UiState, vm: CryptoViewModel) {
-    val ajustes = state.ajustes
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { TituloCuerpo26("Traducción", "Noticias en español en el teléfono") }
-        item {
-            Tarjeta {
-                Text("TRADUCCIÓN AUTOMÁTICA DE NOTICIAS", color = Texto,
-                    fontWeight = FontWeight.Bold)
-                Text(
-                    "Titulares y resúmenes en otro idioma se traducen " +
-                        "al español en el teléfono (modelo por idioma, " +
-                        "descargado una sola vez). Original a un toque.",
-                    color = TextoSuave, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
-                BotonCristal("Vaciar caché de traducción", Modifier.fillMaxWidth()) {
-                    vm.vaciarCacheTraduccion()
-                }
-            }
-        }
-        item {
-            Text("MODO DE OPERACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            val modos = listOf(
-                "LOCAL" to "En este dispositivo · activo en fase 3",
-                "ONLINE" to "Proveedores API con tu clave · fase 6",
-                "NUBE" to "Casa / Rentado · fases 6–7",
-                "AUTOMÁTICO" to "Elige y muestra el motivo · fase 6"
-            )
-            // Fase 22: rejilla de 2 columnas de la lámina de ajustes;
-            // los modos sin capacidad real llevan PRÓXIMAMENTE rojo
-            // debajo del nombre (antes solo lo decía el texto ámbar).
-            Rejilla22(
-                espec22("AJUSTES").columnasRejilla,
-                modos.map { (nombre, desc) ->
-                    {
-                        val activo = nombre == "LOCAL"
-                        Tarjeta26(
-                            Modifier.fillMaxWidth(),
-                            acento = if (activo) Cian else Borde
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconoVolumen22(
-                                    nombre.take(2), if (activo) Verde else Cian, 30
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(nombre, color = if (activo) Cian else TextoSuave,
-                                            fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        if (activo) {
-                                            Spacer(Modifier.width(6.dp))
-                                            Text("●", color = Verde, fontSize = 12.sp)
-                                        }
-                                    }
-                                    if (!activo) Proximamente26()
-                                }
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Text(desc, color = TextoSuave, fontSize = 12.sp)
-                        }
-                    }
-                }
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "Online, Nube y Automático se muestran como llegarán, pero no funcionan todavía: " +
-                    "no se finge ninguna conexión.",
-                color = Ambar, fontSize = 12.sp
-            )
-        }
-        item {
-            Text("ACTIVOS SEGUIDOS · SIN PREFERENCIA", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Seguimiento inicial editable: ningún activo tiene preferencia. " +
-                    "En Mercados → Todo el mercado puedes seguir cualquier " +
-                    "criptomoneda o acción igual que estos.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-        }
-        item {
-            // Fase 22: filas densas icono|nombre|interruptor dentro de
-            // una sola tarjeta, como la lámina; mismo Switch y mismo
-            // guardado de ajustes que antes.
-            Tarjeta {
-                CabeceraTabla22(listOf("ACTIVO", "SEGUIR"))
-                ACTIVOS.forEach { def ->
-                    val seguido = def.id in ajustes.activosActivos
-                    Column {
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconoVolumen22(
-                                def.simbolo, if (seguido) Verde else Cian, 32
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    "${def.simbolo} · ${def.nombre}", color = Texto,
-                                    fontWeight = FontWeight.Bold, fontSize = 14.sp
-                                )
-                                Text(
-                                    def.categoria.etiqueta + " · " + def.fuente,
-                                    color = TextoSuave, fontSize = 12.sp
-                                )
-                            }
-                            Switch(
-                                checked = seguido,
-                                onCheckedChange = { encendido ->
-                                    val nuevos = if (encendido) {
-                                        ajustes.activosActivos + def.id
-                                    } else {
-                                        ajustes.activosActivos - def.id
-                                    }
-                                    vm.guardarAjustes(
-                                        ajustes.copy(activosActivos = nuevos)
-                                    )
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Fondo,
-                                    checkedTrackColor = Verde
-                                )
-                            )
-                        }
-                        Box(
-                            Modifier.fillMaxWidth().height(1.dp)
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(
-                                            Color.Transparent,
-                                            Cian.copy(alpha = 0.28f),
-                                            Color.Transparent
-                                        )
-                                    )
-                                )
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            Text("ALERTAS", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text("NIVEL MÍNIMO QUE NOTIFICA", color = Texto, fontSize = 13.sp)
-            Spacer(Modifier.height(6.dp))
-            Rejilla22(
-                2,
-                NivelAlerta.entries.map { nivel ->
-                    {
-                        FilterChip(
-                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                            selected = ajustes.nivelMinimoNotificacion == nivel.minimo,
-                            onClick = {
-                                vm.guardarAjustes(
-                                    ajustes.copy(nivelMinimoNotificacion = nivel.minimo)
-                                )
-                            },
-                            label = { Text("${nivel.etiqueta} ${nivel.minimo}+") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
-                                labelColor = TextoSuave
-                            )
-                        )
-                    }
-                }
-            )
-            Text(
-                "Las alertas por debajo de ese nivel se guardan en la app sin avisar.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(10.dp))
-            Tarjeta {
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconoVolumen22("♪", Cian, 32)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("SONIDO DE ALERTAS", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("TONO DE NOTIFICACIÓN DEL SISTEMA POR NIVEL", color = TextoSuave, fontSize = 12.sp)
-                    }
-                    Switch(
-                        checked = ajustes.sonidoAlertas,
-                        onCheckedChange = { vm.guardarAjustes(ajustes.copy(sonidoAlertas = it)) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Fondo, checkedTrackColor = Verde
-                        )
-                    )
-                }
-                Box(
-                    Modifier.fillMaxWidth().height(1.dp)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    Color.Transparent, Cian.copy(alpha = 0.28f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconoVolumen22("≋", Cian, 32)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("VIBRACIÓN DE ALERTAS", color = Texto, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("PATRÓN DE VIBRACIÓN AL NOTIFICAR", color = TextoSuave, fontSize = 12.sp)
-                    }
-                    Switch(
-                        checked = ajustes.vibracionAlertas,
-                        onCheckedChange = { vm.guardarAjustes(ajustes.copy(vibracionAlertas = it)) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Fondo, checkedTrackColor = Verde
-                        )
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text("ENFRIAMIENTO POR DEFECTO DE REGLAS NUEVAS", color = Texto, fontSize = 13.sp)
-            Spacer(Modifier.height(6.dp))
-            Rejilla22(
-                2,
-                listOf(15, 30, 60, 240, 1440).map { min ->
-                    {
-                        FilterChip(
-                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                            selected = ajustes.enfriamientoDefectoMin == min,
-                            onClick = {
-                                vm.guardarAjustes(ajustes.copy(enfriamientoDefectoMin = min))
-                            },
-                            label = {
-                                Text(
-                                    when {
-                                        min < 60 -> "$min min"
-                                        min < 1440 -> "${min / 60} h"
-                                        else -> "24 h"
-                                    }
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
-                                labelColor = TextoSuave
-                            )
-                        )
-                    }
-                }
-            )
-            Spacer(Modifier.height(8.dp))
-            Tarjeta {
-                Text("VIGILANCIA EN SEGUNDO PLANO", color = Texto, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Con la app cerrada revisa cada 15 minutos si hay conexión (mínimo real " +
-                        "de Android, sin despertar exacto). No es tiempo real ni 24/7: eso " +
-                        "exige el servidor de la fase 7. Sin conexión no se dispara nada con " +
-                        "datos viejos y el fallo queda registrado en Alertas → Historial.",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-            }
-        }
-        item {
-            Text("INTERVALO DE ACTUALIZACIÓN", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Rejilla22(
-                2,
-                listOf(
-                    0 to "Manual", 5 to "5 min", 15 to "15 min",
-                    30 to "30 min", 60 to "60 min"
-                ).map { (min, etiqueta) ->
-                    {
-                        FilterChip(
-                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                            selected = ajustes.intervaloMin == min,
-                            onClick = { vm.guardarAjustes(ajustes.copy(intervaloMin = min)) },
-                            label = { Text(etiqueta) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
-                                labelColor = TextoSuave
-                            )
-                        )
-                    }
-                }
-            )
-            Spacer(Modifier.height(8.dp))
-            Spacer(Modifier.height(10.dp))
-            Text("PRECIO EN TIEMPO REAL (DETALLE ABIERTO)", color = TextoSuave, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Rejilla22(
-                2,
-                listOf(
-                    0 to "Apagado", 3 to "3 s", 5 to "5 s",
-                    10 to "10 s", 30 to "30 s"
-                ).map { (seg, etiqueta) ->
-                    {
-                        FilterChip(
-                            modifier = Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                            selected = ajustes.sondeoSegundos == seg,
-                            onClick = { vm.guardarAjustes(ajustes.copy(sondeoSegundos = seg)) },
-                            label = { Text(etiqueta) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF000000), selectedLabelColor = Cian,
-                                labelColor = TextoSuave
-                            )
-                        )
-                    }
-                }
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Las 5 cripto iniciales van por WebSocket público de Kraken " +
-                    "(ticker y velas de 1 min); el resto por sondeo cada pocos " +
-                    "segundos solo mientras miras el activo. En segundo plano " +
-                    "se pausa para no gastar batería ni datos.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(10.dp))
-            Tarjeta {
-                Text(
-                    "Ballenas y grandes movimientos",
-                    color = Texto, fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    "Umbral actual ${formatoUsdGrande(ajustes.umbralBallenasUsd)} " +
-                        "(editable en Ballenas). Alerta opcional " +
-                        if (ajustes.alertaBallenas) "activada" else "desactivada" +
-                        ", con enfriamiento de 1 hora.",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "El intervalo actúa con la app abierta. Con la app cerrada, la vigilancia de " +
-                    "alertas revisa cada 15 minutos con conexión. Al abrir, siempre se actualiza.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-            Spacer(Modifier.height(10.dp))
-            Tarjeta {
-                Text("VERSIÓN 0.5.0-FASE5", color = Texto, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Fase 5 de 10 (0.5.0): anomalías, flujos/liquidez, calendario macro, " +
-                        "ballenas, declaraciones y todo el mercado sin preferencia. " +
-                        "Sin datos de ejemplo, sin señales de compra o venta y sin claves guardadas.",
-                    color = TextoSuave, fontSize = 12.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PantallaSecciones(state: UiState, irA: (Seccion) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { TituloCuerpo26("Todas las secciones", "Accesos principales y lista completa") }
-        item {
-            Text(
-                "Las secciones de la especificación. Las de las fases 1 a 7 ya funcionan con datos reales; " +
-                    "las demás dicen en qué fase llegan, sin datos simulados.",
-                color = TextoSuave, fontSize = 12.sp
-            )
-        }
-        item {
-            // Fase 22: rejilla de 3 columnas de accesos con icono con
-            // volumen, como la lámina; las secciones sin capacidad
-            // real (fase > 7, mismo criterio de antes) llevan
-            // PRÓXIMAMENTE rojo debajo del nombre con su fase, y
-            // todas siguen pulsables con el mismo irA. Debajo de cada
-            // acceso se conserva su icono y su estado de fase.
-            Rejilla22(
-                espec22("SECCIONES").columnasRejilla,
-                Seccion.entries.map { s ->
-                    {
-                        Column {
-                            AccesoRejilla22(
-                                simbolo = s.titulo.split(" ")
-                                    .filter { it.isNotBlank() }
-                                    .map { it.first() }
-                                    .joinToString("").take(2).uppercase(),
-                                nombre = s.titulo,
-                                color = if (s.fase <= 7) Verde else Cian,
-                                disponible = s.fase <= 7,
-                                motivo = if (s.fase <= 7) "" else {
-                                    "Llega en fase ${s.fase}"
-                                },
-                                alTocar = { irA(s) }
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    s.icono, s.titulo,
-                                    tint = if (s.fase <= 7) Verde else Cian,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    if (s.fase <= 7) {
-                                        "Funciona en fase ${s.fase}"
-                                    } else {
-                                        "Llega en fase ${s.fase}"
-                                    },
-                                    color = if (s.fase <= 7) Verde else Ambar,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            )
-        }
-        // Fase 39: 8 apartados faltantes conforme a sus imagenes.
-        item { ApartadosFaltantes39(state, irA) }
-    }
-}
-
-@Composable
-fun PantallaFase(seccion: Seccion, irInicio: () -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            Tarjeta {
-                Icon(seccion.icono, seccion.titulo, tint = Cian, modifier = Modifier.size(40.dp))
-                Spacer(Modifier.height(10.dp))
-                Text(seccion.titulo, color = Texto, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                Spacer(Modifier.height(6.dp))
-                LeyendaProximamente()
-                Chip("LLEGA EN LA FASE ${seccion.fase}", Ambar)
-                Spacer(Modifier.height(10.dp))
-                Text(seccion.descripcion, color = TextoSuave, fontSize = 14.sp)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Todavía no funciona y no se simula: sin datos de ejemplo ni botones decorativos. " +
-                        "Cuando llegue su fase se construirá con datos reales y pruebas, como la fase 1.",
-                    color = TextoSuave, fontSize = 13.sp
-                )
-            }
-        }
-        item {
-            Boton26("Volver a Inicio", Modifier.fillMaxWidth()) { irInicio() }
-        }
-    }
-}
-
 // ---------- Detalle de activo con gráfico (corrección 0.4.1) ----------
 
-@Composable
-fun GraficoGrande(puntos: List<PuntoGrafico>, positivo: Boolean) {
-    if (puntos.size < 2) {
-        Text(
-            "Sin serie suficiente para dibujar el gráfico todavía.",
-            color = Ambar, fontSize = 13.sp
-        )
-        return
-    }
-    val color = if (positivo) Verde else Rojo
-    val min = puntos.minOf { it.precio }
-    val max = puntos.maxOf { it.precio }
-    Canvas(Modifier.fillMaxWidth().height(220.dp)) {
-        val margenY = 14f
-        val rango = if (max - min == 0.0) 1.0 else max - min
-        fun x(i: Int) = size.width * i / (puntos.size - 1)
-        fun y(v: Double) =
-            size.height - margenY - ((v - min) / rango).toFloat() *
-                (size.height - margenY * 2)
-        // Rejilla horizontal suave (cuartiles del rango visible)
-        // Fase 83: rejilla sin lineas de borde.
-        for (f in 1..3) {
-            val gy = margenY + (size.height - margenY * 2) * f / 4
-            drawLine(
-                Borde.copy(alpha = 0.55f),
-                Offset(0f, gy), Offset(size.width, gy), 1f
-            )
-        }
-        val linea = Path()
-        val area = Path()
-        puntos.forEachIndexed { i, p ->
-            if (i == 0) {
-                linea.moveTo(x(i), y(p.precio))
-                area.moveTo(x(i), size.height)
-                area.lineTo(x(i), y(p.precio))
-            } else {
-                linea.lineTo(x(i), y(p.precio))
-                area.lineTo(x(i), y(p.precio))
-            }
-        }
-        area.lineTo(size.width, size.height)
-        area.close()
-        drawPath(area, color.copy(alpha = 0.16f))
-        drawPath(linea, color, style = Stroke(width = 3.5f, cap = StrokeCap.Round))
-        val ultimo = puntos.last()
-        drawCircle(color, radius = 7f, center = Offset(x(puntos.size - 1), y(ultimo.precio)))
-        drawCircle(Fondo, radius = 3f, center = Offset(x(puntos.size - 1), y(ultimo.precio)))
-    }
-}
-
-@Composable
-fun PantallaDetalleActivo(
-    state: UiState,
-    vm: CryptoViewModel,
-    def: AssetDef,
-    volver: () -> Unit,
-    crearAlerta: () -> Unit
-) {
-    var rango by remember(def.id) { mutableStateOf("24H") }
-    var puntos by remember(def.id) { mutableStateOf<List<PuntoGrafico>>(emptyList()) }
-    var velas by remember(def.id) { mutableStateOf<List<Vela>>(emptyList()) }
-    var verVelas by remember(def.id) { mutableStateOf(true) }
-    var cargandoSerie by remember(def.id) { mutableStateOf(true) }
-    var errorSerie by remember(def.id) { mutableStateOf<String?>(null) }
-    var ultimoSondeoEn by remember(def.id) { mutableStateOf(0L) }
-    var reintento by remember(def.id) { mutableStateOf(0) }
-    val quote = state.quotes[def.id]
-    val sondeo = state.ajustes.sondeoSegundos
-
-    // Pausa en segundo plano: el sondeo solo corre con la app visible.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var enPrimerPlano by remember { mutableStateOf(true) }
-    DisposableEffect(lifecycleOwner) {
-        val observador = LifecycleEventObserver { _, evento ->
-            enPrimerPlano = evento == Lifecycle.Event.ON_RESUME ||
-                evento == Lifecycle.Event.ON_START
-            if (evento == Lifecycle.Event.ON_PAUSE ||
-                evento == Lifecycle.Event.ON_STOP
-            ) enPrimerPlano = false
-        }
-        lifecycleOwner.lifecycle.addObserver(observador)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observador) }
-    }
-
-    LaunchedEffect(def.id, rango, reintento) {
-        cargandoSerie = true
-        errorSerie = null
-        velas = vm.velasDetalle(def, rango)
-        val serie = vm.serieDetalle(def, rango)
-        if (serie.size >= 2) {
-            puntos = serie
-        } else if (puntos.isEmpty()) {
-            errorSerie = "La fuente no devolvió serie para este rango."
-        }
-        cargandoSerie = false
-    }
-
-    // Sondeo en tiempo real del activo abierto (honesto: sondeo, no streaming).
-    LaunchedEffect(def.id, sondeo, enPrimerPlano) {
-        if (sondeo <= 0 || !enPrimerPlano) return@LaunchedEffect
-        while (true) {
-            val q = vm.precioRapido(def)
-            if (q != null) {
-                ultimoSondeoEn = System.currentTimeMillis()
-                puntos = (puntos + PuntoGrafico(ultimoSondeoEn, q.precio))
-                    .distinctBy { it.tiempoEn }
-                    .sortedBy { it.tiempoEn }
-                    .takeLast(400)
-            }
-            delay(sondeo * 1000L)
-        }
-    }
-
-    val variacionRango = variacionSerie(puntos)
-    LazyColumn(
-        Modifier.fillMaxSize().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { PanelDetalleActivo25(state, def, quote) }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "‹ Volver", color = Cian, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    modifier = Modifier.clickable { volver() }.padding(horizontal = 12.dp, vertical = 12.dp)
-                )
-                Spacer(Modifier.weight(1f))
-                when {
-                    def.fuente == "Kraken" && state.wsConectado ->
-                        Chip("● EN VIVO · WebSocket Kraken", Verde)
-                    sondeo > 0 -> Chip(
-                        if (enPrimerPlano) {
-                            "● EN VIVO · sondeo cada $sondeo s"
-                        } else "⏸ Pausado",
-                        if (enPrimerPlano) Verde else Ambar
-                    )
-                    else -> Chip("Sondeo apagado", TextoSuave)
-                }
-            }
-        }
-        item {
-            Tarjeta {
-                // Fase 22: cabecera del activo como la lámina: icono con
-                // volumen | nombre+categoría, precio con badge 24 h y
-                // trío de estadísticas reales (1 h, rango elegido y
-                // volumen frente a su media; «—» si la fuente no lo da).
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconoVolumen22(
-                        def.simbolo,
-                        if ((quote?.variacion24h ?: 0.0) >= 0) Verde else Rojo,
-                        44
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "${def.simbolo} · ${def.nombre}",
-                            color = Texto, fontWeight = FontWeight.Bold, fontSize = 18.sp
-                        )
-                        Text(
-                            def.categoria.etiqueta + " · " + def.fuente,
-                            color = TextoSuave, fontSize = 12.sp
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                if (quote == null) {
-                    Text(
-                        if (state.cargandoPrecios) "Cargando precio…"
-                        else "Sin precio todavía. Toca ↻ arriba para reintentar.",
-                        color = Ambar, fontSize = 14.sp
-                    )
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${formatoPrecioActivo(def.unidad, quote.precio, def.decimales)} ${codigoActivo(def.unidad)}",
-                            color = Texto, fontWeight = FontWeight.Bold, fontSize = 34.sp
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Badge22(
-                            "24 h ${formatoVariacion(quote.variacion24h)}",
-                            quote.variacion24h >= 0
-                        )
-                    }
-                    TrioStats22(
-                        listOf(
-                            Triple(
-                                quote.variacion1h?.let { formatoVariacion(it) } ?: "—",
-                                "variación 1 h",
-                                if ((quote.variacion1h ?: 0.0) >= 0) Verde else Rojo
-                            ),
-                            Triple(
-                                variacionRango?.let { formatoVariacion(it) } ?: "—",
-                                "variación $rango",
-                                if ((variacionRango ?: 0.0) >= 0) Verde else Rojo
-                            ),
-                            Triple(
-                                quote.volumenRatio?.let { ratio ->
-                                    "×" + String.format(
-                                        java.util.Locale.US, "%.2f", ratio
-                                    )
-                                } ?: "—",
-                                "volumen × media",
-                                if ((quote.volumenRatio ?: 0.0) >= 1.5) Ambar else Cian
-                            )
-                        )
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Fuente: ${quote.fuente} · dato de " +
-                            antigüedad(quote.datoEn, System.currentTimeMillis()) +
-                            if (ultimoSondeoEn > 0) {
-                                " · último sondeo " +
-                                    antigüedad(ultimoSondeoEn, System.currentTimeMillis())
-                            } else "",
-                        color = TextoSuave, fontSize = 12.sp
-                    )
-                    if (def.categoria == Categoria.METALES ||
-                        def.categoria == Categoria.ENERGIA
-                    ) {
-                        Text(
-                            "Precio de futuro, no spot.",
-                            color = Ambar, fontSize = 12.sp
-                        )
-                    }
-                }
-            }
-        }
-        item { TituloCuerpo26("Gráfico", "Velas y línea con serie real") }
-        item {
-            Tarjeta {
-                // Fase 22: rangos en rejilla de 3 columnas (2 filas),
-                // sin scroll lateral; mismo estado rango de antes.
-                Rejilla22(
-                    3,
-                    listOf("1H", "24H", "7D", "30D", "6M", "1A").map { r ->
-                        {
-                            FilterChip(
-                                modifier = Modifier.fillMaxWidth()
-                                    .relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                                selected = rango == r,
-                                onClick = { rango = r },
-                                label = { Text(r) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Cian,
-                                    selectedLabelColor = Fondo,
-                                    labelColor = TextoSuave
-                                )
-                            )
-                        }
-                    }
-                )
-                Spacer(Modifier.height(10.dp))
-                when {
-                    cargandoSerie && puntos.isEmpty() -> Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CircularProgressIndicator(
-                            color = Cian, modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text("CARGANDO GRÁFICO…", color = TextoSuave)
-                    }
-                    errorSerie != null && puntos.isEmpty() -> Column {
-                        Text(errorSerie!!, color = Ambar, fontSize = 13.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = { reintento++ },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF000000), contentColor = Cian
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ) { Text("REINTENTAR", fontWeight = FontWeight.Bold) }
-                    }
-                    else -> {
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                                selected = verVelas,
-                                onClick = { verVelas = true },
-                                label = { Text("VELAS") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Verde,
-                                    selectedLabelColor = Fondo,
-                                    labelColor = TextoSuave
-                                )
-                            )
-                            FilterChip(
-                    modifier = Modifier.relieve1000(MotorDiseno.cian, RoundedCornerShape(12.dp), elevacion = 14),
-                                selected = !verVelas,
-                                onClick = { verVelas = false },
-                                label = { Text("LÍNEA") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Cian,
-                                    selectedLabelColor = Fondo,
-                                    labelColor = TextoSuave
-                                )
-                            )
-                            Chip("Verde alcista · Roja bajista", TextoSuave)
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        // Última vela viva con el precio actual (WS/sondeo).
-                        val velasVivas = if (quote != null && velas.isNotEmpty()) {
-                            actualizarVelaEnCurso(
-                                velas, quote.precio, System.currentTimeMillis()
-                            )
-                        } else velas
-                        if (verVelas && velasVivas.size >= 2) {
-                            GraficoVelas(velasVivas)
-                        } else {
-                            GraficoGrande(
-                                puntos,
-                                (variacionRango ?: quote?.variacion24h ?: 0.0) >= 0
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(
-                                "Mín ${formatoPrecio(puntos.minOf { it.precio }, def.decimales)}",
-                                color = TextoSuave, fontSize = 12.sp
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                if (verVelas) "${velas.size} velas · $rango"
-                                else "${puntos.size} puntos · $rango",
-                                color = TextoSuave, fontSize = 12.sp
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                "Máx ${formatoPrecio(puntos.maxOf { it.precio }, def.decimales)}",
-                                color = TextoSuave, fontSize = 12.sp
-                            )
-                        }
-                        if (cargandoSerie) {
-                            Text(
-                                "Actualizando gráfico…",
-                                color = Cian, fontSize = 12.sp
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            // Fase 22: sub-tarjetas Evidencia | Evolución de la lámina,
-            // solo con datos reales ya cargados en esta pantalla.
-            Subtarjetas22(
-                izquierda = {
-                    Column {
-                        Text(
-                            "EVIDENCIA", color = Cian, fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        FilaDato26("Fuente", quote?.fuente ?: def.fuente)
-                        FilaDato26("Categoría", def.categoria.etiqueta)
-                        FilaDato26("Unidad", def.unidad)
-                        FilaDato26(
-                            "Dato",
-                            quote?.let {
-                                antigüedad(it.datoEn, System.currentTimeMillis())
-                            } ?: "sin dato"
-                        )
-                    }
-                },
-                derecha = {
-                    Column {
-                        Text(
-                            "EVOLUCIÓN · $rango", color = Cian, fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        FilaDato26(
-                            "Variación",
-                            variacionRango?.let { formatoVariacion(it) } ?: "—",
-                            if ((variacionRango ?: 0.0) >= 0) Verde else Rojo
-                        )
-                        FilaDato26(
-                            "Mínimo",
-                            if (puntos.isEmpty()) "—" else formatoPrecio(
-                                puntos.minOf { it.precio }, def.decimales
-                            )
-                        )
-                        FilaDato26(
-                            "Máximo",
-                            if (puntos.isEmpty()) "—" else formatoPrecio(
-                                puntos.maxOf { it.precio }, def.decimales
-                            )
-                        )
-                        FilaDato26(
-                            if (verVelas) "Velas" else "Puntos",
-                            if (verVelas) "${velas.size}" else "${puntos.size}"
-                        )
-                    }
-                }
-            )
-        }
-        item {
-            Button(
-                onClick = crearAlerta,
-                modifier = Modifier.fillMaxWidth().altoContorno69(52f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF000000), contentColor = Verde
-                ),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    "🔔 Crear alerta de ${def.simbolo}",
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Spacer(Modifier.height(8.dp))
-            val seguido = state.ajustes.seguidosExtraDefs().any { it.id == def.id } ||
-                def.id in state.ajustes.activosActivos
-            Button(
-                onClick = {
-                    if (def.id in state.ajustes.activosActivos &&
-                        state.ajustes.seguidosExtraDefs().none { it.id == def.id }
-                    ) {
-                        vm.guardarAjustes(
-                            state.ajustes.copy(
-                                activosActivos =
-                                    state.ajustes.activosActivos - def.id
-                            )
-                        )
-                    } else if (!seguido) {
-                        vm.alternarSeguido(def)
-                    } else {
-                        vm.alternarSeguido(def)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().altoContorno69(50f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF000000),
-                    contentColor = if (seguido) Ambar else Cian
-                ),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    if (seguido) "★ Siguiendo · tocar para dejar de seguir"
-                    else "☆ Seguir este activo",
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                if (def.fuente == "Kraken") {
-                    "Precio y vela en vivo por WebSocket público de Kraken " +
-                        "con la app visible; si se desconecta, sondeo cada " +
-                        "$sondeo s. En segundo plano se pausa."
-                } else {
-                    "El precio se consulta por sondeo cada $sondeo s solo " +
-                        "mientras miras este activo (ajustable en Ajustes); " +
-                        "no es streaming tick a tick y se pausa en segundo plano."
-                },
-                color = TextoSuave, fontSize = 12.sp
-            )
-        }
-    }
-}

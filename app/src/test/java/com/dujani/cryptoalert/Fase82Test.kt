@@ -1,6 +1,27 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,16 +30,16 @@ import org.junit.Test
 
 class Fase82Test {
     @Test fun motoresLocalesIntegrados() {
-        val porTec = UniversalAIManager.adaptadores
+        val porTec = AdministradorUniversalIa.adaptadores
             .associateBy { it.tecnologia }
-        assertTrue(porTec[UniversalAIManager.Tecnologia71
+        assertTrue(porTec[AdministradorUniversalIa.Tecnologia71
             .LLAMA_CPP]!!.runtimeEnApk)
-        assertTrue(porTec[UniversalAIManager.Tecnologia71
+        assertTrue(porTec[AdministradorUniversalIa.Tecnologia71
             .ONNX_RUNTIME]!!.runtimeEnApk)
-        assertTrue(porTec[UniversalAIManager.Tecnologia71
+        assertTrue(porTec[AdministradorUniversalIa.Tecnologia71
             .EXECUTORCH]!!.runtimeEnApk)
         // MLC sigue honesto: sin runtime oficial, motivo exacto.
-        val mlc = porTec[UniversalAIManager.Tecnologia71.MLC_LLM]!!
+        val mlc = porTec[AdministradorUniversalIa.Tecnologia71.MLC_LLM]!!
         assertFalse(mlc.runtimeEnApk)
         assertTrue(mlc.motivoProximamente.contains("TVM/NDK/RUST"))
     }
@@ -45,11 +66,11 @@ class Fase82Test {
     @Test fun compartirFullHd() {
         // Ancho menor que 1080 se escala hasta Full HD.
         assertEquals(1080f / 720f,
-            Compartir82Core.escalaFullHd82(720, 1600), 0.001f)
+            CompartirFullHdCore.escalaFullHd82(720, 1600), 0.001f)
         // Ya Full HD o mayor: sin reducir resolucion.
-        assertEquals(1f, Compartir82Core.escalaFullHd82(1080, 2400),
+        assertEquals(1f, CompartirFullHdCore.escalaFullHd82(1080, 2400),
             0.001f)
-        assertEquals(1f, Compartir82Core.escalaFullHd82(1440, 3200),
+        assertEquals(1f, CompartirFullHdCore.escalaFullHd82(1440, 3200),
             0.001f)
     }
 

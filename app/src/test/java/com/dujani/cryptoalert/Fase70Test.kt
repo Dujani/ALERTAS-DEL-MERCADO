@@ -1,6 +1,27 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -176,23 +197,23 @@ class Fase70Test {
         Motor70.recibir(e, senal())
         e.destinos.add(Destino70("d1", "Mi webhook",
             TipoDestino70.WEBHOOK, "https://ejemplo.invalid/hook"))
-        val texto = Fase70Store.aJson(e).toString()
+        val texto = AlmacenSenales.aJson(e).toString()
         assertFalse(texto.contains("secreto", ignoreCase = true) &&
             texto.contains("token"))
         assertTrue(texto.contains("Mi webhook"))
     }
 
     @Test fun repetidosFueraDeSenalesSinEliminarFunciones() {
-        assertFalse(Fase70Core.mostrarEnSubmenu70("005", "043"))
-        assertFalse(Fase70Core.mostrarEnSubmenu70("005", "048"))
-        assertTrue(Fase70Core.mostrarEnSubmenu70("005", "049"))
-        assertEquals("Ajustes", Fase46Core.apartadoDe("048")?.titulo)
-        assertTrue(Fase70Core.mostrarEnSubmenu70("038", "048"))
-        val numeros = Fase46Core.apartados.flatMap { a ->
+        assertFalse(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "043"))
+        assertFalse(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "048"))
+        assertTrue(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "049"))
+        assertEquals("Ajustes", ApartadosCore.apartadoDe("048")?.titulo)
+        assertTrue(EnviarCopiarSenalesCore.mostrarEnSubmenu70("038", "048"))
+        val numeros = ApartadosCore.apartados.flatMap { a ->
             a.funciones.map { it.numero } }
         assertEquals(57, numeros.size)
         assertTrue("043" in numeros && "048" in numeros)
-        assertEquals("Ajustes", Fase43Core.porNumero("048").nav)
+        assertEquals("Ajustes", InventarioPantallasCore.porNumero("048").nav)
     }
 
     @Test fun cancelarDescargaMarcaYDesconecta() {

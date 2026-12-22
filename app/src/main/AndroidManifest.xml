@@ -40,15 +40,15 @@
         </provider>
         <!-- Fase 57: descarga de actualizacion en segundo plano. -->
         <service
-            android:name=".ServicioDescarga57"
+            android:name=".actualizacion.ServicioDescarga"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service
-            android:name=".MotorInterno78"
+            android:name=".ia.MotorInterno"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service
-            android:name=".ServicioPushFcm"
+            android:name=".servidor.ServicioPushFcm"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

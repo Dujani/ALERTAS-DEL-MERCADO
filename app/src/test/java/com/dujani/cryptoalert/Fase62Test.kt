@@ -1,5 +1,26 @@
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,31 +39,31 @@ class Fase62Test {
             xml != null)
         assertTrue(xml!!.contains("<files-path"))
         assertTrue(xml.contains(
-            "path=\"${Fase62Core.CARPETA_ACTUALIZACIONES}/\""))
+            "path=\"${InstalacionFreellmapiCore.CARPETA_ACTUALIZACIONES}/\""))
     }
 
     @Test fun enlaceGithubFreeLlmApiEsServidorLocal() {
-        assertTrue(Fase62Core.esFreeLlmApi62(
+        assertTrue(InstalacionFreellmapiCore.esFreeLlmApi62(
             "https://github.com/tashfeenahmed/freellmapi"))
-        assertFalse(Fase62Core.esFreeLlmApi62(
+        assertFalse(InstalacionFreellmapiCore.esFreeLlmApi62(
             "https://github.com/otro/proyecto"))
-        val repo = Fase58Ia.detectarRepositorio58(
+        val repo = AdministradoresIa.detectarRepositorio58(
             "https://github.com/tashfeenahmed/freellmapi")
         assertEquals("FREELLMAPI", repo?.tipo)
-        assertEquals(Fase62Core.URL_FREELLMAPI_LOCAL, repo?.urlBase)
+        assertEquals(InstalacionFreellmapiCore.URL_FREELLMAPI_LOCAL, repo?.urlBase)
         assertEquals("repo-tashfeenahmed-freellmapi", repo?.id)
     }
 
     @Test fun otroGithubSigueSiendoCodigoFuente() {
-        val repo = Fase58Ia.detectarRepositorio58(
+        val repo = AdministradoresIa.detectarRepositorio58(
             "https://github.com/ejemplo/modelo")
         assertEquals("REPOSITORIO GITHUB", repo?.tipo)
     }
 
     @Test fun sinGgufNoApareceEnLaLista() {
         fun modelo(repo: String, gguf: List<String>) =
-            Fase58Ia.ModeloLocal58(repo, "autor", 1L, "MIT", gguf, false)
-        val filtrados = Fase62Core.soloConGguf62(listOf(
+            AdministradoresIa.ModeloLocal58(repo, "autor", 1L, "MIT", gguf, false)
+        val filtrados = InstalacionFreellmapiCore.soloConGguf62(listOf(
             modelo("facebook/opt-125m", emptyList()),
             modelo("openai/gpt-oss-20b", emptyList()),
             modelo("ornith-ai/Ornith-1.5-9B-GGUF",
@@ -54,8 +75,8 @@ class Fase62Test {
 
     @Test fun estadoLegibleSinGuionBajo() {
         assertEquals("EN EJECUCIÓN",
-            Fase62Core.etiquetaEstado62("EN_EJECUCION"))
+            InstalacionFreellmapiCore.etiquetaEstado62("EN_EJECUCION"))
         assertEquals("CONECTADO",
-            Fase62Core.etiquetaEstado62("CONECTADO"))
+            InstalacionFreellmapiCore.etiquetaEstado62("CONECTADO"))
     }
 }

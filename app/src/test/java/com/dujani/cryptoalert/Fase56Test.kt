@@ -1,5 +1,26 @@
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -7,14 +28,14 @@ import kotlin.math.abs
 
 class Fase56Test {
     @Test fun clasificacionGratuidadHonesta() {
-        val porId = Fase55Apis.catalogo.associateBy { it.id }
-        assertEquals(Fase56Apis.Gratuidad.SIN_CLAVE,
-            Fase56Apis.gratuidad(porId.getValue("kraken")).first)
-        assertEquals(Fase56Apis.Gratuidad.PAGO,
-            Fase56Apis.gratuidad(porId.getValue("nansen")).first)
-        assertEquals(Fase56Apis.Gratuidad.DESCONOCIDO,
-            Fase56Apis.gratuidad(porId.getValue("lookonchain")).first)
-        assertTrue(Fase55Apis.catalogo.count { Fase56Apis.esGratuita(it) } >= 15)
+        val porId = CatalogoApis.catalogo.associateBy { it.id }
+        assertEquals(ApisGratuitasCore.Gratuidad.SIN_CLAVE,
+            ApisGratuitasCore.gratuidad(porId.getValue("kraken")).first)
+        assertEquals(ApisGratuitasCore.Gratuidad.PAGO,
+            ApisGratuitasCore.gratuidad(porId.getValue("nansen")).first)
+        assertEquals(ApisGratuitasCore.Gratuidad.DESCONOCIDO,
+            ApisGratuitasCore.gratuidad(porId.getValue("lookonchain")).first)
+        assertTrue(CatalogoApis.catalogo.count { ApisGratuitasCore.esGratuita(it) } >= 15)
     }
     @Test fun monedaCatalogoCompletoYConversion() {
         val catalogo = Moneda56.catalogo()
@@ -87,15 +108,15 @@ class Fase56Test {
         assertTrue(abs(pocos.correccionPara(75)) < abs(ap.correccionPara(75)))
     }
     @Test fun deteccionUniversalAmbosAdministradores() {
-        val porHost = Fase55Apis.detectarUniversal("https://api.kraken.com/0/public/Time")
+        val porHost = CatalogoApis.detectarUniversal("https://api.kraken.com/0/public/Time")
         assertEquals("kraken", porHost.api?.id)
         assertTrue(porHost.confianza >= 90)
         assertEquals("binance",
-            Fase55Apis.detectarUniversal("Binance").api?.id)
-        val porClave = Fase55Apis.detectarUniversal("sk-ejemplo-no-real")
+            CatalogoApis.detectarUniversal("Binance").api?.id)
+        val porClave = CatalogoApis.detectarUniversal("sk-ejemplo-no-real")
         assertEquals("ia-online", porClave.api?.id)
         assertTrue(porClave.confianza <= 40)
-        val desconocido = Fase55Apis.detectarUniversal("https://api.ejemplo-nuevo.com/v1")
+        val desconocido = CatalogoApis.detectarUniversal("https://api.ejemplo-nuevo.com/v1")
         assertEquals(null, desconocido.api)
         assertEquals("api.ejemplo-nuevo.com", desconocido.hostDetectado)
     }
@@ -106,10 +127,10 @@ class Fase56Test {
             BovedaProveedores.aliasIndividual("firebase"))
     }
     @Test fun ahorroPotencialEsEstimacion() {
-        val a = Fase56Apis.ahorro(100.0, 80)
+        val a = ApisGratuitasCore.ahorro(100.0, 80)
         assertEquals(80.0, a.mensual, 0.001)
         assertEquals(960.0, a.anual, 0.001)
-        assertEquals(0.0, Fase56Apis.ahorro(-5.0, 150).mensual, 0.001)
-        assertEquals(100, Fase56Apis.ahorro(10.0, 150).equivalencia)
+        assertEquals(0.0, ApisGratuitasCore.ahorro(-5.0, 150).mensual, 0.001)
+        assertEquals(100, ApisGratuitasCore.ahorro(10.0, 150).equivalencia)
     }
 }

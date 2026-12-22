@@ -1,5 +1,26 @@
 package com.dujani.cryptoalert
 
+import com.dujani.cryptoalert.actualizacion.*
+import com.dujani.cryptoalert.ajustes.*
+import com.dujani.cryptoalert.alertas.*
+import com.dujani.cryptoalert.analisis.*
+import com.dujani.cryptoalert.apis.*
+import com.dujani.cryptoalert.ballenas.*
+import com.dujani.cryptoalert.compartir.*
+import com.dujani.cryptoalert.datos.*
+import com.dujani.cryptoalert.diseno.*
+import com.dujani.cryptoalert.graficas.*
+import com.dujani.cryptoalert.ia.*
+import com.dujani.cryptoalert.mercados.*
+import com.dujani.cryptoalert.noticias.*
+import com.dujani.cryptoalert.nucleo.*
+import com.dujani.cryptoalert.pantallas.*
+import com.dujani.cryptoalert.radar.*
+import com.dujani.cryptoalert.seguridad.*
+import com.dujani.cryptoalert.senales.*
+import com.dujani.cryptoalert.servidor.*
+import com.dujani.cryptoalert.trading.*
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,9 +30,9 @@ class Fase50Test {
     @Test fun formatoSensibilidadNoCierraAjustes() {
         // Regresion del registro real: %.1F lanzaba
         // UnknownFormatConversionException al entrar a AJUSTES.
-        assertEquals("2.5", Fase50Core.sensibilidadTexto50(2.5f))
-        assertEquals("+0.42", Fase50Core.coeficienteTexto50(0.42))
-        assertTrue(Fase50Core.formatosAuditados.none { "%F" in it })
+        assertEquals("2.5", MarcasOficialesCore.sensibilidadTexto50(2.5f))
+        assertEquals("+0.42", MarcasOficialesCore.coeficienteTexto50(0.42))
+        assertTrue(MarcasOficialesCore.formatosAuditados.none { "%F" in it })
     }
 
     @Test fun marcasOficialesUniverso() {
@@ -35,6 +56,6 @@ class Fase50Test {
 
     @Test fun activoNuevoNoFingeOficial() {
         assertFalse(marcaOficial50("ZZZZ").oficial)
-        assertEquals(6, Fase50Core.puntos.size)
+        assertEquals(6, MarcasOficialesCore.puntos.size)
     }
 }

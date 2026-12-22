@@ -37,9 +37,10 @@ import androidx.compose.ui.unit.dp
 object TemaAjustesCore {
     val nombreApp = "FĒNXĪ"
     val subtituloApp = "SEÑALES INTELIGENTES"
-    // Barra inferior: Secciones en el centro, entre Senales y Alertas.
-    val barraInferior = listOf("INICIO", "SEÑALES", "SECCIONES", "ALERTAS", "AJUSTES")
-    val destinosBarra = listOf("001", "027", "043", "006", "038")
+    // Barra inferior fase 86: Oportunidades en vez de Senales,
+    // Mercado en el medio (izquierda de Secciones) en vez de Alertas.
+    val barraInferior = listOf("INICIO", "OPORTUNIDADES", "MERCADO", "SECCIONES", "AJUSTES")
+    val destinosBarra = listOf("001", "027", "003", "043", "038")
     // Mismo color naranja/negro-gris del resto de apartados.
     val naranja = Color(0xFFE88434)
     val grisMetal = IndustrialRetrofuturistaCore.metalOscuro

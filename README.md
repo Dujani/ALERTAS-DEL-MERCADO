@@ -5,7 +5,9 @@
 Plataforma de inteligencia financiera para Android (Kotlin + Jetpack Compose),
 construida por fases con datos reales, evidencias y pruebas en cada entrega.
 
-## Descripción completa
+# Descripción completa de FĒNXĪ
+
+Dujani, con honestidad: pongo **100%** solo lo que tú confirmaste en tu RedMagic. Lo demás entregado con pruebas y emulador, pero sin tu confirmación en el teléfono, va al **50%**, aunque el código esté hecho. Lo que todavía no funciona de verdad va **PRÓXIMAMENTE**.
 
 ## Idiomas
 

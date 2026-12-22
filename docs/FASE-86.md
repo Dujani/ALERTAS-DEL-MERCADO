@@ -8,10 +8,20 @@ zorro a la izquierda sin contorno ni fondo, SEÑALES
 INTELIGENTES debajo y el espacio del 20 % entre nombre,
 subtítulo y ACTUALIZANDO….
 
-Descripción del repositorio: lista completa de 35 puntos en el
-README, sin punto 36 y sin la leyenda del 50 %; puntos 29
-(MLC LLM) y 35 (icono/paquete/repositorio) según lo verificado
-en la fase 85.
+Descripción del repositorio: texto preparado publicado tal
+cual en el README (35 puntos, sin punto 36; puntos 29 y 35
+según lo verificado en la fase 85).
+
+Secciones: fuera Seguridad de la rejilla sin quitar sus
+funciones (sigue en Ajustes -> Seguridad); rejilla uniforme
+2 columnas x 3 filas cubriendo la pantalla (Señales, Mercado,
+Ballenas, Noticias, Auto Trading y Manual), Manual con el
+mismo diseño que los demás.
+
+Barra inferior: Inicio, Oportunidades (en vez de Señales),
+Mercado en el medio a la izquierda de Secciones (en vez de
+Alertas) y Ajustes. Alertas sigue accesible por la campana de
+la cabecera y su apartado.
 
 Versión 1.1.71-fase86, versionCode 88, paquete
 com.dujani.fenxi; actualiza encima de la v1.1.70 Alfa del

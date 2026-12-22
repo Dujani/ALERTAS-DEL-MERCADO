@@ -2209,19 +2209,26 @@ fun App(
                 TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
                 MarcoMetal44()
                 Row(Modifier.fillMaxWidth()) {
-                    // Fase 48: SECCIONES al centro entre SENALES y
-                    // ALERTAS en todas las pantallas.
+                    // Fase 86: OPORTUNIDADES en vez de SENALES;
+                    // MERCADO en el medio, izquierda de SECCIONES,
+                    // en vez de ALERTAS (Alertas sigue en Secciones
+                    // por campana y en su apartado).
                     val navActual = when (pantalla43) {
-                        "001" -> "INICIO"; "043" -> "SECCIONES"
-                        "006" -> "ALERTAS"; "038" -> "AJUSTES"
+                        "001" -> "INICIO"; "027" -> "OPORTUNIDADES"
+                        "003" -> "MERCADO"; "043" -> "SECCIONES"
+                        "038" -> "AJUSTES"
                         else -> InventarioPantallasCore.porNumero(pantalla43).nav.uppercase()
-                            .let { if (it in TemaAjustesCore.barraInferior) it else "SEÑALES" }
+                            .let { when (it) {
+                                "SEÑALES" -> "OPORTUNIDADES"
+                                "MERCADO" -> "MERCADO"
+                                in TemaAjustesCore.barraInferior -> it
+                                else -> "SECCIONES" } }
                     }
                     val apartados = listOf(
                         Triple("INICIO", Icons.Filled.Home, "001"),
-                        Triple("SEÑALES", Icons.Filled.Psychology, "027"),
+                        Triple("OPORTUNIDADES", Icons.Filled.TrendingUp, "027"),
+                        Triple("MERCADO", Icons.Filled.CandlestickChart, "003"),
                         Triple("SECCIONES", Icons.Filled.GridView, "043"),
-                        Triple("ALERTAS", Icons.Filled.Notifications, "006"),
                         Triple("AJUSTES", Icons.Filled.Settings, "038")
                     )
                     apartados.forEach { (titulo, icono, destino) ->
@@ -2253,14 +2260,6 @@ fun App(
                                     Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
-                                    // Fase 62: sin badge numerico; solo
-                                    // una senal (punto ambar) si hay alertas.
-                                    if (titulo == "ALERTAS" &&
-                                        state.alertas.isNotEmpty()) {
-                                        Box(Modifier.size(8.dp)
-                                            .clip(CircleShape)
-                                            .background(Ambar41))
-                                    }
                                 }
                                 Text(Idioma57.t(titulo),
                                     color = if (elegido) Ambar41 else TextoSuave,

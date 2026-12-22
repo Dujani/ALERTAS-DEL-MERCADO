@@ -34,11 +34,13 @@ class Fase48Test {
         assertEquals("SEÑALES INTELIGENTES", TemaAjustesCore.subtituloApp)
         assertTrue(TemaAjustesCore.puntos.any { it.contains("SECCIONES") })
     }
-    @Test fun seccionesAlCentroEntreSenalesYAlertas() {
-        assertEquals(listOf("INICIO", "SEÑALES", "SECCIONES", "ALERTAS", "AJUSTES"),
+    @Test fun barraFase86OportunidadesMercadoSecciones() {
+        assertEquals(listOf("INICIO", "OPORTUNIDADES", "MERCADO", "SECCIONES", "AJUSTES"),
             TemaAjustesCore.barraInferior)
-        assertEquals("043", TemaAjustesCore.destinosBarra[2])
-        assertEquals(2, TemaAjustesCore.barraInferior.indexOf("SECCIONES"))
+        assertEquals(listOf("001", "027", "003", "043", "038"),
+            TemaAjustesCore.destinosBarra)
+        assertEquals(2, TemaAjustesCore.barraInferior.indexOf("MERCADO"))
+        assertEquals(3, TemaAjustesCore.barraInferior.indexOf("SECCIONES"))
     }
     @Test fun temasContornoYAncho0a100() {
         assertEquals(0.dp, TemaAjustesCore.bordeDp(0))

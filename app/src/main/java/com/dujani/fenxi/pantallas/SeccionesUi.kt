@@ -121,24 +121,37 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
     }
 }
 
-/** Secciones 043 tal cual su imagen: 8 apartados, 2 columnas. */
+/** Secciones 043 fase 86: rejilla uniforme 2 columnas x 3
+ *  filas cubriendo la pantalla, mismo diseno en los seis.
+ *  Seguridad sale de Secciones sin quitar sus funciones: sigue
+ *  en Ajustes -> Seguridad (040). Manual con el mismo diseno
+ *  que los demas apartados. */
 @Composable
 fun Secciones46(nav: Nav43) {
-    Cuerpo43 {
-        ApartadosCore.apartados.filter { it.numero !in setOf("001", "006", "038", "041") }.chunked(2).forEach { par ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                par.forEach { a ->
-                    // Fase 52: mismo diseño que la barra inferior.
-                    BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
-                        alTocar = { nav.ir(a.numero) }) {
+    val apartados = listOf(
+        Triple("005", "SEÑALES", "OPORTUNIDADES IA"),
+        Triple("003", "MERCADO", "PRECIOS EN VIVO"),
+        Triple("013", "BALLENAS", "GRANDES MOVIMIENTOS"),
+        Triple("010", "NOTICIAS", "LO QUE MUEVE EL PRECIO"),
+        Triple("049", "AUTO TRADING", "PAPER PRIMERO · REAL BLOQUEADO"),
+        Triple("041", "MANUAL", "GUÍA DE USO")
+    )
+    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        apartados.chunked(2).forEach { par ->
+            Row(Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                par.forEach { (numero, titulo, subtitulo) ->
+                    BotonSeccion52(Modifier.weight(1f).fillMaxHeight(),
+                        alTocar = { nav.ir(numero) }) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxSize()) {
-                            IconoIndustrial55(icono46(a.numero))
+                            IconoIndustrial55(icono46(numero))
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(a.titulo.uppercase(), color = Crema42, fontSize = 19.sp,
-                                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                                Text(a.subtitulo.uppercase(), color = Suave43, fontSize = 11.sp,
+                                Text(titulo, color = Crema42, fontSize = 17.sp,
+                                    fontWeight = FontWeight.ExtraBold, maxLines = 2)
+                                Text(subtitulo, color = Suave43, fontSize = 11.sp,
                                     maxLines = 2)
                             }
                             Text("›", color = Ambar41, fontSize = 24.sp,
@@ -146,61 +159,6 @@ fun Secciones46(nav: Nav43) {
                         }
                     }
                 }
-            }
-        }
-        // Fase 52: Auto Trading y Seguridad activados.
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
-                alTocar = { nav.ir("049") }) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxSize()) {
-                    IconoIndustrial55(Icons.Filled.SmartToy)
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("AUTO TRADING", color = Crema42, fontSize = 16.sp,
-                            fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                        Text("PAPER PRIMERO · REAL BLOQUEADO", color = Suave43,
-                            fontSize = 11.sp, maxLines = 2)
-                    }
-                    Text("›", color = Ambar41, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                }
-            }
-            BotonSeccion52(Modifier.weight(1f).altoContorno69(158f),
-                alTocar = { nav.ir("040") }) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxSize()) {
-                    IconoIndustrial55(Icons.Filled.Security)
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("SEGURIDAD", color = Crema42, fontSize = 19.sp,
-                            fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                        Text("HUELLA · PIN · COPIA CIFRADA", color = Suave43,
-                            fontSize = 11.sp, maxLines = 2)
-                    }
-                    Text("›", color = Ambar41, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                }
-            }
-        }
-        // Fase 55: Manual debajo de Auto y Seguridad, centrado
-        // con el icono del librito.
-        BotonSeccion52(Modifier.fillMaxWidth().altoContorno69(110f),
-            alTocar = { nav.ir("041") }) {
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxSize()) {
-                IconoIndustrial55(Icons.Filled.MenuBook)
-                Spacer(Modifier.width(12.dp))
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("MANUAL", color = Crema42, fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text("GUÍA DE USO", color = Suave43, fontSize = 11.sp,
-                        maxLines = 1)
-                }
-                Spacer(Modifier.width(12.dp))
-                Text("›", color = Ambar41, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
             }
         }
     }

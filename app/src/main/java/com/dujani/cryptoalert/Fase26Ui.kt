@@ -92,7 +92,7 @@ fun Tarjeta26(
                 listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
             )
         )
-        .border(1.4.dp, Brush.verticalGradient(listOf(Ambar41, Cobre41.copy(alpha=.6f))), forma26)
+        .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma26)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         Remaches42()

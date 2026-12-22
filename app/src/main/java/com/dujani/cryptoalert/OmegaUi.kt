@@ -177,7 +177,7 @@ fun PanelOmega(
         }
         .relieve1000(acento, forma, elevacion = 26)
         .clip(forma)
-        .border(1.4.dp, Brush.linearGradient(listOf(acento, MotorDiseno.verde.copy(alpha=0.7f), acento.copy(alpha=0.4f))), forma)
+        .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma)
     if (alTocar != null) m = m.clickable { alTocar() }
     Box(m) {
         FondoShaderOmega(forma, acento)

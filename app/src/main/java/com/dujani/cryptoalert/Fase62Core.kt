@@ -17,8 +17,9 @@ object Fase62Core {
     /** Carpeta de la descarga; debe coincidir con file_paths.xml. */
     const val CARPETA_ACTUALIZACIONES = "actualizaciones"
 
-    /** Servidor de la app FreeLLMAPI de Dujani en el mismo telefono. */
-    const val URL_FREELLMAPI_LOCAL = "http://127.0.0.1:3001"
+    /** Fase 79: motor FreeLLMAPI integrado en esta aplicacion
+     *  (puerto 3002). Ya no se busca el 3001 de la otra app. */
+    const val URL_FREELLMAPI_LOCAL = "http://127.0.0.1:3002"
 
     /** El enlace GitHub de FreeLLMAPI (o su nombre) identifica el
      *  servidor local de su app, no un repositorio sin modelos. */

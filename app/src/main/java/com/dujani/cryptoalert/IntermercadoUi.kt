@@ -1111,7 +1111,7 @@ private fun MatrizCorrelaciones(
                                             .copy(alpha = 0.16f + 0.5f * abs(it.coeficiente).toFloat())
                                     } ?: MotorDiseno.transparente
                                 )
-                                .border(1.dp, Borde, RoundedCornerShape(6.dp))
+                                .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(6.dp))
                                 .clickable(enabled = par != null) {
                                     if (par != null) alTocar(par)
                                 },

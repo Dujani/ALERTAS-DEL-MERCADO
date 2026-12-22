@@ -226,7 +226,7 @@ fun PanelBallenasIntegral24(state: UiState, movimientos: List<MovimientoGrande>)
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                 .background(Ambar.copy(alpha = 0.08f))
-                .border(1.dp, Ambar.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+                .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp))
                 .padding(12.dp)
         ) {
             Row {

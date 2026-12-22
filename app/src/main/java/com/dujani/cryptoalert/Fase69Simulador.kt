@@ -81,8 +81,7 @@ private fun GraficoVelasCobre69(velas: List<Vela>, tiempo: String,
     Box(Modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
             Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-        .border(2.dp, Brush.verticalGradient(listOf(
-            Color(0xFFB46A28), Color(0xFF000000), Color(0xFF000000))), forma42)
+        .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
         .padding(horizontal = 10.dp).rellenoContorno69(10f)) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {

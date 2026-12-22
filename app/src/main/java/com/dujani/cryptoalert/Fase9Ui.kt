@@ -869,7 +869,7 @@ fun PantallaEvaluacion(state: UiState, vm: CryptoViewModel) {
                                     listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
                                 )
                             )
-                            .border(1.dp, if (activa) Verde else Borde, RoundedCornerShape(50))
+                            .border(1.dp, if (activa) Verde else Color(LocalTema48.current.colorContorno), RoundedCornerShape(50))
                             .clickable { pestana = p }
                             .padding(horizontal = 13.dp, vertical = 7.dp)
                     ) {

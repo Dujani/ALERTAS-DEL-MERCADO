@@ -674,7 +674,7 @@ import kotlin.math.sin
                 Box(Modifier.tamanoContorno69(46).shadow(7.dp, forma42Chica,
                         spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
                     .background(Brush.verticalGradient(listOf(Fase47Core.metalOscuro, Fase47Core.fondoSecundario)))
-                    .border(1.1.dp, Fase47Core.bordeMetalico, forma42Chica),
+                    .border(1.1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica),
                     contentAlignment = Alignment.Center) {
                     TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
                     if (titulo == "Notificaciones") CampanaIndustrial54(34, activo)
@@ -1337,7 +1337,7 @@ import kotlin.math.sin
                         val n = semana * 7 + dia
                         Box(Modifier.weight(1f).clip(forma42Chica)
                             .background(if (n == 15) Color(0xFF5E3410) else Color(0xFF1C1917))
-                            .border(.8.dp, Cobre41.copy(alpha=.55f), forma42Chica)
+                            .border(.8.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                             .rellenoContorno69(9f), contentAlignment = Alignment.Center) {
                             Text(if (n <= 31) "$n" else "", color = Crema42,
                                 fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -1364,7 +1364,7 @@ import kotlin.math.sin
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(110.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                .border(2.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+                .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Radar, null, tint = Ambar41,
                     modifier = Modifier.size(62.dp))
             }

@@ -65,7 +65,7 @@ fun BarraFaseReferencia(
             .clip(RoundedCornerShape(DistribucionReferencia.radioTarjeta))
             .background(gradienteCristal())
             .border(
-                1.2.dp, gradienteBordeNeon(),
+                1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 RoundedCornerShape(DistribucionReferencia.radioTarjeta)
             )
             .padding(horizontal = 12.dp, vertical = 6.dp)

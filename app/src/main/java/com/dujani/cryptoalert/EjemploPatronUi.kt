@@ -127,7 +127,7 @@ fun TagEjemplo(texto: String, destacado: Boolean = false) {
                 if (destacado) MotorDiseno.ambar.copy(alpha = 0.16f)
                 else MotorDiseno.tarjeta2.copy(alpha = 0.7f)
             )
-            .border(1.dp, borde, forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -162,7 +162,7 @@ fun BotonIconoEjemplo(
                     listOf(MotorDiseno.cristalClaro, MotorDiseno.cristalOscuro)
                 )
             )
-            .border(1.dp, MotorDiseno.chipBorde, forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .clickable { alPulsar() },
         contentAlignment = Alignment.Center
     ) {
@@ -183,7 +183,7 @@ fun NotaEjemplo(texto: String) {
         Modifier.fillMaxWidth().relieve1000(MotorDiseno.cian, forma27Chica, elevacion=18)
             .clip(forma27Chica)
             .border(
-                1.dp, MotorDiseno.cian.copy(alpha = 0.34f),
+                1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 forma27Chica
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -202,7 +202,7 @@ fun ConceptoEjemplo(texto: String = "CONCEPTO FIEL · DATOS REALES") {
         Modifier.height(26.dp)
             .clip(forma27Chica)
             .background(MotorDiseno.cristalOscuro.copy(alpha = 0.8f))
-            .border(1.dp, MotorDiseno.chipBorde, forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

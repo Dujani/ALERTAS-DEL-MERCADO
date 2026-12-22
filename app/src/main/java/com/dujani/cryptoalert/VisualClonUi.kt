@@ -291,7 +291,7 @@ fun EncabezadoReferencia(
                         Modifier.clip(RoundedCornerShape(9.dp))
                             .background(Cian.copy(alpha = 0.13f))
                             .border(
-                                1.dp, Cian.copy(alpha = 0.65f),
+                                1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                                 RoundedCornerShape(9.dp)
                             )
                             .padding(horizontal = 9.dp, vertical = 4.dp)
@@ -494,7 +494,7 @@ fun BarraNeon(fraccion: Float, color: Color = Verde, alto: Int = 9) {
     Box(
         Modifier.fillMaxWidth().height(alto.dp)
             .clip(RoundedCornerShape(50)).background(MotorDiseno.pistaBarra)
-            .border(0.7.dp, Borde, RoundedCornerShape(50))
+            .border(0.7.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(50))
     ) {
         Box(
             Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).height(alto.dp)
@@ -516,7 +516,7 @@ fun EstadisticaReferencia(
     Column(
         modifier.clip(RoundedCornerShape(14.dp))
             .background(MotorDiseno.cristalIcono2.copy(alpha = 0.72f))
-            .border(0.8.dp, Borde, RoundedCornerShape(14.dp))
+            .border(0.8.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp))
             .padding(vertical = 9.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

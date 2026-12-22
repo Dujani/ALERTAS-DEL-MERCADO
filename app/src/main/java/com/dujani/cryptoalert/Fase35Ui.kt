@@ -89,13 +89,7 @@ private fun Panel35(
                 )
             )
             .border(
-                1.8.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = .85f), Cian35,
-                        Verde35.copy(alpha = .85f), Cian35.copy(alpha = .35f)
-                    )
-                ),
+                1.8.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 forma
             )
     ) {
@@ -103,7 +97,7 @@ private fun Panel35(
         FondoShaderOmega(forma, Cian35)
         CapasRelieve1000(Cian35)
         // Marco interior de cristal y linea especular superior.
-        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, Cian35.copy(alpha = .28f), forma42))
+        Box(Modifier.matchParentSize().padding(3.dp).border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42))
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(.72f).height(2.dp)
             .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .9f), Cian35, Color.Transparent))))
         Box(Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) { contenido() }
@@ -120,7 +114,7 @@ private fun Chip35(texto: String, color: Color) {
                     listOf(color.copy(alpha = .34f), color.copy(alpha = .10f), Color(0xFF000000))
                 )
             )
-            .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
+            .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(texto, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -152,7 +146,7 @@ private fun BarraFase1Inicio35(state: UiState) {
             Image(
                 painterResource(R.drawable.asset_cohete37), "FASE 1",
                 Modifier.size(42.dp).clip(formaBiselada(9.dp))
-                    .border(1.2.dp, Cian35, formaBiselada(9.dp))
+                    .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), formaBiselada(9.dp))
             )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -314,7 +308,7 @@ private fun MiedoCodicia35(state: UiState) {
                 Box(
                     Modifier.size(34.dp).clip(formaBiselada(8.dp))
                         .background(Brush.linearGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                        .border(1.1.dp, Cian35.copy(alpha = .8f), formaBiselada(8.dp)),
+                        .border(1.1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), formaBiselada(8.dp)),
                     contentAlignment = Alignment.Center
                 ) { Text("⬡", color = Cian35, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
                 Spacer(Modifier.width(9.dp))
@@ -524,7 +518,7 @@ private fun IconoActivo35(simbolo: String) {
                     listOf(Color.White.copy(alpha = .45f), fondo, fondo.copy(alpha = .45f))
                 )
             )
-            .border(1.3.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .7f), fondo)), CircleShape),
+            .border(1.3.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(texto, color = colorTexto, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -563,7 +557,7 @@ private fun ChipFiltro35(texto: String, elegido: Boolean, alTocar: () -> Unit) {
                 if (elegido) Brush.horizontalGradient(listOf(Cian35, Verde35))
                 else Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000)))
             )
-            .border(1.dp, if (elegido) Verde35 else Cian35.copy(alpha = .45f), forma42Chica)
+            .border(1.dp, if (elegido) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = .45f), forma42Chica)
             .clickable { alTocar() }
             .padding(horizontal = 13.dp, vertical = 9.dp)
     ) {
@@ -714,7 +708,7 @@ fun PantallaRadar35(
                     Box(
                         Modifier.clip(forma42Chica)
                             .background(Cian35.copy(alpha = .14f))
-                            .border(1.dp, Cian35, forma42Chica)
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                             .clickable { abrirBallenas() }
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
@@ -788,7 +782,7 @@ fun PantallaMercados35(
                 Row(
                     Modifier.weight(1f).clip(forma42)
                         .background(Color(0xFF000000))
-                        .border(1.dp, Cian35.copy(alpha = .55f), forma42)
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -804,7 +798,7 @@ fun PantallaMercados35(
                 Box(
                     Modifier.size(48.dp).clip(forma42)
                         .background(Color(0xFF000000))
-                        .border(1.dp, Cian35.copy(alpha = .55f), forma42)
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .clickable { abrirMercadoCompleto() },
                     contentAlignment = Alignment.Center
                 ) { Text("⚙", color = Cian35, fontSize = 19.sp) }
@@ -892,7 +886,7 @@ fun PantallaMercados35(
             Box(
                 Modifier.fillMaxWidth().clip(forma42)
                     .background(Cian35.copy(alpha = .12f))
-                    .border(1.dp, Cian35, forma42)
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                     .clickable { abrirMercadoCompleto() }
                     .padding(vertical = 13.dp),
                 contentAlignment = Alignment.Center
@@ -974,7 +968,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                             Box(
                                 Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))
                                     .background(Color(0xFF000000))
-                                    .border(1.dp, Cian35.copy(alpha = .5f), RoundedCornerShape(9.dp)),
+                                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(9.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(e.nombre.take(1), color = Cian35, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -1096,7 +1090,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                                 listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
                             )
                         )
-                        .border(1.4.dp, Brush.horizontalGradient(listOf(Cian35, Verde35)), forma42)
+                        .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .clickable { vm.guardarAjustes(ajustes.copy(sondeoSegundos = sondeo)) }
                         .padding(vertical = 15.dp),
                     contentAlignment = Alignment.Center
@@ -1106,7 +1100,7 @@ fun PantallaFuentes35(state: UiState, vm: CryptoViewModel) {
                 Box(
                     Modifier.size(52.dp).clip(forma42)
                         .background(Color(0xFF000000))
-                        .border(1.dp, Cian35.copy(alpha = .6f), forma42)
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .clickable { sondeo = ajustes.sondeoSegundos; vm.actualizar() },
                     contentAlignment = Alignment.Center
                 ) { Text("⟳", color = Cian35, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
@@ -1158,7 +1152,7 @@ private fun FilaSegmentada35(
         Row(
             Modifier.clip(forma42Chica)
                 .background(Color(0xFF000000))
-                .border(1.dp, Cian35.copy(alpha = .4f), forma42Chica)
+                .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                 .padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -1168,7 +1162,7 @@ private fun FilaSegmentada35(
                         .background(if (valor == elegido) Color(0xFF000000) else Color.Transparent)
                         .border(
                             1.dp,
-                            if (valor == elegido) Cian35 else Color.Transparent,
+                            if (valor == elegido) Color(LocalTema48.current.colorContorno) else Color.Transparent,
                             RoundedCornerShape(8.dp)
                         )
                         .clickable { alElegir(valor) }

@@ -191,7 +191,7 @@ fun IconoIndustrial55(icono: ImageVector, tam: Int = 58) {
     Box(Modifier.tamanoContorno69(tam).clip(forma42Chica)
         .background(Brush.verticalGradient(listOf(
             Fase47Core.superficieElevada, Fase47Core.fondoSecundario)))
-        .border(1.2.dp, Fase47Core.bordeMetalico, forma42Chica),
+        .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica),
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)

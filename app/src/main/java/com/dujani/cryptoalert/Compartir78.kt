@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -47,9 +48,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 // de Alertas; la funcionalidad interna de alertas no se toca:
 // sigue en la barra inferior y en su apartado). Al pulsar,
 // captura la pantalla COMPLETA incluyendo lo que queda fuera
-// del area visible: recorre el scroll por segmentos, captura
-// cada uno a alta fidelidad (PixelCopy) y, si hace falta,
-// comparte varias imagenes con el menu nativo de Android.
+// del area visible y la envia en UNA sola imagen sin recortes
+// ni repeticiones (fase 79), con el menu nativo de Android.
 object Compartir78 {
     @Volatile var scroll: ScrollState? = null
     @Volatile var rectContenido: Rect? = null
@@ -80,53 +80,90 @@ private suspend fun capturar78(activity: Activity, rect: Rect): Bitmap? =
         }
     }
 
+/** Fase 79: posiciones de captura sin solape. Causa del fallo:
+ *  antes se enviaban varias imagenes de pantalla completa con
+ *  40 px de solape: se repetia contenido y cada imagen cortaba
+ *  la informacion. Ahora los segmentos se unen en UNA sola
+ *  imagen completa, sin repeticiones ni recortes. */
+object Compartir79Core {
+    fun posiciones79(maxScroll: Int, altoVisible: Int): List<Int> {
+        if (maxScroll <= 0 || altoVisible <= 0) return listOf(0)
+        val lista = ArrayList<Int>()
+        var pos = 0
+        while (pos < maxScroll) { lista.add(pos); pos += altoVisible }
+        lista.add(maxScroll)
+        return lista.distinct()
+    }
+    fun altoTotal79(maxScroll: Int, altoVisible: Int): Int =
+        altoVisible + maxOf(0, maxScroll)
+}
+
 suspend fun compartirPantalla78(context: Context) {
     val activity = actividadDe(context) ?: return
     val decor = activity.window.decorView
     val rect = Compartir78.rectContenido
         ?: Rect(0, 0, decor.width, decor.height)
     val scroll = Compartir78.scroll
-    val imagenes = ArrayList<Bitmap>()
-    if (scroll != null && scroll.maxValue > 0) {
+    var imagen: Bitmap? = null
+    if (scroll != null && scroll.maxValue > 0 &&
+        rect.width() > 0 && rect.height() > 0) {
         val posicionOriginal = scroll.value
-        val paso = maxOf(1, rect.height() - 40)
-        var destino = 0
-        while (true) {
-            scroll.animateScrollTo(minOf(destino, scroll.maxValue))
+        val altoTotal = Compartir79Core.altoTotal79(
+            scroll.maxValue, rect.height())
+        // Una sola imagen: si es muy larga se escala entera,
+        // nunca se parte ni se recorta.
+        val escala = if (altoTotal > 24000)
+            24000f / altoTotal else 1f
+        val lienzo = Bitmap.createBitmap(
+            maxOf(1, (rect.width() * escala).toInt()),
+            maxOf(1, (altoTotal * escala).toInt()),
+            Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(lienzo)
+        canvas.scale(escala, escala)
+        var anterior: Int? = null
+        for (destino in Compartir79Core.posiciones79(
+                scroll.maxValue, rect.height())) {
+            scroll.animateScrollTo(destino)
             delay(380)
-            capturar78(activity, rect)?.let { imagenes.add(it) }
-            if (destino >= scroll.maxValue) break
-            destino += paso
+            val actual = scroll.value
+            val segmento = capturar78(activity, rect) ?: continue
+            val prev = anterior
+            if (prev == null) {
+                canvas.drawBitmap(segmento, 0f, 0f, null)
+            } else {
+                // Solo las filas nuevas de abajo: sin repetir lo
+                // ya capturado y sin cortar nada entre segmentos.
+                val delta = (actual - prev).coerceIn(0, rect.height())
+                if (delta > 0) canvas.drawBitmap(segmento,
+                    Rect(0, rect.height() - delta,
+                        rect.width(), rect.height()),
+                    Rect(0, prev + rect.height(),
+                        rect.width(), prev + rect.height() + delta),
+                    null)
+            }
+            anterior = actual
+            segmento.recycle()
         }
         scroll.animateScrollTo(posicionOriginal)
+        imagen = lienzo
     } else {
-        capturar78(activity, Rect(0, 0, decor.width, decor.height))
-            ?.let { imagenes.add(it) }
+        imagen = capturar78(activity,
+            Rect(0, 0, decor.width, decor.height))
     }
-    if (imagenes.isEmpty()) return
+    val bmp = imagen ?: return
     val carpeta = File(context.cacheDir, "compartir78").apply { mkdirs() }
-    val uris = ArrayList<android.net.Uri>()
-    imagenes.forEachIndexed { i, bmp ->
-        val archivo = File(carpeta,
-            "alertas-del-mercado-${System.currentTimeMillis()}-$i.png")
-        FileOutputStream(archivo).use {
-            bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        uris.add(FileProvider.getUriForFile(context,
-            context.packageName + ".fileprovider", archivo))
+    val archivo = File(carpeta,
+        "fenxi-${System.currentTimeMillis()}.png")
+    FileOutputStream(archivo).use {
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
     }
-    val intent = if (uris.size == 1) {
-        Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uris[0])
-        }
-    } else {
-        Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "image/png"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-        }
+    val uri = FileProvider.getUriForFile(context,
+        context.packageName + ".fileprovider", archivo)
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(intent, "Compartir"))
 }
 

@@ -526,7 +526,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth(), alTocar = { condicion = clave }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(24).clip(CircleShape)
-                        .border(2.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+                        .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape), contentAlignment = Alignment.Center) {
                         if (condicion == clave) Box(Modifier.size(13.dp).clip(CircleShape)
                             .background(Ambar41))
                     }
@@ -934,7 +934,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(48).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                        .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+                        .border(1.3.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Campaign, null, tint = Ambar41) }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
@@ -1024,7 +1024,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(50).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                        .border(1.3.dp, Ambar41, CircleShape), contentAlignment = Alignment.Center) {
+                        .border(1.3.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape), contentAlignment = Alignment.Center) {
                         Text(e.nombre.take(1), color = Ambar41, fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold) }
                     Spacer(Modifier.width(11.dp))
@@ -1157,7 +1157,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                                 coef >= 0 -> Color(0xFF5E3A10)
                                 coef >= -.5 -> Color(0xFF6B3410)
                                 else -> Color(0xFF5E1408) })
-                            .border(.7.dp, Cobre41.copy(alpha=.5f), forma42Chica)
+                            .border(.7.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                             .rellenoContorno69(9f), contentAlignment = Alignment.Center) {
                             Text(coef?.let { "%.2f".format(it) } ?: "—",
                                 color = Crema42, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1418,7 +1418,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             Placa43(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
                     .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                    .border(1.1.dp, Cobre41, forma42Chica), contentAlignment = Alignment.Center) {
+                    .border(1.1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Event, null, tint = Ambar41) }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
@@ -1507,7 +1507,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.tamanoContorno69(52).clip(forma42Chica)
                         .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                        .border(1.1.dp, if (modo == nombre) Ambar41 else Cobre41, forma42Chica),
+                        .border(1.1.dp, if (modo == nombre) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = .55f), forma42Chica),
                         contentAlignment = Alignment.Center) {
                         Icon(when (nombre) { "Local" -> Icons.Filled.PhoneAndroid
                             "Online" -> Icons.Filled.Cloud; "Nube" -> Icons.Filled.CloudUpload

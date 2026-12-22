@@ -580,7 +580,7 @@ private fun CajaInfo24(modifier: Modifier, titulo: String, texto: String) {
     Column(
         modifier.clip(forma42)
             .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, Cian.copy(alpha = 0.30f), forma42)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
             .padding(9.dp)
     ) {
         Text(titulo, color = TextoSuave, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
@@ -1220,7 +1220,7 @@ private fun PanelCalendario24(state: UiState, irA: (Seccion) -> Unit) {
                     Column(
                         Modifier.weight(1f).clip(forma42)
                             .background(Color.White.copy(alpha = 0.05f))
-                            .border(1.dp, Cian.copy(alpha = 0.45f), forma42)
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -1608,7 +1608,7 @@ private fun PanelConsolidacion24(state: UiState, irA: (Seccion) -> Unit) {
                 Column(
                     Modifier.weight(1f).clip(forma42)
                         .background(Color.White.copy(alpha = 0.04f))
-                        .border(1.dp, c.copy(alpha = 0.6f), forma42)
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .padding(10.dp)
                 ) {
                     Text("◆", color = c, fontSize = 16.sp)
@@ -1679,7 +1679,7 @@ private fun Modo24(modifier: Modifier, titulo: String, detalle: String, elegido:
         modifier.clip(forma42)
             .background(if (elegido) Cian.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f))
             .border(if (elegido) 1.5.dp else 1.dp,
-                if (elegido) Cian else TextoSuave.copy(alpha = 0.4f), forma42)
+                if (elegido) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = 0.4f), forma42)
             .clickable { alTocar() }.padding(11.dp)
     ) {
         Text(titulo, color = Texto, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold,
@@ -1704,7 +1704,7 @@ private fun PanelSecciones24(irA: (Seccion) -> Unit) {
                     Column(
                         Modifier.weight(1f).clip(forma42)
                             .background(Color.White.copy(alpha = 0.04f))
-                            .border(1.dp, Cian.copy(alpha = 0.45f), forma42)
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                             .clickable { irA(s) }.padding(vertical = 11.dp, horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

@@ -38,9 +38,7 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
             .clip(forma42Chica)
             .background(Brush.radialGradient(
                 listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-            .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-                Brush.verticalGradient(listOf(Color(0xFFFFD9A0),
-                    Color(0xFFB46A28), Color(0xFF000000))), forma42Chica),
+            .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica),
         contentAlignment = Alignment.Center
     ) {
         // Fase 54: placa industrial con relieve y colores.

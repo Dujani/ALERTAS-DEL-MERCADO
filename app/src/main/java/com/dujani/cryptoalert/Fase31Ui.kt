@@ -210,7 +210,7 @@ fun PanelVigilancia31(state: UiState, abrirBackend: () -> Unit) {
                     Box(
                         Modifier.size(36.dp).clip(CircleShape)
                             .background(Ambar.copy(alpha = 0.20f))
-                            .border(1.dp, Ambar, CircleShape),
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -257,7 +257,7 @@ fun PanelVigilancia31(state: UiState, abrirBackend: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
-                        .border(1.5.dp, Cian, CircleShape),
+                        .border(1.5.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("◷", color = Cian, fontSize = 22.sp)

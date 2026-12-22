@@ -69,7 +69,7 @@ object Fase73Industrial {
     private val oscuro73 = Color(0xFF140B04)
 
     /** Todos los roles de color, sin ningun defecto Material. */
-    fun esquemaIndustrial73(): ColorScheme = darkColorScheme(
+    fun esquemaIndustrial73(colorContorno: Int = 0xFFFF7A1A.toInt()): ColorScheme = darkColorScheme(
         primary = naranja73,
         onPrimary = oscuro73,
         primaryContainer = Color(0xFF000000),
@@ -96,8 +96,10 @@ object Fase73Industrial {
         onError = Color(0xFF1A0505),
         errorContainer = Color(0xFF000000),
         onErrorContainer = Color(0xFFFFC9CB),
-        outline = borde73,
-        outlineVariant = Color(0xFF000000),
+        // Fase 79: contornos Material (campos, botones, chips)
+        // al Color de contornos global elegido.
+        outline = Color(colorContorno),
+        outlineVariant = Color(colorContorno).copy(alpha = .5f),
         scrim = Color(0xCC000000),
         surfaceBright = Color(0xFF000000),
         surfaceDim = Color(0xFF000000),

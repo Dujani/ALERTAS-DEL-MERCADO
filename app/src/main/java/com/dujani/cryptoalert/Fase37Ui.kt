@@ -63,7 +63,7 @@ fun Panel37(modifier: Modifier = Modifier, acento: Color = Cian37, contenido: @C
             .relieve1000(acento, forma, elevacion = 30)
             .clip(forma)
             .background(Brush.linearGradient(listOf(Color(0xCC4F2721), Color(0xB31F1209), Color(0xE6160B04)), start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 900f)))
-            .border(1.8.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .85f), acento, Verde37.copy(alpha = .85f), acento.copy(alpha = .35f))), forma)
+            .border(1.8.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma)
     ) {
         FondoShaderOmega(forma, acento)
         CapasRelieve1000(acento)
@@ -80,7 +80,7 @@ private fun Chip37(texto: String, color: Color) {
         Modifier.shadow(8.dp, RoundedCornerShape(50), spotColor = color)
             .clip(RoundedCornerShape(50))
             .background(Brush.verticalGradient(listOf(color.copy(alpha = .34f), color.copy(alpha = .1f), Color(0xFF000000))))
-            .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .6f), color)), RoundedCornerShape(50))
+            .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) { Text(texto, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
 }
@@ -263,7 +263,7 @@ fun IconoActivo37(simbolo: String) {
     Box(
         Modifier.size(44.dp).shadow(10.dp, CircleShape, spotColor = fondo).clip(CircleShape)
             .background(Brush.radialGradient(listOf(Color.White.copy(alpha = .45f), fondo, fondo.copy(alpha = .45f))))
-            .border(1.3.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .7f), fondo)), CircleShape),
+            .border(1.3.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
         contentAlignment = Alignment.Center
     ) { Text(texto, color = ct, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) }
 }
@@ -473,7 +473,7 @@ fun DetalleAlerta37(state: UiState, alerta: AlertaEntity, alVolver: () -> Unit) 
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.fillMaxWidth().clip(forma42)
                         .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                        .border(1.2.dp, Cian37, forma42)
+                        .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                         .clickable { seguimiento = true }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                         Text("VER SEGUIMIENTO ›", color = Texto, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }

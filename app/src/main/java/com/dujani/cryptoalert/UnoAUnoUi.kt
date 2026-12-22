@@ -75,8 +75,7 @@ fun PanelInicio(
             )
         )
         .border(
-            1.4.dp,
-            Brush.linearGradient(listOf(CianRef, VerdeRef.copy(alpha = .75f), acento.copy(alpha = .35f))),
+            1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
             forma
         )
     if (alTocar != null) m = m.clickable { alTocar() }
@@ -167,7 +166,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             Box(
                 Modifier.size(26.dp).clip(formaBiselada(6.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-                    .border(1.dp, CianRef, formaBiselada(6.dp)),
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), formaBiselada(6.dp)),
                 contentAlignment = Alignment.Center
             ) { Text("IA", color = CianRef, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
             Spacer(Modifier.width(7.dp))
@@ -248,7 +247,7 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
         Box(
             Modifier.fillMaxWidth().height(32.dp).clip(formaBiselada(9.dp))
                 .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-                .border(1.4.dp, Brush.horizontalGradient(listOf(CianRef, VerdeRef)), formaBiselada(9.dp))
+                .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), formaBiselada(9.dp))
                 .clickable { irA(Seccion.IA) },
             contentAlignment = Alignment.Center
         ) {
@@ -268,13 +267,13 @@ fun InicioOmega(state: UiState, activos: List<AssetDef>, abrirActivo: (AssetDef)
             }
             Row(
                 Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFF000000))
-                    .border(1.dp, Borde, RoundedCornerShape(9.dp)).padding(2.dp)
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(9.dp)).padding(2.dp)
             ) {
                 listOf("15m", "1H", "4H", "1D", "1S").forEach { t ->
                     Box(
                         Modifier.clip(RoundedCornerShape(7.dp))
                             .background(if (t == marco) Color(0xFF000000) else Color.Transparent)
-                            .border(1.dp, if (t == marco) CianRef else Color.Transparent, RoundedCornerShape(7.dp))
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(7.dp))
                             .clickable { marco = t }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -470,7 +469,7 @@ fun IconoMoneda(simbolo: String, tam: Int) {
             .shadow(8.dp, if (simbolo == "BTC") CircleShape else formaBiselada(8.dp), spotColor = borde)
             .clip(if (simbolo == "BTC") CircleShape else formaBiselada(8.dp))
             .background(Brush.radialGradient(fondo, center = Offset(30f, 22f), radius = 90f))
-            .border(1.2.dp, borde, if (simbolo == "BTC") CircleShape else formaBiselada(8.dp)),
+            .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), if (simbolo == "BTC") CircleShape else formaBiselada(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         when (simbolo) {
@@ -807,8 +806,7 @@ fun FondoHexNav(elegido: Boolean, centro: Boolean = false) {
                 )
             )
             .border(
-                if (elegido || centro) 1.6.dp else 1.dp,
-                Brush.linearGradient(listOf(CianRef, VerdeRef.copy(alpha = .8f))),
+                if (elegido || centro) 1.6.dp else 1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 forma
             )
     )

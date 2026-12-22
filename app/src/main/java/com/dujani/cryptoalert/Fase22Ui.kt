@@ -244,7 +244,7 @@ fun Subtarjeta22(contenido: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))))
-            .border(1.dp, Cian.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(10.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) { contenido() }
 }

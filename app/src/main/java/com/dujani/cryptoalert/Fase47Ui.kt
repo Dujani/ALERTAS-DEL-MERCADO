@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 /** Fondo negro mate con acero cepillado extremadamente sutil. */
 @Composable
 fun FondoIndustrial47(modifier: Modifier = Modifier) {
+    // Fase 79: marco interior al Color de contornos global.
+    val contorno79 = Color(LocalTema48.current.colorContorno)
     Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
         Fase47Core.fondoSecundario, Fase47Core.fondo, Fase47Core.fondo)))) {
         Canvas(Modifier.fillMaxSize()) {
@@ -43,7 +45,7 @@ fun FondoIndustrial47(modifier: Modifier = Modifier) {
                 Color.Transparent, Color.Black.copy(alpha = .35f))))
             // Marco mecanizado interior de la consola.
             val m = 10f
-            drawRect(Fase47Core.bordeMetalico.copy(alpha = .55f),
+            drawRect(contorno79.copy(alpha = .55f),
                 Offset(m, m), Size(size.width - m * 2, size.height - m * 2),
                 style = Stroke(1.6f))
             drawRect(Color.Black.copy(alpha = .6f),
@@ -82,16 +84,20 @@ fun BoxScope.TexturaAcero47(alpha: Float = .5f) {
 /** Doble marco mecanizado, hebillas de esquina y tornillos de acero. */
 @Composable
 fun BoxScope.MarcoMecanizado47(forma: FormaOctogonal42 = forma42) {
+    // Fase 79: el marco interior tambien sigue el Color de
+    // contornos global (antes azul/gris fijo: por eso muchos
+    // contornos no cambiaban, p. ej. Acerca de).
+    val contorno79 = Color(LocalTema48.current.colorContorno)
     Canvas(Modifier.matchParentSize()) {
         val w = size.width; val h = size.height; val inset = 7f
-        drawRect(Fase47Core.bordeMetalico.copy(alpha = .65f),
+        drawRect(contorno79.copy(alpha = .65f),
             Offset(inset, inset), Size(w - inset * 2, h - inset * 2),
             style = Stroke(1.4f))
-        drawLine(Fase47Core.biselIluminado.copy(alpha = .9f),
+        drawLine(contorno79.copy(alpha = .9f),
             Offset(18f, 2.5f), Offset(w - 18f, 2.5f), 2.6f)
         drawLine(Color.Black.copy(alpha = .9f),
             Offset(18f, h - 2.5f), Offset(w - 18f, h - 2.5f), 3.6f)
-        drawLine(Fase47Core.biselIluminado.copy(alpha = .4f),
+        drawLine(contorno79.copy(alpha = .4f),
             Offset(2.5f, 18f), Offset(2.5f, h - 18f), 2.2f)
         drawLine(Color.Black.copy(alpha = .55f),
             Offset(w - 2.5f, 18f), Offset(w - 2.5f, h - 18f), 2.2f)
@@ -106,7 +112,7 @@ fun BoxScope.MarcoMecanizado47(forma: FormaOctogonal42 = forma42) {
                 lineTo(esquina.x + dir.x * l, esquina.y + dir.y * 3f)
             }
             drawPath(p, Brush.linearGradient(listOf(
-                Fase47Core.biselIluminado, Fase47Core.bordeMetalico)),
+                contorno79, contorno79.copy(alpha = .55f))),
                 style = Stroke(4.4f))
             drawPath(p, Color.White.copy(alpha = .28f), style = Stroke(1.2f))
             tornillo47(Offset(esquina.x + dir.x * 15f,

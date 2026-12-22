@@ -39,9 +39,7 @@ fun PanelRadar51(state: UiState, etiqueta: String, derecha: String,
         // Fase 64: radar clonado de la tercera imagen de
         // Dujani: marco metalico oscuro con relieve, fondo de
         // matriz de puntos y disco circular verde.
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.verticalGradient(listOf(Color(0xFF9AA39A),
-                Color(0xFF2A2E28), Color(0xFF4A7A5C))), forma42)) {
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)) {
         Radar43(state, Modifier.fillMaxSize(),
             margenChipsTop = Fase54Core.margenChipsRadarDp, vm = vm)
         // Fase 66: en todos los radares fuera la palabra RADAR

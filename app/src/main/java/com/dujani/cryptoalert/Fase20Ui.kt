@@ -168,7 +168,7 @@ private fun Panel20(modifier: Modifier = Modifier, contenido: @Composable () -> 
                     listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
                 )
             )
-            .border(1.dp, Cian.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(18.dp))
             .padding(14.dp)
     ) { contenido() }
 }
@@ -243,7 +243,7 @@ private fun FilaActivo20(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
         Box(
             Modifier.size(38.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Cian.copy(alpha = 0.5f), Color(0xFF000000))))
-                .border(1.dp, Cian.copy(alpha = 0.6f), CircleShape),
+                .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(def.simbolo.take(2), color = Texto, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
@@ -768,7 +768,7 @@ private fun HeroCalendario(state: UiState, irA: (Seccion) -> Unit) {
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                             .background(Color.White.copy(alpha = 0.05f))
-                            .border(1.dp, Cian.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(12.dp))
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -924,7 +924,7 @@ private fun HeroConsolidacion(state: UiState, irA: (Seccion) -> Unit) {
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .background(Color.White.copy(alpha = 0.04f))
-                        .border(1.dp, c.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp))
                         .padding(10.dp)
                 ) {
                     Text("◆", color = c, fontSize = 16.sp)
@@ -955,7 +955,7 @@ private fun HeroAjustes(state: UiState, irA: (Seccion) -> Unit) {
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                     .background(Cian.copy(alpha = 0.10f))
-                    .border(1.5.dp, Cian, RoundedCornerShape(14.dp)).padding(11.dp)
+                    .border(1.5.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp)).padding(11.dp)
             ) {
                 Text("LOCAL ●", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 Text("EN ESTE DISPOSITIVO", color = TextoSuave, fontSize = 11.5.sp)
@@ -963,7 +963,7 @@ private fun HeroAjustes(state: UiState, irA: (Seccion) -> Unit) {
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                     .background(Color.White.copy(alpha = 0.04f))
-                    .border(1.dp, TextoSuave.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp))
                     .clickable { irA(Seccion.IA) }.padding(11.dp)
             ) {
                 Text("AUTOMÁTICO", color = Texto, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
@@ -995,7 +995,7 @@ private fun HeroSecciones(irA: (Seccion) -> Unit) {
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                             .background(Color.White.copy(alpha = 0.04f))
-                            .border(1.dp, Cian.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(14.dp))
                             .clickable { irA(s) }.padding(vertical = 11.dp, horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

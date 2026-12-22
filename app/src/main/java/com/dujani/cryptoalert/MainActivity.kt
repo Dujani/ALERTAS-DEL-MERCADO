@@ -2220,7 +2220,8 @@ fun App(
                 fontStyle = if (state.ajustes.estiloFuente == "ITÁLICA")
                     androidx.compose.ui.text.font.FontStyle.Italic
                 else androidx.compose.ui.text.font.FontStyle.Normal)) {
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme,
+    MaterialTheme(colorScheme =
+        Fase73Industrial.esquemaIndustrial73(tema48.colorContorno),
         typography = tipografia54,
         shapes = Fase73Industrial.formasIndustriales73()) {
     Scaffold(
@@ -2243,8 +2244,7 @@ fun App(
                     .background(Brush.verticalGradient(listOf(
                         Fase47Core.metalOscuro,
                         Fase47Core.fondoSecundario)))
-                    .border(DisenoBarraSecciones52.contornoDp.dp,
-                        Fase47Core.bordeMetalico, forma42)
+                    .border(DisenoBarraSecciones52.contornoDp.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
                     .padding(horizontal = 6.dp).rellenoContorno69(6f)
             ) {
                 TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
@@ -2281,16 +2281,17 @@ fun App(
                                     .background(Brush.verticalGradient(listOf(
                                         Fase47Core.metalOscuro,
                                         Fase47Core.superficieElevada)))
-                                    .border(1.4.dp, Ambar41, forma42Chica)
+                                    .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                             ) {
                                 TexturaAcero47(.8f)
                                 MarcoMetal44(forma42Chica)
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.TopEnd) {
-                                    if (titulo == "ALERTAS")
-                                        CampanaIndustrial54(32, elegido)
-                                    else Icon(icono, titulo,
+                                    // Fase 79: campana como Inicio,
+                                    // Senales, Secciones y Ajustes,
+                                    // sin contorno extra.
+                                    Icon(icono, titulo,
                                         tint = if (elegido) Ambar41 else TextoSuave,
                                         modifier = Modifier.size(25.dp))
                                     // Fase 62: sin badge numerico; solo

@@ -516,10 +516,9 @@ object Fase58Ia {
             .getOrDefault("")
         if (host.isBlank() || !host.contains(".")) return null
         val tipo = when {
-            // Fase 62: el enlace GitHub de FreeLLMAPI es el codigo de
-            // la app que Dujani ya tiene instalada; su servidor real
-            // corre en el mismo telefono (puerto 3001), asi que se
-            // conecta ahi y los modelos salen de /v1/models de verdad.
+            // Fase 79: el enlace GitHub de FreeLLMAPI apunta al
+            // motor integrado en esta aplicacion (puerto 3002);
+            // los modelos salen de su /v1/models de verdad.
             Fase62Core.esFreeLlmApi62(texto) -> "FREELLMAPI"
             host == "github.com" -> "REPOSITORIO GITHUB"
             "freellmapi" in texto.lowercase(Locale.US) -> "FREELLMAPI"
@@ -530,7 +529,7 @@ object Fase58Ia {
         val nombre = when (tipo) {
             "REPOSITORIO GITHUB" -> texto.substringAfter("github.com/")
                 .ifBlank { host }
-            "FREELLMAPI" -> "FreeLLMAPI (este telefono)"
+            "FREELLMAPI" -> "FreeLLMAPI (motor integrado)"
             else -> host
         }
         val id = if (tipo == "FREELLMAPI" && host == "github.com")
@@ -544,7 +543,7 @@ object Fase58Ia {
         // se registra como tal y no se finge conexion.
         val base = when {
             tipo == "REPOSITORIO GITHUB" -> conEsquema
-            // Enlace GitHub de FreeLLMAPI: servidor local de su app.
+            // Enlace GitHub de FreeLLMAPI: motor integrado 3002.
             tipo == "FREELLMAPI" && host == "github.com" ->
                 Fase62Core.URL_FREELLMAPI_LOCAL
             else -> conEsquema.removeSuffix("/v1")
@@ -559,12 +558,16 @@ object Fase58Ia {
             val guardado = Repositorio58(o.getString("id"),
                 o.optString("nombre"), o.optString("url"),
                 o.optString("tipo"))
-            // Fase 62: el FreeLLMAPI guardado antes como repositorio
-            // GitHub (0 modelos, nunca activaba) se convierte solo al
-            // servidor local de su app, conservando id y clave.
-            if (Fase62Core.esFreeLlmApi62(guardado.urlBase) &&
-                guardado.tipo == "REPOSITORIO GITHUB")
-                guardado.copy(nombre = "FreeLLMAPI (este telefono)",
+            // Fase 79: todo FreeLLMAPI guardado (GitHub o el
+            // 127.0.0.1:3001 de la otra app) se convierte solo al
+            // motor integrado 3002, conservando id y clave. Causa
+            // del ERROR 0 modelos: la tarjeta seguia buscando el
+            // 3001 y pidiendo abrir FreeLLMAPI.
+            if ((Fase62Core.esFreeLlmApi62(guardado.urlBase) &&
+                guardado.tipo == "REPOSITORIO GITHUB") ||
+                (guardado.tipo == "FREELLMAPI" &&
+                "127.0.0.1" in guardado.urlBase))
+                guardado.copy(nombre = "FreeLLMAPI (motor integrado)",
                     urlBase = Fase62Core.URL_FREELLMAPI_LOCAL,
                     tipo = "FREELLMAPI")
             else guardado
@@ -598,9 +601,24 @@ object Fase58Ia {
             return "ES CODIGO FUENTE, NO UN SERVIDOR: DESPLIEGALO Y PEGA " +
                 "LA URL REAL DEL SERVICIO (P. EJ. TU FREELLMAPI)"
         }
+        // Fase 79: si es el motor integrado, se enciende aqui
+        // mismo antes de pedir modelos; nunca se busca el 3001.
+        val esIntegrado79 = repo.tipo == "FREELLMAPI" &&
+            "127.0.0.1" in repo.urlBase
+        if (esIntegrado79 && !MotorInterno78.asegurar78(ctx)) {
+            fijarEstado(ctx, repo.id, Estado58.ERROR)
+            val causa = "MOTOR INTEGRADO NO RESPONDIO" +
+                MotorInterno78.ultimoError78.takeIf { it.isNotBlank() }
+                    ?.let { ": $it" }.orEmpty() +
+                " · TOCA INICIAR PARA REINTENTAR"
+            fijarMensaje69(ctx, repo.id, causa)
+            return causa
+        }
+        val base79 = if (esIntegrado79) MotorInterno78.BASE78
+            else repo.urlBase
         val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
         return try {
-            val r = http58(repo.urlBase + "/v1/models",
+            val r = http58(base79 + "/v1/models",
                 cabeceras = if (clave.isBlank()) emptyMap()
                     else mapOf("Authorization" to "Bearer $clave"))
             when {
@@ -620,7 +638,7 @@ object Fase58Ia {
                     fijarEstado(ctx, repo.id, Estado58.AUTENTICACION)
                     "ERROR ${r.codigo}: EL SERVIDOR PIDE CLAVE VALIDA" +
                         if (repo.tipo == "FREELLMAPI")
-                            " · PEGA LA CLAVE DE TU APP FREELLMAPI " +
+                            " · PEGA LA CLAVE DEL MOTOR INTEGRADO " +
                             "EN CLAVE DEL SERVIDOR Y GUARDALA"
                         else ""
                 }
@@ -636,16 +654,17 @@ object Fase58Ia {
             }
         } catch (e: Exception) {
             fijarEstado(ctx, repo.id, Estado58.ERROR)
-            // Fase 69: causa raiz verificada en el telefono de
-            // Dujani: nadie escucha en 127.0.0.1:3001 cuando el
-            // motor de FreeLLMAPI esta apagado (conexion
-            // rechazada inmediata). No es la clave ni la URL.
+            // Fase 79: el motor integrado ya se intento encender
+            // arriba; si aun asi no responde se dice la causa real
+            // sin pedir abrir otra aplicacion.
             val causa = when (e) {
                 is java.net.ConnectException ->
-                    "CAUSA VERIFICADA: NADIE ESCUCHA EN " +
-                    "127.0.0.1:3001, EL MOTOR DE TU APP " +
-                    "FREELLMAPI ESTA APAGADO. ABRELA, ENCIENDE " +
-                    "EL MOTOR Y ESTE APARTADO SE CONECTA SOLO"
+                    "MOTOR INTEGRADO SIN RESPUESTA EN " +
+                    "127.0.0.1:3002" +
+                    MotorInterno78.ultimoError78
+                        .takeIf { it.isNotBlank() }
+                        ?.let { ": $it" }.orEmpty() +
+                    " · TOCA INICIAR PARA REINTENTAR"
                 is java.net.SocketTimeoutException ->
                     "CAUSA: EL SERVIDOR TARDA DEMASIADO EN " +
                     "RESPONDER (MOTOR ARRANCANDO O SATURADO)"
@@ -691,8 +710,8 @@ object Fase58Ia {
             fijarEstado(ctx, repo.id, Estado58.EN_EJECUCION)
             "ACTIVADO · ${modelos.size} MODELOS REALES · $resultado"
         } else if (repo.tipo == "FREELLMAPI") {
-            "$resultado · ABRE TU APP FREELLMAPI Y ENCIENDE EL MOTOR " +
-                "(PUERTO 3001); LUEGO TOCA INICIAR OTRA VEZ"
+            "$resultado · MOTOR INTEGRADO (PUERTO 3002): " +
+                "TOCA INICIAR PARA REINTENTAR"
         } else resultado
     }
 
@@ -703,9 +722,15 @@ object Fase58Ia {
         if (estado(ctx, repo.id) == Estado58.DETENIDO.name)
             return "DETENIDO: INICIA PARA PROBAR"
         if (modelo.isBlank()) return "ELIGE UN MODELO DEL CATALOGO REAL"
+        val esIntegrado79 = repo.tipo == "FREELLMAPI" &&
+            "127.0.0.1" in repo.urlBase
+        if (esIntegrado79 && !MotorInterno78.asegurar78(ctx))
+            return "MOTOR INTEGRADO NO RESPONDIO: TOCA INICIAR"
+        val base79 = if (esIntegrado79) MotorInterno78.BASE78
+            else repo.urlBase
         val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
         return try {
-            val r = http58(repo.urlBase + "/v1/chat/completions", "POST",
+            val r = http58(base79 + "/v1/chat/completions", "POST",
                 JSONObject().put("model", modelo).put("max_tokens", 16)
                     .put("messages", JSONArray().put(JSONObject()
                         .put("role", "user").put("content", "Di OK")))
@@ -1011,16 +1036,15 @@ fun PanelIaLocal58() {
     val (libre, total) = remember(tick) { Fase58Ia.memoriaGb(ctx) }
     val descargados = remember(tick) { Fase58Ia.descargados(ctx) }
     val repos = remember(tick) { Fase58Ia.repositorios(ctx) }
-    // Fase 69: al abrir el apartado se verifica solo el
-    // servidor FreeLLMAPI de este telefono (127.0.0.1:3001),
-    // con reintentos por si el motor esta arrancando; solo se
-    // marca activado y modelos cuando responde de verdad.
+    // Fase 79: al abrir el apartado se enciende y verifica el
+    // motor FreeLLMAPI integrado (127.0.0.1:3002), sin abrir
+    // otra aplicacion; modelos solo cuando responde de verdad.
     LaunchedEffect(Unit) {
         val repo = Fase58Ia.repositorios(ctx)
             .firstOrNull { it.tipo == "FREELLMAPI" } ?: return@LaunchedEffect
         if (ocupado != null) return@LaunchedEffect
         ocupado = repo.id
-        mensaje = "VERIFICANDO FREELLMAPI EN ESTE TELEFONO…"
+        mensaje = "ENCENDIENDO MOTOR INTEGRADO…"
         var intento = 0
         var resultado = ""
         while (intento < 3) {

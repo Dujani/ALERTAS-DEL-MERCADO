@@ -39,6 +39,20 @@ class MotorInterno78 : Service() {
             estado78 = "DETENIDO"
         }
 
+        /** Fase 79: enciende el motor integrado si hace falta y
+         *  espera a que responda de verdad. Llamar fuera del hilo
+         *  principal. Sin abrir FreeLLMAPI ni buscar el 3001. */
+        fun asegurar78(ctx: Context): Boolean {
+            if (responde78()) return true
+            iniciar78(ctx)
+            val limite = System.currentTimeMillis() + 90_000
+            while (System.currentTimeMillis() < limite) {
+                if (responde78()) return true
+                Thread.sleep(1000)
+            }
+            return responde78()
+        }
+
         fun responde78(): Boolean = try {
             val c = URL("$BASE78/api/ping").openConnection()
                 as HttpURLConnection

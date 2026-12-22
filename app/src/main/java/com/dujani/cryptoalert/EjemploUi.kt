@@ -61,7 +61,7 @@ fun PanelEjemplo(
                 )
             )
             .border(
-                1.dp, MotorDiseno.cian.copy(alpha = 0.34f),
+                1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 forma27
             )
             .padding(17.dp)
@@ -116,7 +116,7 @@ fun PillEjemplo(texto: String, acento: Color = MotorDiseno.cianSuave) {
     Box(
         Modifier
             .clip(forma27Chica)
-            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.34f), forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .padding(horizontal = 7.dp, vertical = 4.dp)
     ) {
         Text(texto, color = acento, fontSize = 10.sp, maxLines = 1)
@@ -166,7 +166,7 @@ fun FeedEjemplo(
         Modifier.fillMaxWidth()
             .clip(forma27Chica)
             .background(MotorDiseno.cristalIcono2)
-            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.16f), forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .then(if (alTocar != null) Modifier.clickable { alTocar() } else Modifier)
             .padding(12.dp),
         verticalAlignment = Alignment.Top
@@ -283,7 +283,7 @@ fun RadarEjemplo(
                     )
                 )
             )
-            .border(1.dp, MotorDiseno.cian.copy(alpha = 0.27f), RoundedCornerShape(12.dp)),
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.size(210.dp)) {
@@ -312,7 +312,7 @@ fun RadarEjemplo(
         }
         Box(
             Modifier.size(72.dp).clip(CircleShape)
-                .border(1.dp, MotorDiseno.cian, CircleShape),
+                .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(

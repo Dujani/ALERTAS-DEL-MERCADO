@@ -507,7 +507,7 @@ private fun TarjetaExpediente(
                 Modifier.weight(1f)
                     .clip(RoundedCornerShape(9.dp))
                     .background(Cian.copy(alpha = 0.06f))
-                    .border(1.dp, Borde, RoundedCornerShape(9.dp))
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(9.dp))
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 Text(
@@ -1017,7 +1017,7 @@ private fun PantallaReglasNoticias(
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth()
-                        .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, Borde, RoundedCornerShape(16.dp)),
+                        .relieve1000(Cian, RoundedCornerShape(16.dp), elevacion = 26).border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(16.dp)),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -1130,7 +1130,7 @@ private fun PantallaReglasNoticias(
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .background(Ambar.copy(alpha = 0.10f))
-                    .border(1.dp, Ambar.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(12.dp))
                     .padding(10.dp)
             ) {
                 Text(

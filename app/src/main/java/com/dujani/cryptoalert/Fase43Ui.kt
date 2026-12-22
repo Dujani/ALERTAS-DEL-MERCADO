@@ -148,8 +148,7 @@ fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
         LocalTema48.current.alturaContornos).dp
     Box(modifier.fillMaxWidth().height(altoBarra).clip(CircleShape)
         .background(Fase47Core.fondo)
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.horizontalGradient(listOf(Ambar41, Color(0xFF7A3E0E))),
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
             CircleShape)) {
         Box(Modifier.fillMaxWidth(fraccion.coerceIn(0f, 1f)).fillMaxHeight()
             .clip(CircleShape)
@@ -254,8 +253,7 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     Box(modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
             Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-        .border(2.dp, Brush.verticalGradient(listOf(
-            Color(0xFFB46A28), Color(0xFF7A3E0E), Color(0xFF4A2408))), forma42)
+        .border(2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42)
         .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
         Column {
             if (conTiempos) {
@@ -686,7 +684,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                     }
                     .clip(forma42Chica)
                     .background(Color(0xFF000000).copy(alpha = .92f))
-                    .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
+                    .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                     .padding(horizontal = 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     IconoActivo43(def.simbolo, 22)
@@ -697,7 +695,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                             variacion >= 0 -> verde64
                             else -> Color(0xFFFF3040)
                         })
-                        .border(1.dp, Color.White.copy(alpha = .8f),
+                        .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                             CircleShape))
                 }
             }
@@ -709,7 +707,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .clip(forma42Chica)
                 .background(Color(0xFF000000).copy(alpha = .95f))
-                .border(1.2.dp, Color(0xFF4A7A5C), forma42Chica)
+                .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)
                 .padding(horizontal = 14.dp).rellenoContorno69(5f))
     }
 }
@@ -777,8 +775,7 @@ fun IconoDiseno49(icono: ImageVector, tam: Int = 46) {
             spotColor = Ambar41.copy(alpha = .55f)).clip(forma42Chica)
         .background(Brush.radialGradient(listOf(
             Color(0xFF3A2A18), Color(0xFF16100A))))
-        .border(1.6.dp, Brush.verticalGradient(
-            listOf(Color(0xFFFFD9A0), Color(0xFF8A4A12))), forma42Chica),
+        .border(1.6.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica),
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)
@@ -854,7 +851,7 @@ fun Interruptor43(activo: Boolean, alCambiar: (Boolean) -> Unit) {
         colors = SwitchDefaults.colors(
             checkedThumbColor = Fase47Core.fondo, checkedTrackColor = Ambar41,
             uncheckedThumbColor = Suave43, uncheckedTrackColor = Fase47Core.metalOscuro,
-            uncheckedBorderColor = Fase47Core.bordeMetalico))
+            uncheckedBorderColor = Color(LocalTema48.current.colorContorno)))
 }
 
 @Composable
@@ -880,7 +877,7 @@ fun Buscador43(texto: String, pista: String, alCambiar: (String) -> Unit) {
         .shadow(Fase47Core.elevacionControl, forma42Chica,
             spotColor = Color.Black.copy(alpha = .85f)).clip(forma42Chica)
         .background(Fase47Core.fondoSecundario)
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase47Core.bordeMetalico, forma42Chica)) {
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica)) {
         TexturaMetal44(.65f)
         MarcoMetal44(forma42Chica)
         TextField(value = texto, onValueChange = alCambiar, singleLine = true,

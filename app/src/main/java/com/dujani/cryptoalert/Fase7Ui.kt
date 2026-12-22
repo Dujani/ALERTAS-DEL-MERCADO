@@ -211,7 +211,7 @@ fun PantallaFase7(state: UiState, vm: CryptoViewModel) {
                             )
                             .border(
                                 1.2.dp,
-                                if (sel) Verde else Borde,
+                                if (sel) Verde else Color(LocalTema48.current.colorContorno),
                                 RoundedCornerShape(50)
                             )
                             .clickable { pestana = i }
@@ -796,7 +796,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                                 else MotorDiseno.tarjetaTranslucida
                             )
                             .border(
-                                1.dp, if (sel) Cian else Borde,
+                                1.dp, if (sel) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = .45f),
                                 RoundedCornerShape(50)
                             )
                             .clickable {
@@ -864,7 +864,7 @@ private fun TarjetaPush(state: UiState, vm: CryptoViewModel) {
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(MotorDiseno.flotante)
-                    .border(1.dp, Borde, RoundedCornerShape(16.dp))
+                    .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(16.dp))
                     .padding(13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

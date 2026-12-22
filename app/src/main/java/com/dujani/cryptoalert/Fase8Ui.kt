@@ -102,7 +102,7 @@ private fun SelectorActivo8(
                             listOf(Cian.copy(alpha = 0.14f), Cian.copy(alpha = 0.05f))
                         )
                     )
-                    .border(1.dp, if (activo) Verde else Borde, RoundedCornerShape(50))
+                    .border(1.dp, if (activo) Verde else Color(LocalTema48.current.colorContorno), RoundedCornerShape(50))
                     .clickable { alElegir(def) }
                     .padding(horizontal = 13.dp, vertical = 7.dp)
             ) {

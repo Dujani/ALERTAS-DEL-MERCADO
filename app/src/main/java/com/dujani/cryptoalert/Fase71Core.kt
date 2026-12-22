@@ -145,14 +145,15 @@ object UniversalAIManager {
         val ruta = url.path.lowercase(Locale.US)
         return when {
             Fase62Core.esFreeLlmApi62(texto) ||
-                "freellmapi" in bajo -> Deteccion71(
+                "freellmapi" in bajo ||
+                (host == "127.0.0.1" && url.port in listOf(3001, 3002)) ->
+                Deteccion71(
                 "FreeLLMAPI", Tecnologia71.FREELLMAPI,
-                "FreeLLMAPI (este telefono)", "SERVIDOR DE IA",
-                listOf("API"), "SERVIDOR LOCAL PUERTO 3001",
+                "FreeLLMAPI (motor integrado)", "SERVIDOR DE IA",
+                listOf("API"), "MOTOR INTEGRADO PUERTO 3002",
                 "MIT (verificar en el repositorio)", true,
-                "SE CONECTA AL SERVIDOR DE TU APP FREELLMAPI EN ESTE " +
-                "TELEFONO; NO HACE FALTA ABRIRLA SI EL MOTOR ESTA " +
-                "ENCENDIDO")
+                "MOTOR INTEGRADO EN ESTA APLICACION: INICIAR LO " +
+                "ENCIENDE AQUI MISMO, SIN ABRIR FREELLMAPI")
             host == "huggingface.co" || host.endsWith(".huggingface.co") ->
                 Deteccion71("Hugging Face", Tecnologia71.HUGGING_FACE,
                     ruta.trim('/').ifBlank { host },
@@ -521,11 +522,7 @@ object UniversalAIManager {
             repo.urlBase.contains("3001") ||
             repo.nombre.contains("freellmapi", true)
         if (esFree78 && accion in listOf("INICIAR", "REANUDAR")) {
-            MotorInterno78.iniciar78(ctx)
-            val limite = System.currentTimeMillis() + 90_000
-            while (System.currentTimeMillis() < limite &&
-                !MotorInterno78.responde78()) Thread.sleep(1000)
-            if (!MotorInterno78.responde78()) {
+            if (!MotorInterno78.asegurar78(ctx)) {
                 Fase58Ia.fijarEstado(ctx, repo.id,
                     Fase58Ia.Estado58.ERROR)
                 return "ERROR · MOTOR INTERNO NO RESPONDIO: " +
@@ -608,6 +605,12 @@ object MarketAlertsAIProvider {
         if (Fase58Ia.estado(ctx, repo.id) ==
             Fase58Ia.Estado58.DETENIDO.name)
             return "DETENIDO: INICIA EL REPOSITORIO PARA INFERIR"
+        // Fase 79: inferir con el motor integrado lo enciende
+        // aqui mismo si estaba apagado, sin abrir FreeLLMAPI.
+        if (repo.tipo == "FREELLMAPI" && "127.0.0.1" in repo.urlBase &&
+            !MotorInterno78.asegurar78(ctx))
+            return "MOTOR INTEGRADO NO RESPONDIO: TOCA INICIAR EN " +
+                "ADMINISTRADOR DE IA LOCAL"
         val clave = BovedaProveedores.leer(ctx, repo.id).orEmpty()
         val det = UniversalAIManager.detectar71(repo.urlBase)
         val inicio = System.currentTimeMillis()

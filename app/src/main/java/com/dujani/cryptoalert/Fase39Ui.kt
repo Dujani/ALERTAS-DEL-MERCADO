@@ -60,14 +60,13 @@ fun SenalDestacadaIA39(
             .background(Brush.linearGradient(
                 listOf(Color(0xF22A180C), Color(0xF21B0D07), Color(0xF200060F)),
                 start = Offset(0f, 0f), end = Offset(900f, 700f)))
-            .border(1.2.dp, Brush.linearGradient(
-                listOf(Cian39, Verde39.copy(alpha = .8f), Cian39.copy(alpha = .3f))), forma)
+            .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF000000)).border(1.2.dp, Cian39, RoundedCornerShape(4.dp)),
+                .background(Color(0xFF000000)).border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center) {
                 Text("IA", color = Cian39, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -92,7 +91,7 @@ fun SenalDestacadaIA39(
             horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.clip(RoundedCornerShape(50))
                 .background(if (selId == null) Color(0xFF000000) else Color(0xFF000000))
-                .border(1.2.dp, if (selId == null) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
+                .border(1.2.dp, if (selId == null) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = .35f), RoundedCornerShape(50))
                 .clickable { selId = null }
                 .padding(horizontal = 12.dp, vertical = 5.dp)) {
                 Text("AUTO · MÁS FUERTE", color = if (selId == null) Cian39 else TextoSuave,
@@ -102,7 +101,7 @@ fun SenalDestacadaIA39(
                 val sel = c.id == def.id
                 Box(Modifier.clip(RoundedCornerShape(50))
                     .background(if (sel) Color(0xFF000000) else Color(0xFF000000))
-                    .border(1.2.dp, if (sel) Cian39 else Cian39.copy(alpha = .35f), RoundedCornerShape(50))
+                    .border(1.2.dp, if (sel) Color(LocalTema48.current.colorContorno) else Color(LocalTema48.current.colorContorno).copy(alpha = .35f), RoundedCornerShape(50))
                     .clickable { selId = c.id }
                     .padding(horizontal = 12.dp, vertical = 5.dp)) {
                     Text(c.simbolo, color = if (sel) Cian39 else TextoSuave,
@@ -188,7 +187,7 @@ fun SenalDestacadaIA39(
             .shadow(12.dp, formaBiselada(8.dp), spotColor = Verde39)
             .clip(formaBiselada(8.dp))
             .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-            .border(1.4.dp, Brush.horizontalGradient(listOf(Cian39, Verde39)), formaBiselada(8.dp))
+            .border(1.4.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), formaBiselada(8.dp))
             .clickable { abrirActivo(def) },
             contentAlignment = Alignment.Center) {
             Text("VER ANÁLISIS COMPLETO  →  ✦", color = Texto, fontSize = 15.sp,

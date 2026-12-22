@@ -176,7 +176,7 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
             drawRect(Brush.verticalGradient(listOf(
                 Color.White.copy(alpha = .38f), Color.Transparent,
                 Color.Black.copy(alpha = .28f))))
-            drawLine(Fase47Core.biselIluminado.copy(alpha = .95f),
+            drawLine(Color(LocalTema48.current.colorContorno).copy(alpha = .95f),
                 Offset(20f, 3f), Offset(size.width - 20f, 3f), 3.5f)
         }
         MarcoMetal44()

@@ -30,10 +30,7 @@ fun CampanaIndustrial54(tam: Int = 40, activa: Boolean = true) {
         .background(Brush.verticalGradient(listOf(
             Fase47Core.metalOscuro, Fase47Core.superficieElevada,
             Fase47Core.fondoSecundario)))
-        .border(Fase48Core.bordeDp(LocalTema48.current.contorno),
-            Brush.verticalGradient(listOf(
-                Fase47Core.biselIluminado, Fase47Core.bordeMetalico,
-                Color.Black)), forma42Chica),
+        .border(Fase48Core.bordeDp(LocalTema48.current.contorno), Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma42Chica),
         contentAlignment = Alignment.Center) {
         TexturaMetal44(.7f)
         MarcoMetal44(forma42Chica)

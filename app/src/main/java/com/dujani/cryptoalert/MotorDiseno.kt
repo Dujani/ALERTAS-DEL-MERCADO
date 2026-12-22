@@ -231,7 +231,7 @@ fun BotonMotor(
             .relieve1000(acento, forma27, elevacion = 18)
             .clip(forma27)
             .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
-            .border(1.2.dp, material.borde, forma27)
+            .border(1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27)
             .clickable(
                 interactionSource = interaccion, indication = null,
                 enabled = activado
@@ -270,7 +270,7 @@ fun ChipMotor(
             .relieve1000(acento, forma27Chica, elevacion = 12)
             .clip(forma27Chica)
             .then(if (seleccionado) Modifier.background(material.fondo) else Modifier)
-            .border(1.dp, material.borde, forma27Chica)
+            .border(1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), forma27Chica)
             .clickable(
                 interactionSource = interaccion, indication = null,
                 enabled = activado
@@ -297,7 +297,7 @@ fun TarjetaMotor(
             .relieve1000(MotorDiseno.cian, forma27, elevacion = 26)
             .clip(forma27)
             .border(
-                1.2.dp, MotorDiseno.gradienteBordeNeon(),
+                1.2.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                 forma27
             )
             .padding(MotorDiseno.rellenoTarjeta)
@@ -367,7 +367,7 @@ fun VistaPreviaDiseno() {
                         .clip(forma27)
                         .background(MotorDiseno.navegacion)
                         .border(
-                            1.dp, MotorDiseno.gradienteBordeNeon(),
+                            1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno),
                             forma27
                         )
                         .padding(8.dp),
@@ -392,7 +392,7 @@ fun VistaPreviaDiseno() {
                     .clip(CircleShape)
                     .background(MotorDiseno.gradienteNeon())
                     .border(
-                        1.dp, MotorDiseno.blanco.copy(alpha = 0.4f), CircleShape
+                        1.dp, Fase48Core.brochaContorno78(LocalTema48.current.colorContorno), CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {

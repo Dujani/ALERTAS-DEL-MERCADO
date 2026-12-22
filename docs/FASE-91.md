@@ -1,0 +1,29 @@
+# Fase 91 — MLC estable v0.20.0 recompilado
+
+- Orden de Dujani: compilar la version estable de MLC.
+  La version actual (fase 90) compila TVM+MLC desde fuente
+  emparejados e importa, pero `mlc_llm package` falla
+  dentro del propio mlc-llm actual (TypeError
+  ir.Call/ir.PrimExpr en AttachGlobalSymbol, con Qwen3
+  0.6B y con Llama 3.2 1B): fallo upstream.
+- Workflow `.github/workflows/mlc-motor.yml`: mismo
+  procedimiento desde fuente sin ruedas de mlc-ai, pero
+  clon fijado a `--branch v0.20.0` (estable anterior a
+  ese fallo; su ejemplo Android oficial incluye Qwen3
+  0.6B), cache nueva `fase91-mlc-v020-build-v1` para no
+  reutilizar la compilacion de la version actual,
+  prefill 128 como el ejemplo oficial, y verificacion
+  `git describe --exact-match` de la version fijada.
+  Modelo Qwen3 0.6B q4f16_0, Android OpenCL Adreno
+  (Snapdragon 8 en adelante; el 8 Elite de Dujani usa la
+  misma libreria y la app la elige prioritariamente al
+  detectar el chip, fase 87). Relanzable a mano: motor
+  actualizable para futuras Snapdragon o modelos nuevos.
+- Honesto: hasta que el workflow termine verde, la
+  libreria compilada se incluya en la APK y se pruebe en
+  el RedMagic, la inferencia MLC sigue PRÓXIMAMENTE rojo
+  con motivo. No se finge libreria ni respuesta;
+  llama.cpp sigue funcionando con GGUF.
+- v1.1.76 Alfa vc93, actualiza encima de v1.1.75.
+  Nada instalado por Muse; pendiente comprobacion en el
+  RedMagic de Dujani.

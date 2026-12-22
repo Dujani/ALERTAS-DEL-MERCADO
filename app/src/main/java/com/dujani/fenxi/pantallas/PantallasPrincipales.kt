@@ -173,18 +173,17 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         val senal = destacada?.second
         Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(defSenal) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Psychology, null, tint = Ambar41)
-                Spacer(Modifier.width(8.dp)); Etiqueta43("SEÑAL DESTACADA IA", Ambar41, 13)
+                // Fase 88: senal azul en icono, titulo y derecha.
+                Icon(Icons.Filled.Psychology, null,
+                    tint = Color(0xFF38BDF8))
+                Spacer(Modifier.width(8.dp))
+                Etiqueta43("SEÑAL DESTACADA IA", Color(0xFF38BDF8), 13)
                 Spacer(Modifier.weight(1f))
                 // Fase 63: COMPRA / LARGO en verde y
                 // VENTA / CORTO en rojo segun la senal.
                 Chip43(senal?.let { if (it.alcista) "↑ COMPRA / LARGO" else "↓ VENTA / CORTO" }
                     ?: "SIN DATOS", elegido = false,
-                    color = when {
-                        senal == null -> Ambar41
-                        senal.alcista -> Verde43
-                        else -> Rojo43
-                    })
+                    color = Color(0xFF38BDF8))
             }
             if (senal == null) {
                 Text("SIN COTIZACIONES PARA CALCULAR LA SEÑAL MÁS FUERTE",
@@ -219,7 +218,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                             fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("IA CALIBRADA", color = Suave43, fontSize = 10.sp,
+                        Text("IA CALIBRADA", color = Color(0xFF38BDF8), fontSize = 10.sp,
                             fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.fillMaxWidth())
@@ -233,7 +232,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                             else -> Rojo43
                         }
                         Text("$confianzaCal%", color = colorConfianza,
-                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth())
                         Barra43(confianzaCal / 100f, colorConfianza)
                         Text("HIPÓTESIS, NO RECOMENDACIÓN", color = Suave43, fontSize = 10.sp)
                     }

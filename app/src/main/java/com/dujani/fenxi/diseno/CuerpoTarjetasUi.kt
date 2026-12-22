@@ -151,7 +151,9 @@ fun Boton26(
         Text(
             texto, color = if (principal) Color(0xFF180F05) else color,
             fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
-            maxLines = 1, overflow = TextOverflow.Ellipsis
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

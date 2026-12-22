@@ -104,7 +104,9 @@ fun Chip27(
         Text(
             texto, color = if (elegido) Color(0xFF180F05) else color,
             fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold,
-            maxLines = 1, overflow = TextOverflow.Ellipsis
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

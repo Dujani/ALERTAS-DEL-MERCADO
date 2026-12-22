@@ -130,7 +130,8 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             fontFamily = familiaFuente,
-            modifier = Modifier.padding(
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(
                 horizontal = if (tamanoSp <= 11) 5.dp else 12.dp)
                 .rellenoContorno69(7f))
     }

@@ -210,10 +210,17 @@ fun BotonAmbar42(texto: String, modifier: Modifier = Modifier,
         TexturaMetal44()
         FondoShaderOmega(forma42, Cobre41)
         MarcoMetal44()
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Idioma57.t(texto).uppercase(), color = IndustrialRetrofuturistaCore.texto, fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Spacer(Modifier.width(14.dp))
-            Text("›", color = Ambar41, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        }
+        // Fase 88: palabra centrada en todos los botones;
+        // la flecha va a la derecha sin desplazarla.
+        Text(Idioma57.t(texto).uppercase(),
+            color = IndustrialRetrofuturistaCore.texto,
+            fontSize = tamanoSp.sp, fontWeight = FontWeight.ExtraBold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 34.dp))
+        Text("›", color = Ambar41, fontSize = 26.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.align(Alignment.CenterEnd)
+                .padding(end = 16.dp))
     }
 }

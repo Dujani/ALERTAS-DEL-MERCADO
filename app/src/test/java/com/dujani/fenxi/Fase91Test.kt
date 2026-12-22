@@ -21,7 +21,7 @@ class Fase91Test {
             .readText()
         assertTrue(wf.contains("--branch v0.20.0"))
         assertTrue(wf.contains("fase91-mlc-estable"))
-        assertTrue(wf.contains("fase91-mlc-v020-build-v1"))
+        assertTrue(wf.contains("fase91-mlc-v020-build-v2"))
         assertTrue(wf.contains("mlc_llm package"))
     }
 

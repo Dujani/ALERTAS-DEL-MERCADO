@@ -85,7 +85,7 @@ class Fase90Test {
         assertTrue(pantalla.contains("↑ COMPRA / LARGO"))
         assertTrue(pantalla.contains("↓ VENTA / CORTO"))
         assertTrue(pantalla.contains(
-            "color = if (senal?.alcista == true) Verde43"))
+            "color = if (senal.alcista) Verde43 else Rojo43"))
     }
 
     @Test fun miedoGraficoTemporalidades() {

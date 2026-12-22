@@ -31,7 +31,7 @@ Corrección: `-gpu swiftshader` en vez de `swiftshader_indirect`
 reintentos de captura 3 → 5 con reinicio de adb si el dispositivo
 desaparece, en visual y scroll.
 
-Versión 1.1.70-fase85, versionCode 87, instalable encima de 1.1.69.
+Versión 1.1.70-fase85, versionCode 87; paquete nuevo com.dujani.fenxi, NO actualiza encima de com.dujani.cryptoalert.
 Sin declarar perfecto: comprobación en RedMagic pendiente, su
 captura manda.
 

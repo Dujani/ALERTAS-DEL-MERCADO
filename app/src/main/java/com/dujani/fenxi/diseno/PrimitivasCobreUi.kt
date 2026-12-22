@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -126,20 +127,16 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
                     Modifier.size(46.dp))
             }
             Spacer(Modifier.width(9.dp))
-            // Fase 85: FENXI fuera del icono con los mismos colores
-            // neon dorado/blanco del diseno de dentro, no blanco
-            // plano; espacio del 20 % entre los tres renglones.
+            // Fase 86: nombre de la cabecera con el mismo diseno
+            // graffiti blanco/naranja del icono principal elegido;
+            // espacio del 20 % entre nombre, subtitulo y aviso.
             Column(Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(TemaAjustesCore.nombreApp,
-                    style = TextStyle(
-                        brush = Brush.horizontalGradient(listOf(
-                            Color(0xFFFFFFFF), Color(0xFFFFD76A),
-                            Color(0xFFFF9E2C), Color(0xFFFFF3C4))),
-                        shadow = Shadow(Color(0xFFFF9E2C).copy(alpha = .85f),
-                            Offset(0f, 0f), 12f)),
-                    fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
-                    lineHeight = 17.sp, maxLines = 1)
+                Image(painterResource(R.drawable.nombre_graffiti86),
+                    TemaAjustesCore.nombreApp,
+                    Modifier.width(118.dp).height(34.dp),
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.CenterStart)
                 Text(Idioma57.t(TemaAjustesCore.subtituloApp), color = TemaAjustesCore.naranja,
                     fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp, maxLines = 1)

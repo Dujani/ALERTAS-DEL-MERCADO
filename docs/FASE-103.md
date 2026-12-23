@@ -11,8 +11,9 @@
 - Texto de batería en Alertas actualizado: ya no dice
   "en Ajustes", dice aquí en Alertas.
 - Secciones en orden alfabetico: Alertas, Auto
-  Trading, Ballenas, Manual, Mercado, Noticias y
-  Senales, mismos apartados y diseno.
+  Trading, Ballenas, Manual, Mercado, Oportunidad y
+  Senales; Noticias en la barra inferior en el lugar
+  de Oportunidad, mismo diseno.
 - Texto MLC corregido: ningun modelo va incluido en
   la APK, Qwen3 tampoco; la libreria se descarga con
   el modelo y el rojo solo si falta en el manifiesto.

@@ -48,7 +48,7 @@ class Fase93Test {
             "src/main/java/com/dujani/fenxi/diseno/PrimitivasCobreUi.kt")
         assertTrue(cabecera.contains("Fase 96: SEÑALES arriba"))
         val main = leer("src/main/java/com/dujani/fenxi/MainActivity.kt")
-        assertTrue(main.contains("Triple(\"OPORTUNIDAD\""))
+        assertTrue(main.contains("Triple(\"NOTICIAS\""))
         assertTrue(!main.contains("Triple(\"OPORTUNIDADES\""))
         val red = leer(
             "src/main/java/com/dujani/fenxi/datos/BaseDatosLocal.kt")

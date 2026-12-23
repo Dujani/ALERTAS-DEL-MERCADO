@@ -50,7 +50,7 @@ class Fase103Test {
         val secciones = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/pantallas/SeccionesUi.kt").readText()
         val orden = listOf("ALERTAS", "AUTO TRADING",
-            "BALLENAS", "MANUAL", "MERCADO", "NOTICIAS",
+            "BALLENAS", "MANUAL", "MERCADO", "OPORTUNIDAD",
             "SEÑALES").map { secciones.indexOf("\"$it\"") }
         assertTrue(orden.all { it >= 0 })
         assertEquals(orden.sorted(), orden)
@@ -81,5 +81,21 @@ class Fase103Test {
             "AdministradoresIa.kt")
         assertTrue(hf.contains("INSTALADO"))
         assertTrue(hf.contains("Arrangement.Center"))
+    }
+
+    @Test fun noticiasEnBarraInferior() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val tema = leer("src/main/java/com/dujani/fenxi/" +
+            "ajustes/TemaAjustesCore.kt")
+        assertTrue(tema.contains(
+            "\"INICIO\", \"NOTICIAS\", \"MERCADO\""))
+        assertTrue(tema.contains(
+            "\"001\", \"010\", \"003\""))
+        val main = leer("src/main/java/com/dujani/fenxi/" +
+            "MainActivity.kt")
+        assertTrue(main.contains(
+            "Triple(\"NOTICIAS\", Icons.Filled.Newspaper, \"010\")"))
     }
 }

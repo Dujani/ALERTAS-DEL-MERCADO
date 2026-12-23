@@ -2263,25 +2263,25 @@ fun App(
                 TexturaMetal44(DisenoBarraSecciones52.texturaAlpha)
                 MarcoMetal44()
                 Row(Modifier.fillMaxWidth()) {
-                    // Fase 86: OPORTUNIDADES en vez de SENALES;
-                    // MERCADO en el medio, izquierda de SECCIONES,
-                    // en vez de ALERTAS (Alertas sigue en Secciones
-                    // por campana y en su apartado).
+                    // Fase 103: NOTICIAS en la barra inferior
+                    // en el lugar de OPORTUNIDAD; Oportunidad
+                    // pasa a Secciones en orden alfabetico.
                     val navActual = when (pantalla43) {
-                        "001" -> "INICIO"; "027" -> "OPORTUNIDAD"
+                        "001" -> "INICIO"; "010" -> "NOTICIAS"
                         "003" -> "MERCADO"; "043" -> "SECCIONES"
                         "038" -> "AJUSTES"
                         else -> InventarioPantallasCore.porNumero(pantalla43).nav.uppercase()
                             .let { when (it) {
-                                "SEÑALES" -> "OPORTUNIDAD"
+                                "SEÑALES" -> "SECCIONES"
                                 "MERCADO" -> "MERCADO"
-                                "OPORTUNIDADES" -> "OPORTUNIDAD"
+                                "OPORTUNIDADES" -> "SECCIONES"
+                                "NOTICIAS" -> "NOTICIAS"
                                 in TemaAjustesCore.barraInferior -> it
                                 else -> "SECCIONES" } }
                     }
                     val apartados = listOf(
                         Triple("INICIO", Icons.Filled.Home, "001"),
-                        Triple("OPORTUNIDAD", Icons.Filled.TrendingUp, "027"),
+                        Triple("NOTICIAS", Icons.Filled.Newspaper, "010"),
                         Triple("MERCADO", Icons.Filled.BarChart, "003"),
                         Triple("SECCIONES", Icons.Filled.GridView, "043"),
                         Triple("AJUSTES", Icons.Filled.Settings, "038")

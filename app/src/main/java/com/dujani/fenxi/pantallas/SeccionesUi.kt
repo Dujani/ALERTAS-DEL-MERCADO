@@ -128,14 +128,15 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
  *  que los demas apartados. */
 /** Fase 103: apartados de Secciones en orden alfabetico:
  *  Alertas, Auto Trading, Ballenas, Manual, Mercado,
- *  Noticias y Senales. Mismos apartados y diseno. */
+ *  Oportunidad y Senales. Noticias pasa a la barra
+ *  inferior en el lugar de Oportunidad (fase 103). */
 val apartadosSecciones98 = listOf(
     Triple("006", "ALERTAS", "REGLAS Y AVISOS EXTERNOS"),
     Triple("049", "AUTO TRADING", "PAPER PRIMERO · REAL BLOQUEADO"),
     Triple("013", "BALLENAS", "GRANDES MOVIMIENTOS"),
     Triple("041", "MANUAL", "GUÍA DE USO"),
     Triple("003", "MERCADO", "PRECIOS EN VIVO"),
-    Triple("010", "NOTICIAS", "LO QUE MUEVE EL PRECIO"),
+    Triple("027", "OPORTUNIDAD", "HIPÓTESIS CON EVIDENCIAS"),
     Triple("005", "SEÑALES", "OPORTUNIDADES IA")
 )
 

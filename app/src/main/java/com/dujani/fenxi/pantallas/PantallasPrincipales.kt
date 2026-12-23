@@ -1155,6 +1155,20 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         color = if (principal65 != null) Rojo43 else Ambar41)
                 }
             }
+            if (def != null && afectados65.size <= 1) {
+                val senalP100 = senalIA39(def, q)
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Dato43("ENTRADA", senalP100?.let { formatoPrecio(it.entrada,
+                        MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                        Crema42, Modifier.weight(1f))
+                    Dato43("OBJETIVO", senalP100?.let { formatoPrecio(it.objetivo,
+                        MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                        Verde43, Modifier.weight(1f))
+                    Dato43("STOP", senalP100?.let { formatoPrecio(it.stopLoss,
+                        MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                        Rojo43, Modifier.weight(1f))
+                }
+            }
         } }
         if (def != null) {
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -1194,6 +1208,22 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         else "🟡 AFECTA MENOS",
                         elegido = true,
                         color = if (af.semaforo == "ROJO") Rojo43 else Ambar41)
+                    // Fase 100 correccion: en cada mercado
+                    // afectado, debajo de su mercado
+                    // (indices/forex/etc), Entrada/Objetivo/
+                    // Stop SIN contorno, solo letras.
+                    val senalAf100 = d?.let { senalIA39(it, qq) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Dato43("ENTRADA", senalAf100?.let { formatoPrecio(it.entrada,
+                            MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                            Crema42, Modifier.weight(1f))
+                        Dato43("OBJETIVO", senalAf100?.let { formatoPrecio(it.objetivo,
+                            MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                            Verde43, Modifier.weight(1f))
+                        Dato43("STOP", senalAf100?.let { formatoPrecio(it.stopLoss,
+                            MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                            Rojo43, Modifier.weight(1f))
+                    }
                 } }
             }
         }
@@ -1235,27 +1265,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
                 ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
-        }
-        // Fase 100: debajo de max/min, Entrada/Objetivo/Stop
-        // CON contorno, mismo diseno Placa43 que max/min,
-        // sin modificar lo existente.
-        val senalExp100 = senalIA39(def, q)
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(Triple("ENTRADA", senalExp100?.entrada, Crema42),
-                Triple("OBJETIVO", senalExp100?.objetivo, Verde43),
-                Triple("STOP", senalExp100?.stopLoss, Rojo43)
-            ).forEach { (et, valor, colorDato) ->
-                Placa43(Modifier.weight(1f)) { Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()) {
-                    Etiqueta43(et, Suave43, 15)
-                    Text(valor?.let { formatoPrecio(it,
-                        MayusculasCore.decimales63(it)) } ?: "SIN DATO",
-                        color = colorDato, fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
-                        softWrap = false)
-                } }
-            }
         }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
         if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")

@@ -1026,9 +1026,11 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         }
         return if (peso == 0.0) null else suma / peso * 100
     }
-    val resultados = Algoritmos31.calcular(serie, velas,
-        state.miedoCodicia?.valor, otras,
-        impacto(false), impacto(true))
+    val resultados = remember(def.id, serie.size, velas.size,
+        state.miedoCodicia?.valor, noticiasActivo.size) {
+        Algoritmos31.calcular(serie, velas,
+            state.miedoCodicia?.valor, otras,
+            impacto(false), impacto(true)) }
     val ap = Algoritmos31.apartados(resultados, serie)
     val conDato = resultados.count { it.puntuacion != null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -175,9 +175,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         // los activos seguidos y cambia sola con los datos reales.
         // Fase 78: las 10 mas fuertes de todo el mercado con
         // cotizacion real rotan cada 10 segundos.
-        val top78 = SenalDestacadaCore.top20_85(
-            SelectorMercadoCore.universo71().map { it.second } +
-                activos43(state), state.quotes)
+        val top78 = remember(state.quotes) {
+            SenalDestacadaCore.top20_85(
+                SelectorMercadoCore.universo71().map { it.second } +
+                    activos43(state), state.quotes) }
         var paso78 by remember { mutableIntStateOf(0) }
         LaunchedEffect(top78.size) {
             while (top78.size > 1) {
@@ -509,9 +510,10 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     LaunchedEffect(vm) {
         vm.cargarMercado54(Mercados54.lista.flatMap { it.activos })
     }
-    val top78 = SenalDestacadaCore.top20_85(
-        SelectorMercadoCore.universo71().map { it.second } +
-            activos43(state), state.quotes)
+    val top78 = remember(state.quotes) {
+        SenalDestacadaCore.top20_85(
+            SelectorMercadoCore.universo71().map { it.second } +
+                activos43(state), state.quotes) }
     var paso78 by remember { mutableIntStateOf(0) }
     LaunchedEffect(top78.map { it.first.id }, manual78) {
         while (!manual78 && top78.size > 1) {
@@ -959,6 +961,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     it.resumenTraducido.ifBlank { it.resumen } } ?: "",
                     color = Suave43, fontSize = 13.sp, maxLines = 3,
                     overflow = TextOverflow.Ellipsis)
+                BarraImpactoNoticia91(principal)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(hora43(principal.ultimaPublicacionEn) + " CDMX",
                         color = Cobre41, fontSize = 12.sp,

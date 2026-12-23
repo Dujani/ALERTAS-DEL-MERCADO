@@ -155,13 +155,14 @@ import kotlin.math.sin
     // Sin TODAS/COMPRA/VENTA/ALTA: lista completa directa.
     // Todo el mercado: universo real de los diez mercados
     // mas los seguidos, senales para todos con cotizacion.
-    val puntuaciones = (SelectorMercadoCore.universo71()
+    val puntuaciones = remember(state.quotes, state.expedientes) {
+        (SelectorMercadoCore.universo71()
         .map { it.second } + activos43(state))
         .distinctBy { it.id }.mapNotNull { def ->
         state.quotes[def.id]?.let { q ->
             puntuarActivo(def, q, cierres43(state, def.id),
                 state.expedientes.count { def.id in it.activos }) } }
-        .sortedByDescending { it.oportunidad }
+        .sortedByDescending { it.oportunidad } }
     Cuerpo43 {
         if (puntuaciones.isEmpty())
             SinDato43("SIN COTIZACIONES PARA PUNTUAR OPORTUNIDADES.")

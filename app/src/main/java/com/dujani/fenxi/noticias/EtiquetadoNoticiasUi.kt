@@ -86,6 +86,7 @@ fun TarjetaNoticia67(e: Expediente, alTocar: () -> Unit) {
             EtiquetaQuienPublico67(e)
         }
         Spacer(Modifier.height(7.dp))
+        BarraImpactoNoticia91(e)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text((if (af.isEmpty()) "🟡 SIN MERCADO CLARO"
                   else "🔴 " + af.first().simbolo) + " · " +
@@ -102,3 +103,41 @@ fun TarjetaNoticia67(e: Expediente, alTocar: () -> Unit) {
 
 // Fase 68: fuera el diseno dorado de la primera imagen que
 // la fase 67 puso en Inteligencia IA (orden de Dujani).
+
+/**
+ * Fase 91: noticias mismo diseno y colores que el resto,
+ * barra de impacto con semaforo: rojo afecta mas, ambar
+ * afecta menos, verde tono positivo confirmado. El impacto
+ * sale de afectados y fuentes reales del expediente.
+ */
+@Composable fun BarraImpactoNoticia91(e: Expediente) {
+    val af = NoticiasUniversalesCore.afectados(e)
+    val puntos = af.maxOfOrNull { it.puntos } ?: 0
+    val impacto = ((puntos * 12) + e.fuentes.size * 8 +
+        if (e.estado.name == "CONFIRMADA") 20 else 0)
+        .coerceIn(5, 100)
+    val color = when {
+        e.tono == "Positivo" &&
+            e.estado.name == "CONFIRMADA" -> Verde43
+        af.firstOrNull()?.semaforo == "ROJO" -> Rojo43
+        else -> Ambar41
+    }
+    val semaforo = when (color) {
+        Verde43 -> "🟢 IMPACTO POSITIVO CONFIRMADO"
+        Rojo43 -> "🔴 IMPACTO ALTO"
+        else -> "🟡 IMPACTO MEDIO"
+    }
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(semaforo, color = color, fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f))
+            Text("IMPACTO $impacto/100 · TONO " +
+                e.tono.uppercase(), color = Suave43,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(4.dp))
+        Barra43(impacto / 100f, color)
+        Spacer(Modifier.height(6.dp))
+    }
+}

@@ -101,6 +101,23 @@ class Fase91Test {
         assertTrue(alg.contains("noticiasActivo"))
     }
 
+    @Test fun noticiasBarraSemaforoYAntiCongelamiento() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val noticias = leer(
+            "src/main/java/com/dujani/fenxi/noticias/EtiquetadoNoticiasUi.kt")
+        assertTrue(noticias.contains("BarraImpactoNoticia91"))
+        assertTrue(noticias.contains("IMPACTO ALTO"))
+        assertTrue(noticias.contains("Barra43(impacto / 100f, color)"))
+        val principales = leer(
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
+        assertTrue(principales.contains("remember(state.quotes)"))
+        val alg = leer(
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+        assertTrue(alg.contains("remember(def.id"))
+    }
+
     @Test fun chipElitePrioritarioSeConserva() {
         assertTrue(Mlc87.clasificar("Qualcomm", "SM8750", "sun")
             == Mlc87.Variante.ELITE)

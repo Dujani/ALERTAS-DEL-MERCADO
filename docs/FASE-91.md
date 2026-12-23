@@ -62,3 +62,11 @@
   sobre ese mismo universo y la IA universal de 50
   algoritmos con noticias impacto aplica a cualquier
   activo elegido en el buscador universal.
+
+- Noticias: mismo diseno y colores, barra de impacto con
+  semaforo (rojo impacto alto, ambar medio, verde positivo
+  confirmado) en principal y tarjetas, impacto de
+  afectados y fuentes reales del expediente.
+- Anti-congelamiento: senal destacada, oportunidades y
+  50 algoritmos se calculan con remember por datos, no en
+  cada recomposicion del hilo principal.

@@ -2,6 +2,7 @@
 package com.dujani.fenxi.noticias
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background

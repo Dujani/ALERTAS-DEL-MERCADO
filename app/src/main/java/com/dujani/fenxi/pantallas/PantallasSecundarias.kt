@@ -596,14 +596,14 @@ import kotlin.math.sin
         if (!(state.servidor?.fcmConfigurado == true || state.fcmTokenRegistrado)) Proximamente43()
         Placa43(Modifier.fillMaxWidth()) { Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    for (i in 1..3) drawCircle(Cobre41.copy(alpha=.4f),
-                        size.minDimension / 2f * i / 3f, center, style = Stroke(2f))
-                }
-                Icon(Icons.Filled.Notifications, null, tint = Ambar41,
-                    modifier = Modifier.size(64.dp))
-            }
+            // Fase 102: campana futurista dorada de la imagen
+            // aprobada, sin circulos detras; el resto del
+            // diseno de Firebase Configurado queda igual.
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(
+                    com.dujani.fenxi.R.drawable.campana_firebase102),
+                contentDescription = "Campana Firebase",
+                modifier = Modifier.size(150.dp))
             Text(if ((state.servidor?.fcmConfigurado == true || state.fcmTokenRegistrado)) "Firebase configurado"
                  else "Sin proyecto Firebase conectado",
                 color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)

@@ -11,3 +11,5 @@
 
 - Notificación de impacto alto en tres formatos (CORTO, SENTIMIENTO, COMPLETO con mercados afectados y Entrada/Objetivo/Stop), elegible en Alertas y probable con la noticia principal real cargada.
 - Tamaño Entrada/Objetivo/Stop unificado a 13 en todos los apartados, como Análisis IA Sentimiento, desde el componente común Dato43.
+
+- Icono campana futurista dorada de la imagen aprobada en Firebase Configurado (P035), recortada tal cual, sin círculos detrás y sin perder el diseño demás.

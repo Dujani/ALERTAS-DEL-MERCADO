@@ -56,8 +56,12 @@ fun ListasAlcistasBajistas88(
     LaunchedEffect(titulo) {
         while (true) { delay(Listas88.ROTACION_MS); paso++ }
     }
-    val alc = Listas88.alcistas(defs, quotes)
-    val baj = Listas88.bajistas(defs, quotes)
+    // Fase 97: rotacion 5+5 al momento sin recalcular todo
+    // en cada recomposicion; solo al cambiar cotizaciones.
+    val alc = remember(defs.size, quotes) {
+        Listas88.alcistas(defs, quotes) }
+    val baj = remember(defs.size, quotes) {
+        Listas88.bajistas(defs, quotes) }
     if (alc.isEmpty() && baj.isEmpty()) return
     Etiqueta43(titulo + " · 5 ALCISTAS + 5 BAJISTAS · ROTA 10 S",
         Ambar41, 12)

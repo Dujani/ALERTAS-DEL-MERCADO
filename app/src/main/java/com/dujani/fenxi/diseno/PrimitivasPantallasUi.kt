@@ -389,7 +389,9 @@ fun Spark43(serie: List<Double>, positivo: Boolean,
     LaunchedEffect(tiempo) {
         while (true) {
             ahora = System.currentTimeMillis()
-            delay(1000L)
+            // Fase 97: mini grafica ligera, no repintar cada
+            // segundo; la vela activa se sincroniza cada 15 s.
+            delay(15_000L)
         }
     }
     // Fase 69: mismo diseno de barras en las tarjetas, con
@@ -795,7 +797,10 @@ fun FilaActivo43(def: AssetDef, q: Quote?, cargando: Boolean = false, alTocar: (
 @Composable
 fun TarjetaMercado97(def: AssetDef, q: Quote?,
                      cargando: Boolean = false, alTocar: () -> Unit) {
-    val senal = senalIA39(def, q)
+    // Fase 97: guardar lo calculado, recalcular solo si
+    // cambian precio, variacion o serie del activo visible.
+    val senal = remember(def.id, q?.precio, q?.variacion24h,
+        q?.serie?.size, q?.serie?.lastOrNull()) { senalIA39(def, q) }
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(def.simbolo, 48)

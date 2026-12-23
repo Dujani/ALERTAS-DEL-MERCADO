@@ -1,0 +1,15 @@
+# Fase 103 — Segundo Plano a Alertas (2026-12-23)
+
+- Segundo Plano completo movido de Ajustes (038) a
+  Alertas (006, P006): vigilancia sin detenerse con
+  interruptor real, estado vigilando/detenido, última
+  revisión con mercados y alertas disparadas, excepción
+  de batería con PERMITIR, límite honesto sin servidor
+  y ACTUALIZAR ESTADO. Sin perder ninguna función: el
+  servicio, el ciclo cada 5 minutos y la reanudación al
+  reabrir quedan igual, solo cambia dónde se ve.
+- Texto de batería en Alertas actualizado: ya no dice
+  "en Ajustes", dice aquí en Alertas.
+- v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
+  Nada instalado por Muse; comprobación en el RedMagic
+  de Dujani pendiente, su captura manda.

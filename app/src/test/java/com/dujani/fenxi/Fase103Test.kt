@@ -1,0 +1,46 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+class Fase103Test {
+    @Test fun segundoPlanoEnAlertasNoEnAjustes() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val gradle = leer("build.gradle.kts")
+        assertTrue(gradle.contains("versionCode = 105"))
+        assertTrue(gradle.contains("1.1.88-fase103"))
+        val principales = leer("src/main/java/com/dujani/" +
+            "fenxi/pantallas/PantallasPrincipales.kt")
+        // Panel completo dentro de Alertas (P006).
+        assertTrue(principales.contains("PanelSegundoPlano98()"))
+        val secundarias = leer("src/main/java/com/dujani/" +
+            "fenxi/pantallas/PantallasSecundarias.kt")
+        // Ya no se dibuja en Ajustes: solo el comentario.
+        assertFalse(secundarias.lines().any {
+            it.trim() == "PanelSegundoPlano98()" })
+        // Sin perder funciones: interruptor, estado, ultima
+        // revision, excepcion de bateria, limite honesto y
+        // actualizar estado siguen en el panel.
+        val panel = leer("src/main/java/com/dujani/fenxi/" +
+            "alertas/SegundoPlano98.kt")
+        listOf("VIGILANCIA SIN DETENERSE",
+            "VIGILANDO EN SEGUNDO PLANO",
+            "ÚLTIMA REVISIÓN HACE",
+            "EXCEPCIÓN DE BATERÍA",
+            "LÍMITE HONESTO",
+            "ACTUALIZAR ESTADO",
+            "SegundoPlano98.arrancar(ctx)",
+            "SegundoPlano98.detener(ctx)",
+            "pedirExcepcionBateria").forEach {
+            assertTrue(it, panel.contains(it)) }
+        val alertas = leer("src/main/java/com/dujani/fenxi/" +
+            "alertas/Alertas101.kt")
+        assertTrue(alertas.contains("AQUÍ EN "))
+        assertFalse(alertas.contains(
+            "SEGUNDO PLANO REAL: EN AJUSTES"))
+    }
+}

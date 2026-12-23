@@ -738,6 +738,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             eliminarTodas62 = true }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
         PanelAvisosExternos98()
+        // Fase 103: Segundo Plano completo en Alertas,
+        // movido de Ajustes sin perder funciones.
+        PanelSegundoPlano98()
         PanelAlertas101(state, vm)
         PanelRedes102()
             Submenu46("006", nav)

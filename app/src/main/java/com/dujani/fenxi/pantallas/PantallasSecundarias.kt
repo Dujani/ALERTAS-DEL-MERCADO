@@ -1001,7 +1001,8 @@ import kotlin.math.sin
                 temaAnchoControles = temaAncho.toInt()))
             guardado = true
         }
-        PanelSegundoPlano98()
+        // Fase 103: Segundo Plano movido a Alertas
+        // (PanelSegundoPlano98 en P006), ya no en Ajustes.
             Submenu46("038", nav)
         // Fase 62: orden final consecutivo en Ajustes:
         // Seguridad, Actualizacion y Acerca de al final.

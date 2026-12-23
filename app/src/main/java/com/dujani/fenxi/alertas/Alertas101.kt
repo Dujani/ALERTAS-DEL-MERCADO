@@ -582,8 +582,8 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
             color = if (resultadoPrueba.contains("VISIBLE"))
                 Verde43 else Ambar41, fontSize = 11.sp,
             fontWeight = FontWeight.Bold)
-        Text("BATERÍA Y SEGUNDO PLANO REAL: EN AJUSTES, " +
-            "SEGUNDO PLANO, CON EXCEPCIÓN DE BATERÍA.",
+        Text("BATERÍA Y SEGUNDO PLANO REAL: AQUÍ EN " +
+            "ALERTAS, SEGUNDO PLANO, CON EXCEPCIÓN DE BATERÍA.",
             color = Suave43, fontSize = 11.sp)
         // Fase 101: paginas gratuitas verificadas como
         // referencia; su API de datos es de pago o con clave,

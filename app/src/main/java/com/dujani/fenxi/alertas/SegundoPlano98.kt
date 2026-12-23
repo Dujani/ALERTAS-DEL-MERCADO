@@ -182,7 +182,8 @@ class ServicioVigilancia98 : Service() {
     }
 }
 
-/** Panel Segundo plano en Ajustes (038), con estado real. */
+/** Panel Segundo plano en Alertas (006), movido de
+ * Ajustes en fase 103 sin perder funciones, estado real. */
 @Composable
 fun PanelSegundoPlano98() {
     val ctx = LocalContext.current

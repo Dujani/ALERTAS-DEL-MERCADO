@@ -470,18 +470,25 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
             onValueChange = { buscaMercado = it },
             label = { Text("BUSCAR MERCADO · SÍMBOLO O NOMBRE") },
             singleLine = true, modifier = Modifier.fillMaxWidth())
-        // Todo el mercado: catálogo más cualquier cotización
-        // cargada fuera de él, sin lista fija de cuatro.
-        val universo = (ACTIVOS.map { it.simbolo.uppercase() to
+        // Fase 103: mercados solo al buscar; sin busqueda
+        // no se muestra ningun fijo (fuera BTC, ETH, XRP,
+        // XLM, HBAR, SOL, ZEC y ORO de la lista inicial).
+        // El buscado sale con el mismo formato de botones.
+        val universo = if (buscaMercado.isBlank()) emptyList()
+            else (ACTIVOS.map { it.simbolo.uppercase() to
                 it.nombre } + state.quotes.values.map {
                 Alertas101.simboloDe(it) to it.assetId })
             .distinctBy { it.first }
-            .filter { buscaMercado.isBlank() ||
+            .filter {
                 it.first.contains(buscaMercado.uppercase()) ||
                 it.second.uppercase()
                     .contains(buscaMercado.uppercase()) }
             .take(8)
-        if (universo.isEmpty()) Text(
+        if (buscaMercado.isBlank()) Text(
+            "BUSCA UN MERCADO PARA SILENCIARLO Y AJUSTAR " +
+            "SU INTERVALO Y SENSIBILIDAD.",
+            color = Suave43, fontSize = 11.sp)
+        else if (universo.isEmpty()) Text(
             "SIN MERCADO CON ESE NOMBRE EN LO CARGADO; " +
             "PRUEBA OTRO SÍMBOLO.", color = Suave43,
             fontSize = 11.sp)

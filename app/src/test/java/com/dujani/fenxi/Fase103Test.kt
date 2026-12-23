@@ -175,4 +175,16 @@ class Fase103Test {
         assertTrue(indicadores.contains("EMA 21"))
         assertTrue(indicadores.contains("MEDIA MÓVIL SIMPLE"))
     }
+
+    @Test fun alertasMercadosSoloAlBuscar() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val alertas = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/alertas/Alertas101.kt").readText()
+        assertTrue(alertas.contains(
+            "if (buscaMercado.isBlank()) emptyList()"))
+        assertTrue(alertas.contains("mercados solo al buscar"))
+        assertFalse(alertas.contains(
+            "filter { buscaMercado.isBlank() ||"))
+    }
 }

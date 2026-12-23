@@ -37,6 +37,9 @@
 - Grosor de barras unificado en toda la aplicacion
   (EMA, SMA y demas) como Probabilidad Final;
   funciones, colores y porcentaje intactos.
+- Alertas: mercados solo al buscar, sin fijos BTC,
+  ETH, XRP, XLM, HBAR, SOL, ZEC ni ORO; el buscado
+  con el mismo formato de botones.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

@@ -9,7 +9,7 @@ class Fase97Test {
     @Test fun workflowMlcConPytestYVersion97() {
         val wf = File("../.github/workflows/mlc-motor.yml").readText()
         assertTrue(wf.contains("pytest"))
-        assertTrue(wf.contains("fase97-mlc-verde"))
+        assertTrue(wf.contains("fase100-mlc-modelos"))
         assertTrue(wf.contains("tvm-ffi"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 102"))

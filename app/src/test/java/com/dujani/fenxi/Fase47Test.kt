@@ -46,8 +46,9 @@ class Fase47Test {
 
     @Test fun tresCondicionesEInventario48SinPerderFunciones() {
         assertEquals(3, IndustrialRetrofuturistaCore.condiciones.size)
-        assertEquals(57, IndustrialRetrofuturistaCore.pantallas.size)
-        assertEquals((1..57).map { "%03d".format(it) }.toSet(),
+        // Fase 98: 048 borrado de Ajustes por orden de Dujani.
+        assertEquals(56, IndustrialRetrofuturistaCore.pantallas.size)
+        assertEquals((1..57).map { "%03d".format(it) }.toSet() - "048",
             IndustrialRetrofuturistaCore.pantallas.map { it.numero }.toSet())
         assertEquals(8, ApartadosCore.apartados.size)
         assertTrue(IndustrialRetrofuturistaCore.salio.any { it.contains("cobre") })

@@ -207,12 +207,13 @@ class Fase70Test {
         assertFalse(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "043"))
         assertFalse(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "048"))
         assertTrue(EnviarCopiarSenalesCore.mostrarEnSubmenu70("005", "049"))
-        assertEquals("Ajustes", ApartadosCore.apartadoDe("048")?.titulo)
+        // Fase 98: 048 borrado de Ajustes por orden de Dujani.
+        assertEquals(null, ApartadosCore.apartadoDe("048")?.titulo)
         assertTrue(EnviarCopiarSenalesCore.mostrarEnSubmenu70("038", "048"))
         val numeros = ApartadosCore.apartados.flatMap { a ->
             a.funciones.map { it.numero } }
-        assertEquals(57, numeros.size)
-        assertTrue("043" in numeros && "048" in numeros)
+        assertEquals(56, numeros.size)
+        assertTrue("043" in numeros && "048" !in numeros)
         assertEquals("Ajustes", InventarioPantallasCore.porNumero("048").nav)
     }
 

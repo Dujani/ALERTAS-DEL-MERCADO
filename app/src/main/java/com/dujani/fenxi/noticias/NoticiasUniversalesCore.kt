@@ -52,6 +52,27 @@ object NoticiasUniversalesCore {
         "LINK" to listOf("chainlink", "link"),
         "AVAX" to listOf("avalanche", "avax"),
         "HBAR" to listOf("hedera", "hbar"),
+        // Fase 94: ZEC y resto cripto del catalogo.
+        "ZEC" to listOf("zcash", "zec"),
+        "BNB" to listOf("bnb", "binance coin"),
+        "USDT" to listOf("tether", "usdt"),
+        "USDC" to listOf("usdc", "usd coin"),
+        "TON" to listOf("toncoin", "ton"),
+        "TRX" to listOf("tron", "trx"),
+        "DOT" to listOf("polkadot", "dot"),
+        "LTC" to listOf("litecoin", "ltc"),
+        "BCH" to listOf("bitcoin cash", "bch"),
+        "NEAR" to listOf("near protocol", "near"),
+        "UNI" to listOf("uniswap", "uni"),
+        "APT" to listOf("aptos", "apt"),
+        "ARB" to listOf("arbitrum", "arb"),
+        "FIL" to listOf("filecoin", "fil"),
+        "ATOM" to listOf("cosmos", "atom"),
+        "SUI" to listOf("sui"),
+        "INJ" to listOf("injective", "inj"),
+        "PEPE" to listOf("pepe"),
+        "SHIB" to listOf("shiba inu", "shib"),
+        "POL" to listOf("polygon", "matic", "pol"),
         "XLM" to listOf("stellar", "xlm", "lumens"),
         "AAPL" to listOf("apple", "aapl", "iphone", "tim cook"),
         "MSFT" to listOf("microsoft", "msft", "satya nadella", "azure"),
@@ -150,6 +171,7 @@ object NoticiasUniversalesCore {
             e.items.joinToString(" ") { it.tituloMostrado })
         val resumen = sinAcentos(e.items.joinToString(" ") {
             it.resumenMostrado })
+        val titular = sinAcentos(e.titulo)
         val crudos = catalogo().mapNotNull { (def, mercado) ->
             val alias = ALIAS[def.simbolo.uppercase()]
                 ?: listOf(sinAcentos(def.nombre), def.simbolo.lowercase())
@@ -159,10 +181,21 @@ object NoticiasUniversalesCore {
                 if (contiene(resumen, a)) puntos += 1
             }
             if (def.id in e.activos) puntos += 2
+            // Fase 94: a igual puntos manda el activo que
+            // aparece primero en el titular, el sujeto de la
+            // noticia (Zcash antes que bitcoin en el titular
+            // de Anthropic), no el orden del catalogo.
+            val posicion = alias.map { a ->
+                Regex("(?<![a-z0-9])" + Regex.escape(a) +
+                    "(?![a-z0-9])").find(titular)?.range?.first
+                    ?: Int.MAX_VALUE
+            }.minOrNull() ?: Int.MAX_VALUE
             if (puntos <= 0) null
             else Afectado65(def, mercado, def.simbolo, def.nombre,
-                puntos, "AMARILLO")
-        }.sortedByDescending { it.puntos }
+                puntos, "AMARILLO") to posicion
+        }.sortedWith(compareByDescending<Pair<Afectado65, Int>> {
+            it.first.puntos }.thenBy { it.second })
+            .map { it.first }
         val maximo = crudos.firstOrNull()?.puntos ?: return emptyList()
         return crudos.map {
             if (it.puntos == maximo) it.copy(semaforo = "ROJO") else it }

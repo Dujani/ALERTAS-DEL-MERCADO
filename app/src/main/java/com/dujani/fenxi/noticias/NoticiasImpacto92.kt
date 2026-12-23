@@ -40,17 +40,146 @@ import kotlin.math.abs
  * aparecen con cotizacion o reaccion medida de la fuente.
  */
 object NoticiasImpacto92 {
-    /** Impacto 0..10 con un decimal, de afectados y fuentes reales. */
-    fun impacto10(e: Expediente): Double {
+    // Fase 94: temas que mueven mercado. Cada grupo que
+    // aparece en titular o resumen suma impacto propio de
+    // la noticia, aunque el precio aun no se haya movido:
+    // la noticia prioritaria no espera a la explosion.
+    private val TEMAS_MUEVEN_MERCADO: List<List<String>> = listOf(
+        // Regulacion / gobierno / legal
+        listOf("regulacion", "regulation", "sec", "cftc",
+            "demanda", "lawsuit", "sancion", "multa", "ley",
+            "congreso", "senado", "gobierno", "government",
+            "arancel", "tariff", "decreto", "prohibicion", "ban"),
+        // Adopcion / uso real
+        listOf("adopcion", "adoption", "adopta", "adopt",
+            "acepta", "accepts", "pagos", "payments",
+            "integracion", "integration", "alianza",
+            "partnership", "acuerdo", "deal"),
+        // ETF / flujos / institucional
+        listOf("etf", "flujos", "inflows", "outflows",
+            "blackrock", "fidelity", "institucional",
+            "institutional", "tesoreria", "treasury",
+            "reserva estrategica", "strategic reserve"),
+        // Ballenas / movimientos grandes
+        listOf("ballena", "ballenas", "whale", "whales",
+            "millones", "million", "billion", "mil millones"),
+        // Seguridad / hack / quiebra
+        listOf("hack", "hackeo", "exploit", "robo", "stolen",
+            "vulneracion", "breach", "quiebra", "bankruptcy",
+            "fraude", "fraud", "ataque", "attack"),
+        // Empresas grandes / tecnologia que afecta al activo
+        listOf("anthropic", "claude", "openai", "chatgpt",
+            "nvidia", "apple", "microsoft", "google",
+            "alphabet", "meta", "tesla", "amazon", "coinbase",
+            "binance", "kraken", "microstrategy", "strategy",
+            "inteligencia artificial", "artificial intelligence",
+            "post-quantum", "post quantum", "postcuantico",
+            "cuantico", "quantum", "chip", "semiconductor"),
+        // Macro / bancos centrales
+        listOf("reserva federal", "federal reserve", "fomc",
+            "banxico", "banco central", "central bank",
+            "inflacion", "inflation", "tasas de interes",
+            "interest rate", "empleo", "jobs", "pib", "gdp",
+            "recesion", "recession"),
+        // Hecho nuevo del activo: lanzamiento, actualizacion,
+        // listado, resultados
+        listOf("lanza", "lanzamiento", "launch", "launches",
+            "actualizacion", "upgrade", "mainnet", "listado",
+            "listing", "resultados", "earnings", "ingresos",
+            "revenue", "guia", "guidance", "anuncia",
+            "announces", "publica", "publishes", "presenta")
+    )
+
+    private val FUENTES_CONOCIDAS = listOf(
+        "the block", "coindesk", "cointelegraph", "decrypt",
+        "reuters", "bloomberg", "bbc", "el economista",
+        "el pais", "investing", "the guardian", "techcrunch",
+        "ars technica", "reserva federal", "bce", "sec",
+        "cftc")
+
+    /**
+     * Impacto 0..10 con un decimal, fase 94: impacto PROPIO
+     * de la noticia primero (activo afectado, importancia
+     * del hecho, fuente, quien declara, novedad,
+     * confirmacion de varias fuentes y temas que mueven
+     * mercado: regulacion, adopcion, ETF, ballenas,
+     * seguridad, empresas grandes y tecnologia). La
+     * reaccion del precio solo CONFIRMA y suma; nunca es
+     * requisito ni baja una noticia importante porque el
+     * precio aun no se movio en ese instante.
+     */
+    fun impacto10(e: Expediente,
+                  variacionConfirmacion: Double? = null): Double {
         val af = NoticiasUniversalesCore.afectados(e)
         val puntos = af.maxOfOrNull { it.puntos } ?: 0
-        val base = (puntos * 12) + e.fuentes.size * 8 +
-            if (e.estado == EstadoVerificacion.CONFIRMADA) 20 else 0
+        var base = minOf(puntos, 8) * 4
+        val texto = sinAcentos(e.titulo + " " +
+            e.items.joinToString(" ") {
+                it.tituloMostrado + " " + it.resumenMostrado })
+        val temas = TEMAS_MUEVEN_MERCADO.count { grupo ->
+            grupo.any { palabra ->
+                Regex("(?<![a-z0-9])" + Regex.escape(palabra) +
+                    "(?![a-z0-9])").containsMatchIn(texto) } }
+        base += minOf(temas, 4) * 6
+        base += when (e.clasificacion.acontecimiento) {
+            TipoAcontecimiento.HACK_SEGURIDAD -> 14
+            TipoAcontecimiento.REGULACION -> 14
+            TipoAcontecimiento.ETF_FLUJOS -> 12
+            TipoAcontecimiento.MACRO -> 12
+            TipoAcontecimiento.RESULTADOS_GUIA -> 10
+            TipoAcontecimiento.COMUNICADO -> 8
+            TipoAcontecimiento.DECLARACION -> 6
+            TipoAcontecimiento.OTRO -> 0
+        }
+        base += when (e.clasificacion.actor) {
+            TipoActor.BANCO_CENTRAL, TipoActor.REGULADOR,
+            TipoActor.PRESIDENTE_GOBIERNO -> 10
+            TipoActor.EMPRESA, TipoActor.CEO_EMPRESARIO -> 7
+            TipoActor.ANALISTA -> 3
+            else -> 0
+        }
+        if (!e.clasificacion.quien.isNullOrBlank()) base += 5
+        if (e.hayPrimaria) base += 10
+        base += when {
+            e.fuentes.size >= 3 -> 12
+            e.fuentes.size == 2 -> 8
+            e.fuentes.size == 1 -> 4
+            else -> 0
+        }
+        if (e.fuentes.any { f ->
+                FUENTES_CONOCIDAS.any {
+                    sinAcentos(f).contains(it) } }) base += 6
+        base += when (e.estado) {
+            EstadoVerificacion.CONFIRMADA -> 12
+            EstadoVerificacion.PARCIAL -> 7
+            EstadoVerificacion.EN_DESARROLLO -> 4
+            EstadoVerificacion.NO_VERIFICADA -> 0
+            EstadoVerificacion.DESMENTIDA -> -20
+        }
+        // Novedad: hecho reciente y no republicado sube;
+        // republicada baja, sin esconderla.
+        val edadMs = System.currentTimeMillis() -
+            e.ultimaPublicacionEn
+        base += when {
+            e.republicada -> -10
+            edadMs in 0..(2 * 3_600_000L) -> 8
+            edadMs in 0..(6 * 3_600_000L) -> 5
+            edadMs in 0..(24 * 3_600_000L) -> 2
+            else -> 0
+        }
+        // Precio como confirmacion: solo suma (hasta +10),
+        // nunca resta ni es requisito para priorizar.
+        if (variacionConfirmacion != null) {
+            base += (minOf(abs(variacionConfirmacion), 25.0) /
+                25.0 * 10).toInt()
+        }
         return (base.coerceIn(5, 100) / 10.0)
     }
 
-    fun textoImpacto(e: Expediente): String =
-        String.format(Locale.US, "%.1f / 10", impacto10(e))
+    fun textoImpacto(e: Expediente,
+                     variacionConfirmacion: Double? = null): String =
+        String.format(Locale.US, "%.1f / 10",
+            impacto10(e, variacionConfirmacion))
 
     /** Semaforo de la imagen: VERDE, AMARILLO o ROJO. */
     fun semaforo(e: Expediente): String {
@@ -81,10 +210,20 @@ object NoticiasImpacto92 {
         }
     }
 
-    /** Mayor impacto primero; a igual impacto, mas reciente. */
-    fun ordenadas(lista: List<Expediente>): List<Expediente> =
-        lista.sortedWith(compareByDescending<Expediente> {
-            impacto10(it)
+    /**
+     * Mayor impacto primero; a igual impacto, mas reciente.
+     * [variaciones] es variacion 24 h real por id de activo
+     * y solo confirma: una noticia importante sin movimiento
+     * de precio todavia no baja por eso.
+     */
+    fun ordenadas(lista: List<Expediente>,
+                  variaciones: Map<String, Double> =
+                      emptyMap()): List<Expediente> =
+        lista.sortedWith(compareByDescending<Expediente> { e ->
+            val principal = NoticiasUniversalesCore
+                .afectados(e).firstOrNull()
+            impacto10(e, principal?.def?.id?.let {
+                variaciones[it] })
         }.thenByDescending { it.ultimaPublicacionEn })
 }
 
@@ -149,8 +288,11 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
     val principal = af.firstOrNull()
     val simbolo = principal?.simbolo ?: "SIN MERCADO CLARO"
     val color = colorSemaforo92(e)
-    val impacto = NoticiasImpacto92.impacto10(e)
     val quote = principal?.def?.let { state.quotes[it.id] }
+    // Fase 94: impacto propio primero; la variacion real
+    // del activo principal solo confirma y suma.
+    val impacto = NoticiasImpacto92.impacto10(e,
+        quote?.variacion24h)
     val reaccion = reaccionDeExpediente(state, e)
     val correlacion = NoticiasImpacto92.correlacion(
         reaccion, quote?.variacion24h)
@@ -174,7 +316,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                     .padding(horizontal = 8.dp, vertical = 3.dp)) {
                     Text(if (impacto >= 7.0) "🔥 IMPACTO ALTO"
                         else "IMPACTO " +
-                            NoticiasImpacto92.textoImpacto(e),
+                            NoticiasImpacto92.textoImpacto(e, quote?.variacion24h),
                         color = Color.White, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1, softWrap = false)
@@ -183,7 +325,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                 BarraSemaforo92((impacto / 10).toFloat(), color,
                     Modifier.width(86.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(NoticiasImpacto92.textoImpacto(e),
+                Text(NoticiasImpacto92.textoImpacto(e, quote?.variacion24h),
                     color = Ambar41, fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1, softWrap = false)
@@ -254,7 +396,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                 Column(Modifier.weight(1f)) {
                     Text("IMPACTO", color = Suave43, fontSize = 10.sp,
                         fontWeight = FontWeight.Bold)
-                    Text(NoticiasImpacto92.textoImpacto(e),
+                    Text(NoticiasImpacto92.textoImpacto(e, quote?.variacion24h),
                         color = color, fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold)
                     BarraSemaforo92((impacto / 10).toFloat(), color,

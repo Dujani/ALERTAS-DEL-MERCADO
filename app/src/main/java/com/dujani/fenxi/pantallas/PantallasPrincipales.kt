@@ -956,12 +956,17 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val claveNoticias92 = "noticias|" + (filtro ?: "todo") + "|" +
         state.expedientes.size + "|" +
         (state.expedientes.maxOfOrNull {
-            it.ultimaPublicacionEn } ?: 0L)
+            it.ultimaPublicacionEn } ?: 0L) + "|" +
+        state.quotes.values.sumOf {
+            kotlin.math.abs(it.variacion24h) }.toInt()
     val lista = calculoSegundoPlano92(claveNoticias92,
         state.expedientes) {
+        // Fase 94: impacto propio de la noticia primero;
+        // la variacion real solo confirma, no es requisito.
         NoticiasImpacto92.ordenadas(state.expedientes.filter { e ->
             filtro == null ||
-                NoticiasUniversalesCore.perteneceAMercado(e, filtro!!) }) }
+                NoticiasUniversalesCore.perteneceAMercado(e, filtro!!) },
+            state.quotes.mapValues { it.value.variacion24h }) }
     Cuerpo43 {
         // Fase 92: cabecera de la imagen de impacto.
         Row(Modifier.fillMaxWidth(),

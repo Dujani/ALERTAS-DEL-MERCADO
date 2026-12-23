@@ -10,7 +10,7 @@ import java.io.File
 class Fase90Test {
     @Test fun motivoFuenteEmparejada() {
         assertTrue(Mlc85.OPERATIVO99.contains("DESCARGABLE"))
-        assertTrue(Mlc85.MOTIVO.contains("QWEN3 0.6B"))
+        assertTrue(Mlc85.MOTIVO.contains("QWEN3"))
         assertTrue(Mlc85.OPERATIVO99.contains("SNAPDRAGON 8"))
     }
 

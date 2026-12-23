@@ -82,7 +82,7 @@ import kotlin.math.sin
             Etiqueta43("PRECIO Y EVIDENCIAS")
             Grafico43(q?.serie ?: serie, velas = true, def = def, precioActual = q?.precio)
         } }
-        if (ia != null) InfoAnalisis71(ia)
+        if (ia != null) InfoAnalisis71(ia, state, def)
         if (evidencias.isEmpty()) SinDato43("SIN COTIZACIÓN NI ANÁLISIS: NO HAY EVIDENCIAS QUE MOSTRAR.")
         evidencias.forEach { (texto, estado, pct) ->
             Placa43(Modifier.fillMaxWidth()) { Column {
@@ -124,7 +124,7 @@ import kotlin.math.sin
                 color = Suave43, fontSize = 12.sp)
         } }
         state.iaAnalisis?.takeIf { it.assetId == def.id }
-            ?.let { InfoAnalisis71(it) }
+            ?.let { InfoAnalisis71(it, state, def) }
         if (conjunto == null)
             SinDato43("SERIE INSUFICIENTE (30 CIERRES REALES) PARA ESCENARIOS CON PROBABILIDAD POR REGLAS VISIBLES.")
         conjunto?.escenarios?.forEach { e ->
@@ -1207,6 +1207,7 @@ import kotlin.math.sin
             Text(state.iaAnalisis?.resumen
                 ?: "Consolidación medida del rango real de 20 días; sin compresión no se anuncia ruptura.",
                 color = Crema42, fontSize = 14.sp)
+            AnalisisIa10_95(state, def)
         } }
         Boton43("CREAR ALERTA DE RUPTURA") { nav.crearAlerta(def) }
     }

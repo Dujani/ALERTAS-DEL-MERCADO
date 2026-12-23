@@ -539,6 +539,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text(senal?.let { resumenSenal43(it) } ?: "Sin cotización para analizar este activo.",
                 color = Crema42, fontSize = 15.sp)
+            AnalisisIa10_95(state, def)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("MÁX 24 H", q?.velas?.maxOfOrNull { it.maximo }
@@ -617,6 +618,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 Text(resumenSenal43(senal), color = Crema42, fontSize = 15.sp)
                 Text("HIPÓTESIS CON INVALIDACIÓN EN EL STOP; NO ES RECOMENDACIÓN DE COMPRA O VENTA.",
                     color = Suave43, fontSize = 12.sp)
+                AnalisisIa10_95(state, def)
             } }
         }
         Boton43("CREAR ALERTA") { nav.crearAlerta(def) }
@@ -879,6 +881,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
             Text("DESGLOSE DE PUNTUACIÓN: " + a.desglose.substringAfter("|", a.desglose),
                 color = Crema42, fontSize = 14.sp)
+            AnalisisIa10_95(state, def)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Box(Modifier.weight(1f)) { Boton43(if (regla?.activa == true) "Pausar alerta" else "Activar alerta") {
@@ -1022,6 +1025,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Row { Text("NEGATIVO", color = Rojo43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
+            AnalisisIa10_95(state,
+                NoticiasUniversalesCore.afectados(p56)
+                    .firstOrNull()?.def)
         } } }
         val principal = lista.firstOrNull()
         if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")
@@ -1160,6 +1166,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Spacer(Modifier.height(6.dp))
             Chip43(e?.let { NoticiasUniversalesCore.quienPublico(it) }
                 ?: "PUBLICÓ: SIN FUENTE", elegido = true)
+        } }
+        Placa43(Modifier.fillMaxWidth()) { Column {
+            Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
+                Spacer(Modifier.width(8.dp)); Etiqueta43("ANÁLISIS IA") }
+            AnalisisIa10_95(state, def)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("CAPITALIZACIÓN", "sin fuente", Modifier.weight(1f))
@@ -1740,6 +1751,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Text(ia?.resumen ?: senal?.let { resumenSenal43(it) }
                 ?: "Sin análisis generado: la IA local calcula con datos reales, sin clave.",
                 color = Crema42, fontSize = 15.sp)
+            AnalisisIa10_95(state, ACTIVOS[0])
         } }
         val casos = casosDesdeAlertas(state.alertas, state.seguimientos) { id -> def43(state, id).simbolo }
         val resumen = resumirCasos(casos)

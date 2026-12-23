@@ -43,7 +43,8 @@ object Algoritmos31 {
         val regimen: String, val riesgo: Double?,
         val motivoPrincipal: String, val casosParecidos: String,
         val rangoProbable: String, val liquidez: Double?,
-        val correlacion: Double?, val decision: String)
+        val correlacion: Double?, val decision: String,
+        val kelly: Double? = null)
 
     val nombres = listOf(
         "Ensemble ponderado", "Backtesting", "Régimen de mercado",
@@ -982,8 +983,12 @@ object Algoritmos31 {
                 "%+.0f".format(it.puntuacion) }
             ?: "PRÓXIMAMENTE · SIN DATOS"
         val precio = serie.lastOrNull() ?: 0.0
+        val soporte95 = if (serie.size >= 20)
+            serie.takeLast(20).min() else null
         val rango = ultimoMonteCarlo?.let {
-            "%.2f – %.2f".format(it.second.first, it.second.second)
+            "%.2f – %.2f".format(it.second.first, it.second.second) +
+                (soporte95?.let { s -> " · SOPORTE %.2f".format(s) }
+                    ?: "")
         } ?: "PRÓXIMAMENTE · FALTAN VELAS"
         val decision = when {
             probabilidad == null -> "PRÓXIMAMENTE · SIN DATOS"
@@ -994,13 +999,15 @@ object Algoritmos31 {
         return Apartados(probabilidad, confianza, regimen, riesgo,
             motivo, ultimoKnn, rango,
             resultados.getOrNull(17)?.puntuacion,
-            ultimaCorrelacion?.let { it * 100 }, decision)
+            ultimaCorrelacion?.let { it * 100 }, decision,
+            resultados.getOrNull(5)?.puntuacion)
     }
 }
 
 @Composable
 fun PanelAlgoritmos31(state: UiState, def: AssetDef,
-                      serie: List<Double>) {
+                      serie: List<Double>,
+                      completo95: Boolean = true) {
     val velas = state.quotes[def.id]?.velas ?: emptyList()
     val otras = state.quotes.values
         .filter { it.assetId != def.id }
@@ -1080,9 +1087,11 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 Text("$numero · $nombre", color = Crema42,
                     fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
-                Text(valor, color = when (positivo) {
-                        true -> Verde43; false -> Rojo43
-                        null -> Ambar41 },
+                Text(valor, color = when {
+                        valor.startsWith("PRÓXIMAMENTE") -> Rojo43
+                        positivo == true -> Verde43
+                        positivo == false -> Rojo43
+                        else -> Ambar41 },
                     fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             }
             Barra43(fraccion.coerceIn(0f, 1f), when (positivo) {
@@ -1090,13 +1099,14 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 alto = 10)
         }
         filaApartado(1, "PROBABILIDAD FINAL",
-            ap.probabilidadFinal?.let { "%.0f %% ALCISTA".format(it) }
-                ?: "PRÓXIMAMENTE",
+            ap.probabilidadFinal?.let {
+                "%.0f %% SUBIDA · %.0f %% BAJADA".format(it, 100 - it) }
+                ?: "PRÓXIMAMENTE · FALTAN VELAS",
             ((ap.probabilidadFinal ?: 50.0) / 100).toFloat(),
             ap.probabilidadFinal?.let { it >= 50 })
         filaApartado(2, "CONFIANZA AJUSTADA",
             ap.confianza?.let { "%.0f %%".format(it) }
-                ?: "PRÓXIMAMENTE",
+                ?: "PRÓXIMAMENTE · SIN ACIERTOS MEDIDOS",
             ((ap.confianza ?: 0.0) / 100).toFloat(),
             ap.confianza?.let { it >= 50 })
         filaApartado(3, "RÉGIMEN", ap.regimen, 0.5f,
@@ -1105,8 +1115,14 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 ap.regimen.contains("BAJISTA") -> false
                 else -> null })
         filaApartado(4, "RIESGO",
-            ap.riesgo?.let { "%.0f / 100".format(it) }
-                ?: "PRÓXIMAMENTE",
+            ap.riesgo?.let { r ->
+                (when { r < 33 -> "BAJO"; r < 66 -> "MEDIO"
+                        else -> "ALTO" }) +
+                    " %.0f/100 · KELLY ".format(r) +
+                    (ap.kelly?.let { "%.0f %%".format(
+                        it.coerceIn(0.0, 100.0)) }
+                        ?: "PRÓXIMAMENTE") }
+                ?: "PRÓXIMAMENTE · FALTAN VELAS",
             ((ap.riesgo ?: 0.0) / 100).toFloat(),
             ap.riesgo?.let { it < 50 })
         filaApartado(5, "MOTIVO PRINCIPAL", ap.motivoPrincipal,
@@ -1116,7 +1132,9 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         filaApartado(7, "RANGO PROBABLE", ap.rangoProbable,
             0.5f, null)
         filaApartado(8, "LIQUIDEZ",
-            ap.liquidez?.let { "%+.0f".format(it) }
+            ap.liquidez?.let { l ->
+                (when { l >= 33 -> "ALTA"; l >= -33 -> "MEDIA"
+                        else -> "BAJA" }) + " %+.0f".format(l) }
                 ?: "PRÓXIMAMENTE · SIN VOLUMEN REAL",
             (((ap.liquidez ?: 0.0) + 100) / 200).toFloat(),
             ap.liquidez?.let { it >= 0 })
@@ -1130,6 +1148,12 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 ap.decision.contains("ALCISTA") -> true
                 ap.decision.contains("BAJISTA") -> false
                 else -> null })
+        if (!completo95) {
+            Text("HIPÓTESIS UNIFICADA DE LOS ALGORITMOS CON " +
+                "DATOS REALES, NO RECOMENDACIÓN DE COMPRA NI VENTA",
+                color = Suave43, fontSize = 11.sp)
+            return@Column
+        }
         Etiqueta43("APRENDIZAJES AVANZADOS INTERNOS", Ambar41, 13)
         val avanzados = calculado92.third
         avanzados.forEach { (nombre, valor) ->
@@ -1177,4 +1201,24 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
             "NO RECOMENDACIÓN DE COMPRA NI VENTA",
             color = Suave43, fontSize = 11.sp)
     }
+}
+
+/**
+ * Fase 95: los 10 apartados unificados en TODOS los
+ * apartados llamados Analisis IA, mismo diseno industrial
+ * e informacion completa del activo visto; ninguno queda
+ * solo con la frase corta. Sin activo identificado se
+ * declara PRÓXIMAMENTE en rojo con motivo, sin inventar.
+ */
+@Composable
+fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
+    if (def == null) {
+        Text("PRÓXIMAMENTE · SIN ACTIVO IDENTIFICADO PARA " +
+            "CALCULAR LOS 10 APARTADOS CON DATOS REALES",
+            color = Rojo43, fontSize = 12.sp,
+            fontWeight = FontWeight.ExtraBold)
+        return
+    }
+    PanelAlgoritmos31(state, def, cierres43(state, def.id),
+        completo95 = false)
 }

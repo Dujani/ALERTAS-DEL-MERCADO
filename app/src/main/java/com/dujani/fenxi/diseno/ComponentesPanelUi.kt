@@ -821,6 +821,9 @@ private fun PanelIa24(state: UiState, irA: (Seccion) -> Unit) {
             Chip24(if (a != null) "Confianza ${a.confianza} %" else "SIN ANÁLISIS", Verde)
         }
         Spacer(Modifier.height(10.dp))
+        AnalisisIa10_95(state,
+            a?.let { def43(state, it.assetId) } ?: ACTIVOS[0])
+        Spacer(Modifier.height(10.dp))
         if (a == null) {
             Text("ESCENARIOS ALCISTA, BAJISTA Y NEUTRAL CON EVIDENCIAS, " +
                 "invalidación y explicación. Sin análisis todavía: no se inventa ninguno.",

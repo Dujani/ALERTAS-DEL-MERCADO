@@ -239,7 +239,7 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         }
     }
     if (mostrarInfo) state.iaAnalisis?.takeIf { it.assetId == def.id }
-        ?.let { InfoAnalisis71(it) }
+        ?.let { InfoAnalisis71(it, state, def) }
     if (analizando) SinDato43(
         "LA IA ESTÁ ANALIZANDO ${def.simbolo} CON DATOS REALES…")
     error?.let { SinDato43("ERROR DE ANÁLISIS: $it") }
@@ -273,7 +273,8 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
 
 /** Toda la informacion del analisis IA del elegido. */
 @Composable
-fun InfoAnalisis71(ia: AnalisisIA) {
+fun InfoAnalisis71(ia: AnalisisIA, state: UiState? = null,
+                   def: AssetDef? = null) {
     Placa43(Modifier.fillMaxWidth()) { Column {
         Etiqueta43("ANÁLISIS IA · " + ia.simbolo)
         Text(ia.sesgo + " · PUNTUACIÓN " + ia.puntuacion +
@@ -289,5 +290,6 @@ fun InfoAnalisis71(ia: AnalisisIA) {
             " · " + ia.modelo, color = Suave43, fontSize = 11.sp)
         ia.textoRemoto?.takeIf { it.isNotBlank() }?.let {
             Text(it, color = Crema42, fontSize = 13.sp) }
+        if (state != null) AnalisisIa10_95(state, def)
     } }
 }

@@ -127,8 +127,25 @@ object NoticiasUniversalesCore {
         Regex("(?<![a-z0-9])" + Regex.escape(alias) + "(?![a-z0-9])")
             .containsMatchIn(texto)
 
+    // Fase 92: cache de afectados; detectar el mercado de
+    // cada noticia con expresiones regulares sobre todo el
+    // catalogo en cada pintado congelaba Noticias. Se
+    // reutiliza mientras la noticia no cambie.
+    private val cacheAfectados =
+        java.util.concurrent.ConcurrentHashMap<String, List<Afectado65>>()
+
     /** Afectados ordenados: el primero es el que mas afecta. */
     fun afectados(e: Expediente): List<Afectado65> {
+        val claveCache = e.id + "|" + e.titulo.hashCode() + "|" +
+            e.items.size + "|" + e.ultimaPublicacionEn
+        cacheAfectados[claveCache]?.let { return it }
+        val resultado = afectadosSinCache(e)
+        if (cacheAfectados.size > 200) cacheAfectados.clear()
+        cacheAfectados[claveCache] = resultado
+        return resultado
+    }
+
+    private fun afectadosSinCache(e: Expediente): List<Afectado65> {
         val titulo = sinAcentos(e.titulo + " " +
             e.items.joinToString(" ") { it.tituloMostrado })
         val resumen = sinAcentos(e.items.joinToString(" ") {

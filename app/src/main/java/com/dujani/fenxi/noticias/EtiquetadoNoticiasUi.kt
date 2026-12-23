@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.runtime.Composable
@@ -47,9 +47,10 @@ import kotlin.math.sin
 fun EtiquetaQuienPublico67(e: Expediente) {
     val quien = e.clasificacion.quien?.takeIf { it.isNotBlank() }
     Column(horizontalAlignment = Alignment.End,
-        modifier = Modifier.widthIn(max = 132.dp)) {
+        modifier = Modifier.width(118.dp)) {
         Text("PUBLICÓ: " + e.fuentes.joinToString(" · ")
             .ifBlank { "SIN FUENTE" },
+            modifier = Modifier.fillMaxWidth(),
             color = Ambar41,
             fontSize = EtiquetadoNoticiasCore.tamanoEtiquetaNoticia67.sp,
             fontWeight = FontWeight.Bold, textAlign = TextAlign.End)

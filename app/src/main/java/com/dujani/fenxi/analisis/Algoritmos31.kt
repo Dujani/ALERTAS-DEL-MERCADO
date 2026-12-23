@@ -1027,12 +1027,44 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         }
         return if (peso == 0.0) null else suma / peso * 100
     }
-    val resultados = remember(def.id, serie.size, velas.size,
-        state.miedoCodicia?.valor, noticiasActivo.size) {
-        Algoritmos31.calcular(serie, velas,
+    // Fase 92: 50 algoritmos y aprendizajes en segundo
+    // plano con cache; solo recalcula con precio, vela o
+    // noticia nueva del activo. La pantalla no se congela.
+    val claveAlg92 = "alg50|" + def.id + "|" + serie.size + "|" +
+        (serie.lastOrNull()?.times(1000)?.toLong() ?: 0L) + "|" +
+        velas.size + "|" + state.miedoCodicia?.valor + "|" +
+        noticiasActivo.size + "|" + otras.size
+    val calculado92 = calculoSegundoPlano92(claveAlg92,
+        null as Triple<List<Algoritmos31.Resultado>,
+            Algoritmos31.Apartados,
+            List<Pair<String, Double?>>>?) {
+        val r = Algoritmos31.calcular(serie, velas,
             state.miedoCodicia?.valor, otras,
-            impacto(false), impacto(true)) }
-    val ap = Algoritmos31.apartados(resultados, serie)
+            impacto(false), impacto(true))
+        Triple(r, Algoritmos31.apartados(r, serie), listOf(
+            "Transformer profundo" to
+                AprendizajeAvanzado91.transformerProfundo(serie),
+            "Refuerzo profundo Q" to
+                AprendizajeAvanzado91.refuerzoProfundo(serie),
+            "Autosupervisado" to
+                AprendizajeAvanzado91.autosupervisado(serie),
+            "Federado local FedAvg" to
+                AprendizajeAvanzado91.federadoLocal(
+                    r.mapNotNull { it.puntuacion })))
+    }
+    if (calculado92 == null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Etiqueta43("IA UNIVERSAL · 50 ALGORITMOS · TODO EL MERCADO",
+                Ambar41, 13)
+            Text("CALCULANDO EN SEGUNDO PLANO CON DATOS REALES… " +
+                "LA PANTALLA SIGUE RESPONDIENDO",
+                color = Suave43, fontSize = 11.sp)
+            Barra43(0.5f, Ambar41, alto = 10)
+        }
+        return
+    }
+    val resultados = calculado92.first
+    val ap = calculado92.second
     val conDato = resultados.count { it.puntuacion != null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Etiqueta43("IA UNIVERSAL · 50 ALGORITMOS · TODO EL MERCADO",
@@ -1099,16 +1131,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 ap.decision.contains("BAJISTA") -> false
                 else -> null })
         Etiqueta43("APRENDIZAJES AVANZADOS INTERNOS", Ambar41, 13)
-        val avanzados = listOf(
-            "Transformer profundo" to
-                AprendizajeAvanzado91.transformerProfundo(serie),
-            "Refuerzo profundo Q" to
-                AprendizajeAvanzado91.refuerzoProfundo(serie),
-            "Autosupervisado" to
-                AprendizajeAvanzado91.autosupervisado(serie),
-            "Federado local FedAvg" to
-                AprendizajeAvanzado91.federadoLocal(
-                    resultados.mapNotNull { it.puntuacion }))
+        val avanzados = calculado92.third
         avanzados.forEach { (nombre, valor) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(nombre, color = Crema42, fontSize = 12.sp,

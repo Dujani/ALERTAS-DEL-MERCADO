@@ -20,8 +20,8 @@ class Fase91Test {
         val wf = File(raiz, ".github/workflows/mlc-motor.yml")
             .readText()
         assertTrue(wf.contains("--branch v0.20.0"))
-        assertTrue(wf.contains("fase91-mlc-estable"))
-        assertTrue(wf.contains("fase91-mlc-v020-build-v2"))
+        assertTrue(wf.contains("fase92-noticias-optimizacion"))
+        assertTrue(wf.contains("fase92-mlc-v020-build-v3"))
         assertTrue(wf.contains("mlc_llm package"))
     }
 
@@ -112,10 +112,10 @@ class Fase91Test {
         assertTrue(noticias.contains("Barra43(impacto / 100f, color)"))
         val principales = leer(
             "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
-        assertTrue(principales.contains("remember(state.quotes)"))
+        assertTrue(principales.contains("calculoSegundoPlano92(claveSenal92"))
         val alg = leer(
             "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
-        assertTrue(alg.contains("remember(def.id"))
+        assertTrue(alg.contains("calculoSegundoPlano92(claveAlg92"))
     }
 
     @Test fun aprendizajesAvanzadosInternos() {

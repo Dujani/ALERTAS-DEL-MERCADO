@@ -222,13 +222,35 @@ object NoticiasImpacto92 {
      */
     fun ordenadas(lista: List<Expediente>,
                   variaciones: Map<String, Double> =
-                      emptyMap()): List<Expediente> =
-        lista.sortedWith(compareByDescending<Expediente> { e ->
+                      emptyMap()): List<Expediente> {
+        // Fase 100 tiempo real: confirmadas con correlacion
+        // primero, escalonadas de mayor a menor impacto;
+        // no confirmadas sin correlacion debajo, sin
+        // revolverlas con las confirmadas. Al llegar una
+        // noticia nueva la clave de la pantalla cambia y
+        // se reordena al momento.
+        fun grupo(e: Expediente): Int {
             val principal = NoticiasUniversalesCore
                 .afectados(e).firstOrNull()
-            impacto10(e, principal?.def?.id?.let {
-                variaciones[it] })
-        }.thenByDescending { it.ultimaPublicacionEn })
+            val conCorrelacion = principal?.def?.id
+                ?.let { variaciones[it] } != null
+            return when {
+                e.estado == EstadoVerificacion.DESMENTIDA -> 3
+                e.estado == EstadoVerificacion.CONFIRMADA &&
+                    conCorrelacion -> 0
+                e.estado == EstadoVerificacion.CONFIRMADA ||
+                    e.estado == EstadoVerificacion.PARCIAL -> 1
+                else -> 2
+            }
+        }
+        return lista.sortedWith(compareBy<Expediente> { grupo(it) }
+            .thenByDescending { e ->
+                val principal = NoticiasUniversalesCore
+                    .afectados(e).firstOrNull()
+                impacto10(e, principal?.def?.id?.let {
+                    variaciones[it] })
+            }.thenByDescending { it.ultimaPublicacionEn })
+    }
 }
 
 private fun colorSemaforo92(e: Expediente): Color =

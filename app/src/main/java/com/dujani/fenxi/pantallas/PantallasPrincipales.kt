@@ -994,6 +994,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // nueva o al cambiar el filtro de mercado.
     val claveNoticias92 = "noticias|" + (filtro ?: "todo") + "|" +
         state.expedientes.size + "|" +
+        state.expedientes.joinToString(",") { it.id }
+            .hashCode() + "|" +
         (state.expedientes.maxOfOrNull {
             it.ultimaPublicacionEn } ?: 0L) + "|" +
         state.quotes.values.sumOf {

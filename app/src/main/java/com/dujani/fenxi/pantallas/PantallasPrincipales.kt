@@ -1236,6 +1236,27 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Dato43("MÍN 24 H", q?.velas?.minOfOrNull { it.minimo }
                 ?.let { formatoPrecio(it, 0) } ?: "SIN DATO", Modifier.weight(1f))
         }
+        // Fase 100: debajo de max/min, Entrada/Objetivo/Stop
+        // CON contorno, mismo diseno Placa43 que max/min,
+        // sin modificar lo existente.
+        val senalExp100 = senalIA39(def, q)
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            listOf(Triple("ENTRADA", senalExp100?.entrada, Crema42),
+                Triple("OBJETIVO", senalExp100?.objetivo, Verde43),
+                Triple("STOP", senalExp100?.stopLoss, Rojo43)
+            ).forEach { (et, valor, colorDato) ->
+                Placa43(Modifier.weight(1f)) { Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()) {
+                    Etiqueta43(et, Suave43, 15)
+                    Text(valor?.let { formatoPrecio(it,
+                        MayusculasCore.decimales63(it)) } ?: "SIN DATO",
+                        color = colorDato, fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                        softWrap = false)
+                } }
+            }
+        }
         Etiqueta43("REGISTROS DEL EXPEDIENTE", Ambar41, 13)
         if (e == null || e.items.isEmpty()) SinDato43("SIN REGISTROS: EL EXPEDIENTE SE LLENA CON TITULARES REALES VERIFICADOS.")
         e?.items?.take(5)?.forEach { item ->

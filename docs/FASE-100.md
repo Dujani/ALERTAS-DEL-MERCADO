@@ -32,3 +32,6 @@
   ultimo mostrado al entrar, recalculo solo del mercado que
   cambio, iconos por simbolo reutilizados, entrar sin esperar
   fuentes con calculo en segundo plano.
+- Noticias: debajo del tono Entrada/Objetivo/Stop sin
+  contorno solo letras; Expediente: debajo de max/min
+  Entrada/Objetivo/Stop con contorno mismo diseno.

@@ -4,6 +4,7 @@ package com.dujani.fenxi.noticias
 import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -481,6 +482,21 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
             e.fuentes.size + " FUENTE(S)" +
             if (e.hayPrimaria) " · PRIMARIA OFICIAL" else "",
             color = Suave43, fontSize = 10.sp)
+        // Fase 100: debajo del tono, Entrada/Objetivo/Stop
+        // sin contorno, solo letras con cantidad (Dato43),
+        // sin modificar lo existente; sin senal se declara.
+        val senal100 = principal?.def?.let { senalIA39(it, quote) }
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Dato43("ENTRADA", senal100?.let { formatoPrecio(it.entrada,
+                MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                Crema42, Modifier.weight(1f))
+            Dato43("OBJETIVO", senal100?.let { formatoPrecio(it.objetivo,
+                MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                Verde43, Modifier.weight(1f))
+            Dato43("STOP", senal100?.let { formatoPrecio(it.stopLoss,
+                MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                Rojo43, Modifier.weight(1f))
+        }
         Spacer(Modifier.height(5.dp))
         // Abajo: activo y hora; derecha verificacion.
         Row(verticalAlignment = Alignment.CenterVertically) {

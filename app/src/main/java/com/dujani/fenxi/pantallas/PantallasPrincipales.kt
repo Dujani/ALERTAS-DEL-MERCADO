@@ -1846,10 +1846,12 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
                         Text(nombre, color = Crema42, fontSize = 19.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Text(detalle, color = Suave43, fontSize = 12.sp)
+                            fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                            softWrap = false, modifier = Modifier.fillMaxWidth())
+                        Text(detalle, color = Suave43, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth())
                     }
-                    Chip43(if (modo == nombre) "ACTIVO" else estado, elegido = modo == nombre)
+                    Chip43(if (modo == nombre) "ACTIVO" else estado, elegido = modo == nombre, modifier = Modifier.widthIn(max = 130.dp))
                 }
             }
         }

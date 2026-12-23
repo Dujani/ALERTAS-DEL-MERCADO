@@ -184,6 +184,10 @@ jobs:
           # 51259196897, pareja ya verificada). Apagarlo.
           sed -i 's/-DUSE_CUSTOM_LOGGING=ON/-DUSE_CUSTOM_LOGGING=OFF/' \
             "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
+          # Fase 97: runtime/profiling.cc y source_utils.cc ya no
+          # existen en el TVM fijado; quitar includes obsoletos.
+          sed -i '/runtime\/profiling.cc/d; /runtime\/source_utils.cc/d' \
+            "$MLC_LLM_SOURCE_DIR/android/mlc4j/src/cpp/tvm_runtime.h"
           grep -n CUSTOM_LOGGING "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package

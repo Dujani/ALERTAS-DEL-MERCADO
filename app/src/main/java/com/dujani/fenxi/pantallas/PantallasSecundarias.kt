@@ -756,6 +756,13 @@ import kotlin.math.sin
         }
     }
     Cuerpo43 {
+        // Fase 105: INVITAME UNA CARINOSA arriba del boton
+        // de Notificaciones en Ajustes, sin quitar funciones.
+        Fila43(Icons.Filled.Favorite, "Invítame una cariñosa",
+            "Donativo voluntario · cripto Binance y PayPal",
+            if (verCarinosa) "ABIERTO" else "DONAR",
+            alTocar = { alternar57("carinosa", verCarinosa) { verCarinosa = it } })
+        if (verCarinosa) PanelCarinosa104(state)
         listOf(
             Triple(Icons.Filled.Notifications, "Notificaciones", notificaciones),
             Triple(Icons.Filled.VolumeUp, "Sonido", sonido),
@@ -1008,12 +1015,6 @@ import kotlin.math.sin
             Submenu46("038", nav)
         // Fase 62: orden final consecutivo en Ajustes:
         // Seguridad, Actualizacion y Acerca de al final.
-        // Fase 104: INVITAME UNA CARINOSA en Ajustes.
-        Fila43(Icons.Filled.Favorite, "Invítame una cariñosa",
-            "Donativo voluntario · cripto Binance y PayPal",
-            if (verCarinosa) "ABIERTO" else "DONAR",
-            alTocar = { alternar57("carinosa", verCarinosa) { verCarinosa = it } })
-        if (verCarinosa) PanelCarinosa104(state)
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
         Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",

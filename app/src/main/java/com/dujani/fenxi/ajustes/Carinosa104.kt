@@ -129,6 +129,61 @@ object Carinosa104 {
     fun destinoBinance(configurado: String): String? =
         configurado.trim().ifBlank { null }
 
+    /**
+     * Fase 105: donaciones multi-cadena. Cada moneda y cada
+     * red tiene SU direccion de Binance: TRX por Tron, BTC
+     * por Bitcoin, XRP con su etiqueta/memo obligatorio.
+     * Una sola direccion no sirve para todas; enviar otra
+     * moneda u otra red a esa direccion se pierde. Binance
+     * Pay si recibe varias monedas a la misma cuenta.
+     */
+    data class RedDonacion(val clave: String, val simbolo: String,
+        val nombre: String, val red: String,
+        val etiqueta: Boolean, val nota: String)
+
+    val redes = listOf(
+        RedDonacion("btc-bitcoin", "BTC", "Bitcoin", "BITCOIN",
+            false, "BTC solo por la red Bitcoin"),
+        RedDonacion("eth-erc20", "ETH", "Ethereum", "ERC20",
+            false, "ETH solo por la red Ethereum ERC20"),
+        RedDonacion("trx-tron", "TRX", "Tron", "TRON TRC20",
+            false, "TRX solo por la red Tron"),
+        RedDonacion("xrp-ripple", "XRP", "Ripple", "RIPPLE",
+            true, "XRP exige etiqueta/memo de Binance"),
+        RedDonacion("sol-solana", "SOL", "Solana", "SOLANA",
+            false, "SOL solo por la red Solana"),
+        RedDonacion("bnb-bep20", "BNB", "BNB", "BEP20 BSC",
+            false, "BNB solo por BNB Smart Chain BEP20"),
+        RedDonacion("usdt-trc20", "USDT", "Tether", "TRON TRC20",
+            false, "USDT solo por Tron TRC20 en esta direccion"),
+        RedDonacion("usdt-erc20", "USDT", "Tether", "ERC20",
+            false, "USDT solo por Ethereum ERC20 en esta direccion"),
+        RedDonacion("usdt-bep20", "USDT", "Tether", "BEP20 BSC",
+            false, "USDT solo por BNB Smart Chain en esta direccion"),
+        RedDonacion("usdc-erc20", "USDC", "USD Coin", "ERC20",
+            false, "USDC solo por Ethereum ERC20"),
+        RedDonacion("doge-dogecoin", "DOGE", "Dogecoin", "DOGECOIN",
+            false, "DOGE solo por la red Dogecoin"),
+        RedDonacion("ltc-litecoin", "LTC", "Litecoin", "LITECOIN",
+            false, "LTC solo por la red Litecoin"))
+
+    fun red(clave: String): RedDonacion =
+        redes.firstOrNull { it.clave == clave } ?: redes.first()
+
+    fun claveDireccion(red: RedDonacion) = "dir_" + red.clave
+    fun claveMemo(red: RedDonacion) = "memo_" + red.clave
+
+    /** Direccion guardada para esa moneda/red, o null. */
+    fun destinoRed(direcciones: Map<String, String>,
+                   red: RedDonacion): String? =
+        direcciones[red.clave]?.trim()?.ifBlank { null }
+
+    fun avisoRed(red: RedDonacion): String =
+        "ENVÍA SOLO " + red.simbolo + " POR LA RED " + red.red +
+            "; OTRA MONEDA U OTRA RED A ESTA DIRECCIÓN SE PIERDE" +
+            (if (red.etiqueta)
+                ". LA ETIQUETA/MEMO ES OBLIGATORIA" else "")
+
     fun esEnlace(texto: String): Boolean =
         texto.startsWith("http://") || texto.startsWith("https://")
 
@@ -208,6 +263,14 @@ fun PanelCarinosa104(state: UiState) {
     val prefs = remember {
         ctx.getSharedPreferences(Carinosa104.PREFS, Context.MODE_PRIVATE) }
     var binance by remember { mutableStateOf(prefs.getString("binance", "") ?: "") }
+    var redClave by remember { mutableStateOf(
+        prefs.getString("red", "btc-bitcoin") ?: "btc-bitcoin") }
+    var direcciones by remember { mutableStateOf(
+        Carinosa104.redes.associate { it.clave to
+            (prefs.getString(Carinosa104.claveDireccion(it), "") ?: "") }) }
+    var memos by remember { mutableStateOf(
+        Carinosa104.redes.associate { it.clave to
+            (prefs.getString(Carinosa104.claveMemo(it), "") ?: "") }) }
     var paypal by remember { mutableStateOf(prefs.getString("paypal", "") ?: "") }
     var metaTexto by remember { mutableStateOf(prefs.getString("meta", "3000") ?: "3000") }
     var montoTexto by remember { mutableStateOf("100") }
@@ -251,7 +314,14 @@ fun PanelCarinosa104(state: UiState) {
     val tasa = Moneda56.tasas[divisa]
     val cantidad = Carinosa104.convertir(monto, tasa,
         cripto.precioUsd.takeIf { it > 0 })
-    val destino = Carinosa104.destinoBinance(binance)
+    val red = Carinosa104.red(redClave)
+    val direccionRed = Carinosa104.destinoRed(direcciones, red)
+    val memoRed = memos[red.clave]?.trim()?.ifBlank { null }
+    val enlaceBinancePay = Carinosa104.destinoBinance(binance)
+        ?.takeIf { Carinosa104.esEnlace(it) }
+    // Destino de la moneda/red elegida; Binance Pay universal
+    // solo como enlace, nunca una direccion de otra red.
+    val destino = direccionRed ?: enlaceBinancePay
     val meta = metaTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
     val mesActual = SimpleDateFormat("yyyy-MM", Locale.US).format(Date())
     val recibidoMes = historial.sumOf { linea ->
@@ -275,9 +345,16 @@ fun PanelCarinosa104(state: UiState) {
             "INVÍTAME UNA CARIÑOSA")) }
     }
     fun guardarConfig() {
-        prefs.edit().putString("binance", binance.trim())
+        val editor = prefs.edit().putString("binance", binance.trim())
             .putString("paypal", paypal.trim())
-            .putString("meta", metaTexto.trim()).apply()
+            .putString("meta", metaTexto.trim())
+            .putString("red", redClave)
+        Carinosa104.redes.forEach { r ->
+            editor.putString(Carinosa104.claveDireccion(r),
+                direcciones[r.clave]?.trim() ?: "")
+            editor.putString(Carinosa104.claveMemo(r),
+                memos[r.clave]?.trim() ?: "") }
+        editor.apply()
         aviso = "CONFIGURACIÓN GUARDADA EN ESTE TELÉFONO"
     }
 
@@ -315,13 +392,15 @@ fun PanelCarinosa104(state: UiState) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Placa43(Modifier.weight(1f), alTocar = {
                 if (destino == null) aviso =
-                    "PRÓXIMAMENTE · FALTA TU DIRECCIÓN O ENLACE DE BINANCE EN CONFIGURACIÓN"
+                    "PRÓXIMAMENTE · FALTA TU DIRECCIÓN " + red.simbolo +
+                        " RED " + red.red + " O TU ENLACE BINANCE PAY"
                 else if (Carinosa104.esEnlace(destino)) {
                     abrir(destino)
                     gracias = "GRACIAS POR TU APOYO · CONFIRMA EL ENVÍO EN BINANCE"
                 } else {
                     portapapeles.setText(AnnotatedString(destino))
-                    aviso = "DIRECCIÓN COPIADA · PÉGALA EN BINANCE O ESCANEA EL QR"
+                    aviso = "DIRECCIÓN " + red.simbolo + " " + red.red +
+                        " COPIADA · " + Carinosa104.avisoRed(red)
                     gracias = "GRACIAS POR TU APOYO · CONFIRMA EL ENVÍO EN BINANCE"
                 }
             }) {
@@ -480,6 +559,37 @@ fun PanelCarinosa104(state: UiState) {
                     modifier = Modifier.fillMaxWidth())
             }
         } }
+        // Fase 105: moneda y red a recibir, cada una con su
+        // direccion de Binance; XRP con etiqueta obligatoria.
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Etiqueta43("MONEDA Y RED A RECIBIR · CADA UNA SU DIRECCIÓN BINANCE",
+                turquesa, 12)
+            Carinosa104.redes.chunked(3).forEach { fila ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    fila.forEach { r ->
+                        Chip43(r.simbolo + " · " + r.red,
+                            elegido = red.clave == r.clave,
+                            modifier = Modifier.weight(1f)) {
+                            redClave = r.clave
+                            prefs.edit().putString("red", r.clave).apply()
+                            alcance.launch {
+                                val lista = withContext(Dispatchers.IO) {
+                                    Carinosa104.buscarCriptos(r.nombre) }
+                                lista.firstOrNull {
+                                    it.simbolo == r.simbolo }
+                                    ?.let { cripto = it } } }
+                    }
+                    repeat(3 - fila.size) {
+                        Spacer(Modifier.weight(1f)) }
+                }
+            }
+            Text(Carinosa104.avisoRed(red), color = Ambar41,
+                fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(red.nota.uppercase() +
+                " · BINANCE PAY RECIBE VARIAS MONEDAS A TU MISMA CUENTA",
+                color = Suave43, fontSize = 11.sp)
+        } }
         // QR, direccion, copiar y compartir.
         Placa43(Modifier.fillMaxWidth()) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -507,18 +617,40 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 Column(Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Etiqueta43("DIRECCIÓN ${cripto.simbolo} · BINANCE",
-                        turquesa, 11)
-                    Text(destino ?: "SIN CONFIGURAR TODAVÍA",
+                    Etiqueta43("DIRECCIÓN " + red.simbolo +
+                        " · RED " + red.red + " · BINANCE", turquesa, 11)
+                    Text(direccionRed ?: enlaceBinancePay
+                        ?: "SIN CONFIGURAR TODAVÍA",
                         color = if (destino != null) Crema42 else Rojo43,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    if (red.etiqueta) {
+                        Text("ETIQUETA/MEMO " + red.simbolo +
+                            " OBLIGATORIA: " +
+                            (memoRed ?: "SIN CONFIGURAR TODAVÍA"),
+                            color = if (memoRed != null) Ambar41
+                                else Rojo43,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Chip43("COPIAR ETIQUETA/MEMO",
+                            modifier = Modifier.fillMaxWidth()) {
+                            if (memoRed != null) {
+                                portapapeles.setText(
+                                    AnnotatedString(memoRed))
+                                aviso = "ETIQUETA/MEMO COPIADA · " +
+                                    "SIN ELLA EL " + red.simbolo +
+                                    " NO LLEGA A TU CUENTA"
+                            } else aviso =
+                                "PRÓXIMAMENTE · FALTA TU ETIQUETA/MEMO " +
+                                    red.simbolo + " DE BINANCE" }
+                    }
                     Chip43("COPIAR DIRECCIÓN",
                         modifier = Modifier.fillMaxWidth()) {
                         if (destino != null) {
                             portapapeles.setText(AnnotatedString(destino))
                             aviso = "DIRECCIÓN COPIADA EN UN TOQUE"
                         } else aviso =
-                            "PRÓXIMAMENTE · FALTA TU DIRECCIÓN DE BINANCE" }
+                            "PRÓXIMAMENTE · FALTA TU DIRECCIÓN " +
+                                red.simbolo + " RED " + red.red }
                     Chip43("COMPARTIR", modifier = Modifier.fillMaxWidth()) {
                         val enlace = destino?.takeIf {
                             Carinosa104.esEnlace(it) }
@@ -624,12 +756,20 @@ fun PanelCarinosa104(state: UiState) {
         Placa43(Modifier.fillMaxWidth()) { Column(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Etiqueta43("CONFIGURACIÓN · TUS DATOS DE COBRO", turquesa, 12)
-            Text("SE GUARDAN SOLO EN ESTE TELÉFONO. PEGA TU " +
-                "DIRECCIÓN O ENLACE DE BINANCE PAY Y TU ENLACE O " +
-                "USUARIO DE PAYPAL; SIN ESO, PRÓXIMAMENTE EN ROJO.",
+            Text("SE GUARDAN SOLO EN ESTE TELÉFONO. CADA MONEDA " +
+                "Y RED LLEVA SU DIRECCIÓN DE BINANCE: ELIGE ARRIBA " +
+                "BTC, TRX, XRP O LA QUE SEA Y PEGA AQUÍ LA SUYA. " +
+                "BINANCE PAY ES EL ENLACE UNIVERSAL OPCIONAL.",
                 color = Suave43, fontSize = 11.sp)
+            Campo52(direcciones[red.clave] ?: "",
+                { direcciones = direcciones + (red.clave to it) },
+                "DIRECCIÓN " + red.simbolo + " · RED " + red.red +
+                    " · BINANCE")
+            if (red.etiqueta) Campo52(memos[red.clave] ?: "",
+                { memos = memos + (red.clave to it) },
+                "ETIQUETA/MEMO " + red.simbolo + " · BINANCE")
             Campo52(binance, { binance = it },
-                "DIRECCIÓN O ENLACE BINANCE PAY")
+                "ENLACE BINANCE PAY · UNIVERSAL OPCIONAL")
             Campo52(paypal, { paypal = it },
                 "ENLACE O USUARIO PAYPAL")
             Campo52(metaTexto, { metaTexto = it },

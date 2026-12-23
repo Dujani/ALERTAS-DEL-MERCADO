@@ -46,7 +46,7 @@ class Fase93Test {
         assertTrue(principales.contains("Arrangement.spacedBy(4.dp)"))
         val cabecera = leer(
             "src/main/java/com/dujani/fenxi/diseno/PrimitivasCobreUi.kt")
-        assertTrue(cabecera.contains("Fase 93: FENXI centrado"))
+        assertTrue(cabecera.contains("Fase 96: SEÑALES arriba"))
         val main = leer("src/main/java/com/dujani/fenxi/MainActivity.kt")
         assertTrue(main.contains("Triple(\"OPORTUNIDAD\""))
         assertTrue(!main.contains("Triple(\"OPORTUNIDADES\""))

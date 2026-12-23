@@ -338,9 +338,21 @@ fun PanelMlc85() {
                                 mensaje = "CANCELANDO DESCARGA DE " +
                                     m.nombre + "…"
                             }
-                        Row(horizontalArrangement =
-                            Arrangement.spacedBy(8.dp)) {
-                            Chip43("DESCARGAR") {
+                        // Fase 103: INSTALADO en todos los
+                        // modelos y Descargar, Probar y
+                        // Eliminar centrados, mismo ancho.
+                        Row(Modifier.fillMaxWidth(),
+                            horizontalArrangement =
+                            Arrangement.Center) {
+                            Chip43(if (bytes > 0) "INSTALADO ✓"
+                                else "NO INSTALADO",
+                                elegido = bytes > 0,
+                                color = if (bytes > 0) Verde43
+                                    else Suave43,
+                                modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Chip43("DESCARGAR",
+                                modifier = Modifier.weight(1f)) {
                                 if (ocupado == null) {
                                     ocupado = m.nombre; porcentaje = 0
                                     alcance.launch {
@@ -359,7 +371,9 @@ fun PanelMlc85() {
                                     }
                                 }
                             }
-                            Chip43("PROBAR") {
+                            Spacer(Modifier.width(8.dp))
+                            Chip43("PROBAR",
+                                modifier = Modifier.weight(1f)) {
                                 if (ocupado == null) {
                                     ocupado = m.nombre
                                     mensaje = "PROBANDO " + m.nombre +
@@ -379,7 +393,9 @@ fun PanelMlc85() {
                                     }
                                 }
                             }
-                            Chip43("ELIMINAR", color = Rojo43) {
+                            Spacer(Modifier.width(8.dp))
+                            Chip43("ELIMINAR", color = Rojo43,
+                                modifier = Modifier.weight(1f)) {
                                 Mlc85.eliminar(ctx, m); tick++
                                 mensaje = m.nombre +
                                     " ELIMINADO SIN RESIDUOS"

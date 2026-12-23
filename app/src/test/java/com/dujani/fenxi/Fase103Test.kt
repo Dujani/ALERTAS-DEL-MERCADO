@@ -66,4 +66,20 @@ class Fase103Test {
         assertTrue(mlc.contains("FALTA LA LIBRERIA"))
         assertFalse(mlc.contains("SI ESTA INCLUIDO EN LA APK"))
     }
+
+    @Test fun instaladoYBotonesCentradosModelos() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val mlc = leer("src/main/java/com/dujani/fenxi/ia/Mlc85.kt")
+        assertTrue(mlc.contains("INSTALADO"))
+        assertTrue(mlc.contains("Arrangement.Center"))
+        assertTrue(mlc.contains("\"DESCARGAR\""))
+        assertTrue(mlc.contains("\"PROBAR\""))
+        assertTrue(mlc.contains("\"ELIMINAR\""))
+        val hf = leer("src/main/java/com/dujani/fenxi/ia/" +
+            "AdministradoresIa.kt")
+        assertTrue(hf.contains("INSTALADO"))
+        assertTrue(hf.contains("Arrangement.Center"))
+    }
 }

@@ -1184,7 +1184,8 @@ fun PanelIaLocal58() {
                     // industrial que DESCARGAR, no texto simple.
                     Chip43(archivo.substringAfterLast("/"),
                         modifier = Modifier.weight(1f), tamanoSp = 11)
-                    if (destino.exists()) Chip43("DESCARGADO", elegido = true)
+                    if (destino.exists()) Chip43("INSTALADO ✓",
+                        elegido = true, color = Verde43)
                     else Chip43("DESCARGAR") {
                         if (descargaJob?.isActive != true) {
                             val control = ControlDescarga58()
@@ -1221,8 +1222,8 @@ fun PanelIaLocal58() {
         Text("MODELOS DESCARGADOS", color = Crema42, fontSize = 16.sp,
             fontWeight = FontWeight.ExtraBold)
         descargados.forEach { f ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f),
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Chip43(f.name, modifier = Modifier.fillMaxWidth(),
                         tamanoSp = 11)
@@ -1235,7 +1236,14 @@ fun PanelIaLocal58() {
                         color = Verde43, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold)
                 }
-                Chip43("PROBAR") {
+                // Fase 103: INSTALADO en todos los modelos
+                // y Probar y Eliminar centrados, mismo ancho.
+                Row(Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center) {
+                Chip43("INSTALADO ✓", elegido = true,
+                    color = Verde43, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Chip43("PROBAR", modifier = Modifier.weight(1f)) {
                     if (ocupado == null) {
                         ocupado = f.name
                         mensaje = "PROBANDO ${f.name.uppercase()}…"
@@ -1245,8 +1253,11 @@ fun PanelIaLocal58() {
                             ocupado = null; tick++
                         }
                     } }
-                Chip43("ELIMINAR", color = Rojo43) {
+                Spacer(Modifier.width(8.dp))
+                Chip43("ELIMINAR", color = Rojo43,
+                    modifier = Modifier.weight(1f)) {
                     f.delete(); tick++; mensaje = "MODELO ELIMINADO" }
+                }
             }
         }
     } }

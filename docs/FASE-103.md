@@ -16,6 +16,10 @@
 - Texto MLC corregido: ningun modelo va incluido en
   la APK, Qwen3 tampoco; la libreria se descarga con
   el modelo y el rojo solo si falta en el manifiesto.
+- Boton INSTALADO en todos los modelos (MLC y
+  Hugging Face; NO INSTALADO si aun no se descarga,
+  sin fingir) y Descargar, Probar y Eliminar
+  centrados con el mismo ancho en todos.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

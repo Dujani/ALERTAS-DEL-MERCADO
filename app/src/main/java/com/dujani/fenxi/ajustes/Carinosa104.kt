@@ -303,7 +303,7 @@ fun PanelCarinosa104(state: UiState) {
                     Text(Idioma57.t("DONATIVO VOLUNTARIO · NO BLOQUEA NINGUNA FUNCIÓN"),
                         color = Suave43, fontSize = 10.sp)
                 }
-                Image(painterResource(R.drawable.zorro_carinosa104),
+                Image(painterResource(com.dujani.fenxi.R.drawable.zorro_carinosa104),
                     contentDescription = "Zorro de nueve colas",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.weight(1f).height(190.dp)

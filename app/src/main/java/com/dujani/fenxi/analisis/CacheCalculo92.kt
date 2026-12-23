@@ -59,3 +59,18 @@ fun <T> calculoSegundoPlano92(clave: String, inicial: T,
     }
     return valor
 }
+
+/**
+ * Fase 92: listas por partes. Noticias, mercados y buscador
+ * pintan solo el primer tramo y cargan mas conforme Dujani
+ * baja, en vez de componer cientos de tarjetas de golpe.
+ */
+@Composable
+fun <T> listaPorPartes92(lista: List<T>, clave: String,
+                         tramo: Int = 15): Pair<List<T>, () -> Unit> {
+    var visibles by remember(clave) {
+        mutableStateOf(tramo) }
+    val mostrar = lista.take(visibles)
+    val cargarMas: () -> Unit = { visibles += tramo }
+    return mostrar to cargarMas
+}

@@ -51,7 +51,8 @@ import androidx.compose.ui.unit.sp
  *  lectura visual hacia una esquina. */
 @Composable
 fun IconoOficial50(simbolo: String, tam: Int = 48) {
-    val marca = marcaOficial50(simbolo)
+    val marca = androidx.compose.runtime.remember(simbolo) {
+        marcaOficial50(simbolo) }
     val color = Color(marca.colorArgb)
     Box(
         Modifier.tamanoContorno69(tam)

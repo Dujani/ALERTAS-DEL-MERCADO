@@ -401,11 +401,13 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     // filtra todo el universo y VER TODOS despliega todo.
     val universo = (SelectorMercadoCore.universo71()
         .map { it.second } + activos43(state)).distinctBy { it.id }
-    val resultados = if (busqueda.isBlank()) emptyList()
+    val resultados = remember(busqueda, universo.size) {
+        if (busqueda.isBlank()) emptyList()
         else universo.filter { def ->
             def.simbolo.contains(busqueda, true) ||
                 def.nombre.contains(busqueda, true)
         }
+    }
     // Buscador universal: cualquier activo/par/simbolo que no
     // este en el catalogo local (ej. ZEC) se busca al momento
     // en Yahoo Finance y CoinGecko, sin inventar datos.
@@ -415,17 +417,41 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         if (busqueda.trim().length < 2) {
             universales = emptyList(); return@LaunchedEffect
         }
-        kotlinx.coroutines.delay(400)
+        // Fase 92: espera a que deje de teclear y la
+        // busqueda anterior se cancela sola al cambiar el
+        // texto; su resultado viejo nunca pisa el nuevo.
+        kotlinx.coroutines.delay(500)
         buscandoUniversal = true
-        universales = runCatching {
+        universales = try {
             (vm.buscarTradicional(busqueda.trim()) +
                 vm.buscarCripto(busqueda.trim()))
                 .distinctBy { it.id }
-        }.getOrDefault(emptyList())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) { emptyList() }
         buscandoUniversal = false
     }
     val externos = universales.filter { item ->
         resultados.none { it.claveFuente == item.claveFuente } }
+    // Fase 92: cada resultado del buscador pide precio y
+    // variacion reales con fuentes de respaldo en orden
+    // (CoinGecko, Yahoo, CoinMarketCap, Binance, Kraken,
+    // Twelve Data, Alpha Vantage); no tarjetas SIN DATO
+    // sin haber intentado la siguiente fuente.
+    var cargandoPrecios92 by remember { mutableStateOf(false) }
+    val idsResultados92 = (resultados.map { it.id } +
+        externos.map { it.id }).joinToString(",")
+    LaunchedEffect(idsResultados92) {
+        if (idsResultados92.isBlank()) return@LaunchedEffect
+        val defs92 = resultados + externos.take(50).map { it.aDef() }
+        val sinDato92 = defs92.filter {
+            state.quotes[it.id] == null }
+        if (sinDato92.isEmpty()) return@LaunchedEffect
+        cargandoPrecios92 = true
+        vm.cargarMercado54(sinDato92)
+        kotlinx.coroutines.delay(15_000)
+        cargandoPrecios92 = false
+    }
     Cuerpo43 {
         Buscador43(busqueda, "Buscar activo, par o símbolo…") {
             busqueda = it }
@@ -435,24 +461,45 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         when {
             busqueda.isNotBlank() -> {
                 if (buscandoUniversal) Text(
-                    "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
+                    "BUSCANDO EN COINGECKO, YAHOO, BINANCE Y KRAKEN…",
                     color = Ambar41, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold)
                 if (resultados.isEmpty() && externos.isEmpty() &&
                     !buscandoUniversal) SinDato43(
                     "NINGÚN ACTIVO COINCIDE CON LA BÚSQUEDA.")
-                resultados.forEach { def ->
-                    FilaActivo43(def, state.quotes[def.id]) {
-                        nav.abrirActivo(def) } }
-                externos.take(50).forEach { item ->
+                val (resultadosParte, masResultados) =
+                    listaPorPartes92(resultados, "buscador|" + busqueda)
+                resultadosParte.forEach { def ->
+                    key(def.id) {
+                        FilaActivo43(def, state.quotes[def.id],
+                            cargando = cargandoPrecios92) {
+                            nav.abrirActivo(def) } } }
+                val (externosParte, masExternos) =
+                    listaPorPartes92(externos.take(50),
+                        "externos|" + busqueda)
+                externosParte.forEach { item ->
                     val d = item.aDef()
-                    FilaActivo43(d, state.quotes[d.id]) {
-                        nav.abrirActivo(d) } }
+                    key(d.id) {
+                        FilaActivo43(d, state.quotes[d.id],
+                            cargando = cargandoPrecios92) {
+                            nav.abrirActivo(d) } } }
+                if (resultadosParte.size < resultados.size)
+                    Boton43("VER MÁS RESULTADOS") { masResultados() }
+                if (externosParte.size < externos.take(50).size)
+                    Boton43("VER MÁS RESULTADOS UNIVERSALES") {
+                        masExternos() }
             }
             todos -> {
-                universo.forEach { def ->
-                    FilaActivo43(def, state.quotes[def.id]) {
-                        nav.abrirActivo(def) } }
+                val (universoParte, masUniverso) =
+                    listaPorPartes92(universo, "todos-mercados", 20)
+                universoParte.forEach { def ->
+                    key(def.id) {
+                        FilaActivo43(def, state.quotes[def.id]) {
+                            nav.abrirActivo(def) } } }
+                if (universoParte.size < universo.size)
+                    Boton43("VER MÁS MERCADOS (" +
+                        universoParte.size + "/" + universo.size +
+                        ")") { masUniverso() }
             }
             else -> ListasAlcistasBajistas88(
                 "TODOS LOS MERCADOS", universo,
@@ -969,10 +1016,15 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             TarjetaNoticiaImpacto92(principal, state,
                 destacada = true) { nav.verExpediente(principal.id) }
         }
-        lista.drop(1).take(12).forEach { e ->
-            TarjetaNoticiaImpacto92(e, state,
-                destacada = false) { nav.verExpediente(e.id) }
+        val (noticiasParte, masNoticias) = listaPorPartes92(
+            lista.drop(1), "noticias|" + (filtro ?: "todo"), 12)
+        noticiasParte.forEach { e ->
+            key(e.id) {
+                TarjetaNoticiaImpacto92(e, state,
+                    destacada = false) { nav.verExpediente(e.id) } }
         }
+        if (noticiasParte.size < lista.drop(1).size)
+            Boton43("VER MÁS NOTICIAS POR IMPACTO") { masNoticias() }
             Submenu46("010", nav)
     }
 }

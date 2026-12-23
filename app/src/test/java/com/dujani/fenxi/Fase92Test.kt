@@ -44,6 +44,37 @@ class Fase92Test {
         assertNull(NoticiasImpacto92.correlacion(null, null))
     }
 
+    @Test fun parsersRespaldoPrecioVariacion() {
+        val def = com.dujani.fenxi.nucleo.AssetDef(
+            "zec", "ZEC", "Zcash",
+            com.dujani.fenxi.nucleo.Categoria.CRIPTO,
+            "Kraken", "ZECUSD", 2)
+        val binance = com.dujani.fenxi.mercados.parseBinance24h(
+            "{\"lastPrice\":\"512.30\"," +
+                "\"priceChangePercent\":\"28.10\"}", def, 1L)
+        assertEquals("Binance", binance?.fuente)
+        assertTrue((binance?.variacion24h ?: 0.0) > 28.0)
+        val kraken = com.dujani.fenxi.mercados
+            .parseKrakenTickerDef(
+                "{\"error\":[],\"result\":{\"ZECUSD\":" +
+                    "{\"c\":[\"500.0\",\"1\"],\"o\":\"400.0\"}}}", def, 1L)
+        assertEquals("Kraken", kraken?.fuente)
+        assertTrue((kraken?.variacion24h ?: 0.0) > 24.0)
+        val cmc = com.dujani.fenxi.mercados.parseCoinMarketCap92(
+            "{\"data\":{\"ZEC\":[{\"quote\":{\"USD\":" +
+                "{\"price\":510.0,\"percent_change_24h\":27.0}}}]}}",
+            def, 1L)
+        assertEquals("CoinMarketCap", cmc?.fuente)
+        val doce = com.dujani.fenxi.mercados.parseTwelveData92(
+            "{\"close\":\"450.25\",\"percent_change\":\"1.50\"}",
+            def, 1L)
+        assertEquals("Twelve Data", doce?.fuente)
+        val alfa = com.dujani.fenxi.mercados.parseAlphaVantage92(
+            "{\"Global Quote\":{\"05. price\":\"451.00\"," +
+                "\"10. change percent\":\"1.20%\"}}", def, 1L)
+        assertEquals("Alpha Vantage", alfa?.fuente)
+    }
+
     @Test fun disenoImpactoYOptimizacionEnCodigo() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
@@ -68,5 +99,19 @@ class Fase92Test {
         val universales = leer(
             "src/main/java/com/dujani/fenxi/noticias/NoticiasUniversalesCore.kt")
         assertTrue(universales.contains("cacheAfectados"))
+        val red = leer(
+            "src/main/java/com/dujani/fenxi/datos/BaseDatosLocal.kt")
+        assertTrue(red.contains("cotizacionConRespaldo92"))
+        assertTrue(red.contains("api.binance.com"))
+        assertTrue(red.contains("pro-api.coinmarketcap.com"))
+        assertTrue(red.contains("api.twelvedata.com"))
+        assertTrue(red.contains("alphavantage.co"))
+        assertTrue(principales.contains("cargandoPrecios92"))
+        assertTrue(principales.contains("listaPorPartes92"))
+        assertTrue(principales.contains("CancellationException"))
+        assertTrue(cache.contains("listaPorPartes92"))
+        val marcas = leer(
+            "src/main/java/com/dujani/fenxi/diseno/MarcasOficialesCore.kt")
+        assertTrue(marcas.contains("cacheMarcas92"))
     }
 }

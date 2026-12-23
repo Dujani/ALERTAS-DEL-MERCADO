@@ -79,13 +79,16 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
         if (!verLista || busqueda.trim().length < 2) {
             universales = emptyList(); return@LaunchedEffect
         }
-        delay(400)
+        // Fase 92: espera letras y cancela busqueda anterior.
+        delay(500)
         buscandoUniversal = true
-        universales = runCatching {
+        universales = try {
             (vm.buscarTradicional(busqueda.trim()) +
                 vm.buscarCripto(busqueda.trim()))
                 .distinctBy { it.id }
-        }.getOrDefault(emptyList())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) { emptyList() }
         buscandoUniversal = false
     }
     val q = state.quotes[def.id]
@@ -166,6 +169,14 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                 " RESULTADOS UNIVERSALES YAHOO/COINGECKO · " +
                 "SIN INVENTAR: SOLO LO QUE DEVUELVE LA FUENTE",
             color = Suave43, fontSize = 11.sp)
+        // Fase 92: precio real de cada resultado universal
+        // con fuentes de respaldo, tambien en el selector.
+        LaunchedEffect(externos.map { it.id }) {
+            val sinDato92 = externos.take(50).map { it.aDef() }
+                .filter { state.quotes[it.id] == null }
+            if (sinDato92.isNotEmpty())
+                vm.cargarMercado54(sinDato92)
+        }
         externos.take(50).forEach { item ->
             val d = item.aDef()
             Placa43(Modifier.fillMaxWidth(), alTocar = {
@@ -183,8 +194,14 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                             item.categoria.etiqueta.uppercase(),
                             color = Suave43, fontSize = 11.sp)
                     }
-                    Text(item.precio?.let {
-                        formatoPrecio(it, d.decimales) } ?: "SIN DATO",
+                    val q92 = state.quotes[d.id]
+                    Text(q92?.let {
+                        precio43(d, it) + " · " +
+                            formatoVariacion(it.variacion24h) +
+                            " · " + it.fuente.uppercase() }
+                        ?: item.precio?.let {
+                            formatoPrecio(it, d.decimales) }
+                        ?: "CARGANDO PRECIO…",
                         color = Crema42, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold)
                 }

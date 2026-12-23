@@ -17,3 +17,19 @@
   de compilación limpia v3), chip Elite primero y genérica.
   Si package no queda verde, inferencia PRÓXIMAMENTE rojo
   con motivo, sin fingir.
+
+- Muchos activos SIN DATO: cada resultado del buscador pide
+  precio y variación reales con fuentes de respaldo en orden
+  y fuente declarada en la fila. Cripto: CoinGecko,
+  CoinMarketCap (clave de Dujani), Binance, Kraken, Yahoo.
+  Tradicional: Yahoo (futuros ZC=F), Twelve Data y Alpha
+  Vantage (clave de Dujani). Causa: los resultados nunca
+  pedían cotización y Kraken quedaba fuera de quotesSeguidos.
+
+- Optimización completa: cálculo en segundo plano con caché
+  (algoritmos, noticias impacto/correlación, señales), solo
+  recalcula con precio/noticia/activo nuevo; listas por
+  partes en noticias/mercados/buscador conforme baja; buscar
+  espera letras y cancela la búsqueda anterior; filas con
+  clave para no repintar toda la pantalla por un cambio
+  chico; iconos/marcas en caché reutilizados sin descargar.

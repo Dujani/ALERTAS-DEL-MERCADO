@@ -753,7 +753,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
 }
 
 @Composable
-fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
+fun FilaActivo43(def: AssetDef, q: Quote?, cargando: Boolean = false, alTocar: () -> Unit) {
     Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoActivo43(def.simbolo, 50)
@@ -770,9 +770,15 @@ fun FilaActivo43(def: AssetDef, q: Quote?, alTocar: () -> Unit) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO",
+                Text(q?.let { formatoVariacion(it.variacion24h) }
+                    ?: if (cargando) "CARGANDO PRECIO…" else "SIN DATO",
                     color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                // Fase 92: fuente que dio el precio, declarada.
+                Text(q?.fuente?.uppercase()
+                    ?: if (cargando) "BUSCANDO FUENTE…"
+                        else "NINGUNA FUENTE RESPONDIÓ",
+                    color = Suave43, fontSize = 9.sp, maxLines = 1)
             }
         }
     }

@@ -229,7 +229,22 @@ private fun normalizarMarca50(texto: String): String = texto.uppercase()
 /** Detecta la marca por simbolo, par, clave de fuente o nombre.
  *  Para un activo nuevo aun no catalogado devuelve su monograma
  *  centrado y oficial=false, sin fingir que es el logo oficial. */
+// Fase 92: iconos/marcas guardados y reutilizados; se
+// resuelven una vez por simbolo y no se recalculan ni se
+// descargan cada vez que la fila vuelve a pintarse.
+private val cacheMarcas92 =
+    java.util.concurrent.ConcurrentHashMap<String, MarcaOficial50>()
+
 fun marcaOficial50(simboloONombre: String): MarcaOficial50 {
+    cacheMarcas92[simboloONombre]?.let { return it }
+    val marca = marcaOficial50SinCache(simboloONombre)
+    if (cacheMarcas92.size > 400) cacheMarcas92.clear()
+    cacheMarcas92[simboloONombre] = marca
+    return marca
+}
+
+private fun marcaOficial50SinCache(
+    simboloONombre: String): MarcaOficial50 {
     val original = normalizarMarca50(simboloONombre)
     CATALOGO_MARCAS_50[original]?.let { return it }
     val limpio = original

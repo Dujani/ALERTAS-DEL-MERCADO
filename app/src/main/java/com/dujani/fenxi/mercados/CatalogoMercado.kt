@@ -273,3 +273,77 @@ fun buscarEnUniverso(defs: List<AssetDef>, texto: String): List<AssetDef> {
         sinAcentos(it.simbolo).contains(t) || sinAcentos(it.nombre).contains(t)
     }
 }
+
+/** Fase 92: Binance publico 24 h (sin clave), respaldo cripto. */
+fun parseBinance24h(json: String, def: AssetDef,
+                    ahoraMs: Long): Quote? {
+    val o = JSONObject(json)
+    val precio = o.optString("lastPrice").toDoubleOrNull()
+        ?: return null
+    if (precio <= 0) return null
+    return Quote(def.id, precio,
+        o.optString("priceChangePercent").toDoubleOrNull() ?: 0.0,
+        emptyList(), "Binance", ahoraMs)
+}
+
+/** Fase 92: Kraken publico para cualquier par, respaldo cripto. */
+fun parseKrakenTickerDef(json: String, def: AssetDef,
+                         ahoraMs: Long): Quote? {
+    val raiz = JSONObject(json)
+    val errores = raiz.optJSONArray("error")
+    if (errores != null && errores.length() > 0) return null
+    val result = raiz.optJSONObject("result") ?: return null
+    val nodo = result.keys().asSequence()
+        .mapNotNull { result.optJSONObject(it) }.firstOrNull()
+        ?: return null
+    val precio = nodo.optJSONArray("c")?.optString(0)
+        ?.toDoubleOrNull() ?: return null
+    val apertura = nodo.optString("o").toDoubleOrNull() ?: 0.0
+    if (precio <= 0) return null
+    return Quote(def.id, precio,
+        if (apertura != 0.0) (precio - apertura) / apertura * 100
+        else 0.0, emptyList(), "Kraken", ahoraMs)
+}
+
+/** Fase 92: CoinMarketCap con clave de Dujani, complemento. */
+fun parseCoinMarketCap92(json: String, def: AssetDef,
+                         ahoraMs: Long): Quote? {
+    val datos = JSONObject(json).optJSONObject("data")
+        ?: return null
+    val nodo = datos.keys().asSequence()
+        .mapNotNull { datos.optJSONArray(it)?.optJSONObject(0) }
+        .firstOrNull() ?: return null
+    val usd = nodo.optJSONObject("quote")?.optJSONObject("USD")
+        ?: return null
+    val precio = usd.optDouble("price", 0.0)
+    if (precio <= 0) return null
+    return Quote(def.id, precio,
+        usd.optDouble("percent_change_24h", 0.0),
+        emptyList(), "CoinMarketCap", ahoraMs)
+}
+
+/** Fase 92: Twelve Data con clave de Dujani, complemento. */
+fun parseTwelveData92(json: String, def: AssetDef,
+                      ahoraMs: Long): Quote? {
+    val o = JSONObject(json)
+    val precio = o.optString("close").toDoubleOrNull()
+        ?: o.optString("price").toDoubleOrNull() ?: return null
+    if (precio <= 0) return null
+    return Quote(def.id, precio,
+        o.optString("percent_change").toDoubleOrNull() ?: 0.0,
+        emptyList(), "Twelve Data", ahoraMs)
+}
+
+/** Fase 92: Alpha Vantage con clave de Dujani, complemento. */
+fun parseAlphaVantage92(json: String, def: AssetDef,
+                        ahoraMs: Long): Quote? {
+    val o = JSONObject(json).optJSONObject("Global Quote")
+        ?: return null
+    val precio = o.optString("05. price").toDoubleOrNull()
+        ?: return null
+    if (precio <= 0) return null
+    return Quote(def.id, precio,
+        o.optString("10. change percent").removeSuffix("%")
+            .toDoubleOrNull() ?: 0.0,
+        emptyList(), "Alpha Vantage", ahoraMs)
+}

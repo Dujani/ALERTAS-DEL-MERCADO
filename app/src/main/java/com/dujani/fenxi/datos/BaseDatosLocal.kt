@@ -1074,6 +1074,11 @@ data class ResultadoRed(
 )
 
 object Red {
+    /** Fase 92: claves de Dujani (boveda) para CoinMarketCap,
+     *  Twelve Data y Alpha Vantage. Sin clave guardada esas
+     *  fuentes no se llaman y no se inventa su dato. */
+    @Volatile var clavesPrecio92: Map<String, String> = emptyMap()
+
     // Corrección 0.4.1: antes todo era secuencial (30 peticiones de
     // precios+noticias y 12 de series, una tras otra, y la pantalla no
     // pintaba hasta terminar la última). Ahora cada fuente va en
@@ -1371,29 +1376,12 @@ object Red {
         }
     }
 
-    /** Precio rápido de un solo activo para el detalle abierto (sondeo). */
-    suspend fun precioRapido(def: AssetDef): Quote? = withContext(Dispatchers.IO) {
-        val ahora = System.currentTimeMillis()
-        try {
-            if (def.fuente == "CoinGecko") {
-                val (json, _) = get(
-                    "https://api.coingecko.com/api/v3/simple/price?ids=${def.claveFuente}" +
-                        "&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true"
-                )
-                parseCoinGeckoPrecios(json, listOf(def), ahora).firstOrNull()
-            } else if (def.fuente == "Kraken") {
-                val par = paresKraken[def.id] ?: return@withContext null
-                val (json, _) = get("https://api.kraken.com/0/public/Ticker?pair=$par")
-                parseKrakenTicker(json, ahora).firstOrNull { it.assetId == def.id }
-            } else {
-                val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                val (json, _) = getYahoo(
-                    "/v8/finance/chart/$simbolo?range=1d&interval=1m"
-                )
-                parseYahooChart(json, def, ahora)
-            }
-        } catch (_: Exception) { null }
-    }
+    /** Precio rápido de un solo activo para el detalle abierto
+     *  (sondeo), fase 92 con fuentes de respaldo en orden. */
+    suspend fun precioRapido(def: AssetDef): Quote? =
+        withContext(Dispatchers.IO) {
+            cotizacionConRespaldo92(def, System.currentTimeMillis())
+        }
 
     /**
      * Serie real para el gráfico grande del detalle, por rango.
@@ -1628,6 +1616,127 @@ object Red {
             }
         }
 
+
+    private fun getCabecera92(url: String, cabecera: String,
+                              valor: String): String {
+        val con = URL(url).openConnection() as HttpURLConnection
+        con.connectTimeout = 6000; con.readTimeout = 8000
+        con.setRequestProperty("User-Agent",
+            "FENXI/0.4 (Android; github.com/Dujani/FENXI)")
+        con.setRequestProperty(cabecera, valor)
+        con.setRequestProperty("Accept", "application/json")
+        try {
+            val codigo = con.responseCode
+            val flujo = if (codigo in 200..299) con.inputStream
+                else con.errorStream
+            val texto = BufferedReader(InputStreamReader(
+                flujo, Charsets.UTF_8)).use { it.readText() }
+            if (codigo !in 200..299)
+                throw IllegalStateException("HTTP $codigo")
+            return texto
+        } finally { con.disconnect() }
+    }
+
+    /**
+     * Fase 92: precio y variacion reales con fuentes de
+     * respaldo en orden, declarando la fuente que respondio.
+     * Cripto: CoinGecko principal, CoinMarketCap complemento,
+     * Binance y Kraken pares reales, Yahoo al final.
+     * Tradicional: Yahoo, Twelve Data y Alpha Vantage
+     * complemento. Si ninguna responde, null y SIN DATO
+     * honesto, sin inventar.
+     */
+    fun cotizacionConRespaldo92(def: AssetDef, ahora: Long): Quote? {
+        val simbolo = def.simbolo.uppercase()
+            .substringBefore("/").substringBefore(" ")
+        fun intento(bloque: () -> Quote?): Quote? =
+            try { bloque() } catch (_: Exception) { null }
+        if (def.categoria == Categoria.CRIPTO) {
+            // 1. CoinGecko principal (id conocido o buscado).
+            intento {
+                val idCg = if (def.fuente == "CoinGecko")
+                    def.claveFuente else null
+                val id = idCg ?: run {
+                    val q = URLEncoder.encode(simbolo, "UTF-8")
+                    val (json, _) = get(
+                        "https://api.coingecko.com/api/v3/search?query=$q")
+                    parseCoinGeckoSearch(json).firstOrNull {
+                        it.simbolo.equals(simbolo, true) }?.claveFuente
+                } ?: return@intento null
+                val (json, _) = get(
+                    "https://api.coingecko.com/api/v3/simple/price" +
+                        "?ids=$id&vs_currencies=usd" +
+                        "&include_24hr_change=true" +
+                        "&include_last_updated_at=true")
+                parseCoinGeckoPrecios(json,
+                    listOf(def.copy(claveFuente = id)), ahora)
+                    .firstOrNull()
+            }?.let { return it }
+            // 2. CoinMarketCap complemento con clave de Dujani.
+            clavesPrecio92["coinmarketcap"]?.let { clave ->
+                intento {
+                    parseCoinMarketCap92(getCabecera92(
+                        "https://pro-api.coinmarketcap.com/v1/" +
+                            "cryptocurrency/quotes/latest?symbol=" +
+                            URLEncoder.encode(simbolo, "UTF-8"),
+                        "X-CMC_PRO_API_KEY", clave), def, ahora)
+                }?.let { return it }
+            }
+            // 3. Binance par real publico.
+            intento {
+                val (json, _) = get(
+                    "https://api.binance.com/api/v3/ticker/24hr" +
+                        "?symbol=${simbolo}USDT")
+                parseBinance24h(json, def, ahora)
+            }?.let { return it }
+            // 4. Kraken par real publico.
+            intento {
+                val par = if (simbolo == "BTC") "XBTUSD"
+                    else simbolo + "USD"
+                val (json, _) = get(
+                    "https://api.kraken.com/0/public/Ticker?pair=$par")
+                parseKrakenTickerDef(json, def, ahora)
+            }?.let { return it }
+            // 5. Yahoo cripto.
+            return intento {
+                val sim = URLEncoder.encode("$simbolo-USD", "UTF-8")
+                val (json, _) = getYahoo(
+                    "/v8/finance/chart/$sim?range=5d&interval=60m")
+                parseYahooChart(json, def, ahora)
+                    .copy(fuente = "Yahoo Finance")
+            }
+        }
+        // Tradicional: Yahoo principal (futuros ZC=F incluidos).
+        intento {
+            val sim = URLEncoder.encode(def.claveFuente, "UTF-8")
+            val (json, _) = getYahoo(
+                "/v8/finance/chart/$sim?range=5d&interval=60m")
+            parseYahooChart(json, def, ahora)
+        }?.let { return it }
+        // Twelve Data complemento con clave de Dujani.
+        clavesPrecio92["twelvedata"]?.let { clave ->
+            intento {
+                val sim = URLEncoder.encode(def.claveFuente, "UTF-8")
+                val (json, _) = get(
+                    "https://api.twelvedata.com/quote?symbol=$sim" +
+                        "&apikey=$clave")
+                parseTwelveData92(json, def, ahora)
+            }?.let { return it }
+        }
+        // Alpha Vantage complemento con clave de Dujani.
+        clavesPrecio92["alphavantage"]?.let { clave ->
+            intento {
+                val sim = URLEncoder.encode(def.claveFuente, "UTF-8")
+                val (json, _) = get(
+                    "https://www.alphavantage.co/query" +
+                        "?function=GLOBAL_QUOTE&symbol=$sim" +
+                        "&apikey=$clave")
+                parseAlphaVantage92(json, def, ahora)
+            }?.let { return it }
+        }
+        return null
+    }
+
     /** Cotizaciones de activos seguidos del mercado completo, por lotes. */
     suspend fun quotesSeguidos(
         seguidos: List<AssetDef>, ahora: Long,
@@ -1696,6 +1805,37 @@ object Red {
             }
             quotes += loteCripto.await()
             quotes += loteTradicional.awaitAll().filterNotNull()
+            // Fase 92: todo activo sin cotizacion (Kraken del
+            // catalogo, buscador universal, fuente que fallo)
+            // intenta la siguiente fuente antes de SIN DATO.
+            val conDato92 = quotes.map { it.assetId }.toSet()
+            val faltantes92 = seguidos.filter {
+                it.id !in conDato92 }.distinctBy { it.id }
+            if (faltantes92.isNotEmpty()) {
+                val semaforo92 = Semaphore(8)
+                val respaldo92 = faltantes92.map { def ->
+                    async {
+                        semaforo92.withPermit {
+                            val q = cotizacionConRespaldo92(def, ahora)
+                            if (q != null) alRecibir?.invoke(
+                                listOf(q), ProviderStatus(
+                                    q.fuente, true, 0,
+                                    "Respaldo fase 92: " + def.simbolo,
+                                    ahora, "1 activo"))
+                            q
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+                quotes += respaldo92
+                synchronized(estados) {
+                    estados += ProviderStatus(
+                        "Respaldo CoinGecko/Yahoo/Binance/Kraken",
+                        respaldo92.isNotEmpty(), 0,
+                        "Siguiente fuente si la primera no responde",
+                        ahora,
+                        "${respaldo92.size}/${faltantes92.size} activos")
+                }
+            }
             quotes.toList() to estados.toList()
         }
     }

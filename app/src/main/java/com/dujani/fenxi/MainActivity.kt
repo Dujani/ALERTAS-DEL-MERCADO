@@ -1630,6 +1630,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
      *  radar no esperan al lote completo de los diez mercados). */
     fun cargarMercado54(defs: List<AssetDef>) {
         if (ModoCaptura.activo || defs.isEmpty()) return
+        // Fase 92: claves guardadas por Dujani para las
+        // fuentes complemento con clave; sin clave no se
+        // llaman y no se inventa su dato.
+        Red.clavesPrecio92 = listOf(
+            "coinmarketcap", "twelvedata", "alphavantage")
+            .mapNotNull { id ->
+                BovedaProveedores.leer(appRef, id)
+                    ?.takeIf { it.isNotBlank() }?.let { id to it }
+            }.toMap()
         fun aplicar73(quotes: List<Quote>) {
             if (quotes.isEmpty()) return
             _state.update { st ->

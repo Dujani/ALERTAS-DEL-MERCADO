@@ -191,8 +191,6 @@ jobs:
                           f"if(TARGET {tgt})\n    target_compile_definitions({tgt} PUBLIC TVM_LOG_CUSTOMIZE=1)\n  endif()")
           f.write_text(t)
           PYEOF
-          true #
-            "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           # Fase 97: runtime/profiling.cc y source_utils.cc ya no
           # existen en el TVM fijado; quitar includes obsoletos.
           sed -i '/runtime\/profiling.cc/d; /runtime\/source_utils.cc/d' \

@@ -26,10 +26,11 @@ import java.net.URL
  *  valor: miedo rojo, neutral ambar, codicia verde. Sin dato
  *  se declara, nunca se inventa. */
 object MiedoGrafico90 {
-    // Fase 96: botones tal cual la imagen de Dujani:
-    // 15S 30S 1M 5M 15M 30M SEMANA 3M 6M 1A.
-    val temporalidades = listOf("15S", "30S", "1M", "5M",
-        "15M", "30M", "SEMANA", "3M", "6M", "1A")
+    // Fase 101: fuera 15S 30S 1M 5M 15M 30M SEMANA;
+    // quedan 1MES 2MESES 3M 6M 1A con velas reales del
+    // historial diario de alternative.me.
+    val temporalidades = listOf("1MES", "2MESES", "3M",
+        "6M", "1A")
 
     /** Intradia: el indice de alternative.me es diario;
      *  no hay velas intradia reales de la fuente. */
@@ -37,7 +38,8 @@ object MiedoGrafico90 {
         t in listOf("15S", "30S", "1M", "5M", "15M", "30M")
 
     fun dias(temporalidad: String): Int = when (temporalidad) {
-        "SEMANA" -> 7; "3M" -> 90; "6M" -> 180
+        "1MES" -> 30; "2MESES" -> 60
+        "3M" -> 90; "6M" -> 180
         else -> 365
     }
 

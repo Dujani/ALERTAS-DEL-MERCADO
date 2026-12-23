@@ -77,7 +77,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
     val miedo = state.miedoCodicia
     var verGraficoMiedo by remember { mutableStateOf(false) }
-    var temporalidadMiedo by remember { mutableStateOf("SEMANA") }
+    var temporalidadMiedo by remember { mutableStateOf("1MES") }
     Cuerpo43 {
         // Tocar alterna velocimetro / grafico, misma altura
         // (158) y misma informacion debajo.

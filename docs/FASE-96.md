@@ -21,3 +21,10 @@
   quedaba 1 de 10. Corrección: variación 24 h real contra cierre de
   hace 24 h y ventana comparable últimas 48 en todas las fuentes.
 - v1.1.81 Alfa vc98. Pendiente comprobación de Dujani en su RedMagic.
+- Miedo/Codicia: botones 15S 30S 1M 5M 15M 30M SEMANA 3M 6M 1A,
+  velas rojo miedo / amarillo neutral / verde codicia, alternar
+  velocímetro/gráfica misma altura 158 y misma información (MIEDO /
+  CODICIA, número, MIEDO EXTREMO u otra clasificación, índice
+  actualizado y ayer). Intradía PRÓXIMAMENTE rojo con motivo: el índice
+  de alternative.me es diario, sin velas intradía reales; SEMANA/3M/6M/1A
+  con historial diario real.

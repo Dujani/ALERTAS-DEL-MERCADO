@@ -77,7 +77,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
     val miedo = state.miedoCodicia
     var verGraficoMiedo by remember { mutableStateOf(false) }
-    var temporalidadMiedo by remember { mutableStateOf("1M") }
+    var temporalidadMiedo by remember { mutableStateOf("SEMANA") }
     Cuerpo43 {
         // Tocar alterna velocimetro / grafico, misma altura
         // (158) y misma informacion debajo.
@@ -86,18 +86,53 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Etiqueta43("MIEDO / CODICIA")
                 Spacer(Modifier.weight(1f))
-                if (verGraficoMiedo) {
-                    MiedoGrafico90.temporalidades.forEach { t ->
-                        Chip43(t, elegido = temporalidadMiedo == t,
-                            tamanoSp = 10) { temporalidadMiedo = t }
-                        Spacer(Modifier.width(4.dp))
-                    }
-                } else Text("ÍNDICE DE SENTIMIENTO · TOCA",
+                if (!verGraficoMiedo) Text(
+                    "ÍNDICE DE SENTIMIENTO · TOCA",
                     color = Suave43, fontSize = 11.sp)
             }
+            // Fase 96: botones de temporalidad de la imagen
+            // en dos filas de cinco, mismo diseno industrial.
+            if (verGraficoMiedo) {
+                MiedoGrafico90.temporalidades.chunked(5)
+                    .forEach { fila ->
+                        Row(horizontalArrangement =
+                            Arrangement.spacedBy(4.dp)) {
+                            fila.forEach { t ->
+                                Chip43(t,
+                                    elegido =
+                                        temporalidadMiedo == t,
+                                    modifier =
+                                        Modifier.weight(1f),
+                                    tamanoSp = 10) {
+                                    temporalidadMiedo = t }
+                            }
+                        }
+                    }
+            }
+            // Alternar misma altura (158) y misma
+            // informacion: numero, clasificacion (MIEDO
+            // EXTREMO...), indice actualizado y ayer, en
+            // velocimetro y en grafica de velas.
             if (verGraficoMiedo) GraficoMiedo90(temporalidadMiedo, 158)
             else Medidor43(miedo?.valor ?: puntuacion43(state),
                 miedo?.clasificacion ?: "SIN DATO DE ALTERNATIVE.ME", alto = 158)
+            if (verGraficoMiedo) Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()) {
+                Text(miedo?.valor?.toString() ?: "SIN DATO",
+                    color = if (miedo == null) Rojo43
+                        else colorMiedo49(miedo.valor),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(10.dp))
+                Text((miedo?.clasificacion
+                    ?: "SIN DATO DE ALTERNATIVE.ME").uppercase(),
+                    color = if (miedo == null) Rojo43
+                        else colorMiedo49(miedo.valor),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
             Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
                  else "SIN DATO: NO SE INVENTA EL ÍNDICE",
                 color = Suave43, fontSize = 11.sp)

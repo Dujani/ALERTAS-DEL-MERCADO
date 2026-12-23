@@ -2,6 +2,7 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.ia.SenalDestacadaCore
+import com.dujani.fenxi.pantallas.MiedoGrafico90
 import com.dujani.fenxi.nucleo.AssetDef
 import com.dujani.fenxi.nucleo.Categoria
 import com.dujani.fenxi.nucleo.Quote
@@ -77,6 +78,18 @@ class Fase96Test {
         assertTrue(top.isNotEmpty())
         assertEquals("zec", top.first().first.id)
         assertTrue(top.first().second.alcista)
+    }
+
+    @Test fun miedoBotonesYColores() {
+        assertEquals(listOf("15S", "30S", "1M", "5M", "15M",
+            "30M", "SEMANA", "3M", "6M", "1A"),
+            MiedoGrafico90.temporalidades)
+        assertTrue(MiedoGrafico90.esIntradia96("15S"))
+        assertTrue(!MiedoGrafico90.esIntradia96("SEMANA"))
+        assertEquals(7, MiedoGrafico90.dias("SEMANA"))
+        assertEquals("MIEDO", MiedoGrafico90.zona(12))
+        assertEquals("NEUTRAL", MiedoGrafico90.zona(50))
+        assertEquals("CODICIA", MiedoGrafico90.zona(80))
     }
 
     @Test fun codigoFase96() {

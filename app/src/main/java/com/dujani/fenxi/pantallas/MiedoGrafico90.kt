@@ -26,10 +26,18 @@ import java.net.URL
  *  valor: miedo rojo, neutral ambar, codicia verde. Sin dato
  *  se declara, nunca se inventa. */
 object MiedoGrafico90 {
-    val temporalidades = listOf("7D", "1M", "3M", "6M", "1A")
+    // Fase 96: botones tal cual la imagen de Dujani:
+    // 15S 30S 1M 5M 15M 30M SEMANA 3M 6M 1A.
+    val temporalidades = listOf("15S", "30S", "1M", "5M",
+        "15M", "30M", "SEMANA", "3M", "6M", "1A")
+
+    /** Intradia: el indice de alternative.me es diario;
+     *  no hay velas intradia reales de la fuente. */
+    fun esIntradia96(t: String): Boolean =
+        t in listOf("15S", "30S", "1M", "5M", "15M", "30M")
 
     fun dias(temporalidad: String): Int = when (temporalidad) {
-        "7D" -> 7; "1M" -> 30; "3M" -> 90; "6M" -> 180
+        "SEMANA" -> 7; "3M" -> 90; "6M" -> 180
         else -> 365
     }
 
@@ -88,7 +96,23 @@ fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
     val velas = MiedoGrafico90.velas(valores)
     Box(Modifier.fillMaxWidth().height(alto.dp),
         contentAlignment = Alignment.Center) {
-        if (velas.isEmpty()) {
+        if (MiedoGrafico90.esIntradia96(temporalidad)) {
+            // Fase 96: PRÓXIMAMENTE rojo con motivo, sin
+            // inventar velas intradia de un indice diario.
+            Column(horizontalAlignment =
+                Alignment.CenterHorizontally) {
+                Text("PRÓXIMAMENTE", color = Rojo43,
+                    fontSize = 16.sp,
+                    fontWeight = androidx.compose.ui.text
+                        .font.FontWeight.ExtraBold)
+                Text("EL ÍNDICE DE ALTERNATIVE.ME ES DIARIO: " +
+                    "SIN VELAS INTRADÍA REALES EN " +
+                    temporalidad + ", NO SE INVENTAN",
+                    color = Rojo43, fontSize = 11.sp,
+                    textAlign = androidx.compose.ui.text
+                        .style.TextAlign.Center)
+            }
+        } else if (velas.isEmpty()) {
             Text(if (cargando) "CARGANDO HISTORIAL REAL…"
                 else "SIN HISTORIAL: NO SE INVENTA EL GRAFICO",
                 color = Suave43, fontSize = 11.sp)

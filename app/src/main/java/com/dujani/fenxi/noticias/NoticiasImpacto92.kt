@@ -190,8 +190,12 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
             }
         }
         Spacer(Modifier.height(7.dp))
-        // Centro: icono, titular completo, variacion y
-        // mini grafica en la destacada, PUBLICO/DECLARA.
+        // Fase 93: titular y descripcion en horizontal con
+        // ancho completo (antes icono + titular + variacion
+        // + PUBLICO en una fila apretaban el titular y el
+        // texto bajaba palabra por palabra en vertical).
+        // Icono y titular arriba; debajo variacion, mini
+        // grafica y PUBLICO/DECLARA, sin quitar informacion.
         Row(verticalAlignment = Alignment.Top) {
             if (principal != null) {
                 IconoActivo43(principal.simbolo,
@@ -205,13 +209,15 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                 Text(e.titulo.uppercase(), color = Crema42,
                     fontSize = if (destacada) 17.sp else 15.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    lineHeight = if (destacada) 21.sp else 19.sp)
+                    lineHeight = if (destacada) 21.sp else 19.sp,
+                    modifier = Modifier.fillMaxWidth())
                 if (destacada) {
                     e.items.firstOrNull()?.resumenMostrado
                         ?.takeIf { it.isNotBlank() }?.let { resumen ->
                             Text(resumen, color = Suave43,
                                 fontSize = 12.sp, maxLines = 3,
-                                overflow = TextOverflow.Ellipsis)
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth())
                         }
                     if (af.size > 1) Text("TAMBIÉN AFECTA: " +
                         af.drop(1).joinToString(", ") { it.simbolo },
@@ -219,10 +225,12 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                         fontWeight = FontWeight.Bold)
                 }
             }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.Top) {
             if (destacada && quote != null) {
-                Spacer(Modifier.width(8.dp))
-                Column(horizontalAlignment = Alignment.End,
-                    modifier = Modifier.width(104.dp)) {
+                Column(horizontalAlignment = Alignment.Start,
+                    modifier = Modifier.width(132.dp)) {
                     Text(formatoVariacion(quote.variacion24h),
                         color = if (quote.variacion24h >= 0)
                             Verde43 else Rojo43,
@@ -236,7 +244,7 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                         maxLines = 1, softWrap = false)
                 }
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.weight(1f))
             PublicoDeclara92(e)
         }
         Spacer(Modifier.height(7.dp))

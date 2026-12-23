@@ -49,6 +49,23 @@ class Nav43(val ir: (String) -> Unit, val abrirActivo: (AssetDef) -> Unit,
 
 fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL", 2, "USD")
 
+/**
+ * Fase 93: ENTRADA, OBJETIVO y STOP de la Senal Destacada
+ * sin contorno, no parecen botones: solo letras con su
+ * cantidad, mismo diseno, colores y acomodo, sin quitar
+ * ninguna informacion.
+ */
+@Composable
+fun DatoSinContorno93(etiqueta: String, valor: String,
+                      color: Color, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Etiqueta43(etiqueta, Suave43, 15)
+        Text(valor.uppercase(), color = color, fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold, maxLines = 1,
+            softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable fun P001(state: UiState, nav: Nav43, vm: CryptoViewModel? = null) {
     // Fase 78: cotizaciones reales de todo el mercado para que
     // compitan las 10 senales mas fuertes, refresco cada minuto.
@@ -268,15 +285,15 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     nav.abrirActivo(defSenal) }
                 Spacer(Modifier.height(7.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Dato43("ENTRADA",
+                    DatoSinContorno93("ENTRADA",
                         formatoPrecio(senal.entrada,
                             MayusculasCore.decimales63(senal.entrada)),
                         Crema42, Modifier.weight(1f))
-                    Dato43("OBJETIVO",
+                    DatoSinContorno93("OBJETIVO",
                         formatoPrecio(senal.objetivo,
                             MayusculasCore.decimales63(senal.objetivo)),
                         Verde43, Modifier.weight(1f))
-                    Dato43("STOP",
+                    DatoSinContorno93("STOP",
                         formatoPrecio(senal.stopLoss,
                             MayusculasCore.decimales63(senal.stopLoss)),
                         Rojo43, Modifier.weight(1f))
@@ -334,53 +351,37 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
         val miedo85 = state.miedoCodicia?.valor
         val vol85 = conDato.mapNotNull { it.volumenRatio }
             .takeIf { it.isNotEmpty() }?.average()
+        // Fase 93: tarjetas del radar solo con el numero:
+        // sin MIEDO ni EN ROJO, sin EN VERDE (solo 11/14),
+        // sin VOLUMEN MEDIO (solo SIN DATO o el porcentaje).
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Placa43(Modifier.weight(1f)) { Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()) {
                 val esMiedo = (miedo85 ?: 50) < 50
                 val esCodicia = (miedo85 ?: 50) > 50
-                Text(when { miedo85 == null -> "MIEDO / CODICIA"
-                        esMiedo -> "MIEDO"; esCodicia -> "CODICIA"
-                        else -> "NEUTRAL" },
-                    color = when { esMiedo -> Rojo43
-                        esCodicia -> Verde43; else -> Ambar41 },
-                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1)
-                if (esMiedo) Text("$rojos85 EN ROJO", color = Rojo43,
-                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                if (esCodicia) Text("$verdes EN VERDE", color = Verde43,
-                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(miedo85?.toString() ?: "SIN DATO",
                     color = when { esMiedo -> Rojo43
                         esCodicia -> Verde43; else -> Crema42 },
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false)
             } }
             Placa43(Modifier.weight(1f)) { Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()) {
-                Text("EN VERDE", color = Verde43, fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
                 Text(if (conDato.isEmpty()) "SIN DATO"
                     else "$verdes/${conDato.size}", color = Verde43,
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false)
             } }
             Placa43(Modifier.weight(1f)) { Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()) {
-                Text("VOLUMEN MEDIO", color = Crema42, fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                if (vol85 != null && vol85 >= 1.0)
-                    Text("↗ FUERZA +${((vol85 - 1) * 100).toInt()}%",
-                        color = Verde43, fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold)
                 Text(vol85?.let { "${(it * 100).toInt()}%" } ?: "SIN DATO",
                     color = when { vol85 == null -> Crema42
                         vol85 >= 1.0 -> Verde43; else -> Rojo43 },
-                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                if (vol85 != null && vol85 < 1.0)
-                    Text("↘ POCA FUERZA", color = Rojo43,
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false)
             } }
         }
         Etiqueta43("MOVIMIENTOS DETECTADOS", Ambar41, 13)
@@ -579,19 +580,11 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     val senal = senalIA39(def, q)
     Cuerpo43 {
         SelectorMercado71(state, vm, def, { manual78 = true; cambiar(it) }, precio43(def, q), "/USDT", mostrarInfo = true)
+        // Fase 93: boton arriba en su contorno (selector)
+        // y grafica debajo en contorno separado; el chip
+        // alcista/bajista queda fuera de la grafica.
+        Chip43(senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "SIN DATOS", elegido = senal != null)
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Text(precio43(def, q) + "  " + (q?.let { formatoVariacion(it.variacion24h) } ?: ""),
-                        color = if ((q?.variacion24h ?: 0.0) >= 0) Verde43 else Rojo43,
-                        fontWeight = FontWeight.Bold)
-                }
-                Chip43(senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "SIN DATOS", elegido = senal != null)
-            }
-            Spacer(Modifier.height(8.dp))
             Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
         } }
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
@@ -856,6 +849,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                     Etiqueta43("PUNTUACIÓN", Suave43, 10)
                     Text("${a.puntuacion}/100", color = Ambar41, fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold) } }
+        } }
+        // Fase 93: grafica en contorno separado debajo.
+        Placa43(Modifier.fillMaxWidth()) { Column {
             Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true, def = def, precioActual = q?.precio)
             Text("Umbral de la regla marcado por la descripción; fuente ${a.fuente}",
                 color = Suave43, fontSize = 11.sp)
@@ -953,6 +949,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     // botones son la lista de Mercados (diez mercados), mismo
     // diseno Chip43, en lugar de TODO/BTC/ETH/REGULAC/ETF.
     var filtro by remember { mutableStateOf<String?>(null) }
+    var verFiltro93 by remember { mutableStateOf(false) }
     // Fase 92: Noticias ordenadas por impacto, calculado en
     // segundo plano con cache; solo recalcula con noticia
     // nueva o al cambiar el filtro de mercado.
@@ -974,21 +971,34 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.sp, maxLines = 1, softWrap = false)
         }
-        // Fase 67: botones de mercados en columnas de 4,
-        // dentro del contorno, para que se vean todos.
-        NoticiasUniversalesCore.mercados.chunked(EtiquetadoNoticiasCore.columnasMercados67)
-            .forEach { fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    fila.forEach { m ->
-                        Chip43(m, elegido = filtro == m,
-                            modifier = Modifier.weight(1f),
-                            tamanoSp = 10) {
-                            filtro = if (filtro == m) null else m }
+        // Fase 93: un solo boton FILTRO; dentro CRIPTO,
+        // ACCIONES, FOREX, MATERIAS PRIMAS, INDICES,
+        // BONOS, ETF, DERIVADOS, REITS y MERCADO
+        // MONETARIO, todos con el mismo tamano de letra
+        // (12 sp, dos columnas para que MERCADO MONETARIO
+        // no se vea mas pequeno que ACCIONES/CRIPTO/FOREX).
+        Chip43(if (filtro == null) "FILTRO"
+            else "FILTRO · " + filtro!!,
+            elegido = filtro != null,
+            modifier = Modifier.fillMaxWidth(), tamanoSp = 13) {
+            verFiltro93 = !verFiltro93 }
+        if (verFiltro93) {
+            NoticiasUniversalesCore.mercados.chunked(2)
+                .forEach { fila ->
+                    Row(horizontalArrangement =
+                        Arrangement.spacedBy(7.dp)) {
+                        fila.forEach { m ->
+                            Chip43(m, elegido = filtro == m,
+                                modifier = Modifier.weight(1f),
+                                tamanoSp = 12) {
+                                filtro = if (filtro == m) null else m
+                                verFiltro93 = false }
+                        }
+                        repeat(2 - fila.size) {
+                            Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(EtiquetadoNoticiasCore.columnasMercados67 - fila.size) {
-                        Spacer(Modifier.weight(1f)) }
                 }
-            }
+        }
         // Fase 67: sentimiento de mercado y ACTIVAR ALERTAS DE
         // NOTICIAS debajo de los botones de mercados.
         // Fase 78: Sentimiento y Activar alertas encima de Analisis IA.
@@ -1041,24 +1051,41 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     val def = principal65?.def
     val q = def?.let { state.quotes[it.id] }
     Cuerpo43 {
-        Placa43(Modifier.fillMaxWidth()) { Column {
+        // Fase 93: boton del activo arriba en su propio
+        // contorno, texto horizontal (simbolo y nombre con
+        // ancho flexible, precio y mas afecta a la derecha
+        // sin aplastarlo), y grafica debajo en contorno
+        // separado, igual que Detalle de activo. El boton
+        // queda fuera del contorno de la grafica.
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { if (def != null) nav.abrirActivo(def) }) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (def != null) IconoActivo43(def.simbolo, 56)
+                if (def != null) IconoActivo43(def.simbolo, 52)
                 else Icon(Icons.Filled.Newspaper, null, tint = Ambar41,
-                    modifier = Modifier.size(56.dp))
-                Spacer(Modifier.width(12.dp))
+                    modifier = Modifier.size(52.dp))
+                Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text(def?.let { it.simbolo + " · " + it.nombre }
                         ?: "NOTICIA · MERCADO POR IDENTIFICAR",
-                        color = Crema42, fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold)
+                        color = Crema42, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, softWrap = false,
+                        overflow = TextOverflow.Ellipsis)
+                    if (def != null) Text(
+                        def.nombre + " · " + precio43(def, q) +
+                            " · TOCA PARA ABRIR",
+                        color = Suave43, fontSize = 12.sp,
+                        maxLines = 1, softWrap = false,
+                        overflow = TextOverflow.Ellipsis)
                     Text(e?.titulo ?: "Expediente sin titulares todavía",
                         color = Suave43, fontSize = 13.sp, maxLines = 3,
                         overflow = TextOverflow.Ellipsis)
                 }
-                Column(horizontalAlignment = Alignment.End) {
+                Column(horizontalAlignment = Alignment.End,
+                    modifier = Modifier.widthIn(max = 150.dp)) {
                     if (def != null) Text(precio43(def, q), color = Crema42,
-                        fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, softWrap = false)
                     Chip43(if (principal65 != null)
                         "🔴 MÁS AFECTA · " + principal65.mercado
                         else "🟡 SIN MERCADO CLARO",
@@ -1066,13 +1093,14 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                         color = if (principal65 != null) Rojo43 else Ambar41)
                 }
             }
-            if (def != null) {
-                Spacer(Modifier.height(8.dp))
-                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
-                Boton43("ABRIR " + def.simbolo + " · " +
-                    (principal65?.mercado ?: "")) { nav.abrirActivo(def) }
-            }
         } }
+        if (def != null) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
+            } }
+            Boton43("ABRIR " + def.simbolo + " · " +
+                (principal65?.mercado ?: "")) { nav.abrirActivo(def) }
+        }
         if (afectados65.size > 1) {
             Etiqueta43("APARTADOS DE CADA MERCADO AFECTADO", Ambar41, 13)
             afectados65.forEach { af ->
@@ -1113,9 +1141,17 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Spacer(Modifier.weight(1f))
                 Text(e?.estado?.etiqueta ?: "SIN DATO", color = Verde43,
                     fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-            Text(e?.let { NoticiasUniversalesCore.resumenExtenso(it) }
-                ?: "Sin expediente: no se inventa un resumen.",
-                color = Crema42, fontSize = 15.sp)
+            // Fase 93: espacio entre parrafos uniforme y
+            // mas pequeno, sin quitar ni resumir ninguno.
+            val resumen93 = e?.let {
+                NoticiasUniversalesCore.resumenExtenso(it) }
+                ?: "Sin expediente: no se inventa un resumen."
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                resumen93.split("\n\n").forEach { parrafo93 ->
+                    Text(parrafo93.trim(), color = Crema42,
+                        fontSize = 15.sp, lineHeight = 19.sp)
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Chip43(e?.let { NoticiasUniversalesCore.quienPublico(it) }
                 ?: "PUBLICÓ: SIN FUENTE", elegido = true)
@@ -1421,6 +1457,9 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
                 Chip43(if (divergencias.isEmpty()) "SIN DIVERGENCIA" else "DIVERGENCIA",
                     elegido = divergencias.isNotEmpty())
             }
+        } }
+        // Fase 93: grafica en contorno separado debajo.
+        Placa43(Modifier.fillMaxWidth()) { Column {
             Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
             Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)

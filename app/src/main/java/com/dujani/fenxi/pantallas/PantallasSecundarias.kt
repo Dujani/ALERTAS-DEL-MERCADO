@@ -1181,17 +1181,12 @@ import kotlin.math.sin
     Cuerpo43 {
         SelectorMercado71(state, vm, def, cambiar,
             precio43(def, state.quotes[def.id]), "/USDT", mostrarInfo = true)
+        // Fase 93: boton arriba en su contorno (selector)
+        // y grafica debajo en contorno separado; el chip
+        // de rango queda fuera de la grafica.
+        Chip43(if ((rango ?: 99.0) < 4) "RANGO ACTIVO" else "SIN RANGO",
+            elegido = (rango ?: 99.0) < 4)
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconoActivo43(def.simbolo, 52); Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("${def.simbolo}/USDT", color = Crema42, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Text(precio43(def, state.quotes[def.id]), color = Suave43, fontSize = 14.sp)
-                }
-                Chip43(if ((rango ?: 99.0) < 4) "RANGO ACTIVO" else "SIN RANGO",
-                    elegido = (rango ?: 99.0) < 4)
-            }
             Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {

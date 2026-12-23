@@ -133,8 +133,14 @@ fun SelectorMercado71(state: UiState, vm: CryptoViewModel,
                     color = Suave43, fontSize = 12.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
             }
+            // Fase 93: precio a la derecha en su contorno
+            // sin aplastar simbolo, nombre y toca para; el
+            // boton de arriba de la grafica conserva icono,
+            // simbolo grande, nombre, precio y toca en
+            // horizontal en todos los apartados.
             Chip43(if (analizando) "ANALIZANDO…" else etiquetaDerecha,
-                elegido = true)
+                elegido = true,
+                modifier = Modifier.widthIn(max = 148.dp))
         }
     }
     if (verLista) {

@@ -39,7 +39,7 @@ object TemaAjustesCore {
     val subtituloApp = "SEÑALES INTELIGENTES"
     // Barra inferior fase 86: Oportunidades en vez de Senales,
     // Mercado en el medio (izquierda de Secciones) en vez de Alertas.
-    val barraInferior = listOf("INICIO", "OPORTUNIDADES", "MERCADO", "SECCIONES", "AJUSTES")
+    val barraInferior = listOf("INICIO", "OPORTUNIDAD", "MERCADO", "SECCIONES", "AJUSTES")
     val destinosBarra = listOf("001", "027", "003", "043", "038")
     // Mismo color naranja/negro-gris del resto de apartados.
     val naranja = Color(0xFFE88434)

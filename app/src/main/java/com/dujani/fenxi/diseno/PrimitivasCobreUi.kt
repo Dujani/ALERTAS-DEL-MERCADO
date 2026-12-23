@@ -134,21 +134,43 @@ fun CabeceraCobre42(numero: String, alertas: Int, cargando: Boolean,
             // medio justo entre los dos contornos (zorro a la
             // izquierda y compartir a la derecha); nombre,
             // SEÑALES INTELIGENTES y ACTUALIZANDO centrados.
+            // Fase 93: FENXI centrado uniforme en medio;
+            // SENALES INTELIGENTES a la izquierda, en medio
+            // de los dos contornos de ese lado; ACTUALIZANDO
+            // a la derecha, centrada entre los dos contornos
+            // de ese lado; alineadas sin encimarse.
             Column(Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Image(painterResource(R.drawable.nombre_graffiti86),
                     TemaAjustesCore.nombreApp,
                     Modifier.width(118.dp).height(34.dp),
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.Center)
-                Text(Idioma57.t(TemaAjustesCore.subtituloApp), color = TemaAjustesCore.naranja,
-                    fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp, maxLines = 1,
-                    textAlign = TextAlign.Center)
-                if (cargando) Text(Idioma57.t("ACTUALIZANDO…"), color = Ambar41,
-                    fontSize = 10.sp, lineHeight = 10.sp, maxLines = 1,
-                    textAlign = TextAlign.Center)
+                Row(Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f),
+                        contentAlignment = Alignment.Center) {
+                        Text(Idioma57.t(TemaAjustesCore.subtituloApp),
+                            color = TemaAjustesCore.naranja,
+                            fontSize = 9.sp, lineHeight = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp, maxLines = 1,
+                            softWrap = false,
+                            textAlign = TextAlign.Center)
+                    }
+                    Box(Modifier.weight(1f),
+                        contentAlignment = Alignment.Center) {
+                        if (cargando) Text(
+                            Idioma57.t("ACTUALIZANDO…"),
+                            color = Ambar41, fontSize = 9.sp,
+                            lineHeight = 10.sp, maxLines = 1,
+                            softWrap = false,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            textAlign = TextAlign.Center)
+                    }
+                }
             }
             // Fase 78: compartir universal sustituye la campanita.
             UniversalShareAction(alertas)

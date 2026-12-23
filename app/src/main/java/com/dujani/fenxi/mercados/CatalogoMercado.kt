@@ -154,6 +154,56 @@ fun parseCoinGeckoPrecios(
     }
 }
 
+/**
+ * Fase 93: cotizaciones CoinGecko desde coins/markets con
+ * sparkline real de 7 dias, para que TODOS los botones de
+ * Mercados (ZEC, ZCHF, ZCAT, ZCL, ZC, ZCN y los demas)
+ * muestren su mini grafica igual que ZECX y ZCLN.TO, sin
+ * quitar precio, variacion ni fuente. simple/price no trae
+ * serie y por eso esos botones salian sin mini grafica.
+ */
+fun parseCoinGeckoMarketsQuotes(
+    json: String, defs: List<AssetDef>, ahoraMs: Long
+): List<Quote> {
+    val porClave = parseCoinGeckoMarkets(json)
+        .associateBy { it.claveFuente }
+    return defs.mapNotNull { def ->
+        val item = porClave[def.claveFuente] ?: return@mapNotNull null
+        val precio = item.precio?.takeIf { it > 0 }
+            ?: return@mapNotNull null
+        Quote(
+            assetId = def.id, precio = precio,
+            variacion24h = item.variacion24h ?: 0.0,
+            serie = item.serie, fuente = "CoinGecko",
+            actualizadoEn = ahoraMs)
+    }
+}
+
+/** Fase 93: cierres reales Binance klines para la mini grafica. */
+fun parseBinanceKlines93(json: String): List<Double> {
+    val arr = JSONArray(json)
+    return (0 until arr.length()).mapNotNull { i ->
+        arr.optJSONArray(i)?.optString(4)?.toDoubleOrNull()
+            ?.takeIf { it > 0 }
+    }.takeLast(48)
+}
+
+/** Fase 93: cierres reales Kraken OHLC para la mini grafica. */
+fun parseKrakenOhlcSerie93(json: String): List<Double> {
+    val raiz = JSONObject(json)
+    val errores = raiz.optJSONArray("error")
+    if (errores != null && errores.length() > 0) return emptyList()
+    val result = raiz.optJSONObject("result") ?: return emptyList()
+    val velas = result.keys().asSequence()
+        .filter { it != "last" }
+        .mapNotNull { result.optJSONArray(it) }.firstOrNull()
+        ?: return emptyList()
+    return (0 until velas.length()).mapNotNull { i ->
+        velas.optJSONArray(i)?.optString(4)?.toDoubleOrNull()
+            ?.takeIf { it > 0 }
+    }.takeLast(48)
+}
+
 /** Velas desde la serie de precios de CoinGecko (agrupando puntos reales). */
 fun velasDesdePrecios(puntos: List<PuntoGrafico>, maxVelas: Int = 90): List<Vela> {
     if (puntos.size < 2) return emptyList()

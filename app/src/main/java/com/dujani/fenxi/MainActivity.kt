@@ -2267,19 +2267,20 @@ fun App(
                     // en vez de ALERTAS (Alertas sigue en Secciones
                     // por campana y en su apartado).
                     val navActual = when (pantalla43) {
-                        "001" -> "INICIO"; "027" -> "OPORTUNIDADES"
+                        "001" -> "INICIO"; "027" -> "OPORTUNIDAD"
                         "003" -> "MERCADO"; "043" -> "SECCIONES"
                         "038" -> "AJUSTES"
                         else -> InventarioPantallasCore.porNumero(pantalla43).nav.uppercase()
                             .let { when (it) {
-                                "SEÑALES" -> "OPORTUNIDADES"
+                                "SEÑALES" -> "OPORTUNIDAD"
                                 "MERCADO" -> "MERCADO"
+                                "OPORTUNIDADES" -> "OPORTUNIDAD"
                                 in TemaAjustesCore.barraInferior -> it
                                 else -> "SECCIONES" } }
                     }
                     val apartados = listOf(
                         Triple("INICIO", Icons.Filled.Home, "001"),
-                        Triple("OPORTUNIDADES", Icons.Filled.TrendingUp, "027"),
+                        Triple("OPORTUNIDAD", Icons.Filled.TrendingUp, "027"),
                         Triple("MERCADO", Icons.Filled.BarChart, "003"),
                         Triple("SECCIONES", Icons.Filled.GridView, "043"),
                         Triple("AJUSTES", Icons.Filled.Settings, "038")
@@ -2305,7 +2306,14 @@ fun App(
                                 TexturaAcero47(.8f)
                                 MarcoMetal44(forma42Chica)
                             }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            // Fase 93: icono y palabra
+                            // centrados y alineados a la misma
+                            // altura que INICIO, MERCADO,
+                            // SECCIONES y AJUSTES; OPORTUNIDAD
+                            // en singular cabe en su contorno.
+                            Column(Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     // Fase 79: campana como Inicio,
                                     // Senales, Secciones y Ajustes,
@@ -2316,7 +2324,10 @@ fun App(
                                 }
                                 Text(Idioma57.t(titulo),
                                     color = if (elegido) Ambar41 else TextoSuave,
-                                    fontSize = 11.sp,
+                                    fontSize = 10.sp, maxLines = 1,
+                                    softWrap = false,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
                                     fontWeight = if (elegido) FontWeight.ExtraBold
                                         else FontWeight.Normal)
                             }

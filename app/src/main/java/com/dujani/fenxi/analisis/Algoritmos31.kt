@@ -12,7 +12,9 @@ import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -1004,11 +1006,47 @@ object Algoritmos31 {
     }
 }
 
+/** Fase 101: barra unificada, un solo componente con el
+ *  mismo tamano que Probabilidad Final, color segun valor,
+ *  llenado y porcentaje de verificacion visible. */
+@Composable
+fun BarraUnificada101(fraccion: Float, positivo: Boolean?) {
+    val f = fraccion.coerceIn(0f, 1f)
+    val color = when (positivo) {
+        true -> Verde43; false -> Rojo43; null -> Ambar41 }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Barra43(f, color, alto = 10) }
+        Spacer(Modifier.width(8.dp))
+        Text("%.0f %%".format(f * 100), color = color,
+            fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
 @Composable
 fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                       serie: List<Double>,
                       completo95: Boolean = true) {
-    val velas = state.quotes[def.id]?.velas ?: emptyList()
+    // Fase 101: sin velas o serie corta (noticia/expediente
+    // de un activo no seguido) se traen velas reales de las
+    // fuentes con respaldo, en segundo plano, sin inventar.
+    var traida101 by remember(def.id) {
+        mutableStateOf<com.dujani.fenxi.nucleo.Quote?>(null) }
+    val serieBase = serie
+    val velasBase = state.quotes[def.id]?.velas ?: emptyList()
+    LaunchedEffect(def.id) {
+        if (serieBase.size < 30 || velasBase.size < 52) {
+            traida101 = withContext(Dispatchers.IO) {
+                runCatching { com.dujani.fenxi.datos.Red
+                    .cotizacionConRespaldo92(def,
+                        System.currentTimeMillis()) }.getOrNull() }
+        }
+    }
+    val serie = if (serieBase.size >= 30) serieBase
+        else traida101?.serie?.takeIf { it.size > serieBase.size }
+            ?: serieBase
+    val velas = if (velasBase.size >= 52) velasBase
+        else traida101?.velas?.takeIf { it.size > velasBase.size }
+            ?: velasBase
     val otras = state.quotes.values
         .filter { it.assetId != def.id }
         .map { it.serie }.filter { it.size >= 30 }
@@ -1079,6 +1117,19 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         Text("$conDato/50 CON DATO REAL · MODELOS LIGEROS " +
             "ENTRENADOS EN EL TELÉFONO CON LA SERIE REAL",
             color = Suave43, fontSize = 11.sp)
+        // Fase 101: resumen de la noticia del activo debajo
+        // de IA UNIVERSAL 50 ALGORITMOS.
+        val noticia101 = noticiasActivo.firstOrNull()
+        Text(if (noticia101 == null)
+                "RESUMEN NOTICIA DEL ACTIVO: SIN NOTICIA REAL " +
+                "DE " + def.simbolo + " TODAVÍA, NO SE INVENTA"
+            else "RESUMEN NOTICIA DEL ACTIVO: " +
+                noticia101.titulo.uppercase() + " · TONO " +
+                noticia101.tono.uppercase() + " · " +
+                noticia101.estado.etiqueta.uppercase() + " · " +
+                noticiasActivo.size + " NOTICIA(S) DEL ACTIVO",
+            color = Crema42, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
         // Los 10 apartados unificados
         @Composable fun filaApartado(numero: Int, nombre: String,
                          valor: String, fraccion: Float,
@@ -1094,9 +1145,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         else -> Ambar41 },
                     fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Barra43(fraccion.coerceIn(0f, 1f), when (positivo) {
-                true -> Verde43; false -> Rojo43; null -> Ambar41 },
-                alto = 10)
+            BarraUnificada101(fraccion, positivo)
         }
         filaApartado(1, "PROBABILIDAD FINAL",
             ap.probabilidadFinal?.let {
@@ -1167,8 +1216,9 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         else if (valor >= 0) Verde43 else Rojo43,
                     fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Barra43((((valor ?: 0.0) + 100) / 200.0).toFloat(),
-                if ((valor ?: 0.0) >= 0) Verde43 else Rojo43)
+            BarraUnificada101(
+                (((valor ?: 0.0) + 100) / 200.0).toFloat(),
+                if (valor == null) null else valor >= 0)
         }
         Text("Internos en Análisis, Noticias impacto y Señal: " +
             "corren en el teléfono sobre datos reales; federado " +
@@ -1191,11 +1241,9 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         else -> Rojo43 },
                     fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            Barra43((((p ?: 0.0) + 100) / 200).toFloat()
-                .coerceIn(0f, 1f), when {
-                    p == null -> Suave43
-                    p >= 0 -> Verde43
-                    else -> Rojo43 }, alto = 8)
+            BarraUnificada101(
+                (((p ?: 0.0) + 100) / 200).toFloat(),
+                if (p == null) null else p >= 0)
         }
         Text("HIPÓTESIS DE LOS 50 ALGORITMOS CON DATOS REALES, " +
             "NO RECOMENDACIÓN DE COMPRA NI VENTA",

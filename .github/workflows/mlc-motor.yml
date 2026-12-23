@@ -84,7 +84,7 @@ jobs:
       - name: Dependencias Python (sin ruedas mlc-ai)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "apache-tvm-ffi==0.1.12" numpy psutil \
+          python -m pip install numpy psutil \
             safetensors sentencepiece tiktoken shortuuid tqdm \
             requests ml_dtypes transformers datasets pandas \
             fastapi uvicorn openai prompt_toolkit
@@ -131,7 +131,7 @@ jobs:
       - name: Verificar pareja emparejada TVM+MLC
         run: |
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
-          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/3rdparty/tvm-tirx/python"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/python:$MLC_LLM_SOURCE_DIR/3rdparty/tvm/3rdparty/tvm-ffi/python"
           export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
           export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           python -c "import tvm; print('tvm OK', tvm.__file__)"
@@ -168,7 +168,7 @@ jobs:
           export TVM_NDK_CC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
           export TVM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm/3rdparty/tvm"
           export MLC_LLM_SOURCE_DIR="$GITHUB_WORKSPACE/mlc-llm"
-          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python:$TVM_SOURCE_DIR/3rdparty/tvm-tirx/python"
+          export PYTHONPATH="$MLC_LLM_SOURCE_DIR/python:$TVM_SOURCE_DIR/python:$TVM_SOURCE_DIR/3rdparty/tvm-ffi/python"
           export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
           export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"

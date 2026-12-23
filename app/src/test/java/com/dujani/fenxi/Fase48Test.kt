@@ -35,7 +35,7 @@ class Fase48Test {
         assertTrue(TemaAjustesCore.puntos.any { it.contains("SECCIONES") })
     }
     @Test fun barraFase86OportunidadesMercadoSecciones() {
-        assertEquals(listOf("INICIO", "OPORTUNIDADES", "MERCADO", "SECCIONES", "AJUSTES"),
+        assertEquals(listOf("INICIO", "OPORTUNIDAD", "MERCADO", "SECCIONES", "AJUSTES"),
             TemaAjustesCore.barraInferior)
         assertEquals(listOf("001", "027", "003", "043", "038"),
             TemaAjustesCore.destinosBarra)

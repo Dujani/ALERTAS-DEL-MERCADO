@@ -1120,7 +1120,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         else if (valor >= 0) Verde43 else Rojo43,
                     fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Barra43(((valor ?: 0.0) + 100) / 200.0,
+            Barra43((((valor ?: 0.0) + 100) / 200.0).toFloat(),
                 if ((valor ?: 0.0) >= 0) Verde43 else Rojo43)
         }
         Text("Internos en Análisis, Noticias impacto y Señal: " +

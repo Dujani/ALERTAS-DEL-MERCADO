@@ -738,7 +738,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             eliminarTodas62 = true }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
         PanelAvisosExternos98()
-        PanelAlertas101()
+        PanelAlertas101(state, vm)
             Submenu46("006", nav)
     }
     aEliminar59?.let { r ->

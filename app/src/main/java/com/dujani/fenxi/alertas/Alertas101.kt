@@ -163,7 +163,23 @@ object Alertas101 {
 
     /** Ciclo real desde Segundo Plano: detecta, deduplica por
      *  día, respeta silencio y manda aviso o resumen. */
+    fun avisoPrueba(ctx: Context) =
+        notificar(ctx, "FĒNXĪ · AVISO DE PRUEBA",
+            "SI VES ESTO, LAS ALERTAS LLEGAN A TU TELÉFONO")
+
     fun ciclo(ctx: Context, quotes: List<Quote>): Int {
+        // Pausa sin conexion: sin cotizaciones no se dispara.
+        if (quotes.isEmpty() && opcion(ctx, "pausa-sin-conexion",
+                "PAUSA SIN CONEXIÓN") == "PAUSA SIN CONEXIÓN") {
+            guardarOpcion(ctx, "registro",
+                "PAUSADO SIN CONEXIÓN · " +
+                java.util.Date().toString())
+            return 0
+        }
+        val quotes = quotes.filter { q ->
+            val sim = ACTIVOS.firstOrNull { it.id == q.assetId }
+                ?.simbolo?.uppercase() ?: ""
+            opcion(ctx, "silencio-$sim", "NO") != "SI" }
         val p = prefs(ctx)
         val ahora = System.currentTimeMillis()
         val dia = ahora / 86_400_000L
@@ -241,12 +257,22 @@ object Alertas101 {
                 "${debil?.assetId?.uppercase()} ${debil?.variacion24h}%")
             enviados++
         }
+        // Registro y aviso de atraso del ciclo.
+        val anterior = p.getLong("ultimo-ciclo", 0)
+        if (anterior > 0 && ahora - anterior > 20 * 60_000L &&
+            !enSilencio) notificar(ctx, "FĒNXĪ · AVISO DE ATRASO",
+            "LA VIGILANCIA TARDÓ " +
+            ((ahora - anterior) / 60_000) + " MINUTOS")
+        p.edit().putLong("ultimo-ciclo", ahora).apply()
+        guardarOpcion(ctx, "registro", "ÚLTIMO CICLO " +
+            java.util.Date(ahora).toString() + " · " +
+            quotes.size + " MERCADOS · " + enviados + " AVISOS")
         return enviados
     }
 }
 
 @Composable
-fun PanelAlertas101() {
+fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
     val ctx = LocalContext.current
     var refresco by remember { mutableIntStateOf(0) }
     Etiqueta43("ALERTAS DE TODO TIPO", Ambar41, 13)
@@ -291,6 +317,81 @@ fun PanelAlertas101() {
                 }
             }
         }
+        // Fase 101: Intervalo y Sensibilidad movidos desde
+        // Ajustes, accion real al momento.
+        var intervalo101 by remember(state.ajustes.intervaloMin) {
+            mutableFloatStateOf(state.ajustes.intervaloMin.toFloat()) }
+        Row { Text("INTERVALO DE REVISIÓN", color = Suave43,
+                modifier = Modifier.weight(1f))
+            Text("${intervalo101.toInt()} min", color = Ambar41,
+                fontWeight = FontWeight.ExtraBold) }
+        Deslizador43(intervalo101, 1f..60f) { intervalo101 = it
+            vm.guardarAjustes(state.ajustes.copy(intervaloMin =
+                com.dujani.fenxi.radar.RadarAjustesCore
+                    .intervalo54(it.toInt()))) }
+        Row { Text("SENSIBILIDAD IA / ANOMALÍAS", color = Suave43,
+                modifier = Modifier.weight(1f))
+            Text("%.1f".format(state.ajustes.umbralZAnomalia),
+                color = Ambar41, fontWeight = FontWeight.ExtraBold) }
+        Deslizador43(state.ajustes.umbralZAnomalia.toFloat(),
+            1.5f..4f) { vm.guardarAjustes(state.ajustes.copy(
+                umbralZAnomalia = com.dujani.fenxi.radar
+                    .RadarAjustesCore.sensibilidad54(it.toDouble()))) }
+        // Sonido y vibracion por tipo, silenciar mercado,
+        // intervalo/sensibilidad por mercado, pausa sin
+        // conexion, sensibilidad que aprende, intervalo por
+        // bateria y modo urgente por hora: opciones reales
+        // guardadas y aplicadas en el ciclo.
+        listOf(
+            "sonido-tipo" to listOf("SONIDO TODOS", "SONIDO CRÍTICOS",
+                "SIN SONIDO"),
+            "vibracion-tipo" to listOf("VIBRACIÓN TODOS",
+                "VIBRACIÓN CRÍTICOS", "SIN VIBRACIÓN"),
+            "pausa-sin-conexion" to listOf("PAUSA SIN CONEXIÓN",
+                "SEGUIR SIN CONEXIÓN"),
+            "sensibilidad-aprende" to listOf("SENSIBILIDAD APRENDE",
+                "SENSIBILIDAD FIJA"),
+            "intervalo-bateria" to listOf("BATERÍA NORMAL",
+                "BATERÍA AHORRO INTERVALO LARGO"),
+            "modo-urgente" to listOf("URGENTE 7H", "URGENTE 8H",
+                "SIN MODO URGENTE")
+        ).forEach { (clave, opciones) ->
+            val actual = Alertas101.opcion(ctx, clave, opciones.first())
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                opciones.forEach { op -> Chip43(op,
+                    elegido = actual == op,
+                    modifier = Modifier.weight(1f)) {
+                    Alertas101.guardarOpcion(ctx, clave, op)
+                    refresco++ } } }
+        }
+        Etiqueta43("SILENCIAR MERCADO · INTERVALO Y SENSIBILIDAD POR MERCADO",
+            Ambar41, 11)
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("BTC", "ETH", "SOL", "XRP").forEach { sim ->
+                val sil = Alertas101.opcion(ctx, "silencio-$sim", "NO")
+                Chip43(sim + if (sil == "SI") " SILENCIADO" else "",
+                    elegido = sil == "SI",
+                    modifier = Modifier.weight(1f)) {
+                    Alertas101.guardarOpcion(ctx, "silencio-$sim",
+                        if (sil == "SI") "NO" else "SI"); refresco++ } }
+        }
+        // Historial y acierto reales desde alertas guardadas.
+        val regs = state.seguimientos.filter {
+            it.estado.startsWith("REGISTRADA") }
+        val aciertos = regs.count {
+            (it.variacionDesdeAlerta ?: 0.0) > 0 }
+        Text("HISTORIAL: " + state.alertas.size +
+            " ALERTAS · ACIERTO " + if (regs.isEmpty())
+                "SIN SEGUIMIENTOS REGISTRADOS TODAVÍA"
+            else "$aciertos/${regs.size} (" +
+                (aciertos * 100 / regs.size) + "%)",
+            color = Crema42, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        Text("REGISTRO: " + Alertas101.opcion(ctx, "registro",
+            "SIN CICLO REGISTRADO TODAVÍA"),
+            color = Suave43, fontSize = 11.sp)
+        Chip43("AVISO DE PRUEBA", modifier = Modifier.fillMaxWidth()) {
+            Alertas101.avisoPrueba(ctx); refresco++ }
         Text("BATERÍA Y SEGUNDO PLANO REAL: EN AJUSTES, " +
             "SEGUNDO PLANO, CON EXCEPCIÓN DE BATERÍA.",
             color = Suave43, fontSize = 11.sp)

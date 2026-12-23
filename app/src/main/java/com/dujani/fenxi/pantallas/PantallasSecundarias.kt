@@ -960,23 +960,8 @@ import kotlin.math.sin
             Text("SE APLICA AL MOMENTO Y PERSISTE AL REABRIR.",
                 color = Suave43, fontSize = 11.sp)
         } }
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row { Text("INTERVALO DE REVISIÓN", color = Suave43, modifier = Modifier.weight(1f))
-                Text("${intervalo.toInt()} min", color = Ambar41, fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(intervalo, 1f..60f) {
-                intervalo = it
-                vm.guardarAjustes(state.ajustes.copy(
-                    intervaloMin = RadarAjustesCore.intervalo54(it.toInt()))) }
-            Row { Text("SENSIBILIDAD IA / ANOMALÍAS", color = Suave43,
-                    modifier = Modifier.weight(1f))
-                Text("${"%.1f".format(state.ajustes.umbralZAnomalia)} · " +
-                    nivelSensibilidad56(state.ajustes.umbralZAnomalia),
-                    color = Ambar41, fontWeight = FontWeight.ExtraBold) }
-            Deslizador43(state.ajustes.umbralZAnomalia.toFloat(), 1.5f..4f) {
-                sensibilidad = it
-                vm.guardarAjustes(state.ajustes.copy(
-                    umbralZAnomalia = RadarAjustesCore.sensibilidad54(it.toDouble()))) }
-        } }
+        // Fase 101: Intervalo y Sensibilidad movidos a
+        // Alertas (PanelAlertas101), ya no en Ajustes.
         // Fase 55: Administracion de APIs universal en Ajustes.
         Fila43(Icons.Filled.Api, "Administración de APIs",
             "Identificación · verificación · seguridad · monitoreo",

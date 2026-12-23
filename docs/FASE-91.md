@@ -41,3 +41,17 @@
   roja bajista, riesgo e hipotesis, boton compra/venta,
   entrada/objetivo/stop centrados y FUERZA centrada
   con su barra. Titulo e IA CALIBRADA en azul.
+
+- Buscador universal: ZEC (Zcash, Kraken ZECUSD) en el
+  catalogo y Mercados busca al momento en Yahoo Finance
+  y CoinGecko cualquier activo/par/simbolo que no este
+  en el catalogo local, igual que el selector.
+- Algoritmos internos: de 31 a 50 complementandose en
+  los 10 apartados de Analisis IA. Nuevos 32-50:
+  Momentum ROC, Williams %R, CCI, ADX/DMI, OBV, VWAP
+  desviacion, Ichimoku, Supertrend, Parabolic SAR,
+  Bollinger %B, ATR regimen, Estocastico, MFI, Chaikin,
+  Aroon, Donchian, Keltner, Noticias impacto y
+  Noticias verificadas impacto (tono de expedientes
+  reales del activo; confirmadas pesan mas, desmentidas
+  restan; sin noticias del activo, PRÓXIMAMENTE honesto).

@@ -384,7 +384,7 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
     }
 }
 
-@Composable fun P003(state: UiState, nav: Nav43) {
+@Composable fun P003(state: UiState, vm: CryptoViewModel, nav: Nav43) {
     var busqueda by remember { mutableStateOf("") }
     var todos by remember { mutableStateOf(false) }
     // Mercados: buscador funcional arriba, VER TODOS debajo
@@ -398,6 +398,26 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             def.simbolo.contains(busqueda, true) ||
                 def.nombre.contains(busqueda, true)
         }
+    // Buscador universal: cualquier activo/par/simbolo que no
+    // este en el catalogo local (ej. ZEC) se busca al momento
+    // en Yahoo Finance y CoinGecko, sin inventar datos.
+    var universales by remember { mutableStateOf<List<ItemCatalogo>>(emptyList()) }
+    var buscandoUniversal by remember { mutableStateOf(false) }
+    LaunchedEffect(busqueda) {
+        if (busqueda.trim().length < 2) {
+            universales = emptyList(); return@LaunchedEffect
+        }
+        kotlinx.coroutines.delay(400)
+        buscandoUniversal = true
+        universales = runCatching {
+            (vm.buscarTradicional(busqueda.trim()) +
+                vm.buscarCripto(busqueda.trim()))
+                .distinctBy { it.id }
+        }.getOrDefault(emptyList())
+        buscandoUniversal = false
+    }
+    val externos = universales.filter { item ->
+        resultados.none { it.claveFuente == item.claveFuente } }
     Cuerpo43 {
         Buscador43(busqueda, "Buscar activo, par o símbolo…") {
             busqueda = it }
@@ -406,11 +426,20 @@ fun sol43() = AssetDef("sol", "SOL", "SOLANA", Categoria.CRIPTO, "Kraken", "SOL"
             todos = !todos }
         when {
             busqueda.isNotBlank() -> {
-                if (resultados.isEmpty()) SinDato43(
+                if (buscandoUniversal) Text(
+                    "BUSCANDO EN YAHOO FINANCE Y COINGECKO…",
+                    color = Ambar41, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+                if (resultados.isEmpty() && externos.isEmpty() &&
+                    !buscandoUniversal) SinDato43(
                     "NINGÚN ACTIVO COINCIDE CON LA BÚSQUEDA.")
                 resultados.forEach { def ->
                     FilaActivo43(def, state.quotes[def.id]) {
                         nav.abrirActivo(def) } }
+                externos.take(50).forEach { item ->
+                    val d = item.aDef()
+                    FilaActivo43(d, state.quotes[d.id]) {
+                        nav.abrirActivo(d) } }
             }
             todos -> {
                 universo.forEach { def ->

@@ -57,6 +57,35 @@ class Fase91Test {
         assertTrue(inicio.contains("FUERZA \" + senal.fuerzaEtiqueta"))
     }
 
+    @Test fun zecBuscadorUniversal50AlgoritmosNoticias() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val modelos = leer(
+            "src/main/java/com/dujani/fenxi/nucleo/ModelosBase.kt")
+        assertTrue(modelos.contains("\"ZEC\", \"Zcash\""))
+        assertTrue(modelos.contains("\"ZECUSD\""))
+        val mercados = leer(
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
+        assertTrue(mercados.contains("Buscador universal"))
+        assertTrue(mercados.contains("vm.buscarCripto"))
+        assertTrue(mercados.contains("vm.buscarTradicional"))
+        val alg = leer(
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+        assertTrue(alg.contains("50 ALGORITMOS INTERNOS"))
+        assertTrue(alg.contains("Noticias impacto"))
+        assertTrue(alg.contains("Noticias verificadas impacto"))
+        assertTrue(alg.contains("impactoNoticias"))
+        val serie = (1..160).map { 100.0 + it * 0.2 +
+            kotlin.math.sin(it / 5.0) * 2 }
+        val resultados = com.dujani.fenxi.analisis.Algoritmos31
+            .calcular(serie, emptyList(), 60, emptyList(),
+                40.0, 60.0)
+        assertTrue(resultados.size == 50)
+        assertTrue(resultados[48].puntuacion == 40.0)
+        assertTrue(resultados[49].puntuacion == 60.0)
+    }
+
     @Test fun chipElitePrioritarioSeConserva() {
         assertTrue(Mlc87.clasificar("Qualcomm", "SM8750", "sun")
             == Mlc87.Variante.ELITE)

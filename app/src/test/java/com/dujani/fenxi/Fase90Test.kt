@@ -123,7 +123,7 @@ class Fase90Test {
             (1..160).map { 30.0 + it * 0.15 })
         val resultados = com.dujani.fenxi.analisis
             .Algoritmos31.calcular(serie, velas, 65, otras)
-        assertTrue(resultados.size == 31)
+        assertTrue(resultados.size == 50)
         assertTrue(resultados.all {
             it.puntuacion == null ||
                 it.puntuacion in -100.0..100.0 })
@@ -134,7 +134,7 @@ class Fase90Test {
         assertTrue(ap.motivoPrincipal.isNotBlank())
         val vacio = com.dujani.fenxi.analisis
             .Algoritmos31.calcular(emptyList(), emptyList())
-        assertTrue(vacio.size == 31)
+        assertTrue(vacio.size == 50)
         assertTrue(vacio.all { it.puntuacion == null })
     }
 

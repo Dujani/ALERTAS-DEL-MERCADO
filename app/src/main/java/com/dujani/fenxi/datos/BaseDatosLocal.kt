@@ -1183,7 +1183,8 @@ object Red {
 
     private val paresKraken = mapOf(
         "btc" to "XBTUSD", "eth" to "ETHUSD", "xrp" to "XRPUSD",
-        "xlm" to "XLMUSD", "hbar" to "HBARUSD", "sol" to "SOLUSD"
+        "xlm" to "XLMUSD", "hbar" to "HBARUSD", "sol" to "SOLUSD",
+        "zec" to "ZECUSD"
     )
 
     private suspend fun krakenQuotes(

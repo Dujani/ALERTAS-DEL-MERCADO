@@ -21,7 +21,7 @@ import kotlin.math.*
 import kotlin.random.Random
 
 /**
- * Fase 90: 31 algoritmos internos complementandose, unificados
+ * Fases 90-91: 50 algoritmos internos complementandose, unificados
  * en 10 apartados del Analisis IA sin quitar informacion:
  * probabilidad final, confianza ajustada, regimen, riesgo,
  * motivo principal, casos parecidos, rango probable, liquidez,
@@ -54,7 +54,14 @@ object Algoritmos31 {
         "Optimización de cartera", "Random Forest", "XGBoost",
         "LSTM", "Transformer", "Reinforcement (paper)",
         "Bayesiano", "Wavelet", "Fourier", "Genético",
-        "Red neuronal", "Regresión logística + KNN")
+        "Red neuronal", "Regresión logística + KNN",
+        "Momentum ROC", "Williams %R", "CCI", "ADX / DMI",
+        "OBV volumen", "VWAP desviación", "Ichimoku",
+        "Supertrend", "Parabolic SAR", "Bollinger %B",
+        "ATR régimen", "Estocástico", "MFI dinero",
+        "Chaikin flujo", "Aroon", "Donchian ruptura",
+        "Keltner", "Noticias impacto",
+        "Noticias verificadas impacto")
 
     private fun lim(v: Double) = v.coerceIn(-100.0, 100.0)
     private fun retornos(c: List<Double>) =
@@ -139,7 +146,9 @@ object Algoritmos31 {
 
     fun calcular(serie: List<Double>, velas: List<Vela>,
                  miedo: Int? = null,
-                 otrasSeries: List<List<Double>> = emptyList()):
+                 otrasSeries: List<List<Double>> = emptyList(),
+                 impactoNoticias: Double? = null,
+                 impactoVerificado: Double? = null):
         List<Resultado> {
         val c = serie.filter { it > 0 }
         val precio = c.lastOrNull() ?: 0.0
@@ -766,6 +775,169 @@ object Algoritmos31 {
                 "${(knn * 100).toInt()} % SUBIÓ DESPUÉS"
             probMl((logistica + knn) / 2)
         } else null)
+
+        // 32-50 (fase 91): indicadores reales sobre la serie
+        // y las velas; noticias impacto desde expedientes
+        // reales del activo. Sin dato: PRÓXIMAMENTE honesto.
+        val v20 = velas.takeLast(20)
+        val max20 = v20.maxOfOrNull { it.maximo }
+        val min20 = v20.minOfOrNull { it.minimo }
+        // 32 Momentum ROC 12
+        add(31, if (c.size > 12 && c[c.size - 13] > 0)
+            (precio / c[c.size - 13] - 1) * 100 * 12 else null)
+        // 33 Williams %R
+        add(32, if (max20 != null && min20 != null &&
+                max20 > min20)
+            ((max20 - precio) / (max20 - min20) * -100 + 50) * 2
+            else null, "SIN VELAS OHLC")
+        // 34 CCI
+        add(33, if (v20.size >= 15) {
+            val tp = v20.map { (it.maximo + it.minimo + it.cierre) / 3 }
+            val m = media(tp); val md = media(tp.map { abs(it - m) })
+            if (md == 0.0) null else (tp.last() - m) / (0.015 * md) / 2
+        } else null, "SIN VELAS OHLC")
+        // 35 ADX/DMI simplificado
+        add(34, if (velas.size >= 28) {
+            var mas = 0.0; var menos = 0.0; var tr = 0.0
+            velas.takeLast(14).zipWithNext { a, b ->
+                val sube = b.maximo - a.maximo
+                val baja = a.minimo - b.minimo
+                if (sube > baja && sube > 0) mas += sube
+                if (baja > sube && baja > 0) menos += baja
+                tr += max(b.maximo - b.minimo,
+                    max(abs(b.maximo - a.cierre),
+                        abs(b.minimo - a.cierre)))
+            }
+            if (tr == 0.0) null else (mas - menos) / tr * 100
+        } else null, "SIN VELAS OHLC")
+        // 36 OBV: pendiente del volumen acumulado con signo
+        add(35, if (conVolumen.size >= 15) {
+            var obv = 0.0; val serieObv = mutableListOf<Double>()
+            conVolumen.forEach {
+                obv += (if (it.cierre >= it.apertura) 1 else -1) *
+                    it.volumen
+                serieObv += obv
+            }
+            val total = conVolumen.sumOf { it.volumen }
+            if (total == 0.0) null
+            else (serieObv.last() -
+                serieObv[serieObv.size - 11]) / total * 300
+        } else null, "SIN VOLUMEN REAL EN LA FUENTE")
+        // 37 VWAP desviación (precio frente a VWAP de velas)
+        add(36, if (conVolumen.size >= 10) {
+            val t = conVolumen.takeLast(30)
+            val vol = t.sumOf { it.volumen }
+            if (vol == 0.0) null else {
+                val vwap = t.sumOf {
+                    (it.maximo + it.minimo + it.cierre) / 3 *
+                        it.volumen } / vol
+                if (vwap == 0.0) null
+                else (precio - vwap) / vwap * 100 * 25
+            }
+        } else null, "SIN VOLUMEN REAL EN LA FUENTE")
+        // 38 Ichimoku: precio frente a Tenkan/Kijun y nube
+        add(37, if (velas.size >= 52) {
+            fun medio(n: Int): Double {
+                val t = velas.takeLast(n)
+                return (t.maxOf { it.maximo } +
+                    t.minOf { it.minimo }) / 2
+            }
+            val tenkan = medio(9); val kijun = medio(26)
+            val nube = medio(52)
+            ((tenkan - kijun) + (precio - nube)) / precio * 100 * 20
+        } else null, "SIN VELAS OHLC")
+        // 39 Supertrend (ATR x3 sobre EMA)
+        add(38, if (velas.size >= 20 && precio > 0) {
+            val atr = media(velas.takeLast(14).map {
+                it.maximo - it.minimo })
+            val base = ema(c, 10) ?: precio
+            (precio - base) / (atr + 1e-9) * 35
+        } else null, "SIN VELAS OHLC")
+        // 40 Parabolic SAR simplificado
+        add(39, if (velas.size >= 15) {
+            var sar = velas[velas.size - 15].minimo
+            var af = 0.02; var extremo = velas[velas.size - 15].maximo
+            velas.takeLast(14).forEach { v ->
+                sar += af * (extremo - sar)
+                if (v.maximo > extremo) {
+                    extremo = v.maximo
+                    af = min(af + 0.02, 0.2)
+                }
+            }
+            if (precio == 0.0) null
+            else (precio - sar) / precio * 100 * 15
+        } else null, "SIN VELAS OHLC")
+        // 41 Bollinger %B
+        add(40, bollinger56(c)?.let { (it.posicionPct - 50) * 1.6 })
+        // 42 ATR régimen: volatilidad frente a su media
+        add(41, if (velas.size >= 28) {
+            val rangos = velas.map { it.maximo - it.minimo }
+            val atr = media(rangos.takeLast(14))
+            val atrLargo = media(rangos.takeLast(28))
+            val direccion = if ((tend ?: 0.0) >= 0) 1 else -1
+            if (atrLargo == 0.0) null
+            else direccion * (atr / atrLargo - 1) * 80
+        } else null, "SIN VELAS OHLC")
+        // 43 Estocástico %K
+        add(42, if (max20 != null && min20 != null &&
+                max20 > min20)
+            ((precio - min20) / (max20 - min20) * 100 - 50) * 1.6
+            else null, "SIN VELAS OHLC")
+        // 44 MFI: flujo de dinero con volumen real
+        add(43, if (conVolumen.size >= 15) {
+            var positivo = 0.0; var negativo = 0.0
+            conVolumen.takeLast(14).zipWithNext { a, b ->
+                val tpA = (a.maximo + a.minimo + a.cierre) / 3
+                val tpB = (b.maximo + b.minimo + b.cierre) / 3
+                if (tpB >= tpA) positivo += tpB * b.volumen
+                else negativo += tpB * b.volumen
+            }
+            if (positivo + negativo == 0.0) null
+            else (positivo - negativo) /
+                (positivo + negativo) * 100
+        } else null, "SIN VOLUMEN REAL EN LA FUENTE")
+        // 45 Chaikin: acumulacion/distribucion
+        add(44, if (conVolumen.size >= 15) {
+            val t = conVolumen.takeLast(20)
+            val ad = t.sumOf { v ->
+                val rango = v.maximo - v.minimo
+                if (rango == 0.0) 0.0 else
+                    ((v.cierre - v.minimo) -
+                        (v.maximo - v.cierre)) / rango * v.volumen
+            }
+            val vol = t.sumOf { it.volumen }
+            if (vol == 0.0) null else ad / vol * 100
+        } else null, "SIN VOLUMEN REAL EN LA FUENTE")
+        // 46 Aroon: recencia de maximo y minimo
+        add(45, if (velas.size >= 25) {
+            val t = velas.takeLast(25)
+            val desdeMax = 24 - t.indices.maxByOrNull {
+                t[it].maximo }!!
+            val desdeMin = 24 - t.indices.minByOrNull {
+                t[it].minimo }!!
+            (desdeMin - desdeMax).toDouble() / 25 * 100
+        } else null, "SIN VELAS OHLC")
+        // 47 Donchian ruptura 20
+        add(46, if (max20 != null && min20 != null &&
+                max20 > min20)
+            ((precio - (max20 + min20) / 2) /
+                (max20 - min20)) * 160
+            else null, "SIN VELAS OHLC")
+        // 48 Keltner: precio frente a EMA20 en ATR
+        add(47, if (velas.size >= 20 && precio > 0) {
+            val atr = media(velas.takeLast(14).map {
+                it.maximo - it.minimo })
+            val base = ema(c, 20) ?: precio
+            (precio - base) / (2 * atr + 1e-9) * 60
+        } else null, "SIN VELAS OHLC")
+        // 49 Noticias impacto: tono de expedientes reales
+        //    del activo (positivo/negativo ponderado).
+        add(48, impactoNoticias,
+            "SIN NOTICIAS DEL ACTIVO EN EXPEDIENTES")
+        // 50 Noticias verificadas impacto: solo confirmadas
+        //    y parciales; desmentidas restan.
+        add(49, impactoVerificado,
+            "SIN NOTICIAS VERIFICADAS DEL ACTIVO")
         // Guardar textos auxiliares para los 10 apartados
         ultimoKnn = knnTexto
         ultimoMonteCarlo = monteCarlo
@@ -787,7 +959,7 @@ object Algoritmos31 {
         val bajistas = conDato.count { it < -10 }
         val confianza = if (conDato.isEmpty()) null else
             max(alcistas, bajistas).toDouble() / conDato.size * 100 *
-                (conDato.size / 31.0)
+                (conDato.size / 50.0)
         val regimenScore = resultados.getOrNull(2)?.puntuacion
         val regimen = when {
             regimenScore == null -> "PRÓXIMAMENTE · FALTAN VELAS"
@@ -832,14 +1004,37 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     val otras = state.quotes.values
         .filter { it.assetId != def.id }
         .map { it.serie }.filter { it.size >= 30 }
+    val noticiasActivo = state.expedientes.filter { e ->
+        def.id in e.activos ||
+            e.titulo.contains(def.simbolo, true) ||
+            e.titulo.contains(def.nombre, true) }
+    fun impacto(soloVerificadas: Boolean): Double? {
+        val lista = if (soloVerificadas) noticiasActivo.filter {
+            it.estado.name == "CONFIRMADA" ||
+                it.estado.name == "PARCIAL" ||
+                it.estado.name == "DESMENTIDA" }
+            else noticiasActivo
+        if (lista.isEmpty()) return null
+        var suma = 0.0; var peso = 0.0
+        lista.forEach { e ->
+            val tono = when (e.tono) {
+                "Positivo" -> 1.0; "Negativo" -> -1.0; else -> 0.0 }
+            val w = when (e.estado.name) {
+                "CONFIRMADA" -> 2.0; "PARCIAL" -> 1.0
+                "DESMENTIDA" -> -1.0; else -> 0.5 }
+            suma += tono * w; peso += abs(w)
+        }
+        return if (peso == 0.0) null else suma / peso * 100
+    }
     val resultados = Algoritmos31.calcular(serie, velas,
-        state.miedoCodicia?.valor, otras)
+        state.miedoCodicia?.valor, otras,
+        impacto(false), impacto(true))
     val ap = Algoritmos31.apartados(resultados, serie)
     val conDato = resultados.count { it.puntuacion != null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Etiqueta43("31 ALGORITMOS INTERNOS · SE COMPLEMENTAN",
+        Etiqueta43("50 ALGORITMOS INTERNOS · SE COMPLEMENTAN",
             Ambar41, 13)
-        Text("$conDato/31 CON DATO REAL · MODELOS LIGEROS " +
+        Text("$conDato/50 CON DATO REAL · MODELOS LIGEROS " +
             "ENTRENADOS EN EL TELÉFONO CON LA SERIE REAL",
             color = Suave43, fontSize = 11.sp)
         // Los 10 apartados unificados
@@ -900,8 +1095,8 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 ap.decision.contains("ALCISTA") -> true
                 ap.decision.contains("BAJISTA") -> false
                 else -> null })
-        // Los 31 algoritmos, uno por uno
-        Etiqueta43("LOS 31 ALGORITMOS", Ambar41, 11)
+        // Los 50 algoritmos, uno por uno
+        Etiqueta43("LOS 50 ALGORITMOS", Ambar41, 11)
         resultados.forEachIndexed { i, resultado ->
             val p = resultado.puntuacion
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -923,7 +1118,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     p >= 0 -> Verde43
                     else -> Rojo43 }, alto = 8)
         }
-        Text("HIPÓTESIS DE LOS 31 ALGORITMOS CON DATOS REALES, " +
+        Text("HIPÓTESIS DE LOS 50 ALGORITMOS CON DATOS REALES, " +
             "NO RECOMENDACIÓN DE COMPRA NI VENTA",
             color = Suave43, fontSize = 11.sp)
     }

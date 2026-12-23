@@ -46,6 +46,7 @@ val ACTIVOS: List<AssetDef> = listOf(
     AssetDef("xlm", "XLM", "Stellar", Categoria.CRIPTO, "Kraken", "XXLMZUSD", 4),
     AssetDef("hbar", "HBAR", "Hedera", Categoria.CRIPTO, "Kraken", "HBARUSD", 4),
     AssetDef("sol", "SOL", "Solana", Categoria.CRIPTO, "Kraken", "SOLUSD", 2),
+    AssetDef("zec", "ZEC", "Zcash", Categoria.CRIPTO, "Kraken", "ZECUSD", 2),
     AssetDef("oro", "ORO", "Oro (futuro COMEX)", Categoria.METALES, "Yahoo Finance", "GC=F"),
     AssetDef("plata", "PLATA", "Plata (futuro COMEX)", Categoria.METALES, "Yahoo Finance", "SI=F"),
     AssetDef("petroleo", "WTI", "Petróleo WTI (futuro)", Categoria.ENERGIA, "Yahoo Finance", "CL=F"),

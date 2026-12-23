@@ -197,6 +197,8 @@ jobs:
             "$MLC_LLM_SOURCE_DIR/android/mlc4j/src/cpp/tvm_runtime.h"
           sed -i '1i #define TVM_LOG_CUSTOMIZE 1' \
             "$MLC_LLM_SOURCE_DIR/android/mlc4j/src/cpp/tvm_runtime.h"
+          sed -i 's/throw InternalError(file, lineno, message);/throw std::runtime_error(m);/' \
+            "$MLC_LLM_SOURCE_DIR/android/mlc4j/src/cpp/tvm_runtime.h"
           grep -n CUSTOM_LOGGING "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package

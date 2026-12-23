@@ -14,8 +14,8 @@ android {
         applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
-        versionCode = 105
-        versionName = "1.1.88-fase103"
+        versionCode = 106
+        versionName = "1.1.89-fase104"
     }
 
     buildTypes {
@@ -94,6 +94,7 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation("org.pytorch:executorch-android:1.5.1")
     implementation("io.github.ljcamargo:llamacpp-kotlin:0.5.3")
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

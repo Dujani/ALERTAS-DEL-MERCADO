@@ -729,6 +729,7 @@ import kotlin.math.sin
     var verMonedas by remember { mutableStateOf(false) }
     var verIdiomas by remember { mutableStateOf(false) }
     var verAcercaDe by remember { mutableStateOf(false) }
+    var verCarinosa by remember { mutableStateOf(false) }
     // Fase 57: retroceder (boton o gesto) cierra primero la
     // ultima opcion abierta y vuelve al momento anterior,
     // sin salir de Ajustes ni saltar al menu principal.
@@ -746,6 +747,7 @@ import kotlin.math.sin
             "temas" -> { verTemas = false; verModificarFuentes = false }
             "fuentes" -> verModificarFuentes = false
             "acerca" -> verAcercaDe = false
+            "carinosa" -> verCarinosa = false
             "apis" -> verApis = false
             "apisGratuitas" -> verApisGratuitas = false
             "apisIa" -> verApisIa = false
@@ -1006,6 +1008,12 @@ import kotlin.math.sin
             Submenu46("038", nav)
         // Fase 62: orden final consecutivo en Ajustes:
         // Seguridad, Actualizacion y Acerca de al final.
+        // Fase 104: INVITAME UNA CARINOSA en Ajustes.
+        Fila43(Icons.Filled.Favorite, "Invítame una cariñosa",
+            "Donativo voluntario · cripto Binance y PayPal",
+            if (verCarinosa) "ABIERTO" else "DONAR",
+            alTocar = { alternar57("carinosa", verCarinosa) { verCarinosa = it } })
+        if (verCarinosa) PanelCarinosa104(state)
         Fila43(Icons.Filled.Security, "Seguridad", "Claves cifradas en el teléfono",
             alTocar = { nav.ir("040") })
         Fila43(Icons.Filled.SystemUpdate, "Actualización", "Solo con release real",

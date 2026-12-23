@@ -137,7 +137,14 @@ object Idioma57 {
             "LA LISTA COMPLETA, CON BUSCADOR",
             "TODOS LOS IDIOMAS · TOCA UNO PARA APLICARLO",
             "TRADUCE LA INTERFAZ EN EL TELÉFONO",
-            "SIN MODELO DE TRADUCCIÓN EN EL TELÉFONO")
+            "SIN MODELO DE TRADUCCIÓN EN EL TELÉFONO",
+            "INVÍTAME", "UNA", "CARIÑOSA",
+            "TU APOYO IMPULSA EL PROYECTO FĒNXĪ",
+            "DONATIVO VOLUNTARIO · NO BLOQUEA NINGUNA FUNCIÓN",
+            "DONAR CON", "CRIPTO", "MONTO RÁPIDO",
+            "CUÁNTO QUIERES DONAR", "CRIPTO A RECIBIR",
+            "META DEL MES", "GRACIAS POR TU APOYO",
+            "CADA DONACIÓN MANTIENE VIVO A FĒNXĪ", "TODO LLEGA A")
         val pantallas = InventarioPantallasCore.pantallas.flatMap {
             listOf(it.titulo, it.subtitulo, it.cta, it.nav) }
         val apartados = ApartadosCore.apartados.flatMap { a ->

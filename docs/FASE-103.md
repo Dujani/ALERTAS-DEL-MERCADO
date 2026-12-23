@@ -34,6 +34,9 @@
 - Quitado Analisis IA resumen de 10 algoritmos de
   Noticias; queda solo en Expediente y demas
   apartados donde ya estaba.
+- Grosor de barras unificado en toda la aplicacion
+  (EMA, SMA y demas) como Probabilidad Final;
+  funciones, colores y porcentaje intactos.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

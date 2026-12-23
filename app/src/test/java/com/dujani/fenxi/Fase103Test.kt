@@ -160,4 +160,19 @@ class Fase103Test {
             .substringBefore("fun P012")
         assertTrue(expediente.contains("AnalisisIa10_95"))
     }
+
+    @Test fun grosorBarrasUnificadoEmaSma() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val primitivas = leer("src/main/java/com/dujani/" +
+            "fenxi/diseno/PrimitivasPantallasUi.kt")
+        assertTrue(primitivas.contains("GROSOR_BARRA103 = 10"))
+        assertTrue(primitivas.contains(
+            "altura68(\n        GROSOR_BARRA103.toFloat()"))
+        val indicadores = leer("src/main/java/com/dujani/" +
+            "fenxi/analisis/IndicadoresVwap.kt")
+        assertTrue(indicadores.contains("EMA 21"))
+        assertTrue(indicadores.contains("MEDIA MÓVIL SIMPLE"))
+    }
 }

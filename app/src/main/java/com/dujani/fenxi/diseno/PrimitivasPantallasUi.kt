@@ -175,10 +175,18 @@ fun Proximamente43(texto: String = "PRÓXIMAMENTE") {
 fun Boton43(texto: String, tamanoSp: Int = 16, alTocar: () -> Unit) =
     BotonAmbar42(texto, tamanoSp = tamanoSp) { alTocar() }
 
+const val GROSOR_BARRA103 = 10
+
 @Composable
 fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
             modifier: Modifier = Modifier) {
-    val altoBarra = AlturaContornosCore.altura68(alto.toFloat(),
+    // Fase 103: grosor de barras unificado en toda la
+    // aplicacion (EMA, SMA y demas) como Probabilidad
+    // Final; funciones, colores y porcentaje intactos,
+    // solo cambia el grosor pedido por cada pantalla.
+    @Suppress("UNUSED_PARAMETER") val pedido = alto
+    val altoBarra = AlturaContornosCore.altura68(
+        GROSOR_BARRA103.toFloat(),
         LocalTema48.current.alturaContornos).dp
     Box(modifier.fillMaxWidth().height(altoBarra).clip(CircleShape)
         .background(IndustrialRetrofuturistaCore.fondo)

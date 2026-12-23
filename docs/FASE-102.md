@@ -5,3 +5,6 @@
 - X: API de pago, sin clave no se lee. Discord: exige bot y token. Ambos PRÓXIMAMENTE rojo con motivo.
 - Todo aviso de red va NO VERIFICADA hasta confirmar en página oficial; tipos: hackeo, pausa/retiros, desbloqueo, financiamiento, liquidaciones.
 - Panel REDES SOCIALES en Alertas con BUSCAR AHORA y estado real por red.
+
+- Silenciar, intervalo y sensibilidad por mercado con buscador de todo el mercado (catálogo más cotizaciones cargadas), ya no solo BTC/ETH/SOL/XRP; aplicado en el ciclo de Segundo Plano.
+- Aviso de prueba verificable: comprueba notificaciones activas, canal no bloqueado y notificación visible en la barra, con resultado en pantalla.

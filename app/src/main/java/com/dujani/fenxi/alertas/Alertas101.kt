@@ -91,8 +91,21 @@ object Alertas101 {
     fun guardarOpcion(ctx: Context, clave: String, valor: String) =
         prefs(ctx).edit().putString(clave, valor).apply()
 
+    /** Símbolo de cualquier mercado, también fuera del
+     *  catálogo fijo: todo el mercado, sin excepción. */
+    fun simboloDe(q: Quote): String =
+        (ACTIVOS.firstOrNull { it.id == q.assetId }?.simbolo
+            ?: q.assetId).uppercase()
+
+    /** Factor de sensibilidad por mercado: ALTA detecta con
+     *  la mitad de movimiento, BAJA exige el doble. */
+    fun factorSensibilidad(nivel: String): Double = when (nivel) {
+        "ALTA" -> 0.5; "BAJA" -> 2.0; else -> 1.0 }
+
     /** Detecciones puras sobre cotizaciones reales. */
-    fun detectar(quotes: List<Quote>, ahoraMs: Long): List<Pair<String, String>> {
+    fun detectar(quotes: List<Quote>, ahoraMs: Long,
+        sensibilidad: (String) -> Double = { 1.0 }):
+        List<Pair<String, String>> {
         val avisos = ArrayList<Pair<String, String>>()
         val fuertes = quotes.sortedByDescending { it.variacion24h }
             .take(5).map { it.assetId }.toSet()
@@ -103,8 +116,10 @@ object Alertas101 {
              " · DÉBILES " + debiles.joinToString(","))
         for (q in quotes) {
             val def = ACTIVOS.firstOrNull { it.id == q.assetId }
-            val nombre = def?.simbolo ?: q.assetId.uppercase()
-            if ((q.volumenRatio ?: 0.0) >= 2.5 || abs(q.variacion24h) >= 15)
+            val nombre = simboloDe(q)
+            val factor = sensibilidad(nombre)
+            if ((q.volumenRatio ?: 0.0) >= 2.5 * factor ||
+                abs(q.variacion24h) >= 15 * factor)
                 avisos += "volumen-volatilidad" to
                     "$nombre VOLUMEN/VARIACIÓN ANORMAL ${q.variacion24h}%"
             if (ahoraMs - q.actualizadoEn > 6 * 3600_000L)
@@ -118,8 +133,10 @@ object Alertas101 {
                     avisos += "rango-rompe" to
                         "$nombre ROMPIÓ SU RANGO RECIENTE"
                 val media = serie.takeLast(10).average()
-                if ((q.precio > media && q.variacion24h < -3) ||
-                    (q.precio < media && q.variacion24h > 3))
+                if ((q.precio > media &&
+                        q.variacion24h < -3 * factor) ||
+                    (q.precio < media &&
+                        q.variacion24h > 3 * factor))
                     avisos += "divergencia" to
                         "$nombre DIVERGENCIA PRECIO Y TENDENCIA"
             }
@@ -147,9 +164,10 @@ object Alertas101 {
         return avisos
     }
 
-    private fun notificar(ctx: Context, titulo: String, texto: String) {
+    private fun notificar(ctx: Context, titulo: String,
+        texto: String): Int {
         val manager = ctx.getSystemService(NotificationManager::class.java)
-            ?: return
+            ?: return -1
         manager.createNotificationChannel(NotificationChannel(
             "alertas101", "Alertas FĒNXĪ",
             NotificationManager.IMPORTANCE_DEFAULT))
@@ -158,14 +176,39 @@ object Alertas101 {
             .setContentTitle(titulo).setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setAutoCancel(true).build()
-        manager.notify((titulo + texto).hashCode(), n)
+        val id = (titulo + texto).hashCode()
+        manager.notify(id, n)
+        return id
     }
 
     /** Ciclo real desde Segundo Plano: detecta, deduplica por
      *  día, respeta silencio y manda aviso o resumen. */
-    fun avisoPrueba(ctx: Context) =
-        notificar(ctx, "FĒNXĪ · AVISO DE PRUEBA",
+    /** Aviso de prueba verificable: manda la notificación y
+     *  comprueba que quedó visible en la barra; si Android
+     *  las tiene apagadas o el canal bloqueado, lo declara. */
+    fun avisoPrueba(ctx: Context): String {
+        val manager = ctx.getSystemService(
+            NotificationManager::class.java)
+            ?: return "SIN SERVICIO DE NOTIFICACIONES"
+        if (!manager.areNotificationsEnabled())
+            return "NOTIFICACIONES APAGADAS PARA FĒNXĪ EN " +
+                "AJUSTES DEL TELÉFONO; ACTÍVALAS Y REPITE"
+        val id = notificar(ctx, "FĒNXĪ · AVISO DE PRUEBA",
             "SI VES ESTO, LAS ALERTAS LLEGAN A TU TELÉFONO")
+        val canal = manager.getNotificationChannel("alertas101")
+        if (canal != null && canal.importance ==
+                NotificationManager.IMPORTANCE_NONE)
+            return "CANAL DE ALERTAS BLOQUEADO EN AJUSTES " +
+                "DEL TELÉFONO; DESBLOQUÉALO Y REPITE"
+        val visible = runCatching {
+            manager.activeNotifications.any { it.id == id } }
+            .getOrDefault(false)
+        return if (visible)
+            "AVISO DE PRUEBA VISIBLE EN LA BARRA · " +
+            java.util.Date().toString()
+        else "AVISO ENVIADO, REVISA LA BARRA DE " +
+            "NOTIFICACIONES; ANDROID NO CONFIRMÓ VISIBILIDAD"
+    }
 
     fun ciclo(ctx: Context, quotes: List<Quote>): Int {
         // Pausa sin conexion: sin cotizaciones no se dispara.
@@ -176,10 +219,21 @@ object Alertas101 {
                 java.util.Date().toString())
             return 0
         }
+        val ahoraCiclo = System.currentTimeMillis()
         val quotes = quotes.filter { q ->
-            val sim = ACTIVOS.firstOrNull { it.id == q.assetId }
-                ?.simbolo?.uppercase() ?: ""
-            opcion(ctx, "silencio-$sim", "NO") != "SI" }
+            val sim = simboloDe(q)
+            if (opcion(ctx, "silencio-$sim", "NO") == "SI")
+                return@filter false
+            // Intervalo por mercado: no revisar antes de tiempo.
+            val intervaloMin = opcion(ctx, "intervalo-$sim", "0")
+                .toLongOrNull() ?: 0L
+            if (intervaloMin <= 0) return@filter true
+            val ultimo = prefs(ctx).getLong("ultimo-$sim", 0)
+            if (ahoraCiclo - ultimo < intervaloMin * 60_000L)
+                return@filter false
+            prefs(ctx).edit().putLong("ultimo-$sim", ahoraCiclo)
+                .apply()
+            true }
         val p = prefs(ctx)
         val ahora = System.currentTimeMillis()
         val dia = ahora / 86_400_000L
@@ -190,7 +244,9 @@ object Alertas101 {
             (hora >= 23 || hora < 7)
         var enviados = 0
         val resumen = ArrayList<String>()
-        for ((tipo, texto) in detectar(quotes, ahora)) {
+        for ((tipo, texto) in detectar(quotes, ahora) { sim ->
+            factorSensibilidad(opcion(ctx, "sensibilidad-$sim",
+                "NORMAL")) }) {
             if (!activa(ctx, tipo)) continue
             val clave = "visto-$tipo-${texto.hashCode()}-$dia"
             if (p.getBoolean(clave, false)) continue
@@ -364,16 +420,60 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
                     Alertas101.guardarOpcion(ctx, clave, op)
                     refresco++ } } }
         }
-        Etiqueta43("SILENCIAR MERCADO · INTERVALO Y SENSIBILIDAD POR MERCADO",
+        Etiqueta43("SILENCIAR · INTERVALO · SENSIBILIDAD · TODO EL MERCADO",
             Ambar41, 11)
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("BTC", "ETH", "SOL", "XRP").forEach { sim ->
-                val sil = Alertas101.opcion(ctx, "silencio-$sim", "NO")
-                Chip43(sim + if (sil == "SI") " SILENCIADO" else "",
+        var buscaMercado by remember { mutableStateOf("") }
+        androidx.compose.material3.OutlinedTextField(
+            value = buscaMercado,
+            onValueChange = { buscaMercado = it },
+            label = { Text("BUSCAR MERCADO · SÍMBOLO O NOMBRE") },
+            singleLine = true, modifier = Modifier.fillMaxWidth())
+        // Todo el mercado: catálogo más cualquier cotización
+        // cargada fuera de él, sin lista fija de cuatro.
+        val universo = (ACTIVOS.map { it.simbolo.uppercase() to
+                it.nombre } + state.quotes.values.map {
+                Alertas101.simboloDe(it) to it.assetId })
+            .distinctBy { it.first }
+            .filter { buscaMercado.isBlank() ||
+                it.first.contains(buscaMercado.uppercase()) ||
+                it.second.uppercase()
+                    .contains(buscaMercado.uppercase()) }
+            .take(8)
+        if (universo.isEmpty()) Text(
+            "SIN MERCADO CON ESE NOMBRE EN LO CARGADO; " +
+            "PRUEBA OTRO SÍMBOLO.", color = Suave43,
+            fontSize = 11.sp)
+        universo.forEach { (sim, nombre) ->
+            val sil = Alertas101.opcion(ctx, "silencio-$sim", "NO")
+            Text("$sim · $nombre", color = Crema42,
+                fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Chip43(if (sil == "SI") "SILENCIADO" else "SILENCIAR",
                     elegido = sil == "SI",
                     modifier = Modifier.weight(1f)) {
                     Alertas101.guardarOpcion(ctx, "silencio-$sim",
-                        if (sil == "SI") "NO" else "SI"); refresco++ } }
+                        if (sil == "SI") "NO" else "SI"); refresco++ }
+                listOf("0", "5", "15", "60").forEach { min ->
+                    val actual = Alertas101.opcion(ctx,
+                        "intervalo-$sim", "0")
+                    Chip43(if (min == "0") "SIEMPRE" else min + " MIN",
+                        elegido = actual == min,
+                        modifier = Modifier.weight(1f)) {
+                        Alertas101.guardarOpcion(ctx,
+                            "intervalo-$sim", min); refresco++ }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("ALTA", "NORMAL", "BAJA").forEach { nivel ->
+                    val actual = Alertas101.opcion(ctx,
+                        "sensibilidad-$sim", "NORMAL")
+                    Chip43("SENSIBILIDAD $nivel",
+                        elegido = actual == nivel,
+                        modifier = Modifier.weight(1f)) {
+                        Alertas101.guardarOpcion(ctx,
+                            "sensibilidad-$sim", nivel); refresco++ }
+                }
+            }
         }
         // Historial y acierto reales desde alertas guardadas.
         val regs = state.seguimientos.filter {
@@ -390,8 +490,17 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
         Text("REGISTRO: " + Alertas101.opcion(ctx, "registro",
             "SIN CICLO REGISTRADO TODAVÍA"),
             color = Suave43, fontSize = 11.sp)
-        Chip43("AVISO DE PRUEBA", modifier = Modifier.fillMaxWidth()) {
-            Alertas101.avisoPrueba(ctx); refresco++ }
+        var resultadoPrueba by remember { mutableStateOf(
+            Alertas101.opcion(ctx, "aviso-prueba", "")) }
+        Chip43("AVISO DE PRUEBA · VERIFICAR QUE LLEGA",
+            modifier = Modifier.fillMaxWidth()) {
+            resultadoPrueba = Alertas101.avisoPrueba(ctx)
+            Alertas101.guardarOpcion(ctx, "aviso-prueba",
+                resultadoPrueba); refresco++ }
+        if (resultadoPrueba.isNotBlank()) Text(resultadoPrueba,
+            color = if (resultadoPrueba.contains("VISIBLE"))
+                Verde43 else Ambar41, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
         Text("BATERÍA Y SEGUNDO PLANO REAL: EN AJUSTES, " +
             "SEGUNDO PLANO, CON EXCEPCIÓN DE BATERÍA.",
             color = Suave43, fontSize = 11.sp)

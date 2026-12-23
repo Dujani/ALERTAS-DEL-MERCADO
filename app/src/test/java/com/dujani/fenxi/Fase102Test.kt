@@ -1,7 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import com.dujani.fenxi.alertas.Alertas101
 import com.dujani.fenxi.alertas.Redes102
+import com.dujani.fenxi.nucleo.Quote
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -30,6 +32,23 @@ class Fase102Test {
             "</entry></feed>", "YOUTUBE")
         assertEquals(1, yt.size)
         assertEquals("HAKEO O SEGURIDAD", yt[0].tipo)
+    }
+
+    @Test fun silencioIntervaloSensibilidadTodoMercado() {
+        // Mercado fuera del catalogo fijo: simbolo real, no vacio.
+        val q = Quote("pepe", 0.001, 20.0, emptyList(),
+            "CoinGecko", System.currentTimeMillis())
+        assertEquals("PEPE", Alertas101.simboloDe(q))
+        assertEquals(0.5, Alertas101.factorSensibilidad("ALTA"), 0.001)
+        assertEquals(2.0, Alertas101.factorSensibilidad("BAJA"), 0.001)
+        // Sensibilidad BAJA exige el doble: +20% no dispara,
+        // con ALTA si dispara.
+        val baja = Alertas101.detectar(listOf(q),
+            System.currentTimeMillis()) { 2.0 }
+        assertTrue(baja.none { it.first == "volumen-volatilidad" })
+        val alta = Alertas101.detectar(listOf(q),
+            System.currentTimeMillis()) { 0.5 }
+        assertTrue(alta.any { it.first == "volumen-volatilidad" })
     }
 
     @Test fun versionYPanelEnAlertas() {

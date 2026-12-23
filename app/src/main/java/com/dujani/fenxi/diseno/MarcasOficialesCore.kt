@@ -73,6 +73,7 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
     marca50("XRP", "", 0xFFE7EDF3, TipoMarca50.XRP),
     marca50("XLM", "", 0xFFFFFFFF, TipoMarca50.STELLAR),
     marca50("HBAR", "", 0xFFFFFFFF, TipoMarca50.HEDERA),
+    marca50("ZEC", "ⓩ", 0xFFF4B728),
     marca50("USDT", "₮", 0xFF26A17B),
     marca50("USDC", "$", 0xFF2775CA),
     marca50("ADA", "✳", 0xFF3468D1),
@@ -198,7 +199,7 @@ private val CATALOGO_MARCAS_50: Map<String, MarcaOficial50> = listOf(
 
 private val ALIAS_MARCA_50 = mapOf(
     "BITCOIN" to "BTC", "ETHEREUM" to "ETH", "SOLANA" to "SOL",
-    "STELLAR" to "XLM", "HEDERA" to "HBAR", "TETHER" to "USDT",
+    "STELLAR" to "XLM", "HEDERA" to "HBAR", "ZCASH" to "ZEC", "TETHER" to "USDT",
     "CARDANO" to "ADA", "DOGECOIN" to "DOGE", "LITECOIN" to "LTC",
     "POLKADOT" to "DOT", "CHAINLINK" to "LINK", "AVALANCHE" to "AVAX",
     "COSMOS" to "ATOM", "UNISWAP" to "UNI", "TRON" to "TRX",

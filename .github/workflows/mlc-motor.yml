@@ -183,8 +183,8 @@ jobs:
           # (tvm_libinfo_objs not built by this project, run
           # 51259196897, pareja ya verificada). Apagarlo.
           python3 - <<'PYEOF'
-          import pathlib
-          f=pathlib.Path("$MLC_LLM_SOURCE_DIR/3rdparty/tvm/cmake/modules/Logging.cmake")
+          import os, pathlib
+          f=pathlib.Path(os.environ["MLC_LLM_SOURCE_DIR"]+"/3rdparty/tvm/cmake/modules/Logging.cmake")
           t=f.read_text()
           for tgt in ["tvm_objs","tvm_runtime_objs","tvm_libinfo_objs","tvm_compiler","tvm_runtime"]:
               t=t.replace(f"target_compile_definitions({tgt} PUBLIC TVM_LOG_CUSTOMIZE=1)",

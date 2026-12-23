@@ -114,4 +114,19 @@ class Fase103Test {
         assertTrue(noticias.contains("TAMANO_ICONO_MERCADO103"))
         assertFalse(noticias.contains("if (destacada) 62"))
     }
+
+    @Test fun mlcSinSegundoContorno() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val mlc = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/Mlc85.kt").readText()
+        assertTrue(mlc.contains("sin segundo contorno"))
+        assertFalse(mlc.contains(
+            "Placa43(Modifier.fillMaxWidth()) {\n" +
+            "        Column(verticalArrangement = " +
+            "Arrangement.spacedBy(8.dp)) {\n" +
+            "            Text(\"MLC LLM"))
+        // Las placas de cada modelo quedan intactas.
+        assertTrue(mlc.contains("Placa43(Modifier.fillMaxWidth())"))
+    }
 }

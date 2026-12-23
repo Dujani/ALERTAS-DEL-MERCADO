@@ -267,8 +267,11 @@ fun PanelMlc85() {
     var ocupado by remember { mutableStateOf<String?>(null) }
     var porcentaje by remember { mutableIntStateOf(0) }
     var mensaje by remember { mutableStateOf("") }
-    Placa43(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Fase 103: sin segundo contorno pegado a la letra
+    // MLC; queda solo el contorno principal de la placa
+    // que lo contiene, los demas contornos intactos.
+    Column(Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("MLC LLM · MODELOS LOCALES", color = Crema42,
                 fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
             Text("JUNTO A LLAMA.CPP, ONNX RUNTIME Y EXECUTORCH. " +
@@ -404,6 +407,5 @@ fun PanelMlc85() {
                     }
                 }
             }
-        }
     }
 }

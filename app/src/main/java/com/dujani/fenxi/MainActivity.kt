@@ -2313,7 +2313,7 @@ fun App(
                             // en singular cabe en su contorno.
                             Column(Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center) {
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
                                 Box(contentAlignment = Alignment.TopEnd) {
                                     // Fase 79: campana como Inicio,
                                     // Senales, Secciones y Ajustes,

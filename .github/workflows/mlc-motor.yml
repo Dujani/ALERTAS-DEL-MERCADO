@@ -53,6 +53,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - slug: qwen3-0-6b
+            modelo: "mlc-ai/Qwen3-0.6B-q4f16_0-MLC"
+            model_id: "Qwen3-0.6B-q4f16_0-MLC"
+            model_lib: "qwen3_q4f16_0"
+            vram: 1500000000
           - slug: phi-3-5-mini
             modelo: "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC"
             model_id: "Phi-3.5-mini-instruct-q4f16_0-MLC"

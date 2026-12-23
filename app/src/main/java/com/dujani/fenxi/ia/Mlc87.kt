@@ -156,17 +156,23 @@ object Mlc87 {
                 "): CUANDO SALGA UNA LIBRERIA PARA TU CHIP SE " +
                 "PUBLICARA EN EL REPOSITORIO Y ESTA COMPROBACION " +
                 "LA DETECTARA."
-        val motores = parseManifiesto(
-            conn.inputStream.bufferedReader().readText())
+        val texto = conn.inputStream.bufferedReader().readText()
+        val motores = parseManifiesto(texto)
+        val librerias = parseLibrerias(texto)
         val elegido = elegirMotor(motores, chip)
-            ?: return "MOTOR MLC · MANIFIESTO LEIDO CON " +
-                motores.size + " LIBRERIAS, NINGUNA PARA " +
-                chip.variante.etiqueta + " TODAVIA."
-        return "MOTOR MLC NUEVO PARA TU CHIP · VERSION " +
-            elegido.version + " · " + elegido.chip.uppercase() +
-            " · SE ACTIVARA CON LA SIGUIENTE ACTUALIZACION DE " +
-            "LA APP QUE LA INCLUYA (ANDROID NO PERMITE CARGAR " +
-            "CODIGO NATIVO DESCARGADO EN CALIENTE)."
+        val nombres = librerias.joinToString(", ") {
+            it.slug.uppercase() }
+        return "MOTOR MLC COMPROBADO DE VERDAD · CHIP " +
+            chip.descripcion + " · VARIANTE " +
+            chip.variante.etiqueta + " · MANIFIESTO LEIDO: " +
+            motores.size + " MOTOR(ES)" +
+            (if (elegido != null) " · VERSION " + elegido.version
+                else " · SIN MOTOR PARA TU CHIP TODAVIA") +
+            " · " + librerias.size +
+            " LIBRERIA(S) DE MODELO DESCARGABLES" +
+            (if (nombres.isNotBlank()) ": " + nombres else
+                " TODAVIA NINGUNA PUBLICADA") +
+            ". SE DESCARGAN CON CADA MODELO, FUERA DE LA APK."
     }
 
     // Fase 100: librerias por modelo en el manifiesto.

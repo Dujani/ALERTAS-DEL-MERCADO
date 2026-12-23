@@ -16,3 +16,13 @@
   descargado, declara el error real.
 - Qwen3 0.6B sigue dentro de la APK (fase 99).
 - Versión v1.1.85 Alfa vc102, actualiza encima de v1.1.84.
+- Qwen3 0.6B también fuera de la APK: su librería se compila
+  y se descarga con el modelo como las demás; la APK ya no
+  mete la librería de 127 MB.
+- Segundo Plano: botón PERMITIR sin ancho completo en la fila
+  de batería, texto horizontal en todos los menús.
+- Descarga de modelo con botón CANCELAR DESCARGA visible,
+  progreso hasta 99 % descargando/instalando y 100 % solo al
+  terminar e instalar, sin quedarse en descargando 100 %.
+- COMPROBAR MOTOR MLC lee el manifiesto de verdad y dice
+  chip, motores y librerías de modelo publicadas.

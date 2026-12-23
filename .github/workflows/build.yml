@@ -30,16 +30,6 @@ jobs:
         run: bash tools/gradle_reintento.sh testDebugUnitTest --stacktrace
       - name: Lint
         run: bash tools/gradle_reintento.sh lintDebug --stacktrace
-      - name: Libreria MLC en la APK (fase 99)
-        # Compilada en fase 97 (run 51309937405, mlc-llm
-        # v0.20.0 + TVM, Qwen3 0.6B OpenCL Adreno Elite y
-        # generica). 127 MB: no cabe en git, se baja de la
-        # release mlc-motor y se verifica SHA-256.
-        run: |
-          curl -L --fail -o app/src/main/jniLibs/arm64-v8a/libtvm4j_runtime_packed.so \
-            https://github.com/Dujani/FENXI/releases/download/mlc-motor/libtvm4j_runtime_packed.so
-          echo "6a11792437941867b5e83535f8f51cc9d69de770fe9211612d8249997e50b89a  app/src/main/jniLibs/arm64-v8a/libtvm4j_runtime_packed.so" | sha256sum -c -
-          ls -la app/src/main/jniLibs/arm64-v8a/libtvm4j_runtime_packed.so
       - name: Compilar APK
         run: bash tools/gradle_reintento.sh assembleDebug --stacktrace
       - name: Subir APK

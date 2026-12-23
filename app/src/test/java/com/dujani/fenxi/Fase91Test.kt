@@ -10,7 +10,7 @@ import java.io.File
 class Fase91Test {
     @Test fun motivoEstableV020() {
         assertTrue(Mlc85.MOTIVO.contains("PRÓXIMAMENTE"))
-        assertTrue(Mlc85.OPERATIVO99.contains("INCLUIDA EN LA APK"))
+        assertTrue(Mlc85.OPERATIVO99.contains("DESCARGABLE"))
         assertTrue(Mlc85.OPERATIVO99.contains("SNAPDRAGON 8"))
     }
 

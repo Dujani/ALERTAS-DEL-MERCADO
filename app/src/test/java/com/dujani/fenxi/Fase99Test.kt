@@ -50,7 +50,7 @@ class Fase99Test {
     @Test fun mlcOperativoSoloModeloCompilado() {
         assertEquals("QWEN3 0.6B", Mlc99.MODELO_COMPILADO)
         assertEquals("qwen3_q4f16_0", Mlc99.MODEL_LIB)
-        assertTrue(Mlc85.OPERATIVO99.contains("INCLUIDA EN LA APK"))
+        assertTrue(Mlc85.OPERATIVO99.contains("DESCARGABLE"))
         assertTrue(Mlc85.MOTIVO.startsWith("PRÓXIMAMENTE"))
         assertTrue(File("libs/tvm4j_core.jar").exists())
         assertTrue(File(

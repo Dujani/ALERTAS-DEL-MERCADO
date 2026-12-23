@@ -86,9 +86,11 @@ object Mlc85 {
         "PROBAR INFIERE DE VERDAD EN TU CHIP."
 
     const val OPERATIVO99 = "OPERATIVO · LIBRERIA MLC " +
-        "COMPILADA INCLUIDA EN LA APK PARA SNAPDRAGON 8 " +
-        "ELITE Y GENERICA ADRENO. DESCARGA LOS PESOS Y " +
-        "PROBAR INFIERE DE VERDAD EN TU CHIP."
+        "COMPILADA DESCARGABLE FUERA DE LA APK PARA " +
+        "SNAPDRAGON 8 ELITE Y GENERICA ADRENO: SE DESCARGA " +
+        "CON EL MODELO Y PROBAR INFIERE EN TU CHIP."
+
+    @Volatile var cancelado100 = false
 
     fun carpeta(ctx: Context, m: Modelo): File =
         File(ctx.filesDir, "mlc85/" + m.nombre.replace(" ", "_"))
@@ -130,8 +132,8 @@ object Mlc85 {
                 if (t > 0) t else 0L
             }.getOrDefault(0L)
         }
-        val lib = if (m.nombre == Mlc99.MODELO_COMPILADO) null
-            else libreriaManifiesto(m)
+        cancelado100 = false
+        val lib = libreriaManifiesto(m)
         val total = (tamanos.sum() + (lib?.bytes ?: 0L))
             .coerceAtLeast(1L)
         archivos.forEachIndexed { i, nombre ->
@@ -140,7 +142,7 @@ object Mlc85 {
             if (salida.exists() && tamanos[i] > 0 &&
                 salida.length() == tamanos[i]) {
                 hechos += tamanos[i]
-                progreso((hechos * 100 / total).toInt().coerceIn(0, 100))
+                progreso((hechos * 100 / total).toInt().coerceIn(0, 99))
                 return@forEachIndexed
             }
             val c = URL("https://huggingface.co/$repo/resolve/main/$nombre")
@@ -153,11 +155,14 @@ object Mlc85 {
                 salida.outputStream().use { out ->
                     val buf = ByteArray(128 * 1024)
                     while (true) {
+                        if (cancelado100) return "DESCARGA DE " +
+                            m.nombre + " CANCELADA POR TI; LO " +
+                            "DESCARGADO SE CONSERVA PARA REANUDAR"
                         val n = entrada.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n); hechos += n
                         progreso((hechos * 100 / total).toInt()
-                            .coerceIn(0, 100))
+                            .coerceIn(0, 99))
                     }
                 }
             }
@@ -179,11 +184,15 @@ object Mlc85 {
                     salidaLib.outputStream().use { out ->
                         val buf = ByteArray(128 * 1024)
                         while (true) {
+                            if (cancelado100) return "DESCARGA " +
+                                "DE " + m.nombre + " CANCELADA " +
+                                "POR TI; LO DESCARGADO SE " +
+                                "CONSERVA PARA REANUDAR"
                             val n = entrada.read(buf)
                             if (n < 0) break
                             out.write(buf, 0, n); hechos += n
                             progreso((hechos * 100 / total)
-                                .toInt().coerceIn(0, 100))
+                                .toInt().coerceIn(0, 99))
                         }
                     }
                 }
@@ -207,21 +216,18 @@ object Mlc85 {
             }
         }
         progreso(100)
-        return "DESCARGADO ${m.nombre} · " +
+        return "INSTALADO ${m.nombre} · " +
             "${bytesDescargados(ctx, m) / 1_000_000} MB · " +
-            when {
-                m.nombre == Mlc99.MODELO_COMPILADO -> OPERATIVO99
-                lib != null -> OPERATIVO100
-                else -> MOTIVO
-            }
+            if (lib != null) OPERATIVO100 else MOTIVO
     }
 
     fun probar(ctx: Context, m: Modelo): String {
         // Fase 99: Qwen3 0.6B infiere de verdad con la
         // libreria incluida; el resto declara su motivo.
-        if (m.nombre == Mlc99.MODELO_COMPILADO)
-            return Mlc99.inferir(ctx, carpeta(ctx, m))
         val libDescargada = libreriaDescargada(ctx, m)
+        if (m.nombre == Mlc99.MODELO_COMPILADO &&
+            !(libDescargada.exists() && libDescargada.length() > 0))
+            return Mlc99.inferir(ctx, carpeta(ctx, m))
         if (libDescargada.exists() && libDescargada.length() > 0 &&
             File(carpeta(ctx, m), "mlc-chat-config.json").exists())
             return Mlc99.inferirDescargado(carpeta(ctx, m),
@@ -311,10 +317,20 @@ fun PanelMlc85() {
                             fontWeight = FontWeight.Bold)
                         if (ocupado == m.nombre) {
                             Barra43(porcentaje / 100f)
-                            Text("DESCARGANDO $porcentaje %",
+                            Text(if (porcentaje >= 99)
+                                    "INSTALANDO MODELO…"
+                                else "DESCARGANDO $porcentaje %",
                                 color = Ambar41, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold)
                         }
+                        if (ocupado == m.nombre)
+                            Chip43("CANCELAR DESCARGA",
+                                color = Rojo43,
+                                modifier = Modifier.fillMaxWidth()) {
+                                Mlc85.cancelado100 = true
+                                mensaje = "CANCELANDO DESCARGA DE " +
+                                    m.nombre + "…"
+                            }
                         Row(horizontalArrangement =
                             Arrangement.spacedBy(8.dp)) {
                             Chip43("DESCARGAR") {

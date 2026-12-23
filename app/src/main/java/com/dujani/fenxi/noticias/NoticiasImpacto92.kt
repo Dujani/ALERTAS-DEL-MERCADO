@@ -95,7 +95,10 @@ object NoticiasImpacto92 {
         "reuters", "bloomberg", "bbc", "el economista",
         "el pais", "investing", "the guardian", "techcrunch",
         "ars technica", "reserva federal", "bce", "sec",
-        "cftc")
+        "cftc", "anthropic oficial", "openai oficial",
+        "google oficial", "microsoft oficial", "apple oficial",
+        "nvidia oficial", "netflix oficial",
+        "jpmorganchase oficial")
 
     /**
      * Impacto 0..10 con un decimal, fase 94: impacto PROPIO
@@ -368,19 +371,58 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                 }
             }
         }
+        // Fase 96: publicacion oficial de la empresa:
+        // empresa, pais y activo que mas afecta.
+        e.items.firstOrNull { it.empresa.isNotBlank() }?.let { of ->
+            Text("OFICIAL · " + of.empresa.uppercase() +
+                if (of.pais.isNotBlank())
+                    " · " + of.pais.uppercase() else "",
+                color = Verde43, fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth())
+        }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Top) {
-            if (destacada && quote != null) {
-                Column(horizontalAlignment = Alignment.Start,
-                    modifier = Modifier.width(132.dp)) {
+            // Fase 96: mini grafica de velas reales con su
+            // variacion en TODAS las tarjetas, igual que la
+            // primera, mismo lugar y tamano, sin quitar
+            // impacto, correlacion, publico, declara, tono
+            // ni fuentes. Sin serie real se declara, no se
+            // inventan velas.
+            Column(horizontalAlignment = Alignment.Start,
+                modifier = Modifier.width(132.dp)) {
+                if (quote != null) {
                     Text(formatoVariacion(quote.variacion24h),
                         color = if (quote.variacion24h >= 0)
                             Verde43 else Rojo43,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1, softWrap = false)
-                    Spark43(quote.serie, quote.variacion24h >= 0,
-                        Modifier.fillMaxWidth())
+                    val serie96 = quote.serie.ifEmpty {
+                        quote.velas.map { it.cierre } }
+                    if (serie96.size >= 2) {
+                        Spark43(serie96, quote.variacion24h >= 0,
+                            Modifier.fillMaxWidth())
+                    } else {
+                        Text("SIN SERIE REAL TODAVÍA",
+                            color = Rojo43, fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1, softWrap = false)
+                    }
+                    Text("$simbolo / USD · 24H", color = Suave43,
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, softWrap = false)
+                } else {
+                    Text("SIN DATO", color = Rojo43,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, softWrap = false)
+                    Text("SIN SERIE REAL TODAVÍA",
+                        color = Rojo43, fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1, softWrap = false)
                     Text("$simbolo / USD · 24H", color = Suave43,
                         fontSize = 10.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, softWrap = false)

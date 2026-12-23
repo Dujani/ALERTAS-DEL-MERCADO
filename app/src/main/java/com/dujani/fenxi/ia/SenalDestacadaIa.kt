@@ -50,8 +50,11 @@ fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
     if (q == null || q.precio <= 0) return null
     val serie = q.serie.filter { it > 0 }
     // Tendencia real: media corta vs larga de la serie disponible.
+    // Fase 96: misma ventana comparable que impulso78
+    // (ultimas 48), no toda la serie de cada fuente.
     val corta = if (serie.size >= 4) serie.takeLast(4).average() else q.precio
-    val larga = if (serie.isNotEmpty()) serie.average() else q.precio
+    val larga = if (serie.isNotEmpty())
+        serie.takeLast(48).average() else q.precio
     val tendencia = if (larga > 0) (corta - larga) / larga * 100 else 0.0
     val impulso = tendencia * 2 + q.variacion24h
     val alcista = impulso >= 0

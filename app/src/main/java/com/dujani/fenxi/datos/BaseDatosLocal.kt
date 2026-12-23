@@ -1145,7 +1145,14 @@ object Red {
 
     private data class Feed(
         val nombre: String, val url: String, val idioma: String,
-        val categoria: String, val primaria: Boolean = false
+        val categoria: String, val primaria: Boolean = false,
+        // Fase 96: publicacion oficial de la propia empresa:
+        // empresa, pais y tipo de sala de prensa. Sin lista
+        // fija cerrada: cada empresa de Mercados con fuente
+        // oficial verificada entra aqui; la que no la tenga
+        // se declara sin fuente oficial, no se inventa.
+        val empresa: String = "", val pais: String = "",
+        val tipo96: String = "RSS", val ruta96: String = ""
     )
 
     // Verificados en vivo el 2026-12-17 (docs/FUENTES.md). Solo RSS
@@ -1183,7 +1190,45 @@ object Red {
         Feed("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "EN", "Geopolítica"),
         Feed("The Guardian", "https://www.theguardian.com/world/rss", "EN", "Geopolítica"),
         Feed("TechCrunch", "https://techcrunch.com/feed/", "EN", "Tecnología"),
-        Feed("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "EN", "Tecnología")
+        Feed("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "EN", "Tecnología"),
+        // Fase 96: publicaciones oficiales de las propias
+        // empresas (sala de prensa / sitio oficial), todas
+        // primarias: suben por impacto propio aunque el
+        // precio aun no se haya movido; el precio confirma.
+        // IA: Anthropic no tiene RSS oficial, se lee su
+        // pagina oficial de noticias; OpenAI si publica RSS.
+        Feed("Anthropic oficial", "https://www.anthropic.com/news",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "Anthropic", pais = "Estados Unidos",
+            tipo96 = "HTML", ruta96 = "/news/"),
+        Feed("OpenAI oficial", "https://openai.com/news/rss.xml",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "OpenAI", pais = "Estados Unidos"),
+        Feed("Google oficial", "https://blog.google/rss/",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "Google (Alphabet)",
+            pais = "Estados Unidos"),
+        Feed("Microsoft oficial",
+            "https://blogs.microsoft.com/feed/",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "Microsoft", pais = "Estados Unidos"),
+        Feed("Apple oficial",
+            "https://www.apple.com/newsroom/rss-feed.rss",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "Apple", pais = "Estados Unidos"),
+        Feed("NVIDIA oficial", "https://blogs.nvidia.com/feed/",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "NVIDIA", pais = "Estados Unidos"),
+        Feed("Netflix oficial",
+            "https://about.netflix.com/api/data/articles",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "Netflix", pais = "Estados Unidos",
+            tipo96 = "NETFLIX"),
+        Feed("JPMorganChase oficial",
+            "https://www.jpmorganchase.com/ir/news",
+            "EN", "Oficial empresas", primaria = true,
+            empresa = "JPMorganChase", pais = "Estados Unidos",
+            tipo96 = "HTML", ruta96 = "/ir/news/")
     )
 
     private val paresKraken = mapOf(
@@ -1219,7 +1264,22 @@ object Red {
                                 get("https://api.kraken.com/0/public/OHLC?pair=$par&interval=60")
                             } ?: return@async q
                             val serie = parseKrakenOhlc(ohlc)
+                            // Fase 96: variacion 24 h REAL
+                            // contra el cierre de hace 24 h de
+                            // la serie horaria, no contra la
+                            // apertura del dia UTC: ZEC subio
+                            // de tarde y al cambiar el dia UTC
+                            // su variacion se veia chica y la
+                            // Senal Destacada no lo detectaba.
+                            val cierre24h = serie.cierres
+                                .getOrNull(serie.cierres.size - 25)
+                            val variacionReal96 =
+                                if (cierre24h != null && cierre24h > 0)
+                                    (q.precio - cierre24h) /
+                                        cierre24h * 100.0
+                                else q.variacion24h
                             val enriquecida = q.copy(
+                                variacion24h = variacionReal96,
                                 serie = serie.cierres, variacion1h = serie.variacion1h,
                                 volumenRatio = serie.volumenRatio,
                                 velas = parseKrakenVelas(ohlc).takeLast(24)
@@ -1343,9 +1403,20 @@ object Red {
                     semaforo.withPermit {
                         val resultado = try {
                             val (xml, ms) = get(feed.url)
-                            val items = parseRss(
-                                xml, feed.nombre, feed.idioma, feed.categoria, feed.primaria
-                            ).take(20)
+                            val items = when (feed.tipo96) {
+                                "HTML" -> parseOficialHtml96(xml,
+                                    feed.url.substringBefore("/", "https://") +
+                                        "//" + feed.url.removePrefix("https://")
+                                            .substringBefore("/"),
+                                    feed.ruta96, feed.nombre,
+                                    feed.empresa, feed.pais,
+                                    feed.categoria)
+                                "NETFLIX" -> parseNetflixOficial96(xml)
+                                else -> parseRss(
+                                    xml, feed.nombre, feed.idioma,
+                                    feed.categoria, feed.primaria,
+                                    feed.empresa, feed.pais)
+                            }.take(20)
                             items to ProviderStatus(
                                 "RSS ${feed.nombre}", items.isNotEmpty(), ms,
                                 "Titulares con enlace al original", ahora,

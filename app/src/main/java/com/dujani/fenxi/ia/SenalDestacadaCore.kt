@@ -38,9 +38,17 @@ object SenalDestacadaCore {
     /** Impulso real sin tope para ordenar (la fuerza visible
      *  sigue 0..100). Mismo calculo que senalIA39. */
     fun impulso78(q: Quote): Double {
+        // Fase 96: ventana comparable entre fuentes. Antes
+        // la media larga era toda la serie: Kraken 720 velas
+        // horarias (30 dias), Yahoo 5 dias, CoinGecko 7
+        // dias, y el impulso no era comparable; ZEC alcista
+        // con la noticia de Anthropic no salia en la Senal
+        // Destacada y PLTR quedaba 1 de 10. Ahora corta =
+        // ultimas 4 y larga = ultimas 48 en todas.
         val serie = q.serie.filter { it > 0 }
         val corta = if (serie.size >= 4) serie.takeLast(4).average() else q.precio
-        val larga = if (serie.isNotEmpty()) serie.average() else q.precio
+        val larga = if (serie.isNotEmpty())
+            serie.takeLast(48).average() else q.precio
         val tendencia = if (larga > 0) (corta - larga) / larga * 100 else 0.0
         return tendencia * 2 + q.variacion24h
     }

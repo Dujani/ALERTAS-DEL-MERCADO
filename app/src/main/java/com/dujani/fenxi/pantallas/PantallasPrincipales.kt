@@ -985,6 +985,21 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // MONETARIO, todos con el mismo tamano de letra
         // (12 sp, dos columnas para que MERCADO MONETARIO
         // no se vea mas pequeno que ACCIONES/CRIPTO/FOREX).
+        // Fase 96: publicaciones oficiales de las empresas
+        // (Anthropic, OpenAI, Google, Microsoft, Apple,
+        // NVIDIA, Netflix, JPMorganChase y las que tengan
+        // sala de prensa oficial verificada) entran como
+        // primarias; la empresa sin fuente oficial
+        // verificada se declara asi, no se inventa.
+        Text("OFICIALES DE EMPRESAS: ANTHROPIC · OPENAI · " +
+            "GOOGLE · MICROSOFT · APPLE · NVIDIA · NETFLIX · " +
+            "JPMORGANCHASE · SIN FUENTE OFICIAL VERIFICADA " +
+            "SE DECLARA, NO SE INVENTA",
+            color = Suave43, fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = androidx.compose.ui.text.style
+                .TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
         Chip43(if (filtro == null) "FILTRO"
             else "FILTRO · " + filtro!!,
             elegido = filtro != null,

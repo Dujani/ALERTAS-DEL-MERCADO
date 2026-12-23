@@ -90,7 +90,11 @@ data class NewsItem(
     /** SIN_PROCESAR / ESPANOL / TRADUCIDO / SIN_TRADUCIR. */
     val estadoTraduccion: String = "SIN_PROCESAR",
     /** Motivo visible si quedó sin traducir. */
-    val motivoTraduccion: String = ""
+    val motivoTraduccion: String = "",
+    /** Fase 96: empresa oficial que publica y su pais;
+     *  vacio si la fuente es un medio, no la empresa. */
+    val empresa: String = "",
+    val pais: String = ""
 ) {
     val tituloMostrado: String
         get() = if (estadoTraduccion == "TRADUCIDO" && tituloTraducido.isNotBlank())
@@ -303,7 +307,10 @@ private fun campo(item: String, etiqueta: String): String {
 fun parseFechaRss(texto: String): Long {
     val formatos = listOf(
         "EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz",
-        "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX",
+        "yyyy-MM-dd", "MMM dd, yyyy", "MMMM dd, yyyy",
+        "dd MMM yyyy", "MMM d, yyyy"
     )
     for (f in formatos) {
         try {
@@ -316,10 +323,11 @@ fun parseFechaRss(texto: String): Long {
 
 fun parseRss(
     xml: String, fuente: String, idioma: String, categoria: String,
-    primaria: Boolean = false
+    primaria: Boolean = false, empresa: String = "",
+    pais: String = ""
 ): List<NewsItem> {
     val items = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
-    return items.mapNotNull { m ->
+    val rss = items.mapNotNull { m ->
         val cuerpo = m.groupValues[1]
         val titulo = campo(cuerpo, "title")
         val enlace = campo(cuerpo, "link")
@@ -329,9 +337,117 @@ fun parseRss(
             categoria = categoria,
             publicadoEn = parseFechaRss(campo(cuerpo, "pubDate")),
             resumen = campo(cuerpo, "description").take(280),
-            primaria = primaria
+            primaria = primaria, empresa = empresa, pais = pais
         )
     }.toList()
+    if (rss.isNotEmpty()) return rss
+    // Fase 96: Atom oficial (Apple Newsroom): <entry> con
+    // <link href="...">, <updated>/<published> y <summary>.
+    val entradas = Regex("<entry>(.*?)</entry>",
+        RegexOption.DOT_MATCHES_ALL).findAll(xml)
+    return entradas.mapNotNull { m ->
+        val cuerpo = m.groupValues[1]
+        val titulo = campo(cuerpo, "title")
+        val enlace = Regex("<link[^>]*href=\"([^\"]+)\"")
+            .find(cuerpo)?.groupValues?.get(1)?.let { desescapar(it) }
+            ?: campo(cuerpo, "link")
+        if (titulo.isEmpty() || enlace.isEmpty())
+            return@mapNotNull null
+        val fecha = campo(cuerpo, "published")
+            .ifBlank { campo(cuerpo, "updated") }
+        NewsItem(
+            titulo = titulo, enlace = enlace, fuente = fuente,
+            idioma = idioma, categoria = categoria,
+            publicadoEn = parseFechaRss(fecha),
+            resumen = campo(cuerpo, "summary")
+                .ifBlank { campo(cuerpo, "content") }.take(280),
+            primaria = primaria, empresa = empresa, pais = pais
+        )
+    }.toList()
+}
+
+/**
+ * Fase 96: sala de prensa oficial sin RSS (Anthropic,
+ * JPMorganChase): se lee la pagina oficial de noticias y
+ * se extraen solo enlaces de noticia con su titular y, si
+ * la pagina la muestra junto al enlace, su fecha. Sin
+ * titular real no se inventa nada; sin fecha queda SIN
+ * HORA, no una fecha supuesta.
+ */
+fun parseOficialHtml96(
+    html: String, base: String, rutaNoticia: String,
+    fuente: String, empresa: String, pais: String,
+    categoria: String
+): List<NewsItem> {
+    val patron = Regex(
+        "<a[^>]+href=\"((?:https?://[^\"]*)?" +
+            Regex.escape(rutaNoticia) + "[^\"#?]*)\"[^>]*>(.*?)</a>",
+        RegexOption.DOT_MATCHES_ALL)
+    val vistos = LinkedHashSet<String>()
+    val salida = ArrayList<NewsItem>()
+    for (m in patron.findAll(html)) {
+        var enlace = desescapar(m.groupValues[1])
+        if (enlace.startsWith("/")) enlace = base + enlace
+        val titulo = desescapar(m.groupValues[2])
+            .replace(Regex("^(Announcements|News|Research|Policy|" +
+                "Press Release|Company)\\s+"), "")
+            .replace(Regex("\\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|" +
+                "Sep|Oct|Nov|Dec)[a-z]* \\d{1,2}, \\d{4}.*$"), "")
+            .trim()
+        if (titulo.length < 15 || !vistos.add(enlace)) continue
+        val alrededor = html.substring(
+            maxOf(0, m.range.first - 600),
+            minOf(html.length, m.range.last + 600))
+        val fechaTexto = Regex(
+            "(January|February|March|April|May|June|July|August|" +
+                "September|October|November|December|Jan|Feb|Mar|" +
+                "Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\\.? " +
+                "\\d{1,2}, \\d{4}").find(alrededor)?.value ?: ""
+        salida.add(NewsItem(
+            titulo = titulo, enlace = enlace, fuente = fuente,
+            idioma = "EN", categoria = categoria,
+            publicadoEn = parseFechaRss(
+                fechaTexto.replace("Sept", "Sep")),
+            resumen = "", primaria = true,
+            empresa = empresa, pais = pais))
+        if (salida.size >= 20) break
+    }
+    return salida
+}
+
+/**
+ * Fase 96: sala de prensa oficial de Netflix
+ * (about.netflix.com, su API publica de articulos): solo
+ * titulo, slug y fecha reales del JSON oficial.
+ */
+fun parseNetflixOficial96(json: String): List<NewsItem> {
+    val vistos = LinkedHashSet<String>()
+    val salida = ArrayList<NewsItem>()
+    val patron = Regex(
+        "\"title\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"" +
+            "[^{}]{0,400}?\"slug\"\\s*:\\s*\"([^\"]+)\"")
+    for (m in patron.findAll(json)) {
+        val titulo = desescapar(m.groupValues[1]
+            .replace("\\u0026", "&").replace("\\\\\"", "\""))
+        val slug = m.groupValues[2]
+        val enlace = "https://about.netflix.com/en/news/" + slug
+        if (titulo.length < 10 || !vistos.add(enlace)) continue
+        val alrededor = json.substring(m.range.first,
+            minOf(json.length, m.range.last + 600))
+        val fechaTexto = Regex(
+            "\"(?:date|publishedDate|publishDate|createdAt)\"" +
+                "\\s*:\\s*\"([^\"]+)\"")
+            .find(alrededor)?.groupValues?.get(1) ?: ""
+        salida.add(NewsItem(
+            titulo = titulo, enlace = enlace,
+            fuente = "Netflix oficial", idioma = "EN",
+            categoria = "Oficial empresas",
+            publicadoEn = parseFechaRss(fechaTexto.take(25)),
+            resumen = "", primaria = true,
+            empresa = "Netflix", pais = "Estados Unidos"))
+        if (salida.size >= 20) break
+    }
+    return salida
 }
 
 // ---------- Gráfico de detalle (corrección 0.4.1) ----------

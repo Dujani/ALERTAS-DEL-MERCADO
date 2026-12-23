@@ -293,5 +293,28 @@ fun PanelAlertas101() {
         Text("BATERÍA Y SEGUNDO PLANO REAL: EN AJUSTES, " +
             "SEGUNDO PLANO, CON EXCEPCIÓN DE BATERÍA.",
             color = Suave43, fontSize = 11.sp)
+        // Fase 101: paginas gratuitas verificadas como
+        // referencia; su API de datos es de pago o con clave,
+        // asi que la alerta automatica sigue en rojo arriba.
+        Etiqueta43("FUENTES GRATUITAS VERIFICADAS", Ambar41, 13)
+        listOf(
+            "TOKENUNLOCKS · DESBLOQUEOS · PAGINA GRATUITA, API DE PAGO",
+            "CRYPTORANK · DESBLOQUEOS · PANEL GRATUITO, API CON CLAVE",
+            "COINGLASS · LIQUIDACIONES Y FINANCIAMIENTO · PAGINA GRATUITA, API DE PAGO",
+            "FOREX FACTORY · CALENDARIO · PAGINA GRATUITA SIN API OFICIAL",
+            "REUTERS Y BLOOMBERG · TITULARES PUBLICOS, DATOS COMPLETOS DE PAGO",
+            "SALAS OFICIALES DE EMPRESAS · NOTICIAS OFICIALES IMPLEMENTADAS"
+        ).forEach { f ->
+            Text(f, color = if (f.contains("IMPLEMENTADAS"))
+                Verde43 else Rojo43, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+        }
+        Text("IMPLEMENTADAS: NOTICIAS OFICIALES, CALENDARIO, " +
+            "BALLENAS, MIEDO/CODICIA, OPORTUNIDAD, NIVELES, " +
+            "VOLUMEN, DIVERGENCIA, RANGO, CORRELACIÓN, FUENTE " +
+            "CAÍDA Y LIBRERÍA NUEVA. NO IMPLEMENTADAS SIN CLAVE " +
+            "O PAGO: LIQUIDACIONES, FINANCIAMIENTO, DESBLOQUEOS " +
+            "Y HACKEO DE EXCHANGE, EN ROJO SIN FINGIR.",
+            color = Suave43, fontSize = 11.sp)
     } }
 }

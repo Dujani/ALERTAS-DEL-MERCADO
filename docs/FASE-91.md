@@ -70,3 +70,10 @@
 - Anti-congelamiento: senal destacada, oportunidades y
   50 algoritmos se calculan con remember por datos, no en
   cada recomposicion del hilo principal.
+
+- Aprendizajes avanzados internos en Analisis IA (y
+  alimentan Noticias impacto/Senal por los 50 algoritmos):
+  transformer profundo multi-cabeza, refuerzo profundo
+  Q-learning, autosupervisado enmascarado y federado
+  local FedAvg declarado sin servidor; sin serie
+  suficiente, PRÓXIMAMENTE honesto.

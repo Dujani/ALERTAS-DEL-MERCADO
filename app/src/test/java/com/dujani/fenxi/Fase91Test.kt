@@ -118,6 +118,17 @@ class Fase91Test {
         assertTrue(alg.contains("remember(def.id"))
     }
 
+    @Test fun aprendizajesAvanzadosInternos() {
+        val serie = (1..180).map { 100.0 + it * 0.3 +
+            kotlin.math.sin(it / 4.0) * 2 }
+        val a = com.dujani.fenxi.analisis.AprendizajeAvanzado91
+        assertTrue(a.transformerProfundo(serie) != null)
+        assertTrue(a.refuerzoProfundo(serie) != null)
+        assertTrue(a.autosupervisado(serie) != null)
+        assertTrue(a.federadoLocal(listOf(10.0, 20.0, 30.0)) != null)
+        assertTrue(a.transformerProfundo(listOf(1.0, 2.0)) == null)
+    }
+
     @Test fun chipElitePrioritarioSeConserva() {
         assertTrue(Mlc87.clasificar("Qualcomm", "SM8750", "sun")
             == Mlc87.Variante.ELITE)

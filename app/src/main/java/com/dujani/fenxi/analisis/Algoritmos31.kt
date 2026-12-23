@@ -1098,6 +1098,35 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 ap.decision.contains("ALCISTA") -> true
                 ap.decision.contains("BAJISTA") -> false
                 else -> null })
+        Etiqueta43("APRENDIZAJES AVANZADOS INTERNOS", Ambar41, 13)
+        val avanzados = listOf(
+            "Transformer profundo" to
+                AprendizajeAvanzado91.transformerProfundo(serie),
+            "Refuerzo profundo Q" to
+                AprendizajeAvanzado91.refuerzoProfundo(serie),
+            "Autosupervisado" to
+                AprendizajeAvanzado91.autosupervisado(serie),
+            "Federado local FedAvg" to
+                AprendizajeAvanzado91.federadoLocal(
+                    resultados.mapNotNull { it.puntuacion }))
+        avanzados.forEach { (nombre, valor) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(nombre, color = Crema42, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text(valor?.let { "%+.0f".format(it) }
+                    ?: "PRÓXIMAMENTE · SIN SERIE SUFICIENTE",
+                    color = if (valor == null) Rojo43
+                        else if (valor >= 0) Verde43 else Rojo43,
+                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Barra43(((valor ?: 0.0) + 100) / 200.0,
+                if ((valor ?: 0.0) >= 0) Verde43 else Rojo43)
+        }
+        Text("Internos en Análisis, Noticias impacto y Señal: " +
+            "corren en el teléfono sobre datos reales; federado " +
+            "es local FedAvg sin servidor, declarado así.",
+            color = Suave43, fontSize = 11.sp)
         // Los 50 algoritmos, uno por uno
         Etiqueta43("LOS 50 ALGORITMOS", Ambar41, 11)
         resultados.forEachIndexed { i, resultado ->

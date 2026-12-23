@@ -26,21 +26,21 @@ import java.net.URL
  *  valor: miedo rojo, neutral ambar, codicia verde. Sin dato
  *  se declara, nunca se inventa. */
 object MiedoGrafico90 {
-    // Fase 101: fuera 15S 30S 1M 5M 15M 30M SEMANA;
-    // quedan 1MES 2MESES 3M 6M 1A con velas reales del
-    // historial diario de alternative.me.
-    val temporalidades = listOf("1MES", "2MESES", "3M",
-        "6M", "1A")
+    // Fase 101: botones 1 a 12 meses con velas reales del
+    // historial diario de alternative.me; fuera intradia
+    // y SEMANA.
+    val temporalidades = (1..12).map {
+        if (it == 1) "1MES" else "${it}MESES" }
 
     /** Intradia: el indice de alternative.me es diario;
      *  no hay velas intradia reales de la fuente. */
     fun esIntradia96(t: String): Boolean =
         t in listOf("15S", "30S", "1M", "5M", "15M", "30M")
 
-    fun dias(temporalidad: String): Int = when (temporalidad) {
-        "1MES" -> 30; "2MESES" -> 60
-        "3M" -> 90; "6M" -> 180
-        else -> 365
+    fun dias(temporalidad: String): Int {
+        val meses = temporalidad.removeSuffix("MESES")
+            .removeSuffix("MES").toIntOrNull() ?: return 365
+        return (meses * 30).coerceIn(30, 365)
     }
 
     fun zona(valor: Int): String = when {

@@ -91,13 +91,13 @@ class Fase90Test {
     @Test fun miedoGraficoTemporalidades() {
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
             .temporalidades.containsAll(
-                listOf("3M", "6M", "1A")))
+                listOf("3MESES", "6MESES", "12MESES")))
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
-            .dias("3M") == 90)
+            .dias("3MESES") == 90)
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
-            .dias("6M") == 180)
+            .dias("6MESES") == 180)
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
-            .dias("1A") == 365)
+            .dias("12MESES") == 360)
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90
             .zona(20) == "MIEDO")
         assertTrue(com.dujani.fenxi.pantallas.MiedoGrafico90

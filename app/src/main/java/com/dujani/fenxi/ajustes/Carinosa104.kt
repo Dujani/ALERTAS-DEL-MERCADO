@@ -139,7 +139,8 @@ object Carinosa104 {
      */
     data class RedDonacion(val clave: String, val simbolo: String,
         val nombre: String, val red: String,
-        val etiqueta: Boolean, val nota: String)
+        val etiqueta: Boolean, val nota: String,
+        val depositoActivo: Boolean = true)
 
     val redes = listOf(
         RedDonacion("btc-bitcoin", "BTC", "Bitcoin", "BITCOIN",
@@ -170,19 +171,114 @@ object Carinosa104 {
     fun red(clave: String): RedDonacion =
         redes.firstOrNull { it.clave == clave } ?: redes.first()
 
+    fun claveRed(simbolo: String, red: String): String =
+        (simbolo + "-" + red).lowercase(Locale.US)
+            .replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
+    /** Fase 106: TODA moneda y TODA red de deposito que
+     *  Binance acepta, desde su lista publica sin clave
+     *  getNetworkCoinAll (cientos de monedas, mas de mil
+     *  pares moneda-red). Solo pares con deposito activo;
+     *  sin respuesta se devuelve vacio y la pantalla lo
+     *  declara, nunca se inventa una red. */
+    fun cargarRedesBinance(): List<RedDonacion> {
+        val json = get("https://www.binance.com/bapi/capital/" +
+            "v1/public/capital/getNetworkCoinAll")
+            ?: return emptyList()
+        return parsearRedesBinance(json)
+    }
+
+    fun parsearRedesBinance(json: String): List<RedDonacion> {
+        val raiz = runCatching { JSONObject(json) }.getOrNull()
+            ?: return emptyList()
+        val datos = raiz.optJSONArray("data") ?: return emptyList()
+        val lista = mutableListOf<RedDonacion>()
+        for (i in 0 until datos.length()) {
+            val moneda = datos.optJSONObject(i) ?: continue
+            val simbolo = moneda.optString("coin").uppercase()
+            if (simbolo.isBlank()) continue
+            val nombre = moneda.optString("name").ifBlank { simbolo }
+            val redesJson = moneda.optJSONArray("networkList")
+                ?: continue
+            for (j in 0 until redesJson.length()) {
+                val r = redesJson.optJSONObject(j) ?: continue
+                if (!r.optBoolean("depositEnable", false)) continue
+                val codigoRed = r.optString("network").uppercase()
+                if (codigoRed.isBlank()) continue
+                val nombreRed = r.optString("name")
+                    .ifBlank { codigoRed }
+                val memo = r.optString("memoRegex")
+                val tips = r.optString("specialTips")
+                val etiqueta = memo.isNotBlank() ||
+                    tips.contains("memo", true) ||
+                    tips.contains("tag", true)
+                lista += RedDonacion(
+                    claveRed(simbolo, codigoRed), simbolo, nombre,
+                    nombreRed.uppercase(), etiqueta,
+                    simbolo + " solo por " + nombreRed +
+                        " en Binance", true)
+            }
+        }
+        return lista.distinctBy { it.clave }
+            .sortedWith(compareBy({ it.simbolo }, { it.red }))
+    }
+
+    fun filtrarRedes(catalogo: List<RedDonacion>,
+                     consulta: String): List<RedDonacion> {
+        val q = consulta.trim()
+        if (q.isBlank()) return catalogo
+        return catalogo.filter {
+            it.simbolo.contains(q, true) ||
+                it.nombre.contains(q, true) ||
+                it.red.contains(q, true) }
+    }
+
     fun claveDireccion(red: RedDonacion) = "dir_" + red.clave
     fun claveMemo(red: RedDonacion) = "memo_" + red.clave
 
     /** Direccion guardada para esa moneda/red, o null. */
+    // Claves de la fase 105, para no perder direcciones ya
+    // guardadas al pasar al catalogo completo de Binance.
+    val alias105 = mapOf(
+        "btc-btc" to "btc-bitcoin", "eth-eth" to "eth-erc20",
+        "trx-trx" to "trx-tron", "xrp-xrp" to "xrp-ripple",
+        "sol-sol" to "sol-solana", "bnb-bsc" to "bnb-bep20",
+        "usdt-trx" to "usdt-trc20", "usdt-eth" to "usdt-erc20",
+        "usdt-bsc" to "usdt-bep20", "usdc-eth" to "usdc-erc20",
+        "doge-doge" to "doge-dogecoin",
+        "ltc-ltc" to "ltc-litecoin")
+
     fun destinoRed(direcciones: Map<String, String>,
                    red: RedDonacion): String? =
-        direcciones[red.clave]?.trim()?.ifBlank { null }
+        (direcciones[red.clave] ?: alias105[red.clave]
+            ?.let { direcciones[it] })?.trim()?.ifBlank { null }
 
     fun avisoRed(red: RedDonacion): String =
         "ENVÍA SOLO " + red.simbolo + " POR LA RED " + red.red +
             "; OTRA MONEDA U OTRA RED A ESTA DIRECCIÓN SE PIERDE" +
             (if (red.etiqueta)
                 ". LA ETIQUETA/MEMO ES OBLIGATORIA" else "")
+
+    /** QR automatico: se regenera al elegir moneda, monto
+     *  o cadena, con direccion, cantidad y etiqueta/memo. */
+    fun qrDonacion(red: RedDonacion, direccion: String,
+                   cantidad: Double?, memo: String?): String {
+        val esquema = when (red.simbolo) {
+            "BTC" -> "bitcoin"; "ETH" -> "ethereum"
+            "TRX", "USDT" -> if (red.red.contains("TRON")) "tron"
+                else red.simbolo.lowercase(Locale.US)
+            "XRP" -> "ripple"; "SOL" -> "solana"
+            "DOGE" -> "dogecoin"; "LTC" -> "litecoin"
+            else -> red.simbolo.lowercase(Locale.US) }
+        val params = mutableListOf<String>()
+        if (cantidad != null && cantidad > 0) params +=
+            "amount=" + "%.8f".format(Locale.US, cantidad)
+        params += "chain=" + URLEncoder.encode(red.red, "UTF-8")
+        if (!memo.isNullOrBlank()) params +=
+            "memo=" + URLEncoder.encode(memo.trim(), "UTF-8")
+        return esquema + ":" + direccion.trim() + "?" +
+            params.joinToString("&")
+    }
 
     fun esEnlace(texto: String): Boolean =
         texto.startsWith("http://") || texto.startsWith("https://")
@@ -262,16 +358,23 @@ fun PanelCarinosa104(state: UiState) {
     val alcance = rememberCoroutineScope()
     val prefs = remember {
         ctx.getSharedPreferences(Carinosa104.PREFS, Context.MODE_PRIVATE) }
-    var binance by remember { mutableStateOf(prefs.getString("binance", "") ?: "") }
+    var binance by remember { mutableStateOf(Proteccion106.descifrar(prefs.getString("binance", "") ?: "")) }
     var redClave by remember { mutableStateOf(
         prefs.getString("red", "btc-bitcoin") ?: "btc-bitcoin") }
     var direcciones by remember { mutableStateOf(
-        Carinosa104.redes.associate { it.clave to
-            (prefs.getString(Carinosa104.claveDireccion(it), "") ?: "") }) }
+        prefs.all.entries.filter { it.key.startsWith("dir_") }
+            .associate { it.key.removePrefix("dir_") to
+                Proteccion106.descifrar(it.value as? String ?: "") }) }
     var memos by remember { mutableStateOf(
-        Carinosa104.redes.associate { it.clave to
-            (prefs.getString(Carinosa104.claveMemo(it), "") ?: "") }) }
-    var paypal by remember { mutableStateOf(prefs.getString("paypal", "") ?: "") }
+        prefs.all.entries.filter { it.key.startsWith("memo_") }
+            .associate { it.key.removePrefix("memo_") to
+                Proteccion106.descifrar(it.value as? String ?: "") }) }
+    var catalogoRedes by remember { mutableStateOf(
+        Carinosa104.redes) }
+    var buscaRed by remember { mutableStateOf("") }
+    var cargandoRedes by remember { mutableStateOf(true) }
+    var redesBinanceOk by remember { mutableStateOf(false) }
+    var paypal by remember { mutableStateOf(Proteccion106.descifrar(prefs.getString("paypal", "") ?: "")) }
     var metaTexto by remember { mutableStateOf(prefs.getString("meta", "3000") ?: "3000") }
     var montoTexto by remember { mutableStateOf("100") }
     var divisa by remember { mutableStateOf("MXN") }
@@ -300,6 +403,11 @@ fun PanelCarinosa104(state: UiState) {
     var regMedio by remember { mutableStateOf("BINANCE") }
 
     LaunchedEffect(Unit) {
+        val catalogo = withContext(Dispatchers.IO) {
+            Carinosa104.cargarRedesBinance() }
+        if (catalogo.isNotEmpty()) {
+            catalogoRedes = catalogo; redesBinanceOk = true }
+        cargandoRedes = false
         Moneda56.aplicarCache(ctx, state.ajustes.moneda)
         if (Moneda56.necesitaDescarga()) withContext(Dispatchers.IO) {
             Moneda56.descargar(ctx, state.ajustes.moneda) }
@@ -314,9 +422,12 @@ fun PanelCarinosa104(state: UiState) {
     val tasa = Moneda56.tasas[divisa]
     val cantidad = Carinosa104.convertir(monto, tasa,
         cripto.precioUsd.takeIf { it > 0 })
-    val red = Carinosa104.red(redClave)
+    val red = catalogoRedes.firstOrNull { it.clave == redClave }
+        ?: Carinosa104.red(redClave)
     val direccionRed = Carinosa104.destinoRed(direcciones, red)
-    val memoRed = memos[red.clave]?.trim()?.ifBlank { null }
+    val memoRed = (memos[red.clave]
+        ?: Carinosa104.alias105[red.clave]?.let { memos[it] })
+        ?.trim()?.ifBlank { null }
     val enlaceBinancePay = Carinosa104.destinoBinance(binance)
         ?.takeIf { Carinosa104.esEnlace(it) }
     // Destino de la moneda/red elegida; Binance Pay universal
@@ -345,15 +456,14 @@ fun PanelCarinosa104(state: UiState) {
             "INVÍTAME UNA CARIÑOSA")) }
     }
     fun guardarConfig() {
-        val editor = prefs.edit().putString("binance", binance.trim())
-            .putString("paypal", paypal.trim())
+        val editor = prefs.edit().putString("binance", Proteccion106.cifrar(binance.trim()))
+            .putString("paypal", Proteccion106.cifrar(paypal.trim()))
             .putString("meta", metaTexto.trim())
             .putString("red", redClave)
-        Carinosa104.redes.forEach { r ->
-            editor.putString(Carinosa104.claveDireccion(r),
-                direcciones[r.clave]?.trim() ?: "")
-            editor.putString(Carinosa104.claveMemo(r),
-                memos[r.clave]?.trim() ?: "") }
+        direcciones.forEach { (clave, valor) ->
+            editor.putString("dir_" + clave, Proteccion106.cifrar(valor.trim())) }
+        memos.forEach { (clave, valor) ->
+            editor.putString("memo_" + clave, Proteccion106.cifrar(valor.trim())) }
         editor.apply()
         aviso = "CONFIGURACIÓN GUARDADA EN ESTE TELÉFONO"
     }
@@ -451,7 +561,7 @@ fun PanelCarinosa104(state: UiState) {
         // Monto rapido 20/50/100/200 MXN.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row {
-                Etiqueta43("MONTO RÁPIDO", turquesa, 13)
+                Etiqueta43("PASO 1 · MONTO", turquesa, 13)
                 Spacer(Modifier.weight(1f))
                 Text("MXN", color = Suave43, fontSize = 12.sp) }
             Spacer(Modifier.height(8.dp))
@@ -490,65 +600,38 @@ fun PanelCarinosa104(state: UiState) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Etiqueta43("CRIPTO A RECIBIR · TODO LLEGA A BINANCE",
-                turquesa, 12)
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("₿", color = naranja, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Text("${cripto.simbolo} · ${cripto.nombre}",
-                    color = Crema42, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Chip43("ELEGIR ▾", elegido = verCriptos) {
-                    verCriptos = !verCriptos
-                    if (verCriptos && criptos.isEmpty() &&
-                        !cargandoCriptos) {
-                        cargandoCriptos = true
-                        alcance.launch {
-                            criptos = withContext(Dispatchers.IO) {
-                                Carinosa104.buscarCriptos("") }
-                            cargandoCriptos = false } } }
-            }
-            if (verCriptos) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        Campo52(buscaCripto, { buscaCripto = it },
-                            "BUSCAR CUALQUIER CRIPTOMONEDA") }
-                    Chip43(if (cargandoCriptos) "…" else "BUSCAR") {
-                        if (!cargandoCriptos) {
-                            cargandoCriptos = true
-                            alcance.launch {
-                                criptos = withContext(Dispatchers.IO) {
-                                    Carinosa104.buscarCriptos(buscaCripto) }
-                                cargandoCriptos = false } } }
-                }
-                if (cargandoCriptos) Text("CARGANDO PRECIOS REALES…",
-                    color = Suave43, fontSize = 12.sp)
-                criptos.filter {
-                    buscaCripto.isBlank() ||
-                        it.simbolo.contains(buscaCripto, true) ||
-                        it.nombre.contains(buscaCripto, true)
-                }.take(30).forEach { c ->
-                    Chip43("${c.simbolo} · ${c.nombre}",
-                        elegido = cripto.simbolo == c.simbolo,
-                        modifier = Modifier.fillMaxWidth()) {
-                        cripto = c; verCriptos = false }
-                    Spacer(Modifier.height(5.dp))
-                }
-            }
+            Text("LA MONEDA SE ELIGE EN EL PASO 2, CON SU RED " +
+                "DE BINANCE. SIN DUPLICADOS.", color = Suave43,
+                fontSize = 11.sp)
             Spacer(Modifier.height(8.dp))
             // Conversion visible antes de donar.
             Placa43(Modifier.fillMaxWidth()) {
-                Text(if (cantidad != null)
-                    "${formatoNumero(monto, 2)} $divisa = " +
+                Column(Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(if (cantidad != null)
+                        "${formatoNumero(monto, 2)} $divisa ="
+                        else "SIN CONVERSIÓN",
+                        color = if (cantidad != null) turquesa
+                            else Rojo43,
+                        fontSize = 15.sp, lineHeight = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                        softWrap = true,
+                        modifier = Modifier.fillMaxWidth())
+                    Text(if (cantidad != null)
                         "${"%.8f".format(Locale.US, cantidad)} " +
-                        cripto.simbolo
-                    else "SIN CONVERSIÓN: FALTA TASA REAL DE $divisa " +
-                        "O PRECIO REAL DE ${cripto.simbolo}, NO SE INVENTA",
-                    color = if (cantidad != null) turquesa else Rojo43,
-                    fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth())
+                            cripto.simbolo
+                        else "FALTA TASA REAL DE $divisa O PRECIO " +
+                            "REAL DE ${cripto.simbolo}, NO SE INVENTA",
+                        color = if (cantidad != null) turquesa
+                            else Rojo43,
+                        fontSize = 15.sp, lineHeight = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                        softWrap = true,
+                        modifier = Modifier.fillMaxWidth())
+                }
                 val enUsd = Carinosa104.convertirDivisa(monto, tasa, 1.0)
                 if (enUsd != null) Text(
                     "≈ ${formatoNumero(enUsd, 2)} USD · PAYPAL COBRA " +
@@ -563,27 +646,44 @@ fun PanelCarinosa104(state: UiState) {
         // direccion de Binance; XRP con etiqueta obligatoria.
         Placa43(Modifier.fillMaxWidth()) { Column(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("MONEDA Y RED A RECIBIR · CADA UNA SU DIRECCIÓN BINANCE",
+            Etiqueta43("PASO 2 · MONEDA Y RED · CADA UNA SU DIRECCIÓN BINANCE",
                 turquesa, 12)
-            Carinosa104.redes.chunked(3).forEach { fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    fila.forEach { r ->
-                        Chip43(r.simbolo + " · " + r.red,
-                            elegido = red.clave == r.clave,
-                            modifier = Modifier.weight(1f)) {
-                            redClave = r.clave
-                            prefs.edit().putString("red", r.clave).apply()
-                            alcance.launch {
-                                val lista = withContext(Dispatchers.IO) {
-                                    Carinosa104.buscarCriptos(r.nombre) }
-                                lista.firstOrNull {
-                                    it.simbolo == r.simbolo }
-                                    ?.let { cripto = it } } }
-                    }
-                    repeat(3 - fila.size) {
-                        Spacer(Modifier.weight(1f)) }
-                }
+            Text(if (cargandoRedes)
+                    "CARGANDO TODAS LAS MONEDAS Y REDES DE BINANCE…"
+                else if (redesBinanceOk)
+                    catalogoRedes.map { it.simbolo }.toSet().size
+                        .toString() + " MONEDAS · " +
+                        catalogoRedes.size +
+                        " PARES MONEDA-RED CON DEPÓSITO ACTIVO EN BINANCE"
+                else "PRÓXIMAMENTE · BINANCE NO RESPONDIÓ; " +
+                    "SE MUESTRAN LAS REDES PRINCIPALES",
+                color = if (redesBinanceOk) turquesa else Rojo43,
+                fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Campo52(buscaRed, { buscaRed = it },
+                "BUSCAR MONEDA O RED · TODAS LAS DE BINANCE")
+            val filtradas = Carinosa104.filtrarRedes(
+                catalogoRedes, buscaRed)
+            if (filtradas.isEmpty() && !cargandoRedes) Text(
+                "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
+                color = Rojo43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            filtradas.take(60).forEach { r ->
+                Chip43(r.simbolo + " · " + r.nombre + " · " + r.red,
+                    elegido = red.clave == r.clave,
+                    modifier = Modifier.fillMaxWidth()) {
+                    redClave = r.clave
+                    prefs.edit().putString("red", r.clave).apply()
+                    alcance.launch {
+                        val lista = withContext(Dispatchers.IO) {
+                            Carinosa104.buscarCriptos(r.nombre) }
+                        lista.firstOrNull {
+                            it.simbolo == r.simbolo }
+                            ?.let { cripto = it } } }
             }
+            if (filtradas.size > 60) Text(
+                "Y " + (filtradas.size - 60) +
+                    " MÁS · BUSCA POR MONEDA O RED PARA VERLAS",
+                color = Suave43, fontSize = 11.sp)
             Text(Carinosa104.avisoRed(red), color = Ambar41,
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(red.nota.uppercase() +
@@ -591,20 +691,38 @@ fun PanelCarinosa104(state: UiState) {
                 color = Suave43, fontSize = 11.sp)
         } }
         // QR, direccion, copiar y compartir.
-        Placa43(Modifier.fillMaxWidth()) {
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Etiqueta43("PASO 3 · ESCANEA EL QR CON BINANCE PAY " +
+                "U OTRA CARTERA", turquesa, 12)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val qrTexto = destino ?: paypal.trim()
+                    val qrTexto = (direccionRed?.let {
+                            Carinosa104.qrDonacion(red, it,
+                                cantidad, memoRed) }
+                        ?: destino) ?: paypal.trim()
                         .takeIf { it.isNotBlank() }
                         ?.let { Carinosa104.urlPayPal(it, monto, divisa) }
                     val bmp = remember(qrTexto) {
                         qrTexto?.let { Carinosa104.qr(it) } }
-                    if (bmp != null) Image(bmp.asImageBitmap(),
-                        contentDescription = "Código QR de donativo",
-                        modifier = Modifier.size(132.dp)
-                            .clip(forma42Chica)
-                            .background(Color.White)
-                            .border(2.dp, turquesa, forma42Chica))
+                    if (bmp != null) Box(
+                        contentAlignment = Alignment.Center) {
+                        Image(bmp.asImageBitmap(),
+                            contentDescription = "Código QR de donativo",
+                            modifier = Modifier.size(148.dp)
+                                .clip(forma42Chica)
+                                .background(Color.White)
+                                .border(2.dp, turquesa, forma42Chica))
+                        Image(painterResource(
+                            com.dujani.fenxi.R.drawable.zorro_carinosa104),
+                            contentDescription = "Firma zorro FĒNXĪ",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(30.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(Color.White)
+                                .border(2.dp, Color.White,
+                                    androidx.compose.foundation.shape.CircleShape))
+                    }
                     else Box(Modifier.size(132.dp).clip(forma42Chica)
                         .border(2.dp, Rojo43, forma42Chica),
                         contentAlignment = Alignment.Center) {
@@ -612,8 +730,18 @@ fun PanelCarinosa104(state: UiState) {
                             fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = TextAlign.Center) }
-                    Text("QR BINANCE / PAYPAL", color = Suave43,
-                        fontSize = 10.sp)
+                    Text("QR AUTOMÁTICO · " + red.simbolo +
+                        " · " + red.red, color = Suave43,
+                        fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("© 2026 DUJANI · FĒNXĪ", color = naranja,
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center)
+                    if (cantidad != null) Text(
+                        "%.8f".format(Locale.US, cantidad) +
+                            " " + cripto.simbolo,
+                        color = turquesa, fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center)
                 }
                 Column(Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -670,7 +798,7 @@ fun PanelCarinosa104(state: UiState) {
                             color = Suave43, fontSize = 10.sp) }
                 }
             }
-        }
+        } }
         // Meta del mes con barra real.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row {
@@ -756,6 +884,14 @@ fun PanelCarinosa104(state: UiState) {
         Placa43(Modifier.fillMaxWidth()) { Column(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Etiqueta43("CONFIGURACIÓN · TUS DATOS DE COBRO", turquesa, 12)
+            Text(if (Proteccion106.firmaVerificada(ctx))
+                    "PROTECCIÓN · FIRMA DE DUJANI VERIFICADA · " +
+                        "DATOS CIFRADOS AES-256 EN ESTE TELÉFONO"
+                else "PROTECCIÓN · LA FIRMA NO COINCIDE CON LA " +
+                    "DE DUJANI · DATOS CIFRADOS AES-256",
+                color = if (Proteccion106.firmaVerificada(ctx))
+                    Verde43 else Rojo43,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text("SE GUARDAN SOLO EN ESTE TELÉFONO. CADA MONEDA " +
                 "Y RED LLEVA SU DIRECCIÓN DE BINANCE: ELIGE ARRIBA " +
                 "BTC, TRX, XRP O LA QUE SEA Y PEGA AQUÍ LA SUYA. " +

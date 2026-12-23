@@ -38,6 +38,14 @@ jobs:
           name: CryptoAlertAI-fase25-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Compilar release ofuscada R8
+        run: bash tools/gradle_reintento.sh assembleRelease --stacktrace
+      - name: Subir APK release ofuscada
+        uses: actions/upload-artifact@v4
+        with:
+          name: FENXI-release-ofuscada
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
 
   backend:
     runs-on: ubuntu-latest

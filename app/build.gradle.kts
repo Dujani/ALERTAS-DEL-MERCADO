@@ -14,13 +14,18 @@ android {
         applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
-        versionCode = 107
-        versionName = "1.1.90-fase105"
+        versionCode = 108
+        versionName = "1.1.91-fase106"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Protección: ofuscación R8 en release.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile(
+                "proguard-android-optimize.txt"),
+                "proguard-rules.pro")
         }
     }
     compileOptions {

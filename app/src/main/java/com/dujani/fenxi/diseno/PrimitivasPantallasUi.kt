@@ -784,10 +784,120 @@ fun FilaActivo43(def: AssetDef, q: Quote?, cargando: Boolean = false, alTocar: (
     }
 }
 
+/**
+ * Fase 97: tarjeta de Mercados con el diseno de la tarjeta
+ * Oportunidad/Senal: icono, simbolo, nombre, precio, variacion,
+ * confianza con barra, riesgo, COMPRA/LARGO o VENTA/CORTO,
+ * ENTRADA/OBJETIVO/STOP sin contorno y fuerza con barra verde
+ * alcista o roja bajista. Mini grafica y fuente conservadas.
+ * Sin cotizacion real se declara, no se inventa senal.
+ */
+@Composable
+fun TarjetaMercado97(def: AssetDef, q: Quote?,
+                     cargando: Boolean = false, alTocar: () -> Unit) {
+    val senal = senalIA39(def, q)
+    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) { Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconoActivo43(def.simbolo, 48)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(def.simbolo + "/USDT", color = Crema42,
+                    fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false)
+                Text(def.nombre.uppercase() + " · " + precio43(def, q) +
+                    " · " + (q?.let { formatoVariacion(it.variacion24h) }
+                        ?: if (cargando) "CARGANDO PRECIO…" else "SIN DATO"),
+                    color = Suave43, fontSize = 12.sp, maxLines = 1,
+                    softWrap = false,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize
+                        .StepBased(minFontSize = 8.sp, maxFontSize = 12.sp))
+                Text(q?.fuente?.uppercase()
+                    ?: if (cargando) "BUSCANDO FUENTE…"
+                        else "NINGUNA FUENTE RESPONDIÓ",
+                    color = Suave43, fontSize = 9.sp, maxLines = 1)
+            }
+            Spark43(q?.serie ?: emptyList(),
+                (q?.variacion24h ?: 0.0) >= 0, Modifier.width(72.dp))
+            if (senal != null) {
+                Spacer(Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(senal.confianza.toString() + "%",
+                        color = if (senal.alcista) Verde43 else Rojo43,
+                        fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("CONFIANZA", color = Suave43, fontSize = 10.sp)
+                }
+            }
+        }
+        if (senal == null) {
+            Text(if (cargando) "CARGANDO COTIZACIÓN REAL…"
+                else "SIN COTIZACIÓN REAL PARA CONFIANZA, RIESGO Y FUERZA",
+                color = Rojo43, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+        } else {
+            Spacer(Modifier.height(6.dp))
+            Text("CONFIANZA " + senal.confianza + " % · " +
+                if (senal.alcista) "▲ ALCISTA" else "▼ BAJISTA",
+                color = if (senal.alcista) Verde43 else Rojo43,
+                fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
+            Barra43(senal.confianza / 100f,
+                if (senal.alcista) Verde43 else Rojo43)
+            Text("RIESGO " + (100 - senal.confianza) +
+                "/100 · HIPÓTESIS CON INVALIDACIÓN, NO RECOMENDACIÓN",
+                color = Suave43, fontSize = 10.sp, maxLines = 1,
+                softWrap = false,
+                autoSize = androidx.compose.foundation.text.TextAutoSize
+                    .StepBased(minFontSize = 7.sp, maxFontSize = 10.sp))
+            Spacer(Modifier.height(6.dp))
+            Chip43(if (senal.alcista) "↑ COMPRA / LARGO"
+                else "↓ VENTA / CORTO", elegido = false,
+                color = if (senal.alcista) Verde43 else Rojo43,
+                modifier = Modifier.fillMaxWidth()) { alTocar() }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Dato43("ENTRADA", formatoPrecio(senal.entrada,
+                    MayusculasCore.decimales63(senal.entrada)),
+                    Crema42, Modifier.weight(1f))
+                Dato43("OBJETIVO", formatoPrecio(senal.objetivo,
+                    MayusculasCore.decimales63(senal.objetivo)),
+                    Verde43, Modifier.weight(1f))
+                Dato43("STOP", formatoPrecio(senal.stopLoss,
+                    MayusculasCore.decimales63(senal.stopLoss)),
+                    Rojo43, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("FUERZA " + senal.fuerzaEtiqueta + " · " +
+                senal.fuerza + " % · " +
+                if (senal.alcista) "ALCISTA" else "BAJISTA",
+                color = if (senal.alcista) Verde43 else Rojo43,
+                fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
+            Barra43(senal.fuerza / 100f,
+                if (senal.alcista) Verde43 else Rojo43)
+        }
+    } }
+}
+
 @Composable
 fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
            modifier: Modifier = Modifier, icono: ImageVector? = null,
            tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
+    // Fase 97: ENTRADA, OBJETIVO y STOP sin contorno en toda
+    // la app: solo letras con su cantidad, sin quitar nada.
+    if (etiqueta in listOf("ENTRADA", "OBJETIVO", "STOP")) {
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            Etiqueta43(etiqueta, Suave43, tamanoEtiquetaSp)
+            Text(Idioma57.t(valor).uppercase(), color = color,
+                fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
+                maxLines = 1, softWrap = false,
+                autoSize = androidx.compose.foundation.text.TextAutoSize
+                    .StepBased(minFontSize = 7.sp, maxFontSize = tamanoValorSp.sp),
+                overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     Placa43(modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()) {

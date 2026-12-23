@@ -436,7 +436,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // Lista fija solo 5 alcistas + 5 bajistas; al buscar se
     // filtra todo el universo y VER TODOS despliega todo.
     val universo = (SelectorMercadoCore.universo71()
-        .map { it.second } + activos43(state)).distinctBy { it.id }
+        .map { it.second } + activos43(state)).distinctBy { it.simbolo.uppercase() }
     val resultados = remember(busqueda, universo.size) {
         if (busqueda.isBlank()) emptyList()
         else universo.filter { def ->
@@ -507,7 +507,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     listaPorPartes92(resultados, "buscador|" + busqueda)
                 resultadosParte.forEach { def ->
                     key(def.id) {
-                        FilaActivo43(def, state.quotes[def.id],
+                        TarjetaMercado97(def, state.quotes[def.id],
                             cargando = cargandoPrecios92) {
                             nav.abrirActivo(def) } } }
                 val (externosParte, masExternos) =
@@ -516,7 +516,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 externosParte.forEach { item ->
                     val d = item.aDef()
                     key(d.id) {
-                        FilaActivo43(d, state.quotes[d.id],
+                        TarjetaMercado97(d, state.quotes[d.id],
                             cargando = cargandoPrecios92) {
                             nav.abrirActivo(d) } } }
                 if (resultadosParte.size < resultados.size)
@@ -530,7 +530,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     listaPorPartes92(universo, "todos-mercados", 20)
                 universoParte.forEach { def ->
                     key(def.id) {
-                        FilaActivo43(def, state.quotes[def.id]) {
+                        TarjetaMercado97(def, state.quotes[def.id]) {
                             nav.abrirActivo(def) } } }
                 if (universoParte.size < universo.size)
                     Boton43("VER MÁS MERCADOS (" +

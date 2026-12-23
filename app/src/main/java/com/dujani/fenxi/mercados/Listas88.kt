@@ -28,12 +28,12 @@ object Listas88 {
 
     fun alcistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        defs.filter { (quotes[it.id]?.variacion24h ?: 0.0) > 0 }
+        defs.distinctBy { it.simbolo.uppercase() }.filter { (quotes[it.id]?.variacion24h ?: 0.0) > 0 }
             .sortedByDescending { quotes[it.id]!!.variacion24h }
 
     fun bajistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        defs.filter { (quotes[it.id]?.variacion24h ?: 0.0) < 0 }
+        defs.distinctBy { it.simbolo.uppercase() }.filter { (quotes[it.id]?.variacion24h ?: 0.0) < 0 }
             .sortedBy { quotes[it.id]!!.variacion24h }
 
     /** Pagina rotando: recorre todos, sin importar el %. */
@@ -66,7 +66,7 @@ fun ListasAlcistasBajistas88(
             color = Verde43, fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold)
         Listas88.pagina(alc, paso).forEach { def ->
-            FilaActivo43(def, quotes[def.id]) { alTocar(def) }
+            TarjetaMercado97(def, quotes[def.id]) { alTocar(def) }
         }
     }
     if (baj.isNotEmpty()) {
@@ -74,7 +74,7 @@ fun ListasAlcistasBajistas88(
             color = Rojo43, fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold)
         Listas88.pagina(baj, paso).forEach { def ->
-            FilaActivo43(def, quotes[def.id]) { alTocar(def) }
+            TarjetaMercado97(def, quotes[def.id]) { alTocar(def) }
         }
     }
     Spacer(Modifier.height(2.dp))

@@ -21,6 +21,9 @@
   Hugging Face; NO INSTALADO si aun no se descarga,
   sin fingir) y Descargar, Probar y Eliminar
   centrados con el mismo ancho en todos.
+- Iconos de mercado con tamano unificado 48 en toda
+  la aplicacion, MXN, Noticias y demas apartados,
+  desde el componente comun.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

@@ -205,8 +205,15 @@ fun Barra43(fraccion: Float, color: Color = Ambar41, alto: Int = 9,
 fun IconoActivo43(simbolo: String, tam: Int = 48) {
     // Fase 50: marca oficial centrada; ya no se usan los bitmap
     // de moneda descentrados ni el brillo desplazado.
-    IconoOficial50(simbolo, tam)
+    // Fase 103: tamano unificado de icono de mercado en toda
+    // la aplicacion (MXN, Noticias y demas apartados): un
+    // solo tamano 48, el pedido por cada pantalla ya no
+    // cambia el icono de un mercado a otro.
+    @Suppress("UNUSED_PARAMETER") val pedido = tam
+    IconoOficial50(simbolo, TAMANO_ICONO_MERCADO103)
 }
+
+const val TAMANO_ICONO_MERCADO103 = 48
 
 fun precio43(def: AssetDef, q: Quote?): String = when {
     q == null -> "SIN DATO"

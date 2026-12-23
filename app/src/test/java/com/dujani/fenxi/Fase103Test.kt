@@ -98,4 +98,20 @@ class Fase103Test {
         assertTrue(main.contains(
             "Triple(\"NOTICIAS\", Icons.Filled.Newspaper, \"010\")"))
     }
+
+    @Test fun iconosMercadoTamanoUnificado() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val primitivas = leer("src/main/java/com/dujani/" +
+            "fenxi/diseno/PrimitivasPantallasUi.kt")
+        assertTrue(primitivas.contains(
+            "TAMANO_ICONO_MERCADO103 = 48"))
+        assertTrue(primitivas.contains(
+            "IconoOficial50(simbolo, TAMANO_ICONO_MERCADO103)"))
+        val noticias = leer("src/main/java/com/dujani/" +
+            "fenxi/noticias/NoticiasImpacto92.kt")
+        assertTrue(noticias.contains("TAMANO_ICONO_MERCADO103"))
+        assertFalse(noticias.contains("if (destacada) 62"))
+    }
 }

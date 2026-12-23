@@ -375,10 +375,10 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
         Row(verticalAlignment = Alignment.Top) {
             if (principal != null) {
                 IconoActivo43(principal.simbolo,
-                    if (destacada) 62 else 46)
+                    TAMANO_ICONO_MERCADO103)
             } else {
                 IconoDiseno49(Icons.Filled.Newspaper,
-                    if (destacada) 62 else 46)
+                    TAMANO_ICONO_MERCADO103)
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {

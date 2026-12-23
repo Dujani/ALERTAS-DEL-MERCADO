@@ -39,7 +39,7 @@ on:
         required: true
         default: "qwen3_q4f16_0"
   push:
-    branches: ["fase92-noticias-optimizacion"]
+    branches: ["fase97-mlc-verde"]
     paths: [".github/workflows/mlc-motor.yml"]
 
 permissions:
@@ -86,11 +86,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install numpy psutil \
             safetensors sentencepiece tiktoken shortuuid tqdm \
-            requests ml_dtypes transformers datasets pandas \
+            requests ml_dtypes transformers datasets pandas pytest \
             fastapi uvicorn openai prompt_toolkit
           python -m pip install torch \
             --index-url https://download.pytorch.org/whl/cpu
           python -c "import torch, transformers; print(torch.__version__)"
+          # Fase 97: pytest (tvm_ffi.testing lo exige al importar tvm;
+          # sin el, verificar pareja fallaba ModuleNotFoundError, run 51218977234).
           # Fase 92: tvm-ffi del propio checkout al final, para
           # que mande sobre cualquier rueda que traigan las
           # demas dependencias (registro duplicado fase 91).

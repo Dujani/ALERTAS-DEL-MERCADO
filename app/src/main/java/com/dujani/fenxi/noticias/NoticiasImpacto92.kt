@@ -243,7 +243,7 @@ object NoticiasImpacto92 {
                 // NO VERIFICADA en su tarjeta.
                 (e.estado == EstadoVerificacion.CONFIRMADA &&
                     conCorrelacion) || impacto10(e,
-                    principal?.def?.id?.let { variaciones[it] }) >= 7.0 -> 0
+                    principal?.def?.id?.let { variaciones[it] }) >= 6.0 -> 0
                 e.estado == EstadoVerificacion.CONFIRMADA ||
                     e.estado == EstadoVerificacion.PARCIAL -> 1
                 else -> 2

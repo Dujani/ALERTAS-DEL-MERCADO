@@ -1032,7 +1032,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     val ap = Algoritmos31.apartados(resultados, serie)
     val conDato = resultados.count { it.puntuacion != null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Etiqueta43("50 ALGORITMOS INTERNOS · SE COMPLEMENTAN",
+        Etiqueta43("IA UNIVERSAL · 50 ALGORITMOS · TODO EL MERCADO",
             Ambar41, 13)
         Text("$conDato/50 CON DATO REAL · MODELOS LIGEROS " +
             "ENTRENADOS EN EL TELÉFONO CON LA SERIE REAL",

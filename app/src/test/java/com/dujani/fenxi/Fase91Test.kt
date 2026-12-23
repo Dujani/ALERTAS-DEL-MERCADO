@@ -72,7 +72,7 @@ class Fase91Test {
         assertTrue(mercados.contains("vm.buscarTradicional"))
         val alg = leer(
             "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
-        assertTrue(alg.contains("50 ALGORITMOS INTERNOS"))
+        assertTrue(alg.contains("IA UNIVERSAL"))
         assertTrue(alg.contains("Noticias impacto"))
         assertTrue(alg.contains("Noticias verificadas impacto"))
         assertTrue(alg.contains("impactoNoticias"))
@@ -84,6 +84,21 @@ class Fase91Test {
         assertTrue(resultados.size == 50)
         assertTrue(resultados[48].puntuacion == 40.0)
         assertTrue(resultados[49].puntuacion == 60.0)
+    }
+
+    @Test fun todoMercadoSenalesIaUniversal() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        fun leer(r: String) = File(raiz, r).readText()
+        val oportunidades = leer(
+            "src/main/java/com/dujani/fenxi/pantallas/PantallasSecundarias.kt")
+        assertTrue(oportunidades.contains(
+            "universo real de los diez mercados"))
+        assertTrue(oportunidades.contains("SelectorMercadoCore.universo71()"))
+        val alg = leer(
+            "src/main/java/com/dujani/fenxi/analisis/Algoritmos31.kt")
+        assertTrue(alg.contains("IA UNIVERSAL"))
+        assertTrue(alg.contains("noticiasActivo"))
     }
 
     @Test fun chipElitePrioritarioSeConserva() {

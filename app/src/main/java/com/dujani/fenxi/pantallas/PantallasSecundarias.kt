@@ -153,7 +153,11 @@ import kotlin.math.sin
 
 @Composable fun P027(state: UiState, nav: Nav43) {
     // Sin TODAS/COMPRA/VENTA/ALTA: lista completa directa.
-    val puntuaciones = activos43(state).mapNotNull { def ->
+    // Todo el mercado: universo real de los diez mercados
+    // mas los seguidos, senales para todos con cotizacion.
+    val puntuaciones = (SelectorMercadoCore.universo71()
+        .map { it.second } + activos43(state))
+        .distinctBy { it.id }.mapNotNull { def ->
         state.quotes[def.id]?.let { q ->
             puntuarActivo(def, q, cierres43(state, def.id),
                 state.expedientes.count { def.id in it.activos }) } }

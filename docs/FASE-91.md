@@ -55,3 +55,10 @@
   Noticias verificadas impacto (tono de expedientes
   reales del activo; confirmadas pesan mas, desmentidas
   restan; sin noticias del activo, PRÓXIMAMENTE honesto).
+
+- Todo el mercado: Oportunidades puntua el universo real
+  de los diez mercados mas los seguidos (senales para
+  todos con cotizacion real), la senal destacada rota
+  sobre ese mismo universo y la IA universal de 50
+  algoritmos con noticias impacto aplica a cualquier
+  activo elegido en el buscador universal.

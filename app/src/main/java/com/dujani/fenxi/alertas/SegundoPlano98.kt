@@ -169,6 +169,8 @@ class ServicioVigilancia98 : Service() {
         MotorAlertas.registrarSeguimientosVencidos(this, resultado.quotes)
         val disparadas = MotorAlertas.evaluar(
             this, resultado.quotes, "segundo plano continuo")
+        // Fase 101: alertas de todo tipo en el mismo ciclo.
+        runCatching { Alertas101.ciclo(this, resultado.quotes) }
         return "Última revisión: ${resultado.quotes.size} mercados, " +
             "${disparadas.size} alertas disparadas"
     }

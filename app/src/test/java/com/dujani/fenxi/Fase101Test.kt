@@ -2,6 +2,7 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.ia.Mlc85
+import com.dujani.fenxi.alertas.Alertas101
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -22,5 +23,17 @@ class Fase101Test {
             else File("../app/build.gradle.kts").readText() }
         assertTrue(gradle.contains("1.1.86-fase101"))
         assertTrue(gradle.contains("versionCode = 103"))
+    }
+
+    @Test fun alertas101CatalogoYRojoHonesto() {
+        assertTrue(Alertas101.catalogo.size >= 17)
+        val rojos = Alertas101.catalogo.filter { it.motivoRojo != null }
+        assertEquals(4, rojos.size)
+        assertTrue(rojos.all { it.motivoRojo!!.contains("SIN FUENTE") })
+        val q = Quote("bitcoin", 100.0, 20.0, listOf(90.0, 95.0),
+            "prueba", 0L, volumenRatio = 3.0)
+        val avisos = Alertas101.detectar(listOf(q), 10 * 3600_000L)
+        assertTrue(avisos.any { it.first == "volumen-volatilidad" })
+        assertTrue(avisos.any { it.first == "fuente-caida" })
     }
 }

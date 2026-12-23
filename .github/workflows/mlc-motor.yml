@@ -195,6 +195,8 @@ jobs:
           # existen en el TVM fijado; quitar includes obsoletos.
           sed -i '/runtime\/profiling.cc/d; /runtime\/source_utils.cc/d' \
             "$MLC_LLM_SOURCE_DIR/android/mlc4j/src/cpp/tvm_runtime.h"
+          sed -i 's/-DCMAKE_CXX_FLAGS="-O3"/-DCMAKE_CXX_FLAGS="-O3 -DTVM_LOG_CUSTOMIZE=1"/' \
+            "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           grep -n CUSTOM_LOGGING "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package

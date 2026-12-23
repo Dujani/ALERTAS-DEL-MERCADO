@@ -81,12 +81,13 @@ class Fase96Test {
     }
 
     @Test fun miedoBotonesYColores() {
-        assertEquals(listOf("15S", "30S", "1M", "5M", "15M",
-            "30M", "SEMANA", "3M", "6M", "1A"),
+        // Fase 101: 1MES 2MESES 3M 6M 1A velas reales.
+        assertEquals(listOf("1MES", "2MESES", "3M", "6M", "1A"),
             MiedoGrafico90.temporalidades)
-        assertTrue(MiedoGrafico90.esIntradia96("15S"))
-        assertTrue(!MiedoGrafico90.esIntradia96("SEMANA"))
-        assertEquals(7, MiedoGrafico90.dias("SEMANA"))
+        assertTrue(MiedoGrafico90.temporalidades.none {
+            MiedoGrafico90.esIntradia96(it) })
+        assertEquals(30, MiedoGrafico90.dias("1MES"))
+        assertEquals(60, MiedoGrafico90.dias("2MESES"))
         assertEquals("MIEDO", MiedoGrafico90.zona(12))
         assertEquals("NEUTRAL", MiedoGrafico90.zona(50))
         assertEquals("CODICIA", MiedoGrafico90.zona(80))

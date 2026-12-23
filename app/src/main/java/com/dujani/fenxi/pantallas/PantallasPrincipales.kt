@@ -1078,25 +1078,16 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Row { Text("NEGATIVO", color = Rojo43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f)); Text("NEUTRAL", color = Suave43, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f)); Text("POSITIVO", color = Verde43, fontSize = 11.sp) }
-            // Fase 100: debajo de NEUTRAL, mercados afectados;
-            // por cada mercado arriba su Entrada/Objetivo/Stop
-            // sin contorno, solo letras, sin modificar lo demas.
+            // Fase 101: debajo de NEUTRAL, mercados afectados;
+            // Entrada/Objetivo/Stop DEBAJO de la linea del
+            // mercado afectado (BTC · Bitcoin · Cripto), no
+            // arriba; palabras y numeros al mismo tamano que
+            // MERCADOS AFECTADOS (13), sin contorno, solo letras.
             Etiqueta43("MERCADOS AFECTADOS", Ambar41, 13)
             NoticiasUniversalesCore.afectados(p56).forEach { af100 ->
                 val d100 = af100.def
                 val q100 = d100?.let { state.quotes[it.id] }
                 val senal100 = d100?.let { senalIA39(it, q100) }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Dato43("ENTRADA", senal100?.let { formatoPrecio(it.entrada,
-                        MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
-                        Crema42, Modifier.weight(1f))
-                    Dato43("OBJETIVO", senal100?.let { formatoPrecio(it.objetivo,
-                        MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
-                        Verde43, Modifier.weight(1f))
-                    Dato43("STOP", senal100?.let { formatoPrecio(it.stopLoss,
-                        MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
-                        Rojo43, Modifier.weight(1f))
-                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (d100 != null) IconoActivo43(d100.simbolo, 36)
                     Spacer(Modifier.width(8.dp))
@@ -1105,8 +1096,19 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f))
                     Text(q100?.let { formatoVariacion(it.variacion24h) }
-                        ?: "SIN DATO", color = Suave43, fontSize = 12.sp,
+                        ?: "SIN DATO", color = Suave43, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Dato43("ENTRADA", senal100?.let { formatoPrecio(it.entrada,
+                        MayusculasCore.decimales63(it.entrada)) } ?: "SIN DATO",
+                        Crema42, Modifier.weight(1f), null, 13, 13)
+                    Dato43("OBJETIVO", senal100?.let { formatoPrecio(it.objetivo,
+                        MayusculasCore.decimales63(it.objetivo)) } ?: "SIN DATO",
+                        Verde43, Modifier.weight(1f), null, 13, 13)
+                    Dato43("STOP", senal100?.let { formatoPrecio(it.stopLoss,
+                        MayusculasCore.decimales63(it.stopLoss)) } ?: "SIN DATO",
+                        Rojo43, Modifier.weight(1f), null, 13, 13)
                 }
             }
             AnalisisIa10_95(state,

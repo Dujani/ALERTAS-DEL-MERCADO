@@ -3,6 +3,7 @@ package com.dujani.fenxi
 
 import com.dujani.fenxi.ia.Mlc85
 import com.dujani.fenxi.alertas.Alertas101
+import com.dujani.fenxi.nucleo.Quote
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File

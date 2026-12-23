@@ -179,6 +179,12 @@ jobs:
           export TVM_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib"
           export LD_LIBRARY_PATH="$MLC_LLM_SOURCE_DIR/build/lib:$MLC_LLM_SOURCE_DIR/build"
           ls "$TVM_NDK_CC" "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
+          # Fase 97: USE_CUSTOM_LOGGING=ON rompe CMake Android
+          # (tvm_libinfo_objs not built by this project, run
+          # 51259196897, pareja ya verificada). Apagarlo.
+          sed -i 's/-DUSE_CUSTOM_LOGGING=ON/-DUSE_CUSTOM_LOGGING=OFF/' \
+            "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
+          grep -n CUSTOM_LOGGING "$MLC_LLM_SOURCE_DIR/android/mlc4j/prepare_libs.py"
           cd mlc-llm/android/MLCChat
           python -m mlc_llm package
           find dist -type f | head -50

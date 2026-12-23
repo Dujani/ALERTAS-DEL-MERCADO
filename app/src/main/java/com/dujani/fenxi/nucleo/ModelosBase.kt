@@ -286,7 +286,7 @@ fun parseYahooChart(json: String, def: AssetDef, ahoraMs: Long): Quote {
         def.id, precio, variacion, serie, "Yahoo Finance", ahoraMs,
         variacion1h = variacion1h, volumenRatio = volumenRatio,
         datoEn = if (datoEn > 0) datoEn else ahoraMs,
-        velas = try { parseYahooVelas(json).takeLast(120) } // Fase 99 catch (_: Exception) {
+        velas = try { parseYahooVelas(json).takeLast(120) } catch (_: Exception) {
             emptyList()
         }
     )

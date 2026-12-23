@@ -5,6 +5,7 @@ import com.dujani.fenxi.*
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.Mlc87
 import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.pantallas.MiedoGrafico90
 import android.app.NotificationChannel
 import android.app.NotificationManager

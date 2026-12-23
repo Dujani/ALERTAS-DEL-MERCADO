@@ -31,6 +31,9 @@
   modelos; orden Iniciar, Pausar, Reanudar, Detener,
   Guardar y Guardar Clave, Probar, Verificar, Elegir
   Todos, Eliminar.
+- Quitado Analisis IA resumen de 10 algoritmos de
+  Noticias; queda solo en Expediente y demas
+  apartados donde ya estaba.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

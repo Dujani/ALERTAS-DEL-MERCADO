@@ -45,9 +45,9 @@ class Fase95Test {
         val principales = leer(
             "src/main/java/com/dujani/fenxi/pantallas/" +
                 "PantallasPrincipales.kt")
-        // Detalle, Senal, Alerta, Noticias, Expediente, P023
+        // Detalle, Senal, Alerta, Expediente, P023 (Noticias fuera fase 103)
         assertTrue(principales.split("AnalisisIa10_95")
-            .size - 1 >= 6)
+            .size - 1 >= 5)
         val secundarias = leer(
             "src/main/java/com/dujani/fenxi/pantallas/" +
                 "PantallasSecundarias.kt")

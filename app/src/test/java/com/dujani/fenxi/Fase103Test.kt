@@ -146,4 +146,18 @@ class Fase103Test {
         assertTrue(orden.all { it >= 0 })
         assertEquals(orden.sorted(), orden)
     }
+
+    @Test fun analisisIa10FueraDeNoticiasSoloExpediente() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val principales = File(raiz, "src/main/java/com/" +
+            "dujani/fenxi/pantallas/PantallasPrincipales.kt")
+            .readText()
+        val noticias = principales.substringAfter("fun P010")
+            .substringBefore("fun P011")
+        assertFalse(noticias.contains("AnalisisIa10_95"))
+        val expediente = principales.substringAfter("fun P011")
+            .substringBefore("fun P012")
+        assertTrue(expediente.contains("AnalisisIa10_95"))
+    }
 }

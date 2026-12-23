@@ -1116,9 +1116,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                         Rojo43, Modifier.weight(1f), null, 13, 13)
                 }
             }
-            AnalisisIa10_95(state,
-                NoticiasUniversalesCore.afectados(p56)
-                    .firstOrNull()?.def)
+            // Fase 103: sin Analisis IA resumen de 10
+            // algoritmos en Noticias; queda solo en
+            // Expediente (P011) y demas apartados.
         } } }
         val principal = lista.firstOrNull()
         if (principal == null) SinDato43("SIN TITULARES DE ESTE MERCADO TODAVÍA: LAS NOTICIAS SON DE TODO EL MERCADO Y APARECEN AL LLEGAR DE LAS FUENTES REALES.")

@@ -856,7 +856,10 @@ fun Fila43(icono: ImageVector, titulo: String, detalle: String,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (valor.isNotBlank()) Text(Idioma57.t(valor).uppercase(), color = colorValor, fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold)
+                fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false,
+                autoSize = androidx.compose.foundation.text.TextAutoSize
+                    .StepBased(minFontSize = 8.sp, maxFontSize = 15.sp),
+                modifier = Modifier.widthIn(max = 110.dp))
             if (extra != null) extra()
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold)

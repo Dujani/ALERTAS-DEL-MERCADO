@@ -165,13 +165,17 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     "ACTIVO" else "PAUSADO", elegido = e.corriendo && !e.killSwitch)
             }
             Spacer(Modifier.height(8.dp))
+            // Fase 97: 2 por fila, texto horizontal ancho completo,
+            // nunca letra por letra en vertical.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Dato52("CAPITAL VIRTUAL", dinero52(e.capitalVirtual), Modifier.weight(1f))
                 Dato52("DISPONIBLE", dinero52(e.disponible), Modifier.weight(1f))
-                Dato52("EXPOSICIÓN", dinero52(e.exposicion()), Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Dato52("EXPOSICIÓN", dinero52(e.exposicion()), Modifier.weight(1f))
                 Dato52("P/L REALIZADO", dinero52(e.realizado), Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Dato52("P/L ABIERTO", dinero52(e.pnlNoRealizado(precios())),
                     Modifier.weight(1f))
                 Dato52("COMISIONES", dinero52(e.comisiones), Modifier.weight(1f))
@@ -688,9 +692,17 @@ fun Dato52(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
     Placa43(modifier) { Column(Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text(etiqueta, color = Suave43, fontSize = 10.sp,
-            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            maxLines = 1, softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize
+                .StepBased(minFontSize = 7.sp, maxFontSize = 10.sp),
+            modifier = Modifier.fillMaxWidth())
         Text(valor, color = Crema42, fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            maxLines = 1, softWrap = false,
+            autoSize = androidx.compose.foundation.text.TextAutoSize
+                .StepBased(minFontSize = 8.sp, maxFontSize = 15.sp),
+            modifier = Modifier.fillMaxWidth())
     } }
 }
 

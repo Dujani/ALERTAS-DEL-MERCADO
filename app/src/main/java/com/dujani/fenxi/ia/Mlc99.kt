@@ -108,15 +108,43 @@ object Mlc99 {
         if (!cargar())
             return "ERROR CARGANDO LIBRERIA MLC: " +
                 (errorCarga ?: "desconocido")
+        return inferirCon(carpetaModelo, MODEL_LIB,
+            "Qwen3-0.6B-q4f16_0-MLC", "QWEN3 0.6B", prompt)
+    }
+
+    /** Fase 100: libreria descargada junto al modelo. Se
+     *  intenta cargar de verdad; si Android bloquea codigo
+     *  nativo descargado, se declara el error real. */
+    fun inferirDescargado(carpetaModelo: File, modelLib: String,
+                          nombre: String, libreria: File,
+                          prompt: String = "Responde en una frase: " +
+                              "¿qué es una criptomoneda?"): String {
+        if (!libreria.exists() || libreria.length() == 0L)
+            return "PRÓXIMAMENTE · LIBRERIA DE " + nombre +
+                " AUN NO DESCARGADA CON EL MODELO"
+        try {
+            System.load(libreria.absolutePath)
+        } catch (e: Throwable) {
+            return "ERROR REAL CARGANDO LIBRERIA DESCARGADA DE " +
+                nombre + ": " + e.javaClass.simpleName + ": " +
+                (e.message ?: "").take(200)
+        }
+        return inferirCon(carpetaModelo, modelLib, nombre,
+            nombre, prompt)
+    }
+
+    private fun inferirCon(carpetaModelo: File, modelLib: String,
+                           modelId: String, nombre: String,
+                           prompt: String): String {
         val config = File(carpetaModelo, "mlc-chat-config.json")
         if (!config.exists())
-            return "SIN PESOS: DESCARGA QWEN3 0.6B PRIMERO " +
+            return "SIN PESOS: DESCARGA " + nombre + " PRIMERO " +
                 "(FALTA mlc-chat-config.json)"
         return try {
             val m = motor()
             val cfg = JSONObject()
                 .put("model", carpetaModelo.absolutePath)
-                .put("model_lib", "system://$MODEL_LIB")
+                .put("model_lib", "system://" + modelLib)
                 .put("mode", "interactive")
             m.reload(cfg.toString())
             respuesta = StringBuilder()
@@ -126,7 +154,7 @@ object Mlc99 {
                 .put("messages", JSONArray().put(
                     JSONObject().put("role", "user")
                         .put("content", prompt)))
-                .put("model", "Qwen3-0.6B-q4f16_0-MLC")
+                .put("model", modelId)
                 .put("stream", true)
                 .put("stream_options",
                     JSONObject().put("include_usage", true))
@@ -138,7 +166,7 @@ object Mlc99 {
             val texto = respuesta.toString().trim()
             when {
                 texto.isNotBlank() ->
-                    "MLC OPERATIVO · QWEN3 0.6B EN TU CHIP · " +
+                    "MLC OPERATIVO · " + nombre + " EN TU CHIP · " +
                         "RESPUESTA REAL: " + texto.take(400)
                 completo ->
                     "ERROR MLC: EL MOTOR TERMINO SIN TEXTO"

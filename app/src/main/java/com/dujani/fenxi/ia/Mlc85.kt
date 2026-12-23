@@ -38,27 +38,52 @@ object Mlc85 {
     data class Modelo(
         val nombre: String,
         val repoHf: String?,
-        val vramGb: String
+        val vramGb: String,
+        val slug: String = "",
+        val modelLib: String = ""
     )
 
+    // Fase 100: cada modelo con su libreria compilada
+    // descargable junto a los pesos (Elite y generica
+    // Adreno, OpenCL); Qwen3 0.6B ya va dentro de la APK.
     val catalogo = listOf(
-        Modelo("PHI-3.5 MINI", "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC", "4,3 GB"),
-        Modelo("QWEN3 0.6B", "mlc-ai/Qwen3-0.6B-q4f16_0-MLC", "1,5 GB"),
-        Modelo("QWEN3 1.7B", "mlc-ai/Qwen3-1.7B-q4f16_0-MLC", "2,2 GB"),
-        Modelo("GEMMA 2 2B", "mlc-ai/gemma-2-2b-it-q4f16_1-MLC", "3,0 GB"),
-        Modelo("LLAMA 3.2 3B", "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC", "3,5 GB"),
-        Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB")
+        Modelo("PHI-3.5 MINI", "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC", "4,3 GB", "phi-3-5-mini", "phi35mini_q4f16_0"),
+        Modelo("QWEN3 0.6B", "mlc-ai/Qwen3-0.6B-q4f16_0-MLC", "1,5 GB", "qwen3-0-6b", "qwen3_q4f16_0"),
+        Modelo("QWEN3 1.7B", "mlc-ai/Qwen3-1.7B-q4f16_0-MLC", "2,2 GB", "qwen3-1-7b", "qwen3_17b_q4f16_0"),
+        Modelo("GEMMA 2 2B", "mlc-ai/gemma-2-2b-it-q4f16_1-MLC", "3,0 GB", "gemma-2-2b", "gemma2_2b_q4f16_1"),
+        Modelo("LLAMA 3.2 3B", "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC", "3,5 GB", "llama-3-2-3b", "llama32_3b_q4f16_0"),
+        Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB", "mistral-7b", "mistral7b_q4f16_1")
     )
+
+    fun libreriaDescargada(ctx: Context, m: Modelo): File =
+        File(carpeta(ctx, m), "lib/libmlc-" + m.slug + ".so")
+
+    private fun libreriaManifiesto(m: Modelo):
+            Mlc87.LibreriaModelo? = runCatching {
+        val c = URL(Mlc87.URL_MANIFIESTO).openConnection()
+            as HttpURLConnection
+        c.instanceFollowRedirects = true
+        c.connectTimeout = 15000; c.readTimeout = 20000
+        if (c.responseCode !in 200..299) null
+        else Mlc87.parseLibrerias(
+            c.inputStream.bufferedReader().readText())
+            .firstOrNull { it.slug == m.slug }
+    }.getOrNull()
 
     // Fase 99: Qwen3 0.6B ya lleva su libreria compilada en
     // la APK (Snapdragon 8 Elite SM8750 y generica Adreno);
     // los demas modelos siguen PRÓXIMAMENTE porque cada uno
     // lleva su libreria compilada por modelo.
     const val MOTIVO = "PRÓXIMAMENTE · LIBRERIA MLC DE ESTE " +
-        "MODELO AUN NO COMPILADA PARA TU CHIP (CADA MODELO " +
-        "LLEVA LA SUYA). QWEN3 0.6B SI ESTA COMPILADO E " +
-        "INCLUIDO EN LA APK. PESOS LISTOS AL DESCARGAR; EN " +
-        "GGUF SÍ CORRE CON LLAMA.CPP."
+        "MODELO AUN NO PUBLICADA EN EL MANIFIESTO PARA TU " +
+        "CHIP (CADA MODELO LLEVA LA SUYA Y SE DESCARGA CON " +
+        "EL MODELO). QWEN3 0.6B SI ESTA INCLUIDO EN LA APK. " +
+        "EN GGUF SÍ CORRE CON LLAMA.CPP."
+
+    const val OPERATIVO100 = "OPERATIVO · LIBRERIA MLC " +
+        "COMPILADA DESCARGADA CON EL MODELO PARA SNAPDRAGON " +
+        "8 ELITE Y GENERICA ADRENO, SHA-256 VERIFICADO. " +
+        "PROBAR INFIERE DE VERDAD EN TU CHIP."
 
     const val OPERATIVO99 = "OPERATIVO · LIBRERIA MLC " +
         "COMPILADA INCLUIDA EN LA APK PARA SNAPDRAGON 8 " +
@@ -105,7 +130,10 @@ object Mlc85 {
                 if (t > 0) t else 0L
             }.getOrDefault(0L)
         }
-        val total = tamanos.sum().coerceAtLeast(1L)
+        val lib = if (m.nombre == Mlc99.MODELO_COMPILADO) null
+            else libreriaManifiesto(m)
+        val total = (tamanos.sum() + (lib?.bytes ?: 0L))
+            .coerceAtLeast(1L)
         archivos.forEachIndexed { i, nombre ->
             val salida = File(destino, nombre)
             salida.parentFile?.mkdirs()
@@ -134,11 +162,58 @@ object Mlc85 {
                 }
             }
         }
+        if (lib != null) {
+            val salidaLib = libreriaDescargada(ctx, m)
+            salidaLib.parentFile?.mkdirs()
+            if (!(salidaLib.exists() && lib.bytes > 0 &&
+                    salidaLib.length() == lib.bytes)) {
+                val c = URL(lib.url).openConnection()
+                    as HttpURLConnection
+                c.instanceFollowRedirects = true
+                c.connectTimeout = 15000; c.readTimeout = 60000
+                if (c.responseCode !in 200..299)
+                    return "PESOS DESCARGADOS, ERROR " +
+                        c.responseCode + " DESCARGANDO LIBRERIA " +
+                        "DE " + m.nombre + " · " + MOTIVO
+                c.inputStream.use { entrada ->
+                    salidaLib.outputStream().use { out ->
+                        val buf = ByteArray(128 * 1024)
+                        while (true) {
+                            val n = entrada.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n); hechos += n
+                            progreso((hechos * 100 / total)
+                                .toInt().coerceIn(0, 100))
+                        }
+                    }
+                }
+            } else hechos += lib.bytes
+            val sha = java.security.MessageDigest
+                .getInstance("SHA-256")
+            salidaLib.inputStream().use { entrada ->
+                val buf = ByteArray(128 * 1024)
+                while (true) {
+                    val n = entrada.read(buf)
+                    if (n < 0) break
+                    sha.update(buf, 0, n)
+                }
+            }
+            val shaHex = sha.digest()
+                .joinToString("") { "%02x".format(it) }
+            if (shaHex != lib.sha256) {
+                salidaLib.delete()
+                return "PESOS DESCARGADOS, LIBRERIA DE " +
+                    m.nombre + " RECHAZADA: SHA-256 NO COINCIDE"
+            }
+        }
         progreso(100)
         return "DESCARGADO ${m.nombre} · " +
             "${bytesDescargados(ctx, m) / 1_000_000} MB · " +
-            if (m.nombre == Mlc99.MODELO_COMPILADO) OPERATIVO99
-            else MOTIVO
+            when {
+                m.nombre == Mlc99.MODELO_COMPILADO -> OPERATIVO99
+                lib != null -> OPERATIVO100
+                else -> MOTIVO
+            }
     }
 
     fun probar(ctx: Context, m: Modelo): String {
@@ -146,6 +221,11 @@ object Mlc85 {
         // libreria incluida; el resto declara su motivo.
         if (m.nombre == Mlc99.MODELO_COMPILADO)
             return Mlc99.inferir(ctx, carpeta(ctx, m))
+        val libDescargada = libreriaDescargada(ctx, m)
+        if (libDescargada.exists() && libDescargada.length() > 0 &&
+            File(carpeta(ctx, m), "mlc-chat-config.json").exists())
+            return Mlc99.inferirDescargado(carpeta(ctx, m),
+                m.modelLib, m.nombre, libDescargada)
         val bytes = bytesDescargados(ctx, m)
         if (m.repoHf == null) return "PRÓXIMAMENTE · " + m.nombre +
             " SIN BUILD MLC OFICIAL DE MLC-AI"
@@ -183,6 +263,8 @@ fun PanelMlc85() {
                 "HUGGING FACE Y ELIMINAR SIN RESIDUOS.",
                 color = Suave43, fontSize = 11.sp)
             Text(Mlc85.OPERATIVO99, color = Verde43,
+                fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(Mlc85.OPERATIVO100, color = Verde43,
                 fontSize = 10.sp, fontWeight = FontWeight.Bold)
             Text(Mlc85.MOTIVO, color = Rojo43, fontSize = 10.sp,
                 fontWeight = FontWeight.Bold)

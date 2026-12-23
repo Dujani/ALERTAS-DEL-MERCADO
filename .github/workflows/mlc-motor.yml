@@ -39,16 +39,45 @@ on:
         required: true
         default: "qwen3_q4f16_0"
   push:
-    branches: ["fase97-mlc-verde"]
+    branches: ["fase100-mlc-modelos"]
     paths: [".github/workflows/mlc-motor.yml"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   compilar-mlc-fuente:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: phi-3-5-mini
+            modelo: "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC"
+            model_id: "Phi-3.5-mini-instruct-q4f16_0-MLC"
+            model_lib: "phi35mini_q4f16_0"
+            vram: 4300000000
+          - slug: qwen3-1-7b
+            modelo: "mlc-ai/Qwen3-1.7B-q4f16_0-MLC"
+            model_id: "Qwen3-1.7B-q4f16_0-MLC"
+            model_lib: "qwen3_17b_q4f16_0"
+            vram: 2200000000
+          - slug: gemma-2-2b
+            modelo: "mlc-ai/gemma-2-2b-it-q4f16_1-MLC"
+            model_id: "gemma-2-2b-it-q4f16_1-MLC"
+            model_lib: "gemma2_2b_q4f16_1"
+            vram: 3000000000
+          - slug: llama-3-2-3b
+            modelo: "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC"
+            model_id: "Llama-3.2-3B-Instruct-q4f16_0-MLC"
+            model_lib: "llama32_3b_q4f16_0"
+            vram: 3500000000
+          - slug: mistral-7b
+            modelo: "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC"
+            model_id: "Mistral-7B-Instruct-v0.3-q4f16_1-MLC"
+            model_lib: "mistral7b_q4f16_1"
+            vram: 6000000000
     steps:
       - uses: actions/setup-java@v4
         with:
@@ -147,9 +176,9 @@ jobs:
           python -m mlc_llm --help | head -20
       - name: Configurar modelo a compilar
         env:
-          MODELO: ${{ inputs.modelo || 'mlc-ai/Qwen3-0.6B-q4f16_0-MLC' }}
-          MODEL_ID: ${{ inputs.model_id || 'Qwen3-0.6B-q4f16_0-MLC' }}
-          MODEL_LIB: ${{ inputs.model_lib || 'qwen3_q4f16_0' }}
+          MODELO: ${{ matrix.modelo }}
+          MODEL_ID: ${{ matrix.model_id }}
+          MODEL_LIB: ${{ matrix.model_lib }}
         run: |
           cat > mlc-llm/android/MLCChat/mlc-package-config.json <<EOF
           {
@@ -158,7 +187,7 @@ jobs:
               {
                 "model": "HF://$MODELO",
                 "model_id": "$MODEL_ID",
-                "estimated_vram_bytes": 1500000000,
+                "estimated_vram_bytes": ${{ matrix.vram }},
                 "model_lib": "$MODEL_LIB",
                 "overrides": {
                   "context_window_size": 2048,
@@ -204,12 +233,70 @@ jobs:
           python -m mlc_llm package
           find dist -type f | head -50
           ls -la dist/lib/mlc4j/output/arm64-v8a/ || true
+      - name: Publicar libreria del modelo (fase 100)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ matrix.slug }}
+          MODEL_LIB: ${{ matrix.model_lib }}
+          MODEL_ID: ${{ matrix.model_id }}
+        run: |
+          SO=$(find mlc-llm/android/MLCChat/dist -name "*.so" | head -1)
+          test -n "$SO"
+          mkdir -p salida
+          cp "$SO" "salida/libmlc-$SLUG.so"
+          SHA=$(sha256sum "salida/libmlc-$SLUG.so" | cut -d' ' -f1)
+          BYTES=$(stat -c%s "salida/libmlc-$SLUG.so")
+          python3 - "$SLUG" "$MODEL_LIB" "$MODEL_ID" "$SHA" "$BYTES" <<'PYEOF'
+          import json,sys
+          slug,lib,mid,sha,by=sys.argv[1:6]
+          frag={"modelo":mid,"slug":slug,"model_lib":lib,
+            "chip":"snapdragon 8 elite adreno generica opencl",
+            "url":"https://github.com/Dujani/FENXI/releases/download/mlc-motor/libmlc-"+slug+".so",
+            "sha256":sha,"bytes":int(by)}
+          open("salida/fragmento-"+slug+".json","w").write(json.dumps(frag))
+          print(frag)
+          PYEOF
+          gh release upload mlc-motor "salida/libmlc-$SLUG.so" --clobber --repo "$GITHUB_REPOSITORY"
+          ls -la salida
       - name: Subir libreria MLC compilada
         uses: actions/upload-artifact@v4
         with:
-          name: mlc-motor-android-v020
-          path: |
-            mlc-llm/android/MLCChat/dist/lib/mlc4j/output/**
-            mlc-llm/android/MLCChat/dist/lib/mlc4j/src/main/java/**
-            mlc-llm/android/MLCChat/dist/lib/mlc4j/src/main/assets/**
+          name: mlc-lib-${{ matrix.slug }}
+          path: salida/**
           if-no-files-found: error
+
+  manifiesto-mlc:
+    needs: compilar-mlc-fuente
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fusionar manifiesto con las librerias en verde
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -L --fail -o manifiesto-actual.json https://github.com/Dujani/FENXI/releases/download/mlc-motor/mlc-motor.json || echo '{"motores":[],"modelos":[]}' > manifiesto-actual.json
+          cat manifiesto-actual.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mlc-lib-*
+          path: fragmentos
+          merge-multiple: true
+      - name: Publicar manifiesto fusionado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la fragmentos || true
+          python3 - <<'PYEOF'
+          import json,glob
+          try:
+              man=json.load(open("manifiesto-actual.json"))
+          except Exception:
+              man={"motores":[],"modelos":[]}
+          modelos={m.get("slug"):m for m in man.get("modelos",[])}
+          for f in glob.glob("fragmentos/fragmento-*.json"):
+              frag=json.load(open(f)); modelos[frag["slug"]]=frag
+          man["modelos"]=sorted(modelos.values(),key=lambda m:m["slug"])
+          json.dump(man,open("mlc-motor.json","w"),indent=2)
+          print(json.dumps(man,indent=2))
+          PYEOF
+          gh release upload mlc-motor mlc-motor.json --clobber --repo "$GITHUB_REPOSITORY"

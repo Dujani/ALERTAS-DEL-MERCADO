@@ -169,6 +169,29 @@ object Mlc87 {
             "CODIGO NATIVO DESCARGADO EN CALIENTE)."
     }
 
+    // Fase 100: librerias por modelo en el manifiesto.
+    data class LibreriaModelo(
+        val modelo: String, val slug: String,
+        val modelLib: String, val chip: String,
+        val url: String, val sha256: String, val bytes: Long
+    )
+
+    fun parseLibrerias(json: String): List<LibreriaModelo> {
+        val arr = JSONObject(json).optJSONArray("modelos")
+            ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val url = o.optString("url")
+            val sha = o.optString("sha256")
+            val slug = o.optString("slug")
+            if (slug.isBlank() || !url.startsWith("https://") ||
+                sha.length != 64) null
+            else LibreriaModelo(o.optString("modelo"), slug,
+                o.optString("model_lib"), o.optString("chip"),
+                url, sha.lowercase(), o.optLong("bytes"))
+        }
+    }
+
     fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it) }

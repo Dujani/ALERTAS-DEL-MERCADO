@@ -43,4 +43,16 @@ class Fase103Test {
         assertFalse(alertas.contains(
             "SEGUNDO PLANO REAL: EN AJUSTES"))
     }
+
+    @Test fun seccionesOrdenAlfabetico() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val secciones = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/pantallas/SeccionesUi.kt").readText()
+        val orden = listOf("ALERTAS", "AUTO TRADING",
+            "BALLENAS", "MANUAL", "MERCADO", "NOTICIAS",
+            "SEÑALES").map { secciones.indexOf("\"$it\"") }
+        assertTrue(orden.all { it >= 0 })
+        assertEquals(orden.sorted(), orden)
+    }
 }

@@ -10,6 +10,9 @@
   reabrir quedan igual, solo cambia dónde se ve.
 - Texto de batería en Alertas actualizado: ya no dice
   "en Ajustes", dice aquí en Alertas.
+- Secciones en orden alfabetico: Alertas, Auto
+  Trading, Ballenas, Manual, Mercado, Noticias y
+  Senales, mismos apartados y diseno.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

@@ -26,3 +26,9 @@
   terminar e instalar, sin quedarse en descargando 100 %.
 - COMPROBAR MOTOR MLC lee el manifiesto de verdad y dice
   chip, motores y librerías de modelo publicadas.
+- Oportunidad: simbolo, nombre e icono reales de todo el
+  mercado (causa: def43 caia a BTC para no seguidos);
+  optimizacion extra: visible primero por partes, guardado
+  ultimo mostrado al entrar, recalculo solo del mercado que
+  cambio, iconos por simbolo reutilizados, entrar sin esperar
+  fuentes con calculo en segundo plano.

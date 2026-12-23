@@ -223,7 +223,12 @@ fun hora43(ms: Long): String {
 }
 
 fun def43(state: UiState, id: String): AssetDef =
+    // Fase 100: buscar tambien en todo el mercado; antes un
+    // activo no seguido caia a ACTIVOS[0] (BTC) y Oportunidad
+    // mostraba BTC/USDT e icono BTC con precio de otro mercado.
     universoSeguido(state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs()).firstOrNull { it.id == id }
+        ?: SelectorMercadoCore.universo71().map { it.second }
+            .firstOrNull { it.id == id }
         ?: ACTIVOS.firstOrNull { it.id == id } ?: ACTIVOS[0]
 
 fun activos43(state: UiState): List<AssetDef> = universoSeguido(state.ajustes.activosActivos, state.ajustes.seguidosExtraDefs())

@@ -155,19 +155,40 @@ import kotlin.math.sin
     // Sin TODAS/COMPRA/VENTA/ALTA: lista completa directa.
     // Todo el mercado: universo real de los diez mercados
     // mas los seguidos, senales para todos con cotizacion.
-    val puntuaciones = remember(state.quotes, state.expedientes) {
-        (SelectorMercadoCore.universo71()
+    // Fase 100 optimizacion extra: entrar con lo guardado sin
+    // esperar fuentes, calcular en segundo plano y por activo
+    // (solo recalcula el que cambio precio/variacion), pintar
+    // primero lo visible y el resto por partes al bajar.
+    val huella100 = state.quotes.entries
+        .joinToString("|") { it.key + ":" + it.value.precio +
+            ":" + it.value.variacion24h }
+    val puntuaciones = calculoSegundoPlano92(
+        "oportunidad100|" + huella100,
+        CacheCalculo92.obtener<List<PuntuacionActivo>>(
+            "oportunidad100-ultima") ?: emptyList()) {
+        val lista = (SelectorMercadoCore.universo71()
         .map { it.second } + activos43(state))
         .distinctBy { it.id }.mapNotNull { def ->
         state.quotes[def.id]?.let { q ->
-            puntuarActivo(def, q, cierres43(state, def.id),
-                state.expedientes.count { def.id in it.activos }) } }
-        .sortedByDescending { it.oportunidad } }
+            val claveP = "punt100|" + def.id + "|" + q.precio +
+                "|" + q.variacion24h
+            CacheCalculo92.obtener<PuntuacionActivo>(claveP)
+                ?: puntuarActivo(def, q, cierres43(state, def.id),
+                    state.expedientes.count { def.id in it.activos })
+                    .also { CacheCalculo92.guardar(claveP, it) } } }
+        .sortedByDescending { it.oportunidad }
+        CacheCalculo92.guardar("oportunidad100-ultima", lista)
+        lista }
+    val (visibles100, mas100) = listaPorPartes92(
+        puntuaciones, "oportunidad100", 6)
     Cuerpo43 {
         if (puntuaciones.isEmpty())
             SinDato43("SIN COTIZACIONES PARA PUNTUAR OPORTUNIDADES.")
-        puntuaciones.forEachIndexed { i, p ->
-            val def = def43(state, p.def.id)
+        visibles100.forEachIndexed { i, p ->
+          key(p.def.id) {
+            // Fase 100: simbolo, nombre e icono reales del
+            // mercado de la tarjeta, nunca BTC fijo.
+            val def = p.def
             val q = state.quotes[p.def.id]
             Placa43(Modifier.fillMaxWidth(), alTocar = { nav.abrirActivo(def) }) { Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -178,6 +199,8 @@ import kotlin.math.sin
                     Column(Modifier.weight(1f)) {
                         Text("${def.simbolo}/USDT", color = Crema42, fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold)
+                        Text(def.nombre, color = Suave43, fontSize = 12.sp,
+                            maxLines = 1)
                         Text(precio43(def, q) + " · " +
                             (q?.let { formatoVariacion(it.variacion24h) } ?: "SIN DATO"),
                             color = Suave43, fontSize = 13.sp)
@@ -245,7 +268,12 @@ import kotlin.math.sin
                         if (senal.alcista) Verde43 else Rojo43)
                 }
             } }
+          }
         }
+        if (visibles100.size < puntuaciones.size)
+            Boton43("VER MÁS OPORTUNIDADES (" +
+                visibles100.size + "/" + puntuaciones.size +
+                ")") { mas100() }
         Boton43("ACTIVAR RADAR IA") { nav.ir("002") }
     }
 }

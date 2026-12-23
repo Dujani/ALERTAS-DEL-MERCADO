@@ -605,7 +605,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                     if (pendientes.isEmpty()) break
                     // Recientes primero; el resto sigue en el mismo pase.
                     val item = pendientes.first()
-                    val traducido = MotorTraduccion.traducir(item)
+                    val traducido = MotorTraduccion.traducir(item,
+                        _state.value.ajustes.idioma)
                     try {
                         dao.guardarNews(listOf(NewsEntity.de(traducido)))
                     } catch (_: Exception) { }
@@ -637,11 +638,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val traducidos = _state.value.eventosMacro.map { evento ->
                 if (evento.tituloTraducido.isNotBlank()) evento else {
-                    val t = MotorTraduccion.traducirSuelto(evento.titulo)
+                    val t = MotorTraduccion.traducirSuelto(evento.titulo,
+                        destino = _state.value.ajustes.idioma)
                     if (t == null) evento else evento.copy(
                         tituloTraducido = t.first,
                         detalleTraducido = MotorTraduccion
-                            .traducirSuelto(evento.detalle)?.first ?: "",
+                            .traducirSuelto(evento.detalle,
+                                destino = _state.value.ajustes.idioma)
+                                ?.first ?: "",
                         idiomaDetectado = t.second
                     )
                 }
@@ -1661,11 +1665,15 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
     private val mutexAjustes54 = kotlinx.coroutines.sync.Mutex()
     @Volatile private var ajustesPorGuardar56: Ajustes? = null
     fun guardarAjustes(a: Ajustes) {
+        // Fase 103: al cambiar el idioma elegido, las
+        // noticias se vuelven a traducir a ese idioma.
+        val idiomaAnterior = _state.value.ajustes.idioma
         // Fase 54: aplicacion inmediata en la UI. Fase 56: guardado
         // coalescido en sincronia: al arrastrar un deslizador solo
         // se persiste el ultimo valor, sin cola de valores viejos
         // que luego reviertan el ancho aplicado.
         _state.update { it.copy(ajustes = a) }
+        if (a.idioma != idiomaAnterior) vaciarCacheTraduccion()
         Fuentes54.espejo(appRef, a.temaFuente,
             a.fuentePersonalizadaArchivo)
         appRef.getSharedPreferences("tema88",

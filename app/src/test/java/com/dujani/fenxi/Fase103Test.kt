@@ -187,4 +187,21 @@ class Fase103Test {
         assertFalse(alertas.contains(
             "filter { buscaMercado.isBlank() ||"))
     }
+
+    @Test fun noticiasAlIdiomaElegido() {
+        assertEquals(
+            com.dujani.fenxi.noticias.DecisionTraduccion.YA_ESPANOL,
+            com.dujani.fenxi.noticias.decisionTraduccion(
+                "en", "EN", "en"))
+        assertEquals(
+            com.dujani.fenxi.noticias.DecisionTraduccion.TRADUCIR,
+            com.dujani.fenxi.noticias.decisionTraduccion(
+                "en", "EN", "fr"))
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val main = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/MainActivity.kt").readText()
+        assertTrue(main.contains("ajustes.idioma"))
+        assertTrue(main.contains("vaciarCacheTraduccion()"))
+    }
 }

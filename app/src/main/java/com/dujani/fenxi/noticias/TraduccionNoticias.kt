@@ -49,12 +49,16 @@ enum class DecisionTraduccion { YA_ESPANOL, TRADUCIR, SIN_TRADUCIR }
  * es el idioma declarado del RSS ("ES"/"EN"). Español no se traduce.
  * Si la detección duda ("und"), manda el idioma declarado del feed.
  */
-fun decisionTraduccion(detectado: String, idiomaFeed: String): DecisionTraduccion {
+fun decisionTraduccion(detectado: String, idiomaFeed: String,
+                       destino: String = "es"): DecisionTraduccion {
     val d = detectado.lowercase().substringBefore("-")
+    val dest = destino.lowercase().substringBefore("-")
+        .ifBlank { "es" }
     return when {
-        d == "es" -> DecisionTraduccion.YA_ESPANOL
+        d == dest -> DecisionTraduccion.YA_ESPANOL
         d.isNotBlank() && d != "und" -> DecisionTraduccion.TRADUCIR
-        idiomaFeed.equals("ES", ignoreCase = true) -> DecisionTraduccion.YA_ESPANOL
+        idiomaFeed.equals(dest, ignoreCase = true) ->
+            DecisionTraduccion.YA_ESPANOL
         idiomaFeed.isNotBlank() -> DecisionTraduccion.TRADUCIR
         else -> DecisionTraduccion.SIN_TRADUCIR
     }
@@ -136,39 +140,46 @@ object MotorTraduccion {
         "und"
     }
 
-    private fun traductor(origen: String): Translator =
-        traductores.getOrPut(origen) {
+    private fun traductor(origen: String,
+                          destino: String = "es"): Translator =
+        traductores.getOrPut(origen + ">" + destino) {
             Translation.getClient(
                 TranslatorOptions.Builder()
                     .setSourceLanguage(
                         TranslateLanguage.fromLanguageTag(origen)
                             ?: TranslateLanguage.ENGLISH
                     )
-                    .setTargetLanguage(TranslateLanguage.SPANISH)
+                    .setTargetLanguage(
+                        TranslateLanguage.fromLanguageTag(destino)
+                            ?: TranslateLanguage.SPANISH)
                     .build()
             )
         }
 
     /** Descarga el modelo del idioma una sola vez (con red). */
-    private fun asegurarModelo(origen: String) {
-        if (origen in modelosListos) return
+    private fun asegurarModelo(origen: String,
+                               destino: String = "es") {
+        val clave = origen + ">" + destino
+        if (clave in modelosListos) return
         Tasks.await(
-            traductor(origen).downloadModelIfNeeded(
+            traductor(origen, destino).downloadModelIfNeeded(
                 DownloadConditions.Builder().build()
             ),
             120, TimeUnit.SECONDS
         )
-        modelosListos += origen
+        modelosListos += clave
     }
 
-    private fun traducirTexto(texto: String, origen: String): String {
+    private fun traducirTexto(texto: String, origen: String,
+                              destino: String = "es"): String {
         if (texto.isBlank()) return ""
-        val clave = origen + "|" + huellaTexto(texto)
+        val clave = origen + ">" + destino + "|" +
+            huellaTexto(texto)
         cacheTextos[clave]?.let { return it }
-        asegurarModelo(origen)
+        asegurarModelo(origen, destino)
         val (protegido, guardados) = protegerDatos(texto)
         val crudo = Tasks.await(
-            traductor(origen).translate(protegido), 30, TimeUnit.SECONDS
+            traductor(origen, destino).translate(protegido), 30, TimeUnit.SECONDS
         ) ?: throw IllegalStateException("ML Kit devolvió vacío")
         // Si la traducción altera cifras/tickers, se muestra el original.
         val resultado = restaurarDatos(crudo, guardados)
@@ -181,13 +192,18 @@ object MotorTraduccion {
     }
 
     /** Traduce un texto suelto (calendario); null si no procede/falla. */
-    fun traducirSuelto(texto: String, idiomaFeed: String = "EN"): Pair<String, String>? {
+    fun traducirSuelto(texto: String, idiomaFeed: String = "EN",
+                       destino: String = "es"): Pair<String, String>? {
+        val dest = destino.lowercase().substringBefore("-")
+            .ifBlank { "es" }
+        if (TranslateLanguage.fromLanguageTag(dest) == null)
+            return null
         val detectado = detectarIdioma(texto)
-        if (decisionTraduccion(detectado, idiomaFeed) !=
+        if (decisionTraduccion(detectado, idiomaFeed, dest) !=
             DecisionTraduccion.TRADUCIR) return null
         val origen = idiomaOrigenTraduccion(detectado, idiomaFeed)
         return try {
-            traducirTexto(texto, origen) to origen
+            traducirTexto(texto, origen, dest) to origen
         } catch (_: Exception) { null }
     }
 
@@ -195,9 +211,18 @@ object MotorTraduccion {
      * Traduce un ítem conservando original/fuente/enlace/fecha. Nunca
      * lanza: cualquier fallo vuelve como SIN_TRADUCIR con motivo.
      */
-    fun traducir(item: NewsItem): NewsItem {
+    fun traducir(item: NewsItem,
+                 destino: String = "es"): NewsItem {
+        // Fase 103: noticias traducidas automaticamente al
+        // idioma elegido en la aplicacion, no solo espanol.
+        val dest = destino.lowercase().substringBefore("-")
+            .ifBlank { "es" }
+        if (TranslateLanguage.fromLanguageTag(dest) == null)
+            return item.copy(estadoTraduccion = "SIN_TRADUCIR",
+                motivoTraduccion = "El idioma elegido no tiene " +
+                    "modelo de traduccion; se muestra el original.")
         val detectado = detectarIdioma(item.titulo + ". " + item.resumen)
-        return when (decisionTraduccion(detectado, item.idioma)) {
+        return when (decisionTraduccion(detectado, item.idioma, dest)) {
             DecisionTraduccion.YA_ESPANOL -> item.copy(
                 idiomaDetectado = if (detectado == "und") "es" else detectado,
                 estadoTraduccion = "ESPANOL", motivoTraduccion = "",
@@ -211,8 +236,8 @@ object MotorTraduccion {
             DecisionTraduccion.TRADUCIR -> {
                 val origen = idiomaOrigenTraduccion(detectado, item.idioma)
                 try {
-                    val titulo = traducirTexto(item.titulo, origen)
-                    val resumen = traducirTexto(item.resumen, origen)
+                    val titulo = traducirTexto(item.titulo, origen, dest)
+                    val resumen = traducirTexto(item.resumen, origen, dest)
                     item.copy(
                         tituloTraducido = titulo,
                         resumenTraducido = resumen,

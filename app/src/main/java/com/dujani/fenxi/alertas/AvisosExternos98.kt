@@ -2,6 +2,7 @@
 package com.dujani.fenxi.alertas
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.*
 import com.dujani.fenxi.ballenas.*
 import com.dujani.fenxi.datos.*
 import com.dujani.fenxi.diseno.*
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

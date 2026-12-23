@@ -52,7 +52,12 @@ object Mlc85 {
         Modelo("QWEN3 1.7B", "mlc-ai/Qwen3-1.7B-q4f16_0-MLC", "2,2 GB", "qwen3-1-7b", "qwen3_17b_q4f16_0"),
         Modelo("GEMMA 2 2B", "mlc-ai/gemma-2-2b-it-q4f16_1-MLC", "3,0 GB", "gemma-2-2b", "gemma2_2b_q4f16_1"),
         Modelo("LLAMA 3.2 3B", "mlc-ai/Llama-3.2-3B-Instruct-q4f16_0-MLC", "3,5 GB", "llama-3-2-3b", "llama32_3b_q4f16_0"),
-        Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB", "mistral-7b", "mistral7b_q4f16_1")
+        Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB", "mistral-7b", "mistral7b_q4f16_1"),
+        // Fase 101: modelos mas recientes recomendados para
+        // fluidez en Snapdragon 8 Elite; libreria descargable
+        // con el modelo, rojo honesto si no compila/publica.
+        Modelo("GEMMA 3 4B", "mlc-ai/gemma-3-4b-it-q4f16_1-MLC", "3,4 GB", "gemma-3-4b", "gemma3_4b_q4f16_1"),
+        Modelo("PHI-4 MINI", "mlc-ai/Phi-4-mini-instruct-q4f16_1-MLC", "3,4 GB", "phi-4-mini", "phi4mini_q4f16_1")
     )
 
     fun libreriaDescargada(ctx: Context, m: Modelo): File =

@@ -20,7 +20,7 @@ class Fase91Test {
         val wf = File(raiz, ".github/workflows/mlc-motor.yml")
             .readText()
         assertTrue(wf.contains("--branch v0.20.0"))
-        assertTrue(wf.contains("fase100-mlc-modelos"))
+        assertTrue(wf.contains("fase101-modelos-recientes"))
         assertTrue(wf.contains("fase92-mlc-v020-build-v3"))
         assertTrue(wf.contains("mlc_llm package"))
     }

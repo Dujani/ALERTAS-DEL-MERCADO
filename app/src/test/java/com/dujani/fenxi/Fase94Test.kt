@@ -72,7 +72,7 @@ class Fase94Test {
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
         assertTrue(gradle.contains("versionCode = 102") || gradle.contains("versionCode = 97"))
-        assertTrue(gradle.contains("1.1.85-fase100") || gradle.contains("1.1.80-fase95"))
+        assertTrue(gradle.contains("1.1.86-fase101") || gradle.contains("1.1.80-fase95"))
         val impacto = leer(
             "src/main/java/com/dujani/fenxi/noticias/" +
                 "NoticiasImpacto92.kt")

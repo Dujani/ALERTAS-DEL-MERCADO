@@ -8,8 +8,8 @@ import org.junit.Test
 
 class Fase100Test {
     @Test fun catalogoConSlugYLibreriaPorModelo() {
-        assertEquals(6, Mlc85.catalogo.size)
-        assertEquals(6, Mlc85.catalogo.map { it.slug }.toSet().size)
+        assertEquals(8, Mlc85.catalogo.size)
+        assertEquals(8, Mlc85.catalogo.map { it.slug }.toSet().size)
         assertTrue(Mlc85.catalogo.all {
             it.slug.isNotBlank() && it.modelLib.isNotBlank() })
         assertTrue(Mlc85.OPERATIVO100.contains("DESCARGADA CON EL MODELO"))

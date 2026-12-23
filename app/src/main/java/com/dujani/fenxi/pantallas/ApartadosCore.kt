@@ -111,8 +111,9 @@ object ApartadosCore {
             Funcion46("034", "Backend y servidor", "Servidor Casa o Rentado", true),
             Funcion46("036", "Autodiagnóstico", "Latencia real por fuente"),
             Funcion46("039", "Actualización", "Solo con release real"),
-            Funcion46("040", "Seguridad", "Protección, privacidad y rendimiento"),
-            Funcion46("048", "Marca y botones extra", "Botones extra en preparación", true)
+            Funcion46("040", "Seguridad", "Protección, privacidad y rendimiento")
+            // Fase 98: MARCA Y BOTONES EXTRA borrado de Ajustes
+            // por orden de Dujani; lo demas intacto.
         ))
     )
 

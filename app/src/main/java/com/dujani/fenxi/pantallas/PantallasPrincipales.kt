@@ -737,6 +737,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             color = Rojo43, modifier = Modifier.fillMaxWidth()) {
             eliminarTodas62 = true }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
+        PanelAvisosExternos98()
             Submenu46("006", nav)
     }
     aEliminar59?.let { r ->

@@ -262,7 +262,11 @@ object MotorAlertas {
         dao.podarEvaluaciones()
 
         val aNotificar = disparadas.filter { it.notificada }
-        if (aNotificar.isNotEmpty()) Notificaciones.publicar(context, aNotificar, ajustes)
+        if (aNotificar.isNotEmpty()) {
+            Notificaciones.publicar(context, aNotificar, ajustes)
+            // Fase 98: Telegram/correo activos reciben la alerta.
+            AvisosExternos98.enviarAlertas(context, aNotificar)
+        }
         return disparadas
     }
 

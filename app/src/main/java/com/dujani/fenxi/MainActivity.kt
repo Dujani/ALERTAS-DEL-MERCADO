@@ -1789,6 +1789,7 @@ class MainActivity : ComponentActivity() {
         ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
         ModoCaptura.activo = ejemploInicial
         MotorAlertas.programarPeriodico(this)
+        SegundoPlano98.reanudarSiDeseado(this)
         setContent {
             MaterialTheme(
                 // Fase 73: toda la aplicacion industrial. Esquema

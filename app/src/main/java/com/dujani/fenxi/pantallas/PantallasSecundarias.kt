@@ -989,6 +989,7 @@ import kotlin.math.sin
                 temaAnchoControles = temaAncho.toInt()))
             guardado = true
         }
+        PanelSegundoPlano98()
             Submenu46("038", nav)
         // Fase 62: orden final consecutivo en Ajustes:
         // Seguridad, Actualizacion y Acerca de al final.

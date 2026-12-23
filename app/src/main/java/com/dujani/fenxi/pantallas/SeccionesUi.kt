@@ -126,16 +126,22 @@ fun BotonSeccion52(modifier: Modifier = Modifier, alTocar: () -> Unit,
  *  Seguridad sale de Secciones sin quitar sus funciones: sigue
  *  en Ajustes -> Seguridad (040). Manual con el mismo diseno
  *  que los demas apartados. */
+/** Fase 98: apartados de Secciones, Alertas incluida. */
+val apartadosSecciones98 = listOf(
+    Triple("005", "SEÑALES", "OPORTUNIDADES IA"),
+    Triple("003", "MERCADO", "PRECIOS EN VIVO"),
+    Triple("006", "ALERTAS", "REGLAS Y AVISOS EXTERNOS"),
+    Triple("013", "BALLENAS", "GRANDES MOVIMIENTOS"),
+    Triple("010", "NOTICIAS", "LO QUE MUEVE EL PRECIO"),
+    Triple("049", "AUTO TRADING", "PAPER PRIMERO · REAL BLOQUEADO"),
+    Triple("041", "MANUAL", "GUÍA DE USO")
+)
+
 @Composable
 fun Secciones46(nav: Nav43) {
-    val apartados = listOf(
-        Triple("005", "SEÑALES", "OPORTUNIDADES IA"),
-        Triple("003", "MERCADO", "PRECIOS EN VIVO"),
-        Triple("013", "BALLENAS", "GRANDES MOVIMIENTOS"),
-        Triple("010", "NOTICIAS", "LO QUE MUEVE EL PRECIO"),
-        Triple("049", "AUTO TRADING", "PAPER PRIMERO · REAL BLOQUEADO"),
-        Triple("041", "MANUAL", "GUÍA DE USO")
-    )
+    // Fase 98: Alertas visible en Secciones (la campana ya no
+    // esta y no se veia forma de entrar a reglas y avisos).
+    val apartados = apartadosSecciones98
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         apartados.chunked(2).forEach { par ->
@@ -159,6 +165,9 @@ fun Secciones46(nav: Nav43) {
                         }
                     }
                 }
+                // Fase 98: fila impar (7 apartados) conserva el
+                // ancho de dos columnas sin estirar el ultimo.
+                if (par.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

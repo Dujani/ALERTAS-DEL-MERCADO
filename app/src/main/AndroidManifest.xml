@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -41,6 +42,11 @@
         <!-- Fase 57: descarga de actualizacion en segundo plano. -->
         <service
             android:name=".actualizacion.ServicioDescarga"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- Fase 98: vigilancia en segundo plano con notificacion. -->
+        <service
+            android:name=".alertas.ServicioVigilancia98"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service

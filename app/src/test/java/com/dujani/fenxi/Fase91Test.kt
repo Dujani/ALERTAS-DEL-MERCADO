@@ -9,9 +9,9 @@ import java.io.File
 
 class Fase91Test {
     @Test fun motivoEstableV020() {
-        assertTrue(Mlc85.MOTIVO.contains("ESTABLE V0.20.0"))
-        assertTrue(Mlc85.MOTIVO.contains("DESDE FUENTE"))
-        assertTrue(Mlc85.MOTIVO.contains("ACTUALIZABLE"))
+        assertTrue(Mlc85.MOTIVO.contains("PRÓXIMAMENTE"))
+        assertTrue(Mlc85.OPERATIVO99.contains("INCLUIDA EN LA APK"))
+        assertTrue(Mlc85.OPERATIVO99.contains("SNAPDRAGON 8"))
     }
 
     @Test fun workflowFijadoV020() {

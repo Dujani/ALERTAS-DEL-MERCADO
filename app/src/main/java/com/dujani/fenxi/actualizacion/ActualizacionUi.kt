@@ -303,7 +303,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                             }
                         }
                     }
-                    Chip43("VER NOVEDADES") { dialogoVisible = true }
+                    Chip43("VER NOVEDADES", modifier = Modifier.fillMaxWidth()) { dialogoVisible = true }
                 }
             } }
         }

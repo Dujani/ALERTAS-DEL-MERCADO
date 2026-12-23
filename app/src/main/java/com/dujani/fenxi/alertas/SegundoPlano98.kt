@@ -232,7 +232,7 @@ fun PanelSegundoPlano98() {
                     color = if (bateria) Verde43 else Rojo43,
                     fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            if (!bateria) Chip43("PERMITIR") {
+            if (!bateria) Chip43("PERMITIR", modifier = Modifier.fillMaxWidth()) {
                 SegundoPlano98.pedirExcepcionBateria(ctx); refresco++ }
         }
         Spacer(Modifier.height(6.dp))

@@ -38,10 +38,9 @@ class Fase82Test {
             .ONNX_RUNTIME]!!.runtimeEnApk)
         assertTrue(porTec[AdministradorUniversalIa.Tecnologia71
             .EXECUTORCH]!!.runtimeEnApk)
-        // MLC sigue honesto: sin runtime oficial, motivo exacto.
+        // Fase 99: runtime MLC compilado incluido en la APK.
         val mlc = porTec[AdministradorUniversalIa.Tecnologia71.MLC_LLM]!!
-        assertFalse(mlc.runtimeEnApk)
-        assertTrue(mlc.motivoProximamente.contains("TVM/NDK/RUST"))
+        assertTrue(mlc.runtimeEnApk)
     }
 
     @Test fun formatoYRuntime() {

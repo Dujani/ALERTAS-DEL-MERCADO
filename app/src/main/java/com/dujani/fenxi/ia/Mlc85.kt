@@ -50,11 +50,20 @@ object Mlc85 {
         Modelo("MISTRAL 7B", "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC", "6,0 GB")
     )
 
+    // Fase 99: Qwen3 0.6B ya lleva su libreria compilada en
+    // la APK (Snapdragon 8 Elite SM8750 y generica Adreno);
+    // los demas modelos siguen PRÓXIMAMENTE porque cada uno
+    // lleva su libreria compilada por modelo.
     const val MOTIVO = "PRÓXIMAMENTE · LIBRERIA MLC DE ESTE " +
-        "MODELO AUN NO INCLUIDA EN LA APK PARA TU CHIP. LA APP " +
-        "DETECTA EL CHIP PRIMERO Y ELIGE SU LIBRERIA; EL MOTOR SE COMPILA DESDE FUENTE TVM+MLC " +
-        "EMPAREJADOS EN LA VERSION ESTABLE V0.20.0 Y ES ACTUALIZABLE PARA FUTURAS SNAPDRAGON. PESOS LISTOS " +
-        "AL DESCARGAR; EN GGUF SÍ CORRE CON LLAMA.CPP."
+        "MODELO AUN NO COMPILADA PARA TU CHIP (CADA MODELO " +
+        "LLEVA LA SUYA). QWEN3 0.6B SI ESTA COMPILADO E " +
+        "INCLUIDO EN LA APK. PESOS LISTOS AL DESCARGAR; EN " +
+        "GGUF SÍ CORRE CON LLAMA.CPP."
+
+    const val OPERATIVO99 = "OPERATIVO · LIBRERIA MLC " +
+        "COMPILADA INCLUIDA EN LA APK PARA SNAPDRAGON 8 " +
+        "ELITE Y GENERICA ADRENO. DESCARGA LOS PESOS Y " +
+        "PROBAR INFIERE DE VERDAD EN TU CHIP."
 
     fun carpeta(ctx: Context, m: Modelo): File =
         File(ctx.filesDir, "mlc85/" + m.nombre.replace(" ", "_"))
@@ -127,10 +136,16 @@ object Mlc85 {
         }
         progreso(100)
         return "DESCARGADO ${m.nombre} · " +
-            "${bytesDescargados(ctx, m) / 1_000_000} MB · " + MOTIVO
+            "${bytesDescargados(ctx, m) / 1_000_000} MB · " +
+            if (m.nombre == Mlc99.MODELO_COMPILADO) OPERATIVO99
+            else MOTIVO
     }
 
     fun probar(ctx: Context, m: Modelo): String {
+        // Fase 99: Qwen3 0.6B infiere de verdad con la
+        // libreria incluida; el resto declara su motivo.
+        if (m.nombre == Mlc99.MODELO_COMPILADO)
+            return Mlc99.inferir(ctx, carpeta(ctx, m))
         val bytes = bytesDescargados(ctx, m)
         if (m.repoHf == null) return "PRÓXIMAMENTE · " + m.nombre +
             " SIN BUILD MLC OFICIAL DE MLC-AI"
@@ -167,6 +182,8 @@ fun PanelMlc85() {
                 "DESCARGA REAL 0-100 POR MODELO DESDE MLC-AI EN " +
                 "HUGGING FACE Y ELIMINAR SIN RESIDUOS.",
                 color = Suave43, fontSize = 11.sp)
+            Text(Mlc85.OPERATIVO99, color = Verde43,
+                fontSize = 10.sp, fontWeight = FontWeight.Bold)
             Text(Mlc85.MOTIVO, color = Rojo43, fontSize = 10.sp,
                 fontWeight = FontWeight.Bold)
             val chip87 = remember { Mlc87.detectarChip() }
@@ -175,7 +192,8 @@ fun PanelMlc85() {
                 " · MOTOR ACTUALIZABLE PARA FUTURAS SNAPDRAGON",
                 color = Ambar41, fontSize = 11.sp,
                 fontWeight = FontWeight.Bold)
-            Chip43("COMPROBAR MOTOR MLC") {
+            Chip43("COMPROBAR MOTOR MLC",
+                modifier = Modifier.fillMaxWidth()) {
                 if (ocupado == null) {
                     ocupado = "MOTOR"
                     alcance.launch {
@@ -237,7 +255,24 @@ fun PanelMlc85() {
                                 }
                             }
                             Chip43("PROBAR") {
-                                mensaje = Mlc85.probar(ctx, m)
+                                if (ocupado == null) {
+                                    ocupado = m.nombre
+                                    mensaje = "PROBANDO " + m.nombre +
+                                        " EN TU CHIP…"
+                                    alcance.launch {
+                                        mensaje = withContext(
+                                            Dispatchers.IO) {
+                                            runCatching {
+                                                Mlc85.probar(ctx, m)
+                                            }.getOrElse {
+                                                "ERROR PROBAR: " +
+                                                    (it.message ?: "")
+                                                        .take(160)
+                                            }
+                                        }
+                                        ocupado = null; tick++
+                                    }
+                                }
                             }
                             Chip43("ELIMINAR", color = Rojo43) {
                                 Mlc85.eliminar(ctx, m); tick++

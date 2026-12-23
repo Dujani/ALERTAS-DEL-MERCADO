@@ -1282,7 +1282,7 @@ object Red {
                                 variacion24h = variacionReal96,
                                 serie = serie.cierres, variacion1h = serie.variacion1h,
                                 volumenRatio = serie.volumenRatio,
-                                velas = parseKrakenVelas(ohlc).takeLast(24)
+                                velas = parseKrakenVelas(ohlc).takeLast(120) // Fase 99: 24 dejaba ADX/Ichimoku/ATR/Aroon sin velas
                             )
                             alRecibir?.invoke(
                                 listOf(enriquecida),
@@ -1318,7 +1318,7 @@ object Red {
                     try {
                         val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
                         val (json, ms) = getYahoo(
-                            "/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                            "/v8/finance/chart/$simbolo?range=1mo&interval=60m"
                         )
                         val quote = parseYahooChart(json, def, ahora)
                         // 0.4.2: cada activo pinta en cuanto responde,
@@ -1726,7 +1726,13 @@ object Red {
      * La fuente del precio se conserva declarada tal cual.
      */
     private fun conSerieReal93(def: AssetDef, q: Quote?): Quote? {
-        if (q == null || q.serie.size >= 2) return q
+        // Fase 99: tambien velas OHLC reales (120) para que
+        // ADX, Ichimoku, ATR y Aroon no queden en rojo por
+        // falta de velas cuando Binance, Kraken, CoinGecko o
+        // Yahoo si las dan. Sin velas en ninguna fuente se
+        // declara, sin inventar.
+        if (q == null) return q
+        if (q.serie.size >= 2 && q.velas.size >= 52) return q
         val simbolo = def.simbolo.uppercase()
             .substringBefore("/").substringBefore(" ")
         fun intento(bloque: () -> List<Double>): List<Double> =
@@ -1751,10 +1757,46 @@ object Red {
                 if (def.categoria == Categoria.CRIPTO)
                     "$simbolo-USD" else def.claveFuente, "UTF-8")
             parseYahooChart(getYahoo(
-                "/v8/finance/chart/$sim?range=5d&interval=60m").first,
+                "/v8/finance/chart/$sim?range=1mo&interval=60m").first,
                 def, q.actualizadoEn).serie
         }
-        return if (serie.size >= 2) q.copy(serie = serie) else q
+        var velas99 = q.velas
+        if (velas99.size < 52) {
+            if (def.categoria == Categoria.CRIPTO) {
+                velas99 = intento {
+                    parseBinanceVelas99(get(
+                        "https://api.binance.com/api/v3/klines" +
+                            "?symbol=${simbolo}USDT&interval=1h&limit=120").first)
+                }
+                if (velas99.size < 52) velas99 = intento {
+                    val par = if (simbolo == "BTC") "XBTUSD"
+                        else simbolo + "USD"
+                    parseKrakenVelas(get(
+                        "https://api.kraken.com/0/public/OHLC" +
+                            "?pair=$par&interval=60").first).takeLast(120)
+                }
+                if (velas99.size < 52 && def.fuente == "CoinGecko")
+                    velas99 = intento {
+                        parseCoinGeckoVelas99(get(
+                            "https://api.coingecko.com/api/v3/coins/" +
+                                def.claveFuente +
+                                "/ohlc?vs_currency=usd&days=30").first)
+                    }
+            }
+            if (velas99.size < 52) velas99 = intento {
+                val sim = URLEncoder.encode(
+                    if (def.categoria == Categoria.CRIPTO)
+                        "$simbolo-USD" else def.claveFuente, "UTF-8")
+                parseYahooVelas(getYahoo(
+                    "/v8/finance/chart/$sim?range=1mo&interval=60m").first)
+                    .takeLast(120)
+            }
+            if (velas99.size < q.velas.size) velas99 = q.velas
+        }
+        val serieFinal = if (serie.size >= 2) serie
+            else if (q.serie.size >= 2) q.serie
+            else velas99.map { it.cierre }.takeLast(48)
+        return q.copy(serie = serieFinal, velas = velas99)
     }
 
     fun cotizacionConRespaldo92(def: AssetDef, ahora: Long): Quote? {
@@ -1821,7 +1863,7 @@ object Red {
             return conSerieReal93(def, intento {
                 val sim = URLEncoder.encode("$simbolo-USD", "UTF-8")
                 val (json, _) = getYahoo(
-                    "/v8/finance/chart/$sim?range=5d&interval=60m")
+                    "/v8/finance/chart/$sim?range=1mo&interval=60m")
                 parseYahooChart(json, def, ahora)
                     .copy(fuente = "Yahoo Finance")
             })
@@ -1830,7 +1872,7 @@ object Red {
         intento {
             val sim = URLEncoder.encode(def.claveFuente, "UTF-8")
             val (json, _) = getYahoo(
-                "/v8/finance/chart/$sim?range=5d&interval=60m")
+                "/v8/finance/chart/$sim?range=1mo&interval=60m")
             parseYahooChart(json, def, ahora)
         }?.let { return conSerieReal93(def, it) }
         // Twelve Data complemento con clave de Dujani.
@@ -1917,7 +1959,7 @@ object Red {
                     try {
                         val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
                         val (json, ms) = getYahoo(
-                            "/v8/finance/chart/$simbolo?range=5d&interval=60m"
+                            "/v8/finance/chart/$simbolo?range=1mo&interval=60m"
                         )
                         val q = parseYahooChart(json, def, ahora)
                         alRecibir?.invoke(

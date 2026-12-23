@@ -14,8 +14,8 @@ android {
         applicationId = "com.dujani.fenxi"
         minSdk = 29
         targetSdk = 36
-        versionCode = 100
-        versionName = "1.1.83-fase98"
+        versionCode = 101
+        versionName = "1.1.84-fase99"
     }
 
     buildTypes {
@@ -53,6 +53,8 @@ android {
 }
 
 dependencies {
+    // Fase 99: runtime Java de TVM/MLC compilado en fase 97.
+    implementation(files("libs/tvm4j_core.jar"))
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-compose:1.11.0")

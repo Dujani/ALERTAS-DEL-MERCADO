@@ -50,8 +50,8 @@ class Fase84Test {
     @Test fun proximamenteSoloSinCapacidadReal() {
         val mlc = AdministradorUniversalIa.adaptadores.first {
             it.tecnologia == AdministradorUniversalIa.Tecnologia71.MLC_LLM }
-        assertTrue(!mlc.runtimeEnApk)
-        assertTrue(mlc.motivoProximamente.contains("MLC"))
+        // Fase 99: MLC ya tiene runtime real en la APK.
+        assertTrue(mlc.runtimeEnApk)
         assertTrue(AdministradorUniversalIa.adaptadores.filter {
             it.tecnologia != AdministradorUniversalIa.Tecnologia71.MLC_LLM }
             .all { it.runtimeEnApk })

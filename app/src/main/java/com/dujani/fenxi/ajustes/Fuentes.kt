@@ -312,7 +312,7 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
         var catalogo71 by remember { mutableStateOf<List<String>>(
             emptyList()) }
         var cargandoCatalogo71 by remember { mutableStateOf(false) }
-        Chip43("DESCARGAR FUENTES", elegido = verDescargar67,
+        Chip43("DESCARGAR FUENTES", elegido = verDescargar67, modifier = Modifier.fillMaxWidth(),
             modifier = Modifier.fillMaxWidth()) {
             verDescargar67 = true
             if (catalogo71.isEmpty() && !cargandoCatalogo71) {

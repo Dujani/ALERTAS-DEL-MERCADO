@@ -123,12 +123,12 @@ object AdministradorUniversalIa {
         Adaptador71(Tecnologia71.EXECUTORCH, true, listOf("PTE"),
             listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             ""),
-        Adaptador71(Tecnologia71.MLC_LLM, false, listOf("MLC"),
-            listOf("DETECTAR"),
-            "MLC LLM NO PUBLICA RUNTIME ANDROID LISTO: SE COMPILA " +
-            "POR MODELO CON TVM/NDK/RUST Y CADA MODELO LLEVA SU " +
-            "LIBRERIA COMPILADA PARA EL CHIP; SIN ESO NO SE FINGE. " +
-            "EL MISMO MODELO EN GGUF SI CORRE AQUI CON LLAMA.CPP"),
+        // Fase 99: runtime MLC compilado desde fuente
+        // (v0.20.0 TVM+MLC) incluido en la APK para Qwen3
+        // 0.6B en Snapdragon 8 Elite/generica Adreno.
+        Adaptador71(Tecnologia71.MLC_LLM, true, listOf("MLC"),
+            listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
+            ""),
         Adaptador71(Tecnologia71.ONNX_RUNTIME, true, listOf("ONNX"),
             listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             "")

@@ -22,6 +22,7 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
 
@@ -255,3 +256,39 @@ fun fusionarVelaWs(velas: List<Vela>, vela: Vela): List<Vela> {
 /** Variación % entre dos precios; null si la base no sirve. */
 fun variacionEntre(base: Double, actual: Double): Double? =
     if (base == 0.0) null else (actual - base) / abs(base) * 100.0
+
+/** Fase 99: velas OHLC de Binance klines (apertura, maximo,
+ *  minimo, cierre y volumen reales por vela). */
+fun parseBinanceVelas99(json: String): List<Vela> {
+    val arr = JSONArray(json)
+    val porHora = LinkedHashMap<Long, Vela>()
+    for (i in 0 until arr.length()) {
+        val v = arr.optJSONArray(i) ?: continue
+        val a = v.optString(1).toDoubleOrNull() ?: continue
+        val mx = v.optString(2).toDoubleOrNull() ?: continue
+        val mn = v.optString(3).toDoubleOrNull() ?: continue
+        val c = v.optString(4).toDoubleOrNull() ?: continue
+        if (listOf(a, mx, mn, c).any { it <= 0 }) continue
+        val hora = v.optLong(0)
+        porHora[hora] = Vela(hora, a, mx, mn, c,
+            v.optString(5).toDoubleOrNull() ?: 0.0)
+    }
+    return porHora.values.sortedBy { it.tiempoEn }
+}
+
+/** Fase 99: velas OHLC de CoinGecko /coins/{id}/ohlc
+ *  [hora, apertura, maximo, minimo, cierre]; sin volumen
+ *  en esa fuente, queda 0 declarado, nunca inventado. */
+fun parseCoinGeckoVelas99(json: String): List<Vela> {
+    val arr = JSONArray(json)
+    val porHora = LinkedHashMap<Long, Vela>()
+    for (i in 0 until arr.length()) {
+        val v = arr.optJSONArray(i) ?: continue
+        val a = v.optDouble(1, 0.0); val mx = v.optDouble(2, 0.0)
+        val mn = v.optDouble(3, 0.0); val c = v.optDouble(4, 0.0)
+        if (listOf(a, mx, mn, c).any { it <= 0 }) continue
+        val hora = v.optLong(0)
+        porHora[hora] = Vela(hora, a, mx, mn, c)
+    }
+    return porHora.values.sortedBy { it.tiempoEn }
+}

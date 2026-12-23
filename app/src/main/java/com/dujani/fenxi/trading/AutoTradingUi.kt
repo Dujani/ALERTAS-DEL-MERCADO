@@ -218,7 +218,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                         actualizar { e.politicaKill = p } }
                 }
             }
-            Chip43("DETENER TODO AHORA", color = Rojo43,
+            Chip43("DETENER TODO AHORA", color = Rojo43, modifier = Modifier.fillMaxWidth(),
                 modifier = Modifier.fillMaxWidth()) {
                 confirmacion = "Kill Switch: bloquea nuevas operaciones, " +
                     "cancela pendientes y aplica ${e.politicaKill.name}." to {

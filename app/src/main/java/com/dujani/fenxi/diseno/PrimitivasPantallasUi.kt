@@ -142,7 +142,12 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
                     maxFontSize = tamanoSp.sp),
             fontFamily = familiaFuente,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(
+            // Fase 99: sin fillMaxWidth el chip se ajusta a su
+            // texto en una Row y no estrangula el texto vecino
+            // con weight(1f) a letras verticales (Reglas de
+            // Alerta y demas menus). Quien lo quiere ancho
+            // completo pasa Modifier.fillMaxWidth()/weight.
+            modifier = Modifier.padding(
                 horizontal = if (tamanoSp <= 11) 5.dp else 12.dp)
                 .rellenoContorno69(7f))
     }
@@ -1001,7 +1006,11 @@ fun FilaActivo43(simbolo: String, titulo: String, detalle: String,
                     overflow = TextOverflow.Ellipsis)
             }
             if (valor.isNotBlank()) Text(Idioma57.t(valor).uppercase(), color = colorValor,
-                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                maxLines = 1, softWrap = false,
+                autoSize = androidx.compose.foundation.text.TextAutoSize
+                    .StepBased(minFontSize = 8.sp, maxFontSize = 15.sp),
+                modifier = Modifier.widthIn(max = 110.dp))
             if (alTocar != null) Text("  ›", color = Ambar41, fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold)
         }

@@ -204,4 +204,17 @@ class Fase103Test {
         assertTrue(main.contains("ajustes.idioma"))
         assertTrue(main.contains("vaciarCacheTraduccion()"))
     }
+
+    @Test fun expedienteTarjetaDebajoGraficaSinAbrir() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val principales = File(raiz, "src/main/java/com/" +
+            "dujani/fenxi/pantallas/PantallasPrincipales.kt")
+            .readText()
+        val expediente = principales.substringAfter("fun P011")
+            .substringBefore("fun P012")
+        assertTrue(expediente.indexOf("Grafico43") <
+            expediente.indexOf("MÁS AFECTA"))
+        assertFalse(expediente.contains("Boton43(\"ABRIR "))
+    }
 }

@@ -1761,14 +1761,16 @@ object Red {
                 def, q.actualizadoEn).serie
         }
         var velas99 = q.velas
+        fun intentoVelas(bloque: () -> List<Vela>): List<Vela> =
+            try { bloque() } catch (_: Exception) { emptyList() }
         if (velas99.size < 52) {
             if (def.categoria == Categoria.CRIPTO) {
-                velas99 = intento {
+                velas99 = intentoVelas {
                     parseBinanceVelas99(get(
                         "https://api.binance.com/api/v3/klines" +
                             "?symbol=${simbolo}USDT&interval=1h&limit=120").first)
                 }
-                if (velas99.size < 52) velas99 = intento {
+                if (velas99.size < 52) velas99 = intentoVelas {
                     val par = if (simbolo == "BTC") "XBTUSD"
                         else simbolo + "USD"
                     parseKrakenVelas(get(
@@ -1776,14 +1778,14 @@ object Red {
                             "?pair=$par&interval=60").first).takeLast(120)
                 }
                 if (velas99.size < 52 && def.fuente == "CoinGecko")
-                    velas99 = intento {
+                    velas99 = intentoVelas {
                         parseCoinGeckoVelas99(get(
                             "https://api.coingecko.com/api/v3/coins/" +
                                 def.claveFuente +
                                 "/ohlc?vs_currency=usd&days=30").first)
                     }
             }
-            if (velas99.size < 52) velas99 = intento {
+            if (velas99.size < 52) velas99 = intentoVelas {
                 val sim = URLEncoder.encode(
                     if (def.categoria == Categoria.CRIPTO)
                         "$simbolo-USD" else def.claveFuente, "UTF-8")

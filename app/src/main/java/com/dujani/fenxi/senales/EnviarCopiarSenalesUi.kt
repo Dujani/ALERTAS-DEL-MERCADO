@@ -902,8 +902,7 @@ fun PantallaSenales70(state: UiState, trading: EstadoTrading52,
                 Text("Detener señales no cierra posiciones. Esto sí, " +
                     "solo Paper y con tu confirmación.",
                     color = Suave43, fontSize = 12.sp)
-                Chip43("CERRAR POSICIONES PAPER", color = Rojo43, modifier = Modifier.fillMaxWidth(),
-                    modifier = Modifier.fillMaxWidth()) {
+                Chip43("CERRAR POSICIONES PAPER", color = Rojo43, modifier = Modifier.fillMaxWidth()) {
                     confirmacion = "Cerrar todas las posiciones Paper " +
                         "abiertas (${trading.posiciones.size}) al precio " +
                         "real cargado." to {

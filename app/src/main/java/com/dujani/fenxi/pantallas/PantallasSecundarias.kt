@@ -771,8 +771,7 @@ import kotlin.math.sin
             Spacer(Modifier.height(8.dp))
             // Fase 62: TIPO DE FUENTE con SISTEMA/SERIF/MONO/REDONDA
             // va dentro del boton FUENTES, en su ventana, no fuera.
-            Chip43("FUENTES", elegido = verModificarFuentes, modifier = Modifier.fillMaxWidth(),
-                modifier = Modifier.fillMaxWidth()) {
+            Chip43("FUENTES", elegido = verModificarFuentes, modifier = Modifier.fillMaxWidth()) {
                 alternar57("fuentes", verModificarFuentes) { verModificarFuentes = it } }
             if (verModificarFuentes) {
                 Spacer(Modifier.height(10.dp))

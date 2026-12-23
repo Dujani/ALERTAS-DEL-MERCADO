@@ -77,3 +77,11 @@
   Q-learning, autosupervisado enmascarado y federado
   local FedAvg declarado sin servidor; sin serie
   suficiente, PRÓXIMAMENTE honesto.
+
+- MLC v0.20.0: TVM+MLC compilaron desde fuente, pero
+  verificar pareja fallo con registro duplicado
+  __ffi_repr__ type index 130 entre ffi de pip y el
+  enlazado; workflow corregido para instalar tvm-ffi
+  del propio checkout y relanzable. Inferencia MLC
+  sigue PRÓXIMAMENTE rojo honesto hasta package verde
+  y prueba en RedMagic; llama.cpp sigue funcionando.

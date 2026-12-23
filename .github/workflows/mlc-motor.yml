@@ -83,7 +83,8 @@ jobs:
           ls android/MLCChat 3rdparty/tvm/python/tvm
       - name: Dependencias Python (sin ruedas mlc-ai)
         run: |
-          python -m pip install apache-tvm-ffi==0.1.12 --upgrade pip
+          python -m pip install --upgrade pip
+          python -m pip install ./mlc-llm/3rdparty/tvm/3rdparty/tvm-ffi
           python -m pip install numpy psutil \
             safetensors sentencepiece tiktoken shortuuid tqdm \
             requests ml_dtypes transformers datasets pandas \

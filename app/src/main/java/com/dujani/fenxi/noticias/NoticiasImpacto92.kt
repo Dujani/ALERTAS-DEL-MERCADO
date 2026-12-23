@@ -5,6 +5,7 @@ import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.ajustes.MayusculasCore
 import com.dujani.fenxi.nucleo.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

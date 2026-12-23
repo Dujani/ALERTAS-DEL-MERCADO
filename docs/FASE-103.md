@@ -27,6 +27,10 @@
 - Quitado solo el segundo contorno pegado a la letra
   MLC; queda el contorno principal y los demas
   intactos.
+- Repositorio: ELEGIR TODOS guarda todos sus
+  modelos; orden Iniciar, Pausar, Reanudar, Detener,
+  Guardar y Guardar Clave, Probar, Verificar, Elegir
+  Todos, Eliminar.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

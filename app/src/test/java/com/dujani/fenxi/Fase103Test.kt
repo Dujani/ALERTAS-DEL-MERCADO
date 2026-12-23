@@ -129,4 +129,21 @@ class Fase103Test {
         // Las placas de cada modelo quedan intactas.
         assertTrue(mlc.contains("Placa43(Modifier.fillMaxWidth())"))
     }
+
+    @Test fun elegirTodosYOrdenBotonesRepositorio() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val ia = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/AdministradoresIa.kt").readText()
+        assertTrue(ia.contains("fun elegirTodos"))
+        val repo = ia.substringAfter("CLAVE DEL SERVIDOR")
+        val orden = listOf("\"INICIAR\"", "\"PAUSAR\"",
+            "\"REANUDAR\"", "\"DETENER\"", "\"GUARDAR\"",
+            "\"GUARDAR CLAVE\"", "\"PROBAR MODELO\"",
+            "VERIFICAR / ACTUALIZAR MODELOS",
+            "\"ELEGIR TODOS\"", "\"ELIMINAR REPOSITORIO\"")
+            .map { repo.indexOf(it) }
+        assertTrue(orden.all { it >= 0 })
+        assertEquals(orden.sorted(), orden)
+    }
 }

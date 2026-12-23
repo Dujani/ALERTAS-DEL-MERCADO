@@ -299,6 +299,23 @@ object AdministradoresIa {
         prefs(ctx).edit().putString("sel.$conexionId", modelo).apply()
     }
 
+    // Fase 103: ELEGIR TODOS los modelos del repositorio;
+    // quedan guardados todos y el primero como elegido.
+    fun elegirTodos(ctx: Context, conexionId: String,
+                    modelos: List<Modelo58>): Int {
+        prefs(ctx).edit()
+            .putString("selTodos.$conexionId",
+                modelos.joinToString("\n") { it.id })
+            .putString("sel.$conexionId",
+                modelos.firstOrNull()?.id ?: "")
+            .apply()
+        return modelos.size
+    }
+
+    fun elegidosTodos(ctx: Context, conexionId: String): Set<String> =
+        (prefs(ctx).getString("selTodos.$conexionId", "") ?: "")
+            .lines().filter { it.isNotBlank() }.toSet()
+
     fun principal(ctx: Context): String =
         prefs(ctx).getString("principal", "") ?: ""
 
@@ -1367,44 +1384,10 @@ fun PanelIaLocal58() {
             if (repoAbierto == repo.id) {
                 Campo52(claveRepo, { claveRepo = it },
                     "CLAVE DEL SERVIDOR (SI LA PIDE)", secreto = true)
-                Botones52(listOf(
-                    "GUARDAR CLAVE" to {
-                        if (claveRepo.isNotBlank()) {
-                            BovedaProveedores.guardar(ctx, repo.id, claveRepo)
-                            claveRepo = ""; tick++
-                            mensaje = "CLAVE GUARDADA CIFRADA (INDIVIDUAL)"
-                        } else mensaje = "ESCRIBE LA CLAVE PRIMERO" },
-                    (if (ocupado == repo.id) "VERIFICANDO…"
-                     else "VERIFICAR / ACTUALIZAR MODELOS") to {
-                        if (ocupado == null) {
-                            ocupado = repo.id
-                            alcance.launch {
-                                mensaje = withContext(Dispatchers.IO) {
-                                    Conexion82.conectarAutomatico82(ctx, repo) }
-                                ocupado = null; tick++
-                            }
-                        } },
-                    "PROBAR MODELO" to {
-                        if (ocupado == null) {
-                            ocupado = repo.id
-                            alcance.launch {
-                                mensaje = withContext(Dispatchers.IO) {
-                                    AdministradoresIa.probarModeloRepo(ctx, repo, elegido) }
-                                ocupado = null; tick++
-                            }
-                        } },
-                    "ELIMINAR REPOSITORIO" to {
-                        AdministradoresIa.borrarRepositorio(ctx, repo.id)
-                        AdministradorUniversalIa.borrarManifiesto71(ctx, repo.id)
-                        repoAbierto = null; tick++
-                        mensaje = "REPOSITORIO ELIMINADO; LOS MODELOS " +
-                            "INSTALADOS NO SE BORRAN SIN TU ORDEN" }
-                ))
-                // Fase 71: INICIAR/PAUSAR/REANUDAR/DETENER del
-                // controlador universal (sin simular pausa de un
-                // runtime local no integrado) y GUARDAR, el
-                // undecimo boton: persiste repositorio, modelo
-                // elegido y manifiesto de instalacion.
+                // Fase 103: orden de botones del repositorio:
+                // Iniciar, Pausar, Reanudar, Detener, Guardar;
+                // Guardar Clave, Probar, Verificar, Elegir
+                // Todos, Eliminar.
                 Botones52(listOf(
                     "INICIAR" to {
                         if (ocupado == null) {
@@ -1447,12 +1430,55 @@ fun PanelIaLocal58() {
                         mensaje = "GUARDADO: REPOSITORIO, MODELO " +
                             "ELEGIDO Y CONFIGURACION PERSISTIDOS" }
                 ))
+                Botones52(listOf(
+                    "GUARDAR CLAVE" to {
+                        if (claveRepo.isNotBlank()) {
+                            BovedaProveedores.guardar(ctx, repo.id, claveRepo)
+                            claveRepo = ""; tick++
+                            mensaje = "CLAVE GUARDADA CIFRADA (INDIVIDUAL)"
+                        } else mensaje = "ESCRIBE LA CLAVE PRIMERO" },
+                    "PROBAR MODELO" to {
+                        if (ocupado == null) {
+                            ocupado = repo.id
+                            alcance.launch {
+                                mensaje = withContext(Dispatchers.IO) {
+                                    AdministradoresIa.probarModeloRepo(ctx, repo, elegido) }
+                                ocupado = null; tick++
+                            }
+                        } },
+                    (if (ocupado == repo.id) "VERIFICANDO…"
+                     else "VERIFICAR / ACTUALIZAR MODELOS") to {
+                        if (ocupado == null) {
+                            ocupado = repo.id
+                            alcance.launch {
+                                mensaje = withContext(Dispatchers.IO) {
+                                    Conexion82.conectarAutomatico82(ctx, repo) }
+                                ocupado = null; tick++
+                            }
+                        } },
+                    "ELEGIR TODOS" to {
+                        val n = AdministradoresIa.elegirTodos(
+                            ctx, repo.id, modelos)
+                        tick++
+                        mensaje = if (n > 0)
+                            "ELEGIDOS TODOS: $n MODELOS DEL " +
+                                "REPOSITORIO"
+                        else "SIN MODELOS TODAVIA: VERIFICA " +
+                            "PRIMERO PARA TRAER EL CATALOGO" },
+                    "ELIMINAR REPOSITORIO" to {
+                        AdministradoresIa.borrarRepositorio(ctx, repo.id)
+                        AdministradorUniversalIa.borrarManifiesto71(ctx, repo.id)
+                        repoAbierto = null; tick++
+                        mensaje = "REPOSITORIO ELIMINADO; LOS MODELOS " +
+                            "INSTALADOS NO SE BORRAN SIN TU ORDEN" }
+                ))
                 modelos.take(40).forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(m.id, color = Crema42, fontSize = 12.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1,
                             modifier = Modifier.weight(1f))
-                        Chip43("ELEGIR", elegido = elegido == m.id) {
+                        Chip43("ELEGIR", elegido = elegido == m.id ||
+                            m.id in AdministradoresIa.elegidosTodos(ctx, repo.id)) {
                             AdministradoresIa.seleccionar(ctx, repo.id, m.id); tick++ }
                     }
                     if (elegido == m.id) Botones52(listOf(

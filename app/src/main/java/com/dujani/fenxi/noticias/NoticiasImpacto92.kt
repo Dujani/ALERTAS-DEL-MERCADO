@@ -236,8 +236,13 @@ object NoticiasImpacto92 {
                 ?.let { variaciones[it] } != null
             return when {
                 e.estado == EstadoVerificacion.DESMENTIDA -> 3
-                e.estado == EstadoVerificacion.CONFIRMADA &&
-                    conCorrelacion -> 0
+                // Confirmada con correlacion suma extra, no
+                // es requisito: no verificada de impacto alto
+                // sube junto a las confirmadas, marcada
+                // NO VERIFICADA en su tarjeta.
+                (e.estado == EstadoVerificacion.CONFIRMADA &&
+                    conCorrelacion) || impacto10(e,
+                    principal?.def?.id?.let { variaciones[it] }) >= 7.0 -> 0
                 e.estado == EstadoVerificacion.CONFIRMADA ||
                     e.estado == EstadoVerificacion.PARCIAL -> 1
                 else -> 2
@@ -248,7 +253,9 @@ object NoticiasImpacto92 {
                 val principal = NoticiasUniversalesCore
                     .afectados(e).firstOrNull()
                 impacto10(e, principal?.def?.id?.let {
-                    variaciones[it] })
+                    variaciones[it] }) +
+                    if (e.estado ==
+                        EstadoVerificacion.CONFIRMADA) 0.5 else 0.0
             }.thenByDescending { it.ultimaPublicacionEn })
     }
 }

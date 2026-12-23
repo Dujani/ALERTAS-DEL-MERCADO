@@ -183,6 +183,48 @@ object Alertas101 {
 
     /** Ciclo real desde Segundo Plano: detecta, deduplica por
      *  día, respeta silencio y manda aviso o resumen. */
+    /** Fase 102: notificacion de noticia de impacto alto en
+     *  tres formatos, como Analisis IA Sentimiento:
+     *  CORTO (titular), SENTIMIENTO (tono e impacto) y
+     *  COMPLETO (mercados afectados con Entrada, Objetivo y
+     *  Stop). El formato se elige en Alertas. */
+    val formatosNotificacion = listOf("CORTO", "SENTIMIENTO",
+        "COMPLETO")
+
+    fun textoNotificacion(formato: String, simbolo: String,
+        titular: String, tono: String, impacto: String,
+        entrada: String, objetivo: String, stop: String): String =
+        when (formato) {
+            "CORTO" -> "$simbolo · $titular"
+            "SENTIMIENTO" -> "ANÁLISIS IA · SENTIMIENTO\n" +
+                "$simbolo · TONO $tono · IMPACTO $impacto\n" +
+                titular
+            else -> "ANÁLISIS IA · SENTIMIENTO\n" +
+                "$simbolo · TONO $tono · IMPACTO $impacto\n" +
+                titular + "\nMERCADOS AFECTADOS\n" +
+                "$simbolo\nENTRADA $entrada · OBJETIVO " +
+                "$objetivo · STOP $stop"
+        }
+
+    fun notificarImpacto(ctx: Context, simbolo: String,
+        titular: String, tono: String, impacto: String,
+        entrada: String, objetivo: String, stop: String): String {
+        val formato = opcion(ctx, "formato-notificacion",
+            "COMPLETO")
+        val texto = textoNotificacion(formato, simbolo, titular,
+            tono, impacto, entrada, objetivo, stop)
+        val id = notificar(ctx,
+            "FĒNXĪ · IMPACTO ALTO · $simbolo", texto)
+        val manager = ctx.getSystemService(
+            NotificationManager::class.java)
+        val visible = manager != null && runCatching {
+            manager.activeNotifications.any { it.id == id } }
+            .getOrDefault(false)
+        return "FORMATO $formato · " + if (visible)
+            "NOTIFICACIÓN VISIBLE EN LA BARRA"
+            else "NOTIFICACIÓN ENVIADA, REVISA LA BARRA"
+    }
+
     /** Aviso de prueba verificable: manda la notificación y
      *  comprueba que quedó visible en la barra; si Android
      *  las tiene apagadas o el canal bloqueado, lo declara. */
@@ -492,6 +534,45 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
             color = Suave43, fontSize = 11.sp)
         var resultadoPrueba by remember { mutableStateOf(
             Alertas101.opcion(ctx, "aviso-prueba", "")) }
+        Etiqueta43("FORMATO DE NOTIFICACIÓN · IMPACTO ALTO",
+            Ambar41, 11)
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Alertas101.formatosNotificacion.forEach { formato ->
+                val actual = Alertas101.opcion(ctx,
+                    "formato-notificacion", "COMPLETO")
+                Chip43(formato, elegido = actual == formato,
+                    modifier = Modifier.weight(1f)) {
+                    Alertas101.guardarOpcion(ctx,
+                        "formato-notificacion", formato); refresco++ }
+            }
+        }
+        Chip43("PROBAR NOTIFICACIÓN IMPACTO ALTO",
+            modifier = Modifier.fillMaxWidth()) {
+            // Ejemplo real: noticia principal cargada y su
+            // mercado afectado (p. ej. XRP); sin noticia o sin
+            // cotizacion se declara, no se inventa precio.
+            val noticia = state.expedientes.firstOrNull()
+            val afectado = noticia?.let {
+                com.dujani.fenxi.noticias.NoticiasUniversalesCore
+                    .afectados(it).firstOrNull() }
+            val defN = afectado?.def
+            val senalN = defN?.let {
+                com.dujani.fenxi.ia.senalIA39(it,
+                    state.quotes[it.id]) }
+            resultadoPrueba = if (noticia == null ||
+                    afectado == null)
+                "SIN NOTICIA CARGADA TODAVÍA; ABRE NOTICIAS " +
+                "Y REPITE, SIN INVENTAR TITULAR"
+            else Alertas101.notificarImpacto(ctx,
+                afectado.simbolo, noticia.titulo,
+                noticia.tono.uppercase(),
+                com.dujani.fenxi.noticias.NoticiasImpacto92
+                    .impacto10(noticia).toString() + "/10",
+                senalN?.entrada?.toString() ?: "SIN DATO",
+                senalN?.objetivo?.toString() ?: "SIN DATO",
+                senalN?.stopLoss?.toString() ?: "SIN DATO")
+            Alertas101.guardarOpcion(ctx, "aviso-prueba",
+                resultadoPrueba); refresco++ }
         Chip43("AVISO DE PRUEBA · VERIFICAR QUE LLEGA",
             modifier = Modifier.fillMaxWidth()) {
             resultadoPrueba = Alertas101.avisoPrueba(ctx)

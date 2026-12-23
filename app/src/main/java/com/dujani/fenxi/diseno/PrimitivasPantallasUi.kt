@@ -901,14 +901,18 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
            tamanoValorSp: Int = 13, tamanoEtiquetaSp: Int = 15) {
     // Fase 97: ENTRADA, OBJETIVO y STOP sin contorno en toda
     // la app: solo letras con su cantidad, sin quitar nada.
-    if (etiqueta in listOf("ENTRADA", "OBJETIVO", "STOP")) {
+    if (etiqueta in listOf("ENTRADA", "OBJETIVO", "STOP",
+            "STOP LOSS")) {
+        // Fase 102: tamano unificado en TODOS los apartados,
+        // como Analisis IA Sentimiento: etiqueta y numero a
+        // 13, sin importar el tamano que pase cada pantalla.
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Etiqueta43(etiqueta, Suave43, tamanoEtiquetaSp)
+            Etiqueta43(etiqueta, Suave43, 13)
             Text(Idioma57.t(valor).uppercase(), color = color,
-                fontSize = tamanoValorSp.sp, fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false,
                 autoSize = androidx.compose.foundation.text.TextAutoSize
-                    .StepBased(minFontSize = 7.sp, maxFontSize = tamanoValorSp.sp),
+                    .StepBased(minFontSize = 7.sp, maxFontSize = 13.sp),
                 overflow = TextOverflow.Ellipsis)
         }
         return

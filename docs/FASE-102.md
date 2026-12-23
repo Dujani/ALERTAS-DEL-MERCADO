@@ -8,3 +8,6 @@
 
 - Silenciar, intervalo y sensibilidad por mercado con buscador de todo el mercado (catálogo más cotizaciones cargadas), ya no solo BTC/ETH/SOL/XRP; aplicado en el ciclo de Segundo Plano.
 - Aviso de prueba verificable: comprueba notificaciones activas, canal no bloqueado y notificación visible en la barra, con resultado en pantalla.
+
+- Notificación de impacto alto en tres formatos (CORTO, SENTIMIENTO, COMPLETO con mercados afectados y Entrada/Objetivo/Stop), elegible en Alertas y probable con la noticia principal real cargada.
+- Tamaño Entrada/Objetivo/Stop unificado a 13 en todos los apartados, como Análisis IA Sentimiento, desde el componente común Dato43.

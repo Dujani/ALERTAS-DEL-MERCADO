@@ -51,6 +51,23 @@ class Fase102Test {
         assertTrue(alta.any { it.first == "volumen-volatilidad" })
     }
 
+    @Test fun notificacionTresFormatos() {
+        val corto = Alertas101.textoNotificacion("CORTO", "XRP",
+            "Titular real", "POSITIVO", "8.8/10", "1", "2", "0.5")
+        assertEquals("XRP · Titular real", corto)
+        val sent = Alertas101.textoNotificacion("SENTIMIENTO",
+            "XRP", "Titular real", "POSITIVO", "8.8/10",
+            "1", "2", "0.5")
+        assertTrue(sent.contains("ANÁLISIS IA · SENTIMIENTO"))
+        assertTrue(sent.contains("IMPACTO 8.8/10"))
+        val completo = Alertas101.textoNotificacion("COMPLETO",
+            "XRP", "Titular real", "POSITIVO", "8.8/10",
+            "1", "2", "0.5")
+        assertTrue(completo.contains("MERCADOS AFECTADOS"))
+        assertTrue(completo.contains("ENTRADA 1"))
+        assertTrue(completo.contains("STOP 0.5"))
+    }
+
     @Test fun versionYPanelEnAlertas() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")

@@ -13,6 +13,9 @@
 - Secciones en orden alfabetico: Alertas, Auto
   Trading, Ballenas, Manual, Mercado, Noticias y
   Senales, mismos apartados y diseno.
+- Texto MLC corregido: ningun modelo va incluido en
+  la APK, Qwen3 tampoco; la libreria se descarga con
+  el modelo y el rojo solo si falta en el manifiesto.
 - v1.1.88 Alfa vc105, actualiza encima de v1.1.87.
   Nada instalado por Muse; comprobación en el RedMagic
   de Dujani pendiente, su captura manda.

@@ -123,9 +123,10 @@ object AdministradorUniversalIa {
         Adaptador71(Tecnologia71.EXECUTORCH, true, listOf("PTE"),
             listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             ""),
-        // Fase 99: runtime MLC compilado desde fuente
-        // (v0.20.0 TVM+MLC) incluido en la APK para Qwen3
-        // 0.6B en Snapdragon 8 Elite/generica Adreno.
+        // Fase 103: runtime MLC compilado desde fuente
+        // (v0.20.0 TVM+MLC); la libreria de cada modelo,
+        // Qwen3 incluido, no va en la APK: se descarga con
+        // el modelo desde el manifiesto.
         Adaptador71(Tecnologia71.MLC_LLM, true, listOf("MLC"),
             listOf("DETECTAR", "DESCARGAR MODELO", "INFERENCIA"),
             ""),

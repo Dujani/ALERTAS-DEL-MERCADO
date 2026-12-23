@@ -45,7 +45,8 @@ object Mlc85 {
 
     // Fase 100: cada modelo con su libreria compilada
     // descargable junto a los pesos (Elite y generica
-    // Adreno, OpenCL); Qwen3 0.6B ya va dentro de la APK.
+    // Adreno, OpenCL); Qwen3 tampoco va incluido en la
+    // APK: su libreria se descarga con el modelo.
     val catalogo = listOf(
         Modelo("PHI-3.5 MINI", "mlc-ai/Phi-3.5-mini-instruct-q4f16_0-MLC", "4,3 GB", "phi-3-5-mini", "phi35mini_q4f16_0"),
         Modelo("QWEN3 0.6B", "mlc-ai/Qwen3-0.6B-q4f16_0-MLC", "1,5 GB", "qwen3-0-6b", "qwen3_q4f16_0"),
@@ -75,14 +76,15 @@ object Mlc85 {
             .firstOrNull { it.slug == m.slug }
     }.getOrNull()
 
-    // Fase 99: Qwen3 0.6B ya lleva su libreria compilada en
-    // la APK (Snapdragon 8 Elite SM8750 y generica Adreno);
-    // los demas modelos siguen PRÓXIMAMENTE porque cada uno
-    // lleva su libreria compilada por modelo.
-    const val MOTIVO = "PRÓXIMAMENTE · LIBRERIA MLC DE ESTE " +
-        "MODELO AUN NO PUBLICADA EN EL MANIFIESTO PARA TU " +
-        "CHIP (CADA MODELO LLEVA LA SUYA Y SE DESCARGA CON " +
-        "EL MODELO). QWEN3 0.6B SI ESTA INCLUIDO EN LA APK. " +
+    // Fase 103: ningun modelo MLC va incluido en la APK,
+    // Qwen3 tampoco: la libreria de cada modelo se
+    // descarga con el modelo desde el manifiesto. El rojo
+    // solo aparece si falta esa libreria en el manifiesto
+    // para tu chip, sin fingir.
+    const val MOTIVO = "PRÓXIMAMENTE · FALTA LA LIBRERIA " +
+        "MLC DE ESTE MODELO EN EL MANIFIESTO PARA TU CHIP. " +
+        "NINGUN MODELO VA INCLUIDO EN LA APK, QWEN3 " +
+        "TAMPOCO: LA LIBRERIA SE DESCARGA CON EL MODELO. " +
         "EN GGUF SÍ CORRE CON LLAMA.CPP."
 
     const val OPERATIVO100 = "OPERATIVO · LIBRERIA MLC " +

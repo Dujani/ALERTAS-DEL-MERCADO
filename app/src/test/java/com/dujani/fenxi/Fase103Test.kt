@@ -55,4 +55,15 @@ class Fase103Test {
         assertTrue(orden.all { it >= 0 })
         assertEquals(orden.sorted(), orden)
     }
+
+    @Test fun textoMlcQwen3NoIncluido() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val mlc = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/Mlc85.kt").readText()
+        assertTrue(mlc.contains("NINGUN MODELO VA INCLUIDO"))
+        assertTrue(mlc.contains("SE DESCARGA CON EL MODELO"))
+        assertTrue(mlc.contains("FALTA LA LIBRERIA"))
+        assertFalse(mlc.contains("SI ESTA INCLUIDO EN LA APK"))
+    }
 }

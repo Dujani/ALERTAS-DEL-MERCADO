@@ -97,43 +97,16 @@ fun mediaMovil(cierres: List<Double>, periodo: Int): Double? =
     if (cierres.size < periodo || periodo <= 0) null
     else cierres.takeLast(periodo).average()
 
-/** Serie EMA completa: k = 2/(periodo+1), semilla = SMA del periodo. */
-fun serieEma(cierres: List<Double>, periodo: Int): List<Double> {
-    if (cierres.size < periodo || periodo <= 0) return emptyList()
-    val k = 2.0 / (periodo + 1)
-    var ema = cierres.take(periodo).average()
-    val salida = ArrayList<Double>(cierres.size - periodo + 1)
-    salida += ema
-    for (i in periodo until cierres.size) {
-        ema = cierres[i] * k + ema * (1 - k)
-        salida += ema
-    }
-    return salida
-}
+/** Serie EMA completa (fase 115 punto 2: calcula Rust). */
+fun serieEma(cierres: List<Double>, periodo: Int): List<Double> =
+    MotorRust115.serieEma(cierres, periodo)
 
 fun ema(cierres: List<Double>, periodo: Int): Double? =
     serieEma(cierres, periodo).lastOrNull()
 
-/** RSI de Wilder (periodo 14 por defecto); 0..100. */
-fun rsi(cierres: List<Double>, periodo: Int = 14): Double? {
-    if (cierres.size < periodo + 1) return null
-    var ganancia = 0.0
-    var perdida = 0.0
-    for (i in 1..periodo) {
-        val cambio = cierres[i] - cierres[i - 1]
-        if (cambio >= 0) ganancia += cambio else perdida -= cambio
-    }
-    ganancia /= periodo
-    perdida /= periodo
-    for (i in periodo + 1 until cierres.size) {
-        val cambio = cierres[i] - cierres[i - 1]
-        ganancia = (ganancia * (periodo - 1) + max(cambio, 0.0)) / periodo
-        perdida = (perdida * (periodo - 1) + max(-cambio, 0.0)) / periodo
-    }
-    if (perdida == 0.0) return if (ganancia == 0.0) 50.0 else 100.0
-    val rs = ganancia / perdida
-    return 100.0 - 100.0 / (1.0 + rs)
-}
+/** RSI de Wilder (fase 115 punto 2: calcula Rust). */
+fun rsi(cierres: List<Double>, periodo: Int = 14): Double? =
+    MotorRust115.rsi(cierres, periodo)
 
 data class Macd(val linea: Double, val senal: Double, val histograma: Double)
 

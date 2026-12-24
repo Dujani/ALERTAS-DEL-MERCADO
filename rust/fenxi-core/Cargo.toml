@@ -1,0 +1,20 @@
+[package]
+name = "fenxi-core"
+version = "1.2.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+description = "Nucleo de calculo Rust de FENXI (fase 115): algoritmos, senales, noticias y vigilancia"
+
+[lib]
+name = "fenxi_rust"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

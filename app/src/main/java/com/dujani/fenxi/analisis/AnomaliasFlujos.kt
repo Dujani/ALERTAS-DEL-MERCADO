@@ -66,18 +66,15 @@ data class Anomalia(
 
 fun mediaDesviacion(valores: List<Double>): Pair<Double, Double>? {
     if (valores.size < 5) return null
-    val media = valores.average()
-    val varianza = valores.sumOf { (it - media) * (it - media) } / valores.size
-    val desv = sqrt(varianza)
+    // Fase 115 punto 4: vigilancia calcula en Rust por dentro.
+    val (media, desv) = MotorRust115.mediaDesviacion(valores)
     if (desv <= 0.0 || desv.isNaN()) return null
     return media to desv
 }
 
 /** Puntuación Z del último valor frente a los anteriores. */
-fun puntuacionZ(historial: List<Double>, actual: Double): Double? {
-    val (media, desv) = mediaDesviacion(historial) ?: return null
-    return (actual - media) / desv
-}
+fun puntuacionZ(historial: List<Double>, actual: Double): Double? =
+    MotorRust115.puntuacionZ(historial, actual)
 
 fun rendimientosDiarios(cierres: List<Double>): List<Double> =
     cierres.zipWithNext { a, b ->

@@ -9,6 +9,7 @@ import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
+import com.dujani.fenxi.nucleo.MotorRust115
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -69,24 +70,14 @@ object Algoritmos31 {
     private fun lim(v: Double) = v.coerceIn(-100.0, 100.0)
     private fun retornos(c: List<Double>) =
         c.zipWithNext { a, b -> if (a == 0.0) 0.0 else (b - a) / a }
-    private fun media(v: List<Double>) =
-        if (v.isEmpty()) 0.0 else v.average()
-    private fun desv(v: List<Double>): Double {
-        if (v.size < 2) return 0.0
-        val m = media(v)
-        return sqrt(v.sumOf { (it - m) * (it - m) } / v.size)
-    }
+    // Fase 115 punto 1: algoritmos calculan en Rust por dentro.
+    private fun media(v: List<Double>) = MotorRust115.media(v)
+    private fun desv(v: List<Double>): Double =
+        MotorRust115.desviacion(v)
     private fun sigmoide(x: Double) = 1 / (1 + exp(-x.coerceIn(-30.0, 30.0)))
-    private fun correlacion(a: List<Double>, b: List<Double>): Double? {
-        val n = min(a.size, b.size)
-        if (n < 20) return null
-        val x = a.takeLast(n); val y = b.takeLast(n)
-        val mx = media(x); val my = media(y)
-        val num = x.indices.sumOf { (x[it] - mx) * (y[it] - my) }
-        val den = sqrt(x.sumOf { (it - mx).pow(2) } *
-            y.sumOf { (it - my).pow(2) })
-        return if (den == 0.0) null else num / den
-    }
+    // Fase 115 punto 2: correlacion calculada en Rust.
+    private fun correlacion(a: List<Double>, b: List<Double>): Double? =
+        MotorRust115.correlacion(a, b)
     /** Caracteristicas con rezagos reales; etiqueta: sube despues. */
     private fun datosMl(c: List<Double>):
         Pair<List<DoubleArray>, List<Double>> {

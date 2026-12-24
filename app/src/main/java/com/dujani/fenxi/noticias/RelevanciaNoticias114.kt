@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.noticias
 
+import com.dujani.fenxi.nucleo.MotorRust115
 import com.dujani.fenxi.nucleo.NewsItem
 
 /**
@@ -68,11 +69,9 @@ object RelevanciaNoticias114 {
         "ballena", "whale", "flujos", "inflows", "outflows"
     )
 
+    // Fase 115 punto 3: filtrado de noticias en Rust.
     private fun contiene(texto: String, palabras: List<String>) =
-        palabras.any { p ->
-            Regex("(?<![a-z0-9])" + Regex.escape(p) +
-                "(?![a-z0-9])").containsMatchIn(texto)
-        }
+        MotorRust115.contienePalabra(texto, palabras)
 
     /** True solo si la noticia afecta al mercado. */
     fun afectaMercado(item: NewsItem): Boolean {

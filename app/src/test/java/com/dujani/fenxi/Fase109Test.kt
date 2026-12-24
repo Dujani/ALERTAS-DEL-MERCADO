@@ -73,5 +73,12 @@ class Fase109Test {
         assertTrue(panel.contains("FALTA TU MEMO"))
         assertTrue(panel.contains("faltaMemo"))
         assertTrue(panel.contains("direccionDentro"))
+        // Donaciones en el idioma de la app, completo.
+        assertTrue(panel.contains("fun tr(s: String)"))
+        assertTrue(panel.contains("Idioma57.t(s)"))
+        val idioma = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ajustes/Idioma.kt").readText()
+        assertTrue(idioma.contains("ESCANEA PARA DONAR CON"))
+        assertTrue(idioma.contains("PAGO SEGURO VÍA PAYPAL"))
     }
 }

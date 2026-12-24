@@ -505,6 +505,10 @@ fun PanelCarinosa104(state: UiState) {
             state.quotes["doge"]?.precio ?: 0.0,
             "cotización de la app")) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    // Fase 109: donaciones en el idioma elegido en la app,
+    // completo: todo texto visible pasa por el diccionario
+    // ML Kit de Idioma57; en espanol queda tal cual.
+    fun tr(s: String): String = Idioma57.t(s)
 
     fun elegirRed(r: Carinosa104.RedDonacion) {
         redClave = r.clave; verMonedas = false
@@ -558,16 +562,16 @@ fun PanelCarinosa104(state: UiState) {
             .padding(start = 16.dp, top = 14.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1.25f)) {
-                    Text("INVÍTAME", color = Color.White, fontSize = 36.sp,
+                    Text(tr("INVÍTAME"), color = Color.White, fontSize = 36.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         maxLines = 1)
-                    Text("UNA CARIÑOSA", color = naranja, fontSize = 25.sp,
+                    Text(tr("UNA CARIÑOSA"), color = naranja, fontSize = 25.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         maxLines = 1)
                     Spacer(Modifier.height(8.dp))
-                    Text("Tu apoyo alimenta al zorro\nde nueve colas",
+                    Text(tr("Tu apoyo alimenta al zorro de nueve colas"),
                         color = Color(0xFFC9D4DA), fontSize = 14.sp,
                         lineHeight = 19.sp)
                     Spacer(Modifier.height(10.dp))
@@ -585,7 +589,7 @@ fun PanelCarinosa104(state: UiState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).background(naranja))
             Spacer(Modifier.width(8.dp))
-            Text("MONTO RÁPIDO", color = Color.White, fontSize = 15.sp,
+            Text(tr("MONTO RÁPIDO"), color = Color.White, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("MXN", color = Suave43, fontSize = 12.sp)
         }
@@ -613,7 +617,7 @@ fun PanelCarinosa104(state: UiState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).background(naranja))
             Spacer(Modifier.width(8.dp))
-            Text("MONTO LIBRE", color = Color.White, fontSize = 15.sp,
+            Text(tr("MONTO LIBRE"), color = Color.White, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("✎", color = turquesa, fontSize = 17.sp)
         }
@@ -643,7 +647,7 @@ fun PanelCarinosa104(state: UiState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(naranja))
                     Spacer(Modifier.width(8.dp))
-                    Text("MONEDA", color = Color.White, fontSize = 15.sp,
+                    Text(tr("MONEDA"), color = Color.White, fontSize = 15.sp,
                         fontWeight = FontWeight.Bold)
                 }
                 Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
@@ -678,7 +682,7 @@ fun PanelCarinosa104(state: UiState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(naranja))
                     Spacer(Modifier.width(8.dp))
-                    Text("CONVERSIÓN", color = Color.White, fontSize = 15.sp,
+                    Text(tr("CONVERSIÓN"), color = Color.White, fontSize = 15.sp,
                         fontWeight = FontWeight.Bold)
                 }
                 Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
@@ -701,7 +705,7 @@ fun PanelCarinosa104(state: UiState) {
                                     if (monto > 0) cantidad / monto else 0.0)} ${red.simbolo}",
                                     color = Suave43, fontSize = 12.sp,
                                     modifier = Modifier.weight(1f), maxLines = 1)
-                                Text("⟳ Tasa actual", color = Suave43,
+                                Text("⟳ " + tr("Tasa actual"), color = Suave43,
                                     fontSize = 12.sp, maxLines = 1)
                             }
                         } else Text(
@@ -714,18 +718,18 @@ fun PanelCarinosa104(state: UiState) {
         }
         if (verMonedas) {
             Campo52(buscaMoneda, { buscaMoneda = it },
-                "BUSCAR MONEDA O RED · TODAS LAS DE BINANCE")
+                tr("BUSCAR MONEDA O RED · TODAS LAS DE BINANCE"))
             // Fase 108: solo buscador, sin lista larga; las
             // monedas aparecen como resultados al escribir.
             val filtradas = if (buscaMoneda.isBlank()) emptyList()
                 else Carinosa104.filtrarRedes(
                     catalogoRedes, buscaMoneda)
             if (buscaMoneda.isBlank()) Text(
-                "ESCRIBE PARA BUSCAR TU MONEDA O CADENA",
+                tr("ESCRIBE PARA BUSCAR TU MONEDA O CADENA"),
                 color = Suave43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
             else if (filtradas.isEmpty()) Text(
-                "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
+                tr("SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA"),
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
             // Fase 108: cada fila con el icono oficial de la
@@ -772,10 +776,10 @@ fun PanelCarinosa104(state: UiState) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("ESCANEA PARA DONAR CON ${red.simbolo}",
+                    Text(tr("ESCANEA PARA DONAR CON") + " " + red.simbolo,
                         color = Color.White, fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text("QR generado automáticamente ✓",
+                    Text(tr("QR generado automáticamente") + " ✓",
                         color = Suave43, fontSize = 13.sp)
                 }
                 // Fase 109: sin memo en red que lo exige no
@@ -825,17 +829,17 @@ fun PanelCarinosa104(state: UiState) {
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Red", color = Suave43, fontSize = 11.sp)
+                        Text(tr("Red"), color = Suave43, fontSize = 11.sp)
                         Text(red.nombre, color = Color.White, fontSize = 15.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("Moneda", color = Suave43, fontSize = 11.sp)
+                        Text(tr("Moneda"), color = Suave43, fontSize = 11.sp)
                         Text(red.simbolo, color = Color.White, fontSize = 15.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                     Column(Modifier.weight(1.2f)) {
-                        Text("Monto", color = Suave43, fontSize = 11.sp)
+                        Text(tr("Monto"), color = Suave43, fontSize = 11.sp)
                         Text("${fmt(monto, 0)} MXN", color = Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             maxLines = 1)
@@ -852,18 +856,18 @@ fun PanelCarinosa104(state: UiState) {
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(if (direccionRed != null)
-                            "Dirección ${red.simbolo}"
-                            else "Binance Pay · escanea con la app de Binance",
+                            tr("Dirección") + " " + red.simbolo
+                            else tr("Binance Pay · escanea con la app de Binance"),
                             color = Suave43, fontSize = 11.sp)
                         Text(destino?.let {
                             if (it.length > 24) it.take(4) + "…" + it.takeLast(18)
-                            else it } ?: "PRÓXIMAMENTE · SIN CONFIGURAR",
+                            else it } ?: tr("PRÓXIMAMENTE · SIN CONFIGURAR"),
                             color = if (destino != null) Color(0xFFC9D4DA)
                                 else Rojo43,
                             fontSize = 14.sp, maxLines = 1)
                         if (red.etiqueta) Text(
-                            "Etiqueta/memo obligatoria: " +
-                                (memoRed ?: "PRÓXIMAMENTE · SIN CONFIGURAR"),
+                            tr("Etiqueta/memo obligatoria") + ": " +
+                                (memoRed ?: tr("PRÓXIMAMENTE · SIN CONFIGURAR")),
                             color = if (memoRed != null) Ambar41 else Rojo43,
                             fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
@@ -873,7 +877,7 @@ fun PanelCarinosa104(state: UiState) {
                                 if (destino != null) {
                                     portapapeles.setText(
                                         AnnotatedString(destino))
-                                    aviso = "DIRECCIÓN COPIADA"
+                                    aviso = tr("DIRECCIÓN COPIADA")
                                 } else aviso =
                                     "PRÓXIMAMENTE · FALTA TU DIRECCIÓN ${red.simbolo}"
                             })
@@ -902,7 +906,7 @@ fun PanelCarinosa104(state: UiState) {
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("DONAR CON", color = Color(0xFF1A1A1A),
+                    Text(tr("DONAR CON"), color = Color(0xFF1A1A1A),
                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text("PAYPAL", color = Color(0xFF003087), fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -917,10 +921,10 @@ fun PanelCarinosa104(state: UiState) {
                         fontWeight = FontWeight.ExtraBold) }
             }
         }
-        Text("🛡 Pago seguro vía PayPal", color = Suave43, fontSize = 13.sp,
+        Text("🛡 " + tr("Pago seguro vía PayPal"), color = Suave43, fontSize = 13.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
-        Text("El QR se genera automáticamente con la moneda y el monto seleccionados.",
+        Text(tr("El QR se genera automáticamente con la moneda y el monto seleccionados."),
             color = Suave43, fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
     }

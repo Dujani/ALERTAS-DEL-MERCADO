@@ -28,5 +28,10 @@
   muestra y se puede copiar.
 - Son direcciones públicas de depósito: no dan acceso a su
   cuenta de Binance.
+- Donaciones en el idioma elegido en la aplicación,
+  completo: todo el texto visible del panel pasa por el
+  diccionario ML Kit de Idioma57 y los textos del panel
+  entraron a `textosUi()` para traducirse al elegir idioma;
+  en español queda tal cual su imagen.
 - Versión 1.1.94-fase109, versionCode 111, APK solo en el
   chat, sin release y sin instalar, como ordenó Dujani.

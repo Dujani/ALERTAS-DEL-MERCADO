@@ -159,7 +159,23 @@ object Idioma57 {
             "DONAR CON", "CRIPTO", "MONTO RÁPIDO",
             "CUÁNTO QUIERES DONAR", "CRIPTO A RECIBIR",
             "META DEL MES", "GRACIAS POR TU APOYO",
-            "CADA DONACIÓN MANTIENE VIVO A FĒNXĪ", "TODO LLEGA A")
+            "CADA DONACIÓN MANTIENE VIVO A FĒNXĪ", "TODO LLEGA A",
+            // Fase 109: donaciones completas en el idioma de
+            // la app, todo el panel Invitame una carinosa.
+            "UNA CARIÑOSA",
+            "TU APOYO ALIMENTA AL ZORRO DE NUEVE COLAS",
+            "MONTO LIBRE", "CONVERSIÓN", "TASA ACTUAL",
+            "BUSCAR MONEDA O RED · TODAS LAS DE BINANCE",
+            "ESCRIBE PARA BUSCAR TU MONEDA O CADENA",
+            "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
+            "ESCANEA PARA DONAR CON",
+            "QR GENERADO AUTOMÁTICAMENTE", "RED", "MONTO",
+            "DIRECCIÓN",
+            "BINANCE PAY · ESCANEA CON LA APP DE BINANCE",
+            "PRÓXIMAMENTE · SIN CONFIGURAR",
+            "ETIQUETA/MEMO OBLIGATORIA", "DIRECCIÓN COPIADA",
+            "PAGO SEGURO VÍA PAYPAL",
+            "EL QR SE GENERA AUTOMÁTICAMENTE CON LA MONEDA Y EL MONTO SELECCIONADOS.")
         val pantallas = InventarioPantallasCore.pantallas.flatMap {
             listOf(it.titulo, it.subtitulo, it.cta, it.nav) }
         val apartados = ApartadosCore.apartados.flatMap { a ->

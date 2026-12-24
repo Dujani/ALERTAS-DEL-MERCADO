@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class Fase120Test {
     private fun estado() = UiState(quotes = mapOf(
@@ -79,5 +80,18 @@ class Fase120Test {
         assertNull(PaisReal120.elegirPais(null, "", "ZZ", ""))
         assertNull(PaisReal120.normalizar("MEX"))
         assertNull(PaisReal120.normalizar("zz"))
+    }
+
+    @Test fun iconosNoticiasTamanoNormal() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val icono = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/diseno/IconoOficialUi.kt").readText()
+        // El glifo no se unifica a 16/13: conserva su
+        // tamano normal en la placa de 48.
+        assertTrue(icono.contains(
+            "androidx.compose.material3.Text("))
+        assertTrue(icono.contains("else -> .50f"))
+        assertTrue(icono.contains("glifo.length == 3 -> .31f"))
     }
 }

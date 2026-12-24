@@ -235,8 +235,14 @@ fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
                 glifo.length == 2 -> .38f
                 else -> .50f
             }
-            Text(
-                glifo,
+            // Fase 120, captura de Noticias: el glifo del
+            // icono NO pasa por el Text compartido, porque
+            // ese unifica todo a titulo 16/descripcion 13 y
+            // un solo caracter (BTC, O) se veia pequeno
+            // frente a MXN. Directo a Material3 conserva su
+            // tamano normal segun la placa de 48.
+            androidx.compose.material3.Text(
+                glifo.uppercase(),
                 color = color,
                 fontSize = (tam * factor).sp,
                 lineHeight = (tam * factor).sp,

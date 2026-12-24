@@ -1460,9 +1460,11 @@ fun PanelIaLocal58() {
                         val n = AdministradoresIa.elegirTodos(
                             ctx, repo.id, modelos)
                         tick++
-                        mensaje = if (n > 0)
-                            "ELEGIDOS TODOS: $n MODELOS DEL " +
-                                "REPOSITORIO"
+                        val verificados = AdministradoresIa
+                            .elegidosTodos(ctx, repo.id).size
+                        mensaje = if (n > 0 && verificados == n)
+                            "ELEGIDOS TODOS: $verificados DE $n " +
+                                "MODELOS SELECCIONADOS Y VERIFICADOS"
                         else "SIN MODELOS TODAVIA: VERIFICA " +
                             "PRIMERO PARA TRAER EL CATALOGO" },
                     "ELIMINAR REPOSITORIO" to {
@@ -1472,15 +1474,35 @@ fun PanelIaLocal58() {
                         mensaje = "REPOSITORIO ELIMINADO; LOS MODELOS " +
                             "INSTALADOS NO SE BORRAN SIN TU ORDEN" }
                 ))
-                modelos.take(40).forEach { m ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(m.id, color = Crema42, fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1,
-                            modifier = Modifier.weight(1f))
-                        Chip43("ELEGIR", elegido = elegido == m.id ||
-                            m.id in AdministradoresIa.elegidosTodos(ctx, repo.id)) {
-                            AdministradoresIa.seleccionar(ctx, repo.id, m.id); tick++ }
+                // Fase 110: modelos en tres columnas uniformes
+                // con su boton ELEGIR, sin huecos.
+                modelos.chunked(3).forEach { fila ->
+                    Row(Modifier.height(
+                        androidx.compose.foundation.layout.IntrinsicSize.Max),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(8.dp)) {
+                        fila.forEach { m ->
+                            Column(Modifier.weight(1f).fillMaxHeight(),
+                                verticalArrangement =
+                                    Arrangement.SpaceBetween) {
+                                Text(m.id, color = Crema42,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2)
+                                Chip43("ELEGIR",
+                                    elegido = elegido == m.id ||
+                                        m.id in AdministradoresIa
+                                            .elegidosTodos(ctx, repo.id),
+                                    modifier = Modifier.fillMaxWidth()) {
+                                    AdministradoresIa.seleccionar(
+                                        ctx, repo.id, m.id); tick++ }
+                            }
+                        }
+                        repeat(3 - fila.size) {
+                            Spacer(Modifier.weight(1f)) }
                     }
+                }
+                modelos.forEach { m ->
                     if (elegido == m.id) Botones52(listOf(
                         "MODELO PRINCIPAL" to {
                             AdministradoresIa.fijarPrincipal(ctx, "${repo.id}|${m.id}")

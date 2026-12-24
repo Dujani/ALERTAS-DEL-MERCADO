@@ -71,5 +71,10 @@ class Fase110Test {
         assertTrue(botones.contains("sin huecos"))
         assertFalse(botones.contains(
             "if (fila.size == 1) Spacer"))
+        val admin = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/AdministradoresIa.kt").readText()
+        assertTrue(admin.contains("modelos.chunked(3)"))
+        assertTrue(admin.contains("SELECCIONADOS Y VERIFICADOS"))
+        assertTrue(admin.contains("elegidosTodos(ctx, repo.id)"))
     }
 }

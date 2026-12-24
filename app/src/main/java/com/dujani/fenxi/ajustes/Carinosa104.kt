@@ -159,7 +159,8 @@ object Carinosa104 {
         return when {
             s == "BTC" && r.contains("BITCOIN") ||
                 s == "BTC" && r == "BTC" -> DIR_BTC_DUJANI
-            redesEvm.any { r.contains(it) } -> DIR_EVM_DUJANI
+            r == "ETH" || r == "BSC" ||
+                redesEvm.any { r.contains(it) } -> DIR_EVM_DUJANI
             r.contains("TRON") || r.contains("TRC20") ||
                 r == "TRX" -> DIR_TRON_DUJANI
             r.contains("SOLANA") || r == "SOL" ->

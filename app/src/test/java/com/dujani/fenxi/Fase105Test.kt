@@ -24,10 +24,15 @@ class Fase105Test {
         val dirs = mapOf("btc-bitcoin" to "bc1qejemplo")
         assertEquals("bc1qejemplo", Carinosa104.destinoRed(
             dirs, Carinosa104.red("btc-bitcoin")))
-        assertNull(Carinosa104.destinoRed(
-            dirs, Carinosa104.red("trx-tron")))
-        assertNull(Carinosa104.destinoRed(
-            mapOf("trx-tron" to "  "), Carinosa104.red("trx-tron")))
+        // Fase 109: sin guardada manda la direccion de
+        // Dujani ya dentro de la app para esa red.
+        assertEquals(Carinosa104.DIR_TRON_DUJANI,
+            Carinosa104.destinoRed(
+                dirs, Carinosa104.red("trx-tron")))
+        assertEquals(Carinosa104.DIR_TRON_DUJANI,
+            Carinosa104.destinoRed(
+                mapOf("trx-tron" to "  "),
+                Carinosa104.red("trx-tron")))
     }
 
     @Test fun carinosaArribaDeNotificaciones() {

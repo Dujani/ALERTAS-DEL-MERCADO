@@ -65,3 +65,21 @@ navegación ni comportamiento; sin perder ninguna función.
 - Versión 1.1.98-fase113, versionCode 115.
 - Pruebas de versión actualizadas (18 archivos) y nueva
   `Fase113Test` que fija que lo retirado no vuelve.
+
+## Verificación IA (captura 1000517083)
+
+- FreeLLMAPI motor integrado: 369 modelos y elegido
+  AGNES-3.0-FLASH en la captura. Prueba en código: el
+  conteo sale de la respuesta del servidor, los duplicados
+  no inflan y el elegido está en la lista.
+- MLC: Mistral 7B instalado (4206 MB) y Llama 3.2 3B,
+  Gemma 3 4B y Phi-4 Mini no instalados en la captura;
+  el catálogo trae los 8 modelos con su VRAM tal cual.
+  INSTALADO/NO INSTALADO refleja pesos+librería en el
+  teléfono; la inferencia real se comprueba con PROBAR
+  en el RedMagic, no se declara desde aquí.
+- Tokens: se leen del `usage` real de la respuesta;
+  sin usage se declara 0, nunca se inventa.
+- Algoritmos: 50 nombres distintos (31 originales + 19),
+  con serie real calculan al menos 31 y sin serie todos
+  declaran sin dato. Todo fijado en `Fase113Test`.

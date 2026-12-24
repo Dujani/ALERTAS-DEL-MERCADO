@@ -44,7 +44,7 @@ class Fase105Test {
             0 until p038.indexOf("\"Notificaciones\", notificaciones"))
         val panel = leer("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt")
-        listOf("MONEDA Y RED A RECIBIR",
+        listOf("PASO 2 · MONEDA Y RED",
             "CADA UNA SU DIRECCIÓN BINANCE", "TRON TRC20",
             "ETIQUETA/MEMO", "COPIAR ETIQUETA/MEMO",
             "BINANCE PAY RECIBE VARIAS MONEDAS",

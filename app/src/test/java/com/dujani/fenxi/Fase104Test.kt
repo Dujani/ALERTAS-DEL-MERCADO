@@ -48,8 +48,8 @@ class Fase104Test {
         val panel = leer("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt")
         listOf("INVÍTAME", "CARIÑOSA", "zorro_carinosa104",
-            "DONAR CON", "CRIPTO", "PAYPAL", "MONTO RÁPIDO",
-            "CUÁNTO QUIERES DONAR", "CRIPTO A RECIBIR",
+            "DONAR CON", "CRIPTO", "PAYPAL", "PASO 1 · MONTO",
+            "CUÁNTO QUIERES DONAR", "PASO 2 · MONEDA Y RED",
             "TODO LLEGA A BINANCE", "COPIAR DIRECCIÓN",
             "COMPARTIR", "META DEL MES", "GRACIAS POR TU APOYO",
             "DONATIVO RECURRENTE", "MENSAJE DEL DONANTE",

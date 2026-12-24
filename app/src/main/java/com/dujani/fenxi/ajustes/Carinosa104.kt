@@ -1115,11 +1115,10 @@ fun AvisoCopiaAlterada109() {
     val version = remember { runCatching {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0)
             .versionName }.getOrNull() ?: "SIN DATO" }
-    val local = remember { Locale.getDefault() }
-    val pais = local.getDisplayCountry(local)
-        .ifBlank { "SIN DATO" }
-    val idioma = local.getDisplayLanguage(local)
-        .ifBlank { "SIN DATO" }
+    // Fase 120: pais real donde se abre la copia (red
+    // movil, SIM, zona horaria), no el pais del idioma
+    // configurado, que en Mexico con es-US decia EE. UU.
+    val paisReal = remember { PaisReal120.detectar(ctx) }
     val huella = remember {
         Proteccion106.huellaCertificado(ctx) ?: "SIN FIRMA" }
     // Fase 119: paquete encontrado y motivo real (paquete
@@ -1224,8 +1223,19 @@ fun AvisoCopiaAlterada109() {
             paqueteEncontrado != Proteccion106.PAQUETE_ORIGINAL)
         Fila("FIRMA", tr("DISTINTA"), "✕ NO COINCIDE", true)
         Fila("VERSIÓN", version, "⚠", true)
-        Fila("PAÍS", pais, local.country, false)
-        Fila("IDIOMA", idioma, local.language, false)
+        Fila("PAÍS", paisReal.nombre,
+            paisReal.codigo.ifBlank { null }, false)
+        Fila("FUENTE DEL PAÍS", tr(paisReal.fuente),
+            null, false)
+        Fila("IDIOMA DEL PAÍS", paisReal.idiomaDelPais,
+            paisReal.codigoIdiomaDelPais.ifBlank { null },
+            false)
+        if (paisReal.codigoIdiomaTelefono !=
+            paisReal.codigoIdiomaDelPais)
+            Fila("IDIOMA DEL TELÉFONO",
+                paisReal.idiomaTelefono,
+                paisReal.codigoIdiomaTelefono.ifBlank { null },
+                false)
         Fila("APARTADO ALTERADO", tr("Donaciones"),
             "⚠ MODIFICADO", true)
         Fila("ACCIÓN BLOQUEADA", tr("Acceso denegado"),

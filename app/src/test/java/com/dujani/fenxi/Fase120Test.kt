@@ -3,6 +3,7 @@ package com.dujani.fenxi
 
 import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.pantallas.MiedoPropio120
+import com.dujani.fenxi.seguridad.PaisReal120
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -62,5 +63,21 @@ class Fase120Test {
         val p = mapOf("VOLUMEN" to 1.2)
         assertEquals(p, MiedoPropio120.decodificarPesos(
             MiedoPropio120.codificarPesos(p)))
+    }
+
+    @Test fun paisRealNoEsElDelIdiomaConfigurado() {
+        // Mexico con idioma es-US: manda la red movil MX,
+        // no el US del idioma configurado.
+        assertEquals("MX" to "RED MÓVIL",
+            PaisReal120.elegirPais("mx", "mx", "MX", "US"))
+        assertEquals("MX" to "SIM",
+            PaisReal120.elegirPais("", "mx", null, "US"))
+        assertEquals("MX" to "ZONA HORARIA",
+            PaisReal120.elegirPais(null, null, "MX", "US"))
+        assertEquals("US" to "IDIOMA CONFIGURADO",
+            PaisReal120.elegirPais(null, "", "ZZ", "US"))
+        assertNull(PaisReal120.elegirPais(null, "", "ZZ", ""))
+        assertNull(PaisReal120.normalizar("MEX"))
+        assertNull(PaisReal120.normalizar("zz"))
     }
 }

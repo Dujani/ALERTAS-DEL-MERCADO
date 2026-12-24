@@ -58,6 +58,34 @@ class Fase112Test {
         assertEquals(Tamanos110.DESCRIPCION,
             Tamanos110.unificado(10f, "PUBLICO",
                 FontWeight.Bold), 0.001f)
+        // Memos ya pasados: QR automatico sin PRÓXIMAMENTE
+        // con los nombres reales de red de Binance.
+        for ((simbolo, redNombre) in listOf(
+                "XRP" to "XRP Ledger",
+                "XRP" to "Ripple (XRP)",
+                "HBAR" to "Hedera Hashgraph (HBAR)",
+                "XLM" to "Stellar Lumens (XLM)")) {
+            val redReal = com.dujani.fenxi.ajustes.Carinosa104
+                .RedDonacion(
+                    com.dujani.fenxi.ajustes.Carinosa104
+                        .claveRed(simbolo, simbolo),
+                    simbolo, simbolo, redNombre, true, "")
+            val memo = com.dujani.fenxi.ajustes.Carinosa104
+                .memoDentro(redReal)
+            assertNotNull(simbolo + " " + redNombre, memo)
+            assertTrue(memo!!.all { it.isDigit() })
+            val dir = com.dujani.fenxi.ajustes.Carinosa104
+                .direccionDentro(redReal)
+            assertNotNull(dir)
+            assertTrue(com.dujani.fenxi.ajustes.Carinosa104
+                .qrDonacion(redReal, dir!!, 6.37, memo)
+                .contains("memo=" + memo))
+        }
+        // XRP en otra cadena no lleva el memo nativo.
+        assertNull(com.dujani.fenxi.ajustes.Carinosa104
+            .memoDentro(com.dujani.fenxi.ajustes.Carinosa104
+                .RedDonacion("xrp-bsc", "XRP", "XRP",
+                    "BNB Smart Chain (BEP20)", false, "")))
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()

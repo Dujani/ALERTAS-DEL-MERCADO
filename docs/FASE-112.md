@@ -48,3 +48,13 @@ saltaban (import directo de Material en 8 archivos, autoSize,
 tamaño en spans, texto sin tamaño declarado y alto de línea
 menor que el tamaño unificado). Cabecera de pantalla conserva
 su tamaño de título de pantalla.
+
+Añadido memos (captura 1000517076_199_b01v.jpg): XRP salía
+«FALTA TU MEMO XRP DE BINANCE» pese a que Dujani ya pasó los
+memos XRP/HBAR/XLM en la fase 110. Causa: el reconocimiento
+de la red nativa exigía el nombre exacto «XRP» o «RIPPLE» y
+Binance la nombra «XRP Ledger», así que el memo de dentro no
+se aplicaba y el QR quedaba PRÓXIMAMENTE. Ahora cualquier
+nombre nativo (XRP Ledger, Ripple, Hedera Hashgraph, Stellar
+Lumens) lleva su memo automático en el QR; en otra cadena
+(BEP20, ERC20...) el memo nativo no se aplica.

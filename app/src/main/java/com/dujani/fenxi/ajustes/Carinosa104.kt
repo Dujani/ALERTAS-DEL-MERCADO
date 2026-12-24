@@ -159,15 +159,34 @@ object Carinosa104 {
 
     /** Fase 110: memo de Dujani ya dentro para esa moneda,
      *  o null si aun no lo paso (TON), sin inventar. */
-    fun memoDentro(red: RedDonacion): String? {
+    /** Fase 112: red nativa de XRP/HBAR/XLM con cualquier
+     *  nombre que le de Binance ("XRP Ledger", "Ripple",
+     *  "Hedera Hashgraph (HBAR)", "Stellar Lumens (XLM)");
+     *  en otra cadena (BEP20, ERC20...) no es la nativa y
+     *  el memo de Binance no aplica a esa red. */
+    fun esRedNativaMemo(red: RedDonacion): Boolean {
         val r = red.red.uppercase(Locale.US)
+        val otraCadena = listOf("BEP20", "ERC20", "TRC20",
+            "BSC", "ETHEREUM", "POLYGON", "ARBITRUM",
+            "OPTIMISM", "SOLANA", "TRON", "AVALANCHE")
+            .any { r.contains(it) }
+        if (otraCadena) return false
         return when (red.simbolo.uppercase(Locale.US)) {
-            "XRP" -> if (r == "XRP" || r.contains("RIPPLE"))
-                MEMO_XRP_DUJANI else null
-            "HBAR" -> if (r == "HBAR" || r.contains("HEDERA"))
-                MEMO_HBAR_DUJANI else null
-            "XLM" -> if (r == "XLM" || r.contains("STELLAR"))
-                MEMO_XLM_DUJANI else null
+            "XRP" -> r.contains("XRP") || r.contains("RIPPLE")
+            "HBAR" -> r.contains("HBAR") ||
+                r.contains("HEDERA")
+            "XLM" -> r.contains("XLM") ||
+                r.contains("STELLAR")
+            else -> false
+        }
+    }
+
+    fun memoDentro(red: RedDonacion): String? {
+        if (!esRedNativaMemo(red)) return null
+        return when (red.simbolo.uppercase(Locale.US)) {
+            "XRP" -> MEMO_XRP_DUJANI
+            "HBAR" -> MEMO_HBAR_DUJANI
+            "XLM" -> MEMO_XLM_DUJANI
             else -> null
         }?.ifBlank { null }
     }
@@ -179,11 +198,11 @@ object Carinosa104 {
         val d = dir.trim(); val r = red.red.uppercase(Locale.US)
         val s = red.simbolo.uppercase(Locale.US)
         return when {
-            s == "XRP" && (r == "XRP" || r.contains("RIPPLE")) ->
+            esRedNativaMemo(red) && s == "XRP" ->
                 d.startsWith("r")
-            s == "XLM" && (r == "XLM" || r.contains("STELLAR")) ->
+            esRedNativaMemo(red) && s == "XLM" ->
                 d.startsWith("G")
-            s == "HBAR" && (r == "HBAR" || r.contains("HEDERA")) ->
+            esRedNativaMemo(red) && s == "HBAR" ->
                 d.startsWith("0.0.")
             s == "TON" && r.contains("TON") ->
                 d.startsWith("UQ") || d.startsWith("EQ")
@@ -223,11 +242,11 @@ object Carinosa104 {
         return when {
             // Fase 110: red nativa manda sobre EVM: XRP por
             // su red es direccion r..., nunca la 0x de EVM.
-            s == "XRP" && (r == "XRP" || r.contains("RIPPLE")) ->
+            esRedNativaMemo(red) && s == "XRP" ->
                 DIR_XRP_DUJANI
-            s == "XLM" && (r == "XLM" || r.contains("STELLAR")) ->
+            esRedNativaMemo(red) && s == "XLM" ->
                 DIR_STELLAR_DUJANI
-            s == "HBAR" && (r == "HBAR" || r.contains("HEDERA")) ->
+            esRedNativaMemo(red) && s == "HBAR" ->
                 DIR_HEDERA_DUJANI
             s == "TON" && r.contains("TON") -> DIR_TON_DUJANI
             s == "BTC" && r.contains("BITCOIN") ||

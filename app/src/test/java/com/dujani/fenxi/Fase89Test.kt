@@ -41,6 +41,6 @@ class Fase89Test {
         val gradle = File(raiz, "build.gradle.kts").readText()
         assertTrue(Regex("versionCode = (\\d+)").find(gradle)!!
             .groupValues[1].toInt() >= 91)
-        assertTrue(gradle.contains("1.2.7-fase123"))
+        assertTrue(gradle.contains("1.2.8-fase124"))
     }
 }

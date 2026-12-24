@@ -21,7 +21,10 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -625,6 +628,14 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         if (r.quotes.isNotEmpty()) {
                             MotorAlertas.registrarSeguimientosVencidos(appRef, r.quotes)
                             MotorAlertas.evaluar(appRef, r.quotes, "app abierta")
+                            // Fase 124: el ciclo de alertas de
+                            // todo tipo tambien con la app
+                            // abierta; antes solo corria en el
+                            // servicio de Segundo Plano (apagado
+                            // por defecto) y no llegaba nada.
+                            runCatching {
+                                Alertas101.ciclo(appRef, r.quotes)
+                            }
                         }
                         recargarAlertas()
                         evaluarFase5()
@@ -1881,6 +1892,21 @@ class MainActivity : ComponentActivity() {
             com.dujani.fenxi.seguridad.Proteccion106
                 .copiaAlterada(this)
         if (!copiaAlterada119) {
+            // Fase 124: causa de que no llegara ninguna
+            // notificacion: el permiso POST_NOTIFICATIONS
+            // (Android 13+) nunca se pedia en tiempo de
+            // ejecucion y Android descartaba todos los
+            // avisos en silencio. Se pide al abrir; si ya
+            // esta concedido no se muestra nada.
+            if (!ejemploInicial &&
+                Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    12401)
+            }
             MotorAlertas.programarPeriodico(this)
             SegundoPlano98.reanudarSiDeseado(this)
         }

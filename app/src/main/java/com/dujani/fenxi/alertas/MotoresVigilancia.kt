@@ -404,12 +404,40 @@ object MotorNoticias {
             publicarNoticia(context, regla, primero, ajustes, quotes112)
             avisos++
         }
+        // Fase 124: noticia de impacto alto automatica,
+        // sin exigir regla creada por el usuario (antes
+        // solo existia el boton de prueba y no llegaba
+        // ninguna). Una vez por expediente y dia, maximo
+        // 3 por ciclo, solo si el interruptor NOTICIA
+        // CONFIRMADA DE IMPACTO esta encendido y con el
+        // diseno de tarjeta impacto/noticia de las
+        // imagenes de Dujani, una por una.
+        if (Alertas101.activa(context, "noticia-confirmada") &&
+            Notificaciones.permisoConcedido(context)) {
+            val prefs124 = context.getSharedPreferences(
+                "noticias_impacto_124", Context.MODE_PRIVATE)
+            val dia124 = ahora / 86_400_000L
+            val quotes124 = runCatching {
+                dao.quotes().associate { it.assetId to it.aQuote() }
+            }.getOrDefault(emptyMap())
+            var auto124 = 0
+            for (e in expedientes.sortedByDescending {
+                    NoticiasImpacto92.impacto10(it) }) {
+                if (auto124 >= 3) break
+                if (NoticiasImpacto92.impacto10(e) < 7.0) continue
+                val clave124 = "visto-${e.id}-$dia124"
+                if (prefs124.getBoolean(clave124, false)) continue
+                prefs124.edit().putBoolean(clave124, true).apply()
+                publicarNoticia(context, null, e, ajustes, quotes124)
+                auto124++; avisos++
+            }
+        }
         return avisos
     }
 
     private fun publicarNoticia(
         context: Context,
-        regla: ReglaNoticia,
+        regla: ReglaNoticia?,
         expediente: Expediente,
         ajustes: Ajustes,
         quotes: Map<String, Quote> = emptyMap()
@@ -417,12 +445,12 @@ object MotorNoticias {
         if (!Notificaciones.permisoConcedido(context)) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            val idCanal = "noticias_s${if (ajustes.sonidoAlertas) 1 else 0}" +
+            val idCanal = "noticias124_s${if (ajustes.sonidoAlertas) 1 else 0}" +
                 "v${if (ajustes.vibracionAlertas) 1 else 0}"
             if (manager != null && manager.getNotificationChannel(idCanal) == null) {
                 val canal = NotificationChannel(
                     idCanal, "Alertas de noticias verificadas",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = "Expedientes de noticias que alcanzan el estado " +
                         "de verificación que elegiste"
@@ -446,15 +474,14 @@ object MotorNoticias {
                 }
                 manager.createNotificationChannel(canal)
             }
-            publicarConCanal(context, regla, expediente, idCanal, quotes)
+            publicarConCanal(context, expediente, idCanal, quotes)
         } else {
-            publicarConCanal(context, regla, expediente, "noticias", quotes)
+            publicarConCanal(context, expediente, "noticias124", quotes)
         }
     }
 
     private fun publicarConCanal(
         context: Context,
-        regla: ReglaNoticia,
         expediente: Expediente,
         idCanal: String,
         quotes: Map<String, Quote> = emptyMap()
@@ -531,7 +558,9 @@ object MotorNoticias {
             context, NotificationCompat.Builder(context, idCanal)
             .setContentTitle(titulo112)
             .setContentText(expediente.titulo)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pendiente),
             datos112, titulo112, texto112

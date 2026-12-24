@@ -10,7 +10,9 @@ import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.pantallas.MiedoGrafico90
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -236,14 +238,33 @@ object Alertas101 {
         datos: Notificaciones111.Datos112? = null): Int {
         val manager = ctx.getSystemService(NotificationManager::class.java)
             ?: return -1
+        // Fase 124: canal nuevo de importancia ALTA; el
+        // anterior alertas101 nacio DEFAULT (sin aviso en
+        // pantalla) y Android no deja subir la importancia
+        // de un canal ya creado en el telefono.
         manager.createNotificationChannel(NotificationChannel(
-            "alertas101", "Alertas FĒNXĪ",
-            NotificationManager.IMPORTANCE_DEFAULT))
+            "alertas124", "Alertas FĒNXĪ",
+            NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Alertas de mercados y noticias de FĒNXĪ"
+            enableVibration(true)
+        })
         // Fase 112: tarjeta con el mismo formato de las
         // tres imagenes de Dujani, cada aviso solo y con
         // id propio para abrirlo uno por uno.
-        val builder = NotificationCompat.Builder(ctx, "alertas101")
+        val abrir124 = PendingIntent.getActivity(ctx,
+            (titulo + texto).hashCode(),
+            Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE)
+        val builder = NotificationCompat.Builder(ctx, "alertas124")
             .setContentTitle(titulo).setContentText(texto)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(abrir124)
             .setAutoCancel(true)
         val n = if (datos != null)
             Notificaciones111.aplicarDatos(ctx, builder,
@@ -333,12 +354,23 @@ object Alertas101 {
         val manager = ctx.getSystemService(
             NotificationManager::class.java)
             ?: return "SIN SERVICIO DE NOTIFICACIONES"
-        if (!manager.areNotificationsEnabled())
-            return "NOTIFICACIONES APAGADAS PARA FĒNXĪ EN " +
-                "AJUSTES DEL TELÉFONO; ACTÍVALAS Y REPITE"
+        if (!manager.areNotificationsEnabled()) {
+            // Fase 124: no solo declarar; abrir el ajuste
+            // de notificaciones de la app para activarlas.
+            runCatching {
+                ctx.startActivity(Intent(
+                    android.provider.Settings
+                        .ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings
+                        .EXTRA_APP_PACKAGE, ctx.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            return "NOTIFICACIONES APAGADAS PARA FĒNXĪ: SE " +
+                "ABRIÓ EL AJUSTE DEL TELÉFONO, ACTÍVALAS Y REPITE"
+        }
         val id = notificar(ctx, "FĒNXĪ · AVISO DE PRUEBA",
             "SI VES ESTO, LAS ALERTAS LLEGAN A TU TELÉFONO")
-        val canal = manager.getNotificationChannel("alertas101")
+        val canal = manager.getNotificationChannel("alertas124")
         if (canal != null && canal.importance ==
                 NotificationManager.IMPORTANCE_NONE)
             return "CANAL DE ALERTAS BLOQUEADO EN AJUSTES " +

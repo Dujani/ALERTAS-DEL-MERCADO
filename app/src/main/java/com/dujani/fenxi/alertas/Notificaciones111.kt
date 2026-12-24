@@ -178,9 +178,10 @@ object Notificaciones111 {
             .find(titulo.trim())?.groupValues?.get(1)
         val simboloTexto = Regex("""^([A-Z][A-Z0-9&/]{1,9})\b""")
             .find(texto.trim())?.groupValues?.get(1)
-        val simbolo = (simboloTitulo ?: simboloTexto ?: "")
-            .takeUnless { it in setOf("FĒNXĪ", "ALERTA",
-                "ANÁLISIS", "FUERTES", "NOTICIA") } ?: ""
+        val simbolo = listOf(simboloTitulo, simboloTexto)
+            .firstOrNull { it != null && it !in setOf(
+                "FĒNXĪ", "ALERTA", "ANÁLISIS", "FUERTES",
+                "NOTICIA") } ?: ""
         val mercados = ArrayList<Mercado112>()
         Regex("""FUERTES\s+([^·\n]+)""").find(texto)
             ?.groupValues?.get(1)?.split(",")

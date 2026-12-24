@@ -46,5 +46,14 @@ class Fase108Test {
         assertTrue(panel.contains("Text(r.red,"))
         assertFalse(panel.contains(
             "r.simbolo + \" · \" + r.nombre"))
+        // Solo buscador en monedas e idiomas, sin lista larga.
+        assertTrue(panel.contains(
+            "ESCRIBE PARA BUSCAR TU MONEDA O CADENA"))
+        val idiomas = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ajustes/Idioma.kt").readText()
+        assertTrue(idiomas.contains(
+            "ESCRIBE PARA BUSCAR TU IDIOMA"))
+        assertTrue(idiomas.contains(
+            "if (busqueda.isBlank()) emptyList()"))
     }
 }

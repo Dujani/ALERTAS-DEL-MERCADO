@@ -24,5 +24,7 @@
 - Lista de monedas: icono oficial de la moneda a la
   izquierda y, a la derecha, solo el nombre oficial de la
   cadena tal cual lo publica Binance, sin texto extra.
+- Solo buscador en monedas e idiomas, sin lista larga: los
+  resultados aparecen al escribir.
 - Versión 1.1.93-fase108, versionCode 110, APK solo en el chat,
   sin release y sin instalar, como ordenó Dujani.

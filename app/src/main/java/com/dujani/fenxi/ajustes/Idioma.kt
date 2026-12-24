@@ -259,10 +259,12 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
         catalogo = withContext(Dispatchers.Default) {
             Idioma57.catalogo() }
     }
+    // Fase 108: solo buscador, sin lista larga; los idiomas
+    // aparecen como resultados al escribir.
     val filtrados = remember(busqueda, catalogo) {
-        (catalogo ?: emptyList()).filter {
-            busqueda.isBlank() ||
-                it.etiqueta.contains(busqueda, true) ||
+        if (busqueda.isBlank()) emptyList()
+        else (catalogo ?: emptyList()).filter {
+            it.etiqueta.contains(busqueda, true) ||
                 it.nativo.contains(busqueda, true) ||
                 it.espanol.contains(busqueda, true)
         }
@@ -295,12 +297,14 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
             label = { Text("BUSCAR IDIOMA (ENGLISH, FRANÇAIS, 日本語…)") },
             singleLine = true, modifier = Modifier.fillMaxWidth().altoMinContorno69(56f))
         Spacer(Modifier.height(8.dp))
-        Text(Idioma57.t("TODOS LOS IDIOMAS · TOCA UNO PARA APLICARLO"),
+        Text(if (busqueda.isBlank())
+            "ESCRIBE PARA BUSCAR TU IDIOMA"
+            else Idioma57.t("TODOS LOS IDIOMAS · TOCA UNO PARA APLICARLO"),
             color = Suave43, fontSize = 11.sp)
         // Fase 108: lista perezosa, solo se dibujan las placas
         // visibles; todos los idiomas siguen en la lista y en
         // el buscador, sin quitar ninguno.
-        LazyColumn(Modifier.height(420.dp),
+        LazyColumn(Modifier.height(if (filtrados.isEmpty()) 0.dp else 420.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
             items(filtrados, key = { it.etiqueta }) { idioma ->
                 Placa43(Modifier.fillMaxWidth(),

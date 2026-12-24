@@ -615,9 +615,16 @@ fun PanelCarinosa104(state: UiState) {
         if (verMonedas) {
             Campo52(buscaMoneda, { buscaMoneda = it },
                 "BUSCAR MONEDA O RED · TODAS LAS DE BINANCE")
-            val filtradas = Carinosa104.filtrarRedes(
-                catalogoRedes, buscaMoneda)
-            if (filtradas.isEmpty()) Text(
+            // Fase 108: solo buscador, sin lista larga; las
+            // monedas aparecen como resultados al escribir.
+            val filtradas = if (buscaMoneda.isBlank()) emptyList()
+                else Carinosa104.filtrarRedes(
+                    catalogoRedes, buscaMoneda)
+            if (buscaMoneda.isBlank()) Text(
+                "ESCRIBE PARA BUSCAR TU MONEDA O CADENA",
+                color = Suave43, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            else if (filtradas.isEmpty()) Text(
                 "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)

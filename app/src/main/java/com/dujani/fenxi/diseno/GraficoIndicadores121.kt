@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.ln
@@ -62,7 +63,9 @@ fun GraficoIndicadores121(
         val visibles = velas.takeLast(36)
         val desde = velas.size - visibles.size
         val bollinger = Indicadores121.bollinger(velas)
-        val vwap = Indicadores121.vwap(velas)
+        // VWAP anclado al tramo visible: sigue al precio como en
+        // la imagen, no queda abajo por acumular desde antes.
+        val vwap = Indicadores121.vwap(visibles)
         val ichimoku = Indicadores121.ichimoku(velas)
         val rsi = Indicadores121.rsi(velas)
         val macd = Indicadores121.macd(velas)
@@ -86,10 +89,12 @@ fun GraficoIndicadores121(
                 Offset(c.x + 3f, c.y), 1.6f)
         }
 
-        val margenIzq = size.width * .205f
-        val margenDer = 54f
-        val x0 = margenIzq + 6f
-        val x1 = size.width - margenDer
+        // Fase 122: la grafica llega de contorno izquierdo a
+        // contorno derecho sin cortarse; los nombres a la
+        // izquierda van encima con fondo tenue legible y los
+        // porcentajes/niveles dentro del borde derecho.
+        val x0 = 2f
+        val x1 = size.width - 2f
         val anchoGrafico = x1 - x0
         val paso = anchoGrafico / visibles.size
         fun xDe(i: Int) = x0 + paso * i + paso / 2f
@@ -112,19 +117,14 @@ fun GraficoIndicadores121(
         val (mainTop, mainBottom) = zonas.getValue("VELAS")
         val mainH = mainBottom - mainTop
 
+        // Escala por las velas visibles con un pequeno margen:
+        // Bollinger/Ichimoku/VWAP se recortan en el contorno y
+        // no encogen las velas ni forman masas solidas fuera.
         var min = visibles.minOf { it.minimo }
         var max = visibles.maxOf { it.maximo }
-        if ("BOLLINGER" in activos) visibles.indices.forEach { i ->
-            bollinger[desde + i]?.let {
-                max = maxOf(max, it.first); min = minOf(min, it.second)
-            }
-        }
-        if ("ICHIMOKU" in activos) visibles.indices.forEach { i ->
-            ichimoku[desde + i]?.let {
-                max = maxOf(max, it.first, it.second)
-                min = minOf(min, it.first, it.second)
-            }
-        }
+        val margenPrecio = (max - min).takeIf { it > 0 }
+            ?.times(.08) ?: 1.0
+        min -= margenPrecio; max += margenPrecio
         val rango = if (max - min == 0.0) 1.0 else max - min
         fun yDe(v: Double): Float = mainBottom -
             ((v - min) / rango).toFloat() * (mainH * .86f) -
@@ -136,6 +136,12 @@ fun GraficoIndicadores121(
             textSize = (size.width * .021f).coerceIn(17f, 27f)
         }
         fun etiqueta(nombre: String, y: Float) {
+            // Fondo oscuro tenue para leer el nombre encima de
+            // la grafica de contorno a contorno.
+            val anchoEtiqueta = 42f + paint.measureText(nombre) + 12f
+            drawRect(Color(0xFF050505).copy(alpha = .55f),
+                Offset(2f, y - paint.textSize * 1.05f),
+                Size(anchoEtiqueta, paint.textSize * 1.4f))
             // Marcador con el color del indicador a la izquierda.
             val yM = y - paint.textSize * .34f
             when (nombre) {
@@ -170,29 +176,66 @@ fun GraficoIndicadores121(
         // compra acumulada, rojo venta acumulada, oscuro
         // neutro donde hay poco. Sin libro no se pinta.
         if ("MAPA DE CALOR" in activos && libro.isNotEmpty()) {
-            drawRect(Color(0xFF050505),
-                Offset(x0, mainTop), Size(anchoGrafico, mainH))
-            val maxValor = libro.maxOf { it.valorUsd }
-            val altoBanda = mainH / 26f
+            // Fase 122: difuminado como la primera imagen, no
+            // solido. Se agrupa el libro por filas de precio y
+            // cada fila se pinta con degradado vertical que se
+            // apaga arriba y abajo, alfa baja, mas un resplandor
+            // ambiental verde a la izquierda y rojo a la derecha.
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0xFF16C784).copy(alpha = .16f),
+                        Color.Transparent),
+                    center = Offset(size.width * .22f,
+                        mainTop + mainH * .55f),
+                    radius = size.width * .55f),
+                Offset(0f, mainTop), Size(size.width, mainH))
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0xFFEA3943).copy(alpha = .16f),
+                        Color.Transparent),
+                    center = Offset(size.width * .78f,
+                        mainTop + mainH * .45f),
+                    radius = size.width * .55f),
+                Offset(0f, mainTop), Size(size.width, mainH))
+            val filas = 36
+            val altoFila = mainH / filas
+            val compraFila = DoubleArray(filas)
+            val ventaFila = DoubleArray(filas)
             libro.forEach { nivel ->
                 if (nivel.precio < min || nivel.precio > max)
                     return@forEach
-                val intensidad = if (maxValor > 0)
-                    (ln(1 + nivel.valorUsd) /
-                        ln(1 + maxValor)).toFloat() else 0f
-                val base = if (nivel.compra) Color(0xFF16C784)
-                    else Color(0xFFEA3943)
-                val y = yDe(nivel.precio)
-                drawRect(
-                    Brush.horizontalGradient(listOf(
-                        base.copy(alpha = .04f + .30f * intensidad),
-                        base.copy(alpha = .10f + .45f * intensidad),
-                        base.copy(alpha = .04f + .30f * intensidad))),
-                    Offset(x0, y - altoBanda / 2f),
-                    Size(anchoGrafico, altoBanda))
+                val fila = (((max - nivel.precio) / rango) *
+                    filas).toInt().coerceIn(0, filas - 1)
+                if (nivel.compra) compraFila[fila] += nivel.valorUsd
+                else ventaFila[fila] += nivel.valorUsd
+            }
+            val maxValor = maxOf(compraFila.maxOrNull() ?: 0.0,
+                ventaFila.maxOrNull() ?: 0.0)
+            if (maxValor > 0) for (fila in 0 until filas) {
+                listOf(true to compraFila[fila],
+                    false to ventaFila[fila]).forEach { (compra, valor) ->
+                    if (valor <= 0) return@forEach
+                    val intensidad = (ln(1 + valor) /
+                        ln(1 + maxValor)).toFloat()
+                    val base = if (compra) Color(0xFF16C784)
+                        else Color(0xFFEA3943)
+                    val yCentro = mainTop + altoFila * (fila + .5f)
+                    val altoDifuso = altoFila * 3.2f
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent,
+                                base.copy(alpha =
+                                    .05f + .30f * intensidad),
+                                Color.Transparent),
+                            startY = yCentro - altoDifuso / 2f,
+                            endY = yCentro + altoDifuso / 2f),
+                        Offset(0f, yCentro - altoDifuso / 2f),
+                        Size(size.width, altoDifuso))
+                }
             }
         }
 
+        clipRect(0f, mainTop, size.width, mainBottom) {
         // 4. Nube Ichimoku translucida verde/roja.
         if ("ICHIMOKU" in activos) {
             for (i in 0 until visibles.size - 1) {
@@ -207,7 +250,7 @@ fun GraficoIndicadores121(
                     lineTo(xDe(i), yDe(a.second))
                     close()
                 }
-                drawPath(nube, colorNube.copy(alpha = .20f))
+                drawPath(nube, colorNube.copy(alpha = .13f))
             }
         }
 
@@ -256,8 +299,8 @@ fun GraficoIndicadores121(
                 val texto = if (pct % 1.0 == 0.0)
                     "${pct.toInt()}%" else "$pct%"
                 drawContext.canvas.nativeCanvas.drawText(
-                    texto, x1 + 7f, y + paint.textSize * .34f,
-                    paint)
+                    texto, x1 - paint.measureText(texto) - 8f,
+                    y + paint.textSize * .34f, paint)
             }
         }
 
@@ -265,7 +308,7 @@ fun GraficoIndicadores121(
         if ("VWAP" in activos) {
             val linea = Path(); var iniciado = false
             visibles.indices.forEach { i ->
-                val v = vwap[desde + i] ?: return@forEach
+                val v = vwap[i] ?: return@forEach
                 if (!iniciado) {
                     linea.moveTo(xDe(i), yDe(v)); iniciado = true
                 } else linea.lineTo(xDe(i), yDe(v))
@@ -296,6 +339,7 @@ fun GraficoIndicadores121(
                 Size(ancho, maxOf(4f, abs(yC - yA))))
         }
 
+        }
         // Nombres a la izquierda de los indicadores de velas.
         val nombresVelas = listOf("MAPA DE CALOR", "BOLLINGER",
             "VWAP", "ICHIMOKU", "FIBONACCI")
@@ -331,7 +375,7 @@ fun GraficoIndicadores121(
         zonas["RSI"]?.let { (top, bottom) ->
             etiqueta("RSI", top + paint.textSize * 1.2f)
             drawRect(Color(0xFFB04DF0).copy(alpha = .10f),
-                Offset(x0, top), Size(anchoGrafico, bottom - top))
+                Offset(0f, top), Size(size.width, bottom - top))
             fun yRsi(v: Double) = bottom -
                 (v / 100f).toFloat() * (bottom - top)
             val dash = PathEffect.dashPathEffect(
@@ -343,8 +387,10 @@ fun GraficoIndicadores121(
                     pathEffect = dash)
                 paint.color =
                     android.graphics.Color.rgb(225, 232, 238)
+                val txtNivel = nivel.toInt().toString()
                 drawContext.canvas.nativeCanvas.drawText(
-                    nivel.toInt().toString(), x1 + 7f,
+                    txtNivel,
+                    x1 - paint.measureText(txtNivel) - 8f,
                     yRsi(nivel) + paint.textSize * .34f, paint)
             }
             val linea = Path(); var iniciado = false

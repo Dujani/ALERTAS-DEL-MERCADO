@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +73,39 @@ object MiedoGrafico90 {
         }
     }
 
+    val meses119 = listOf("ENE", "FEB", "MAR", "ABR", "MAY",
+        "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC")
+
+    /** Mes calendario (ENE a DIC) de una marca de tiempo. */
+    fun mes119(marcaSegundos: Long): String {
+        val cal = java.util.Calendar.getInstance(
+            java.util.TimeZone.getTimeZone("America/Mexico_City"))
+        cal.timeInMillis = marcaSegundos * 1000
+        return meses119[cal.get(java.util.Calendar.MONTH)]
+    }
+
+    /** Historial con fecha real de cada valor diario. */
+    fun parseHistorialFechas(json: String): List<Pair<Long, Int>> {
+        val datos = JSONObject(json).getJSONArray("data")
+        return (0 until datos.length()).mapNotNull {
+            val o = datos.getJSONObject(it)
+            val v = o.optString("value").toIntOrNull()
+                ?.takeIf { x -> x in 0..100 } ?: return@mapNotNull null
+            val t = o.optString("timestamp").toLongOrNull()
+                ?: return@mapNotNull null
+            t to v
+        }.reversed()
+    }
+
+    fun descargarHistorialFechas(): List<Pair<Long, Int>> {
+        val conn = URL("https://api.alternative.me/fng/?limit=365")
+            .openConnection() as HttpURLConnection
+        conn.connectTimeout = 15000; conn.readTimeout = 30000
+        if (conn.responseCode !in 200..299) return emptyList()
+        return parseHistorialFechas(
+            conn.inputStream.bufferedReader().readText())
+    }
+
     fun descargarHistorial(): List<Int> {
         val conn = URL("https://api.alternative.me/fng/?limit=365")
             .openConnection() as HttpURLConnection
@@ -84,18 +118,29 @@ object MiedoGrafico90 {
 
 @Composable
 fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
-    var historial by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var historial by remember {
+        mutableStateOf<List<Pair<Long, Int>>>(emptyList()) }
     var cargando by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         historial = withContext(Dispatchers.IO) {
-            runCatching { MiedoGrafico90.descargarHistorial() }
+            runCatching {
+                MiedoGrafico90.descargarHistorialFechas() }
                 .getOrDefault(emptyList())
         }
         cargando = false
     }
     val dias = MiedoGrafico90.dias(temporalidad)
-    val valores = historial.takeLast(dias)
+    val conFecha = historial.takeLast(dias)
+    val valores = conFecha.map { it.second }
     val velas = MiedoGrafico90.velas(valores)
+    // Fase 119: meses enero a diciembre bajo la grafica,
+    // segun la fecha real de cada valor mostrado.
+    val etiquetasMes = if (conFecha.isEmpty()) emptyList()
+        else {
+            val porCubeta = maxOf(1, conFecha.size / 30)
+            conFecha.chunked(porCubeta).map {
+                MiedoGrafico90.mes119(it.first().first) }
+        }
     Box(Modifier.fillMaxWidth().height(alto.dp),
         contentAlignment = Alignment.Center) {
         if (MiedoGrafico90.esIntradia96(temporalidad)) {
@@ -152,6 +197,23 @@ fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
                         size = androidx.compose.ui.geometry.Size(
                             ancho * 0.64f,
                             maxOf(3f, abajo - arriba)))
+                }
+                // Meses ENE a DIC bajo las velas, solo al
+                // cambiar de mes para no encimarse.
+                val pintura = android.graphics.Paint().apply {
+                    color = android.graphics.Color.rgb(214, 196, 168)
+                    textSize = 26f
+                    isFakeBoldText = true
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                var mesAnterior = ""
+                etiquetasMes.forEachIndexed { i, mes ->
+                    if (mes != mesAnterior) {
+                        mesAnterior = mes
+                        drawContext.canvas.nativeCanvas.drawText(
+                            mes, ancho * i + ancho / 2,
+                            size.height - 4f, pintura)
+                    }
                 }
             }
         }

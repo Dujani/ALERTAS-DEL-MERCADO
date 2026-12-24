@@ -132,4 +132,21 @@ class Fase119Test {
         assertEquals(2, pantallas.split(
             "mostrarInfo = false").size - 1)
     }
+
+    @Test fun mesesEneroDiciembreMiedoCodicia() {
+        assertEquals(listOf("ENE", "FEB", "MAR", "ABR", "MAY",
+            "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"),
+            com.dujani.fenxi.pantallas.MiedoGrafico90.meses119)
+        // 2026-01-15 y 2026-12-15 en segundos UTC.
+        assertEquals("ENE", com.dujani.fenxi.pantallas
+            .MiedoGrafico90.mes119(1768435200L))
+        assertEquals("DIC", com.dujani.fenxi.pantallas
+            .MiedoGrafico90.mes119(1797292800L))
+        val fechas = com.dujani.fenxi.pantallas.MiedoGrafico90
+            .parseHistorialFechas("{\"data\":[{\"value\":\"13\"," +
+                "\"timestamp\":\"1798070400\"},{\"value\":\"10\"," +
+                "\"timestamp\":\"1797984000\"}]}")
+        assertEquals(listOf(1797984000L to 10, 1798070400L to 13),
+            fechas)
+    }
 }

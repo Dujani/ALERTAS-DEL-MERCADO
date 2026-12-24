@@ -58,3 +58,9 @@ Análisis IA de debajo de la gráfica. Ahora en detalle y señal el
 selector no muestra ese panel encimado (el análisis sigue debajo
 de la gráfica, sin quitar información) y el detalle vuelve
 arriba al cambiar de mercado: selector, gráfica y análisis.
+
+Añadido en la misma fase: la gráfica de miedo y codicia muestra
+los meses de enero a diciembre (ENE a DIC) bajo las velas, según
+la fecha real de cada valor diario de alternative.me, y por
+defecto abre en 12 meses para ver el año completo enero a
+diciembre. Los botones de 1 a 12 meses se conservan.

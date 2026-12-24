@@ -77,7 +77,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
     val miedo = state.miedoCodicia
     var verGraficoMiedo by remember { mutableStateOf(false) }
-    var temporalidadMiedo by remember { mutableStateOf("1MES") }
+    // Fase 119: por defecto el ano completo, meses
+    // enero a diciembre bajo la grafica de miedo/codicia.
+    var temporalidadMiedo by remember { mutableStateOf("12MESES") }
     Cuerpo43 {
         // Tocar alterna velocimetro / grafico, misma altura
         // (158) y misma informacion debajo.

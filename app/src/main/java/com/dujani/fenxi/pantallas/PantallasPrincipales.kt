@@ -702,13 +702,42 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 "TODOS LOS MERCADOS", universo,
                 state.quotes) { nav.abrirActivo(it) }
         }
+        // Fase 123: numero REAL de todos los mercados
+        // seguidos (universo completo por lotes y bajo
+        // demanda), no solo los 15 seguidos de cerca.
+        // Fuentes: conteo por fuente distinta; si alguna
+        // no responde se declara cual y por que abajo,
+        // sin inventar que responde.
+        val fuentes123 = state.estados
+            .groupBy { it.nombre }
+            .map { (_, lista) ->
+                lista.firstOrNull { it.ok } ?: lista.last() }
+        val fuentesCaidas123 = fuentes123.filter { !it.ok }
+        val conCotizacion123 = universo.count {
+            state.quotes[it.id] != null }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("ACTIVOS SEGUIDOS", "${activos43(state).size}",
+            Dato43("MERCADOS SEGUIDOS", "${universo.size}",
                 Modifier.weight(1f))
             Dato43("FUENTES ACTIVAS",
-                "${state.estados.count { it.ok }}/${state.estados.size}",
-                Verde43, Modifier.weight(1f))
+                "${fuentes123.count { it.ok }}/${fuentes123.size}",
+                if (fuentesCaidas123.isEmpty()) Verde43
+                else Rojo43, Modifier.weight(1f))
         }
+        Text(conCotizacion123.toString() +
+            " CON COTIZACIÓN REAL DE " + universo.size +
+            " MERCADOS SEGUIDOS POR LOTES Y BAJO DEMANDA" +
+            " (SEÑAL, NOTICIA, VOLUMEN Y LOS QUE BUSQUES" +
+            " O MARQUES); " + activos43(state).size +
+            " SEGUIDOS DE CERCA EN PANTALLA",
+            color = Suave43, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        if (fuentesCaidas123.isNotEmpty()) Text(
+            "SIN RESPUESTA: " + fuentesCaidas123.joinToString(
+                " · ") { it.nombre.removePrefix("RSS ") +
+                " (" + it.detalle.removePrefix("Error: ") +
+                ")" },
+            color = Rojo43, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
         Submenu46("003", nav)
     }
 }

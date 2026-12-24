@@ -1413,7 +1413,17 @@ object Red {
                 async {
                     semaforo.withPermit {
                         val resultado = try {
-                            val (xml, ms) = get(feed.url)
+                            // Fase 123: una fuente que falla
+                            // una vez (429/timeout transitorio,
+                            // verificado CoinDesk 429) se
+                            // reintenta una vez antes de
+                            // declararla sin respuesta; si
+                            // sigue fallando se declara cual
+                            // y por que, sin inventar.
+                            val (xml, ms) = try { get(feed.url) }
+                            catch (e1: Exception) {
+                                Thread.sleep(1500)
+                                get(feed.url) }
                             val items = when (feed.tipo96) {
                                 "HTML" -> parseOficialHtml96(xml,
                                     feed.url.substringBefore("/", "https://") +

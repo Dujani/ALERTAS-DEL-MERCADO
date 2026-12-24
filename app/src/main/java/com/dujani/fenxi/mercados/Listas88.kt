@@ -26,15 +26,35 @@ object Listas88 {
     const val ROTACION_MS = 10_000L
     const val POR_PAGINA = 5
 
+    // Fase 123: la direccion de la lista es la MISMA que
+    // muestra la tarjeta (senalIA39: COMPRA/LARGO alcista,
+    // VENTA/CORTO bajista), no solo la variacion 24 h. Antes
+    // un activo con variacion negativa pero senal alcista
+    // (captura MSTR -15.02 % COMPRA/LARGO) salia en BAJISTAS.
+    // Ahora BAJISTAS trae solo bajistas y ALCISTAS solo
+    // alcistas, ordenados por fuerza y confianza reales.
+    private fun conSenal(defs: List<AssetDef>,
+                 quotes: Map<String, Quote>) =
+        defs.distinctBy { it.simbolo.uppercase() }
+            .mapNotNull { def ->
+                com.dujani.fenxi.ia.senalIA39(def, quotes[def.id])
+                    ?.let { def to it } }
+
     fun alcistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        defs.distinctBy { it.simbolo.uppercase() }.filter { (quotes[it.id]?.variacion24h ?: 0.0) > 0 }
-            .sortedByDescending { quotes[it.id]!!.variacion24h }
+        conSenal(defs, quotes).filter { it.second.alcista }
+            .sortedWith(compareByDescending<Pair<AssetDef,
+                com.dujani.fenxi.ia.SenalIA39>> { it.second.fuerza }
+                .thenByDescending { it.second.confianza })
+            .map { it.first }
 
     fun bajistas(defs: List<AssetDef>,
                  quotes: Map<String, Quote>): List<AssetDef> =
-        defs.distinctBy { it.simbolo.uppercase() }.filter { (quotes[it.id]?.variacion24h ?: 0.0) < 0 }
-            .sortedBy { quotes[it.id]!!.variacion24h }
+        conSenal(defs, quotes).filter { !it.second.alcista }
+            .sortedWith(compareByDescending<Pair<AssetDef,
+                com.dujani.fenxi.ia.SenalIA39>> { it.second.fuerza }
+                .thenByDescending { it.second.confianza })
+            .map { it.first }
 
     /** Pagina rotando: recorre todos, sin importar el %. */
     fun pagina(lista: List<AssetDef>, paso: Int): List<AssetDef> {

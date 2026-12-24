@@ -1153,15 +1153,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val def = principal65?.def
     val q = def?.let { state.quotes[it.id] }
     Cuerpo43 {
-        // Fase 103: grafica primero y debajo la tarjeta
-        // completa del mercado; fuera el boton Abrir
-        // repetido, la tarjeta ya abre al tocarla.
-        if (def != null) {
-            Placa43(Modifier.fillMaxWidth()) { Column {
-                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
-            } }
-        }
-        // Fase 93: boton del activo arriba en su propio
+        // Fase 106: tarjeta del mercado arriba de la grafica,
+        // informacion sin alterar. Fase 93: boton del activo
+        // arriba en su propio
         // contorno, texto horizontal (simbolo y nombre con
         // ancho flexible, precio y mas afecta a la derecha
         // sin aplastarlo), y grafica debajo en contorno
@@ -1218,6 +1212,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 }
             }
         } }
+        // Fase 106: grafica debajo de la tarjeta completa
+        // del mercado (ETH y todos), sin alterar su
+        // informacion; fuera el boton Abrir repetido.
+        if (def != null) {
+            Placa43(Modifier.fillMaxWidth()) { Column {
+                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
+            } }
+        }
         if (afectados65.size > 1) {
             Etiqueta43("APARTADOS DE CADA MERCADO AFECTADO", Ambar41, 13)
             afectados65.forEach { af ->

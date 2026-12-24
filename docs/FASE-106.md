@@ -17,3 +17,4 @@ Flujo claro en 3 pasos sin selector duplicado, QR para Binance Pay u otra carter
 Protección toda la app: verificación de firma CN=Dujani en pantalla, datos de donativo cifrados AES-256-GCM Keystore, CI compila también release ofuscada R8 como artefacto aparte.
 
 Preparado: solo APK pública y código privado cuando Dujani lo indique; sin publicar release hasta que lo indique. No se cambió la visibilidad del repositorio en esta fase.
+Expediente: tarjeta del mercado (ETH y todos) arriba de la gráfica, información sin alterar.

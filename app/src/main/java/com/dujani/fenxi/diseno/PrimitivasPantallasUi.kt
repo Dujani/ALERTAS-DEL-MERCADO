@@ -241,6 +241,12 @@ fun hora43(ms: Long): String {
     return f.format(Date(ms))
 }
 
+fun horaSegundos129(ms: Long): String {
+    val f = SimpleDateFormat("HH:mm:ss", Locale("es", "MX"))
+    f.timeZone = TimeZone.getTimeZone("America/Mexico_City")
+    return f.format(Date(ms))
+}
+
 fun def43(state: UiState, id: String): AssetDef =
     // Fase 100: buscar tambien en todo el mercado; antes un
     // activo no seguido caia a ACTIVOS[0] (BTC) y Oportunidad
@@ -276,7 +282,10 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     // Al cambiarla se descarga y reconstruye TODA la grafica;
     // la vela activa se mueve con el precio real cada 3 s y
     // al terminar el intervalo se cierra y nace la siguiente.
-    var velasReales by remember(def?.id) {
+    // Fase 129: las velas son de ESTA temporalidad; al
+    // cambiarla se descargan las suyas, antes quedaban las
+    // de la anterior y los indicadores no se movian.
+    var velasReales by remember(def?.id, tiempo) {
         mutableStateOf<List<Vela>>(emptyList()) }
     var cargandoTF by remember { mutableStateOf(false) }
     // Fase 121: indicadores de la imagen, todos activados por
@@ -291,7 +300,9 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
         if (def != null) while (true) {
             val nuevo = Red.mapaCalor121(def)
             if (nuevo.isNotEmpty()) libro121 = nuevo
-            delay(20_000L)
+            // Fase 129: libro real cada 5 s, sincronizado
+            // con las velas (antes 20 s, parecia quieto).
+            delay(Sincronia129.refrescoLibroMs)
         }
     }
     LaunchedEffect(def?.id, tiempo) {
@@ -300,12 +311,22 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             // primera, reintentar cada 15 s hasta que la
             // grafica del detalle tenga velas reales, en
             // todos los activos; no quedarse vacia.
-            while (velasReales.isEmpty()) {
-                cargandoTF = true
+            // Fase 129: y seguir descargando las velas
+            // reales de esta temporalidad cada 15 s,
+            // fusionadas con la vela activa en vivo, para
+            // que OHLC, volumen y TODOS los indicadores
+            // (mapa de calor, Bollinger, VWAP, Ichimoku,
+            // Fibonacci, volumen, RSI y MACD) se muevan
+            // sincronizados con las velas, no solo la
+            // ultima vela con el precio.
+            while (true) {
+                if (velasReales.isEmpty()) cargandoTF = true
                 val nuevas = Red.velasTemporalidad(def, tiempo)
-                if (nuevas.isNotEmpty()) velasReales = nuevas
+                if (nuevas.isNotEmpty())
+                    velasReales = Sincronia129.fusionarVelas(
+                        velasReales, nuevas)
                 cargandoTF = false
-                if (velasReales.isEmpty()) delay(15_000L)
+                delay(Sincronia129.refrescoVelasMs)
             }
         }
     }
@@ -320,7 +341,7 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                         System.currentTimeMillis(), tiempo)
                 }
             }
-            delay(3000L)
+            delay(Sincronia129.refrescoPrecioMs)
         }
     }
     LaunchedEffect(precioActual, tiempo) {
@@ -361,7 +382,10 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 Spacer(Modifier.height(7.dp))
                 if (def != null) Text(
                     if (cargandoTF) "$tiempo · CARGANDO VELAS REALES…"
-                    else "$tiempo · ${velasReales.size} VELAS REALES · VELA ACTIVA EN VIVO",
+                    else "$tiempo · ${velasReales.size} VELAS REALES · " +
+                        "SINCRONIZADO ${horaSegundos129(ahora)} · " +
+                        "INDICADORES, ALGORITMOS Y NOTICIAS CON " +
+                        "LA VELA ACTIVA",
                     color = Suave43, fontSize = 10.sp,
                     fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))

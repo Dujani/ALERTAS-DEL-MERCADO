@@ -2,6 +2,7 @@
 package com.dujani.fenxi.diseno
 
 import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -141,7 +142,8 @@ fun GraficoIndicadores121(
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             textSize = (size.width * .021f).coerceIn(17f, 27f)
         }
-        fun etiqueta(nombre: String, y: Float) {
+        fun etiqueta(nombre: String, y: Float,
+                     valor: String = "") {
             // Fase 126: sin fondo negro tras el nombre; el
             // nombre va sobre el mismo fondo de la aplicacion
             // con sombra tenue para leerse, sin tapar ni
@@ -174,8 +176,12 @@ fun GraficoIndicadores121(
                     Offset(8f, yM - 2f), Size(26f, 4f))
             }
             paint.color = android.graphics.Color.rgb(225, 232, 238)
+            // Fase 129: junto al nombre, su valor real de
+            // ahora, para verlo moverse sincronizado con
+            // la vela activa en cada refresco.
             drawContext.canvas.nativeCanvas.drawText(
-                nombre, 42f, y, paint)
+                if (valor.isBlank()) nombre
+                else "$nombre $valor", 42f, y, paint)
             paint.clearShadowLayer()
         }
 
@@ -364,9 +370,42 @@ fun GraficoIndicadores121(
         val nombresVelas = listOf("MAPA DE CALOR", "BOLLINGER",
             "VWAP", "ICHIMOKU", "FIBONACCI")
             .filter { it in activos }
+        val precioAhora129 = visibles.lastOrNull()?.cierre
+        fun valor129(nombre: String): String = when (nombre) {
+            "MAPA DE CALOR" -> Sincronia129
+                .porcentajeCompraLibro(libro)?.let {
+                    "COMPRA %.0f%%".format(it) } ?: ""
+            "BOLLINGER" -> bollinger.lastOrNull { it != null }
+                ?.let { banda ->
+                    if (precioAhora129 == null ||
+                        banda.first <= banda.second) ""
+                    else "%%B %.0f%%".format(
+                        (precioAhora129 - banda.second) /
+                            (banda.first - banda.second) * 100) }
+                ?: ""
+            "VWAP" -> Sincronia129.formatoValor(
+                vwap.lastOrNull { it != null })
+            "ICHIMOKU" -> ichimoku.lastOrNull { it != null }
+                ?.let { nube ->
+                    if (precioAhora129 == null) ""
+                    else if (precioAhora129 >
+                        maxOf(nube.first, nube.second))
+                        "SOBRE LA NUBE"
+                    else if (precioAhora129 <
+                        minOf(nube.first, nube.second))
+                        "BAJO LA NUBE" else "EN LA NUBE" }
+                ?: ""
+            "FIBONACCI" -> if (precioAhora129 == null) ""
+                else fibonacci.minByOrNull {
+                    abs(it.second - precioAhora129) }
+                    ?.let { "CERCA %.1f%%".format(it.first) }
+                    ?: ""
+            else -> ""
+        }
         nombresVelas.forEachIndexed { i, nombre ->
             etiqueta(nombre,
-                mainTop + paint.textSize * 1.35f * (i + 1))
+                mainTop + paint.textSize * 1.35f * (i + 1),
+                valor129(nombre))
         }
 
         // Separadores de subpaneles dentro del contorno.
@@ -377,7 +416,9 @@ fun GraficoIndicadores121(
 
         // 6. Volumen real abajo, barras verdes/rojas.
         zonas["VOLUMEN"]?.let { (top, bottom) ->
-            etiqueta("VOLUMEN", top + paint.textSize * 1.2f)
+            etiqueta("VOLUMEN", top + paint.textSize * 1.2f,
+                Sincronia129.formatoValor(
+                    visibles.lastOrNull()?.volumen))
             val volumenes = visibles.map { it.volumen ?: 0.0 }
             val maxVol = volumenes.maxOrNull() ?: 0.0
             if (maxVol > 0) visibles.forEachIndexed { i, v ->
@@ -393,7 +434,9 @@ fun GraficoIndicadores121(
 
         // 7. RSI morado entre 30 y 70 con fondo tenue.
         zonas["RSI"]?.let { (top, bottom) ->
-            etiqueta("RSI", top + paint.textSize * 1.2f)
+            etiqueta("RSI", top + paint.textSize * 1.2f,
+                Sincronia129.formatoValor(
+                    rsi.lastOrNull { it != null }))
             drawRect(Color(0xFFB04DF0).copy(alpha = .10f),
                 Offset(0f, top), Size(size.width, bottom - top))
             fun yRsi(v: Double) = bottom -
@@ -427,7 +470,9 @@ fun GraficoIndicadores121(
         // 8. MACD: histograma verde/rojo, linea azul y senal
         // naranja, alineado con las velas.
         zonas["MACD"]?.let { (top, bottom) ->
-            etiqueta("MACD", top + paint.textSize * 1.2f)
+            etiqueta("MACD", top + paint.textSize * 1.2f,
+                Sincronia129.formatoValor(
+                    macd.histograma.lastOrNull { it != null }))
             val valores = visibles.indices.flatMap { i ->
                 listOfNotNull(macd.macd[desde + i],
                     macd.senal[desde + i],

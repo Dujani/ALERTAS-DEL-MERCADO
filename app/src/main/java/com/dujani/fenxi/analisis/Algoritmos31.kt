@@ -1068,10 +1068,25 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
     // Fase 92: 50 algoritmos y aprendizajes en segundo
     // plano con cache; solo recalcula con precio, vela o
     // noticia nueva del activo. La pantalla no se congela.
+    // Fase 129: la clave incluye la ultima vela completa
+    // (cierre, maximo, minimo y volumen reales), la hora de
+    // la cotizacion y la noticia mas reciente, para que los
+    // 31+50 algoritmos, las noticias y el complemento se
+    // recalculen sincronizados cuando se mueve la vela,
+    // no solo cuando cambia el tamano de la serie.
+    val ultimaVela129 = velas.lastOrNull()
     val claveAlg92 = "alg50|" + def.id + "|" + serie.size + "|" +
         (serie.lastOrNull()?.times(1000)?.toLong() ?: 0L) + "|" +
         velas.size + "|" + state.miedoCodicia?.valor + "|" +
-        noticiasActivo.size + "|" + otras.size
+        noticiasActivo.size + "|" + otras.size + "|" +
+        (ultimaVela129?.tiempoEn ?: 0L) + "|" +
+        (ultimaVela129?.cierre?.times(1000)?.toLong() ?: 0L) +
+        "|" + (ultimaVela129?.maximo?.times(1000)?.toLong()
+            ?: 0L) + "|" +
+        (ultimaVela129?.minimo?.times(1000)?.toLong() ?: 0L) +
+        "|" + (ultimaVela129?.volumen?.toLong() ?: 0L) + "|" +
+        (state.quotes[def.id]?.actualizadoEn ?: 0L) + "|" +
+        (noticiasActivo.maxOfOrNull { it.ultimaPublicacionEn } ?: 0L)
     val calculado92 = calculoSegundoPlano92(claveAlg92,
         null as Triple<List<Algoritmos31.Resultado>,
             Algoritmos31.Apartados,

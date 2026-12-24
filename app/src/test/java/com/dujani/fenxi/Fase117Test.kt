@@ -167,6 +167,31 @@ class Fase117Test {
             13f, "97,500", null, 100, 0), 0.001f)
     }
 
+    @Test fun quitarSegWitKavaEvmLightningTodas() {
+        val json = """{"data":[""" +
+            """{"coin":"BTC","name":"Bitcoin","networkList":[""" +
+            """{"network":"BTC","name":"Bitcoin","depositEnable":true},""" +
+            """{"network":"SEGWITBTC","name":"BTC(SegWit)","depositEnable":true},""" +
+            """{"network":"LIGHTNING","name":"Lightning Network","depositEnable":true}]},""" +
+            """{"coin":"KAVA","name":"Kava","networkList":[""" +
+            """{"network":"KAVA","name":"Kava","depositEnable":true},""" +
+            """{"network":"KAVAEVM","name":"Kava EVM","depositEnable":true}]},""" +
+            """{"coin":"USDT","name":"Tether","networkList":[""" +
+            """{"network":"KAVAEVM","name":"Kava EVM","depositEnable":true},""" +
+            """{"network":"TRX","name":"Tron","depositEnable":true}]}]}"""
+        val redes = com.dujani.fenxi.ajustes.Carinosa104
+            .parsearRedesBinance(json)
+        assertEquals(listOf("BTC-BITCOIN", "KAVA-KAVA",
+            "USDT-TRON"),
+            redes.map { it.simbolo + "-" + it.red })
+        assertTrue(com.dujani.fenxi.ajustes.Carinosa104
+            .filtrarRedes(redes, "segwit").isEmpty())
+        assertTrue(com.dujani.fenxi.ajustes.Carinosa104
+            .filtrarRedes(redes, "lightning").isEmpty())
+        assertTrue(com.dujani.fenxi.ajustes.Carinosa104
+            .filtrarRedes(redes, "kava evm").isEmpty())
+    }
+
     @Test fun version117() {
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 119"))

@@ -388,6 +388,20 @@ object Carinosa104 {
         return parsearRedesBinance(json)
     }
 
+    /** Fase 117: redes retiradas de TODAS las
+     *  criptomonedas en donaciones, por orden de Dujani:
+     *  SegWit, Kava EVM y Lightning no aparecen en el
+     *  catalogo ni en el buscador, sea la moneda que sea.
+     *  La moneda KAVA por su red nativa no se quita. */
+    fun esRedRetirada117(codigoRed: String,
+                         nombreRed: String = ""): Boolean {
+        val n = (codigoRed + " " + nombreRed).uppercase(Locale.US)
+            .replace(Regex("[^A-Z0-9]+"), "")
+        return n.contains("SEGWIT") ||
+            n.contains("LIGHTNING") ||
+            n.contains("KAVAEVM")
+    }
+
     fun parsearRedesBinance(json: String): List<RedDonacion> {
         val raiz = runCatching { JSONObject(json) }.getOrNull()
             ?: return emptyList()
@@ -407,6 +421,8 @@ object Carinosa104 {
                 if (codigoRed.isBlank()) continue
                 val nombreRed = r.optString("name")
                     .ifBlank { codigoRed }
+                if (esRedRetirada117(codigoRed, nombreRed))
+                    continue
                 val memo = r.optString("memoRegex")
                 val tips = r.optString("specialTips")
                 val etiqueta = memo.isNotBlank() ||
@@ -426,8 +442,10 @@ object Carinosa104 {
     fun filtrarRedes(catalogo: List<RedDonacion>,
                      consulta: String): List<RedDonacion> {
         val q = consulta.trim()
-        if (q.isBlank()) return catalogo
-        return catalogo.filter {
+        val sinRetiradas = catalogo.filter {
+            !esRedRetirada117(it.red, it.red) }
+        if (q.isBlank()) return sinRetiradas
+        return sinRetiradas.filter {
             it.simbolo.contains(q, true) ||
                 it.nombre.contains(q, true) ||
                 it.red.contains(q, true) }

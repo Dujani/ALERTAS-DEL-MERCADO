@@ -64,3 +64,7 @@ mercado si no aparece en titular/resumen.
 Tamaños principal/descripción en Inicio: Señal Destacada
 y Entrada/Objetivo/Stop etiquetados principal, sus
 números descripción, cada barra manda solo en su etiqueta.
+
+SegWit, Kava EVM y Lightning retiradas de todas las
+criptomonedas en donaciones: no aparecen en el catálogo
+Binance ni en el buscador; KAVA por su red nativa sigue.

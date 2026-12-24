@@ -41,3 +41,13 @@ aunque en Proveedores Blockchain.com y Blockstream dicen
 
 Versión 1.2.2-fase117, versionCode 119. Sin release y sin
 instalar, por orden vigente de Dujani: APK solo en el chat.
+
+## Añadido Invítame una cariñosa
+
+Solo contornos industriales del tema con interior negro,
+letras dentro de cada contorno (monto rápido, monto libre,
+moneda y conversión), iconos oficiales de la moneda en
+selector y centro del QR, peso oficial con icono MXN sin $
+y PayPal oficial con doble P solapada azul oscuro/claro
+dentro de su contorno industrial. Sin quitar funciones:
+monto, moneda, conversión, QR, dirección y PayPal siguen.

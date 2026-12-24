@@ -98,6 +98,28 @@ class Fase117Test {
         assertTrue(datos.contains("unconfirmed-transactions"))
     }
 
+    @Test fun invitameSoloContornosLetrasDentroIconosOficiales() {
+        val c = File(
+            "src/main/java/com/dujani/fenxi/ajustes/" +
+                "Carinosa104.kt").readText()
+        // Solo contornos industriales, interior negro.
+        assertTrue(c.contains("val placa = Color.Black"))
+        assertFalse(c.contains("0xFFFF9A1F"))
+        assertFalse(c.contains("0xFFC9A227"))
+        // Iconos oficiales moneda y peso MXN sin $.
+        assertTrue(c.contains("IconoOficial50(red.simbolo, 48)"))
+        assertTrue(c.contains("IconoOficial50(red.simbolo, 52)"))
+        assertTrue(c.contains("IconoOficial50(\"MXN\", 46)"))
+        assertFalse(c.contains("Text(\"$\""))
+        assertFalse(c.contains("red.simbolo.take(1)"))
+        // PayPal oficial doble P azul oscuro/claro.
+        assertTrue(c.contains("0xFF003087"))
+        assertTrue(c.contains("0xFF009CDE"))
+        // Letras dentro: etiquetas en sus contornos.
+        assertTrue(c.contains("MONTO RÁPIDO"))
+        assertTrue(c.contains("MONTO LIBRE"))
+    }
+
     @Test fun version117() {
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 119"))

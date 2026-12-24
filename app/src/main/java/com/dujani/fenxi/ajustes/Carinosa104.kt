@@ -684,8 +684,8 @@ fun PanelCarinosa104(state: UiState) {
     val brochaTema116 = TemaAjustesCore.brochaContorno78(
         LocalTema48.current.colorContorno)
     val naranja = Color(0xFFFF7A1A)
-    val fondo = Color(0xFF05090C)
-    val placa = Color(0xFF0B1116)
+    val fondo = Color.Black
+    val placa = Color.Black
     fun fmt(v: Double, dec: Int) =
         "%,.${dec}f".format(Locale.US, v)
 
@@ -722,20 +722,28 @@ fun PanelCarinosa104(state: UiState) {
                     modifier = Modifier.weight(1f).height(178.dp))
             }
         }
-        // MONTO RÁPIDO 20/50/100/200 MXN.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).background(naranja))
-            Spacer(Modifier.width(8.dp))
-            Text(tr("MONTO RÁPIDO"), color = Color.White, fontSize = 15.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("MXN", color = Suave43, fontSize = 12.sp)
+        // Fase 117: solo contornos industriales y letras
+        // dentro del contorno, sin etiquetas fuera.
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(Color.Black)
+            .border(bordeTema116, brochaTema116, forma42Chica)
+            .padding(horizontal = 12.dp, vertical = 8.dp)) {
+            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconoOficial50("MXN", 34)
+                Spacer(Modifier.width(8.dp))
+                Text(tr("MONTO RÁPIDO"), color = Color.White,
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("MXN", color = Suave43, fontSize = 12.sp)
+            }
         }
         Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Carinosa104.montosRapidos.forEach { m ->
                 val elegido = monto == m.toDouble()
                 Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).clip(forma42Chica)
-                    .background(if (elegido) Color(0xFF7A2E00) else placa)
+                    .background(Color.Black)
                     .border(bordeTema116,
                         if (elegido)
                             androidx.compose.ui.graphics.SolidColor(naranja)
@@ -754,32 +762,24 @@ fun PanelCarinosa104(state: UiState) {
                 }
             }
         }
-        // MONTO LIBRE.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).background(naranja))
-            Spacer(Modifier.width(8.dp))
-            Text(tr("MONTO LIBRE"), color = Color.White, fontSize = 15.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("✎", color = turquesa, fontSize = 17.sp)
-        }
+        // MONTO LIBRE: letras dentro del contorno.
         Box(Modifier.fillMaxWidth().heightIn(min = 78.dp).clip(forma42Chica)
             .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
             .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart) {
             TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    Campo52(montoTexto, { montoTexto = it }, "100") }
-                Text("MXN", color = turquesa, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.size(46.dp).clip(
-                    androidx.compose.foundation.shape.CircleShape)
-                    .border(2.dp, naranja,
-                        androidx.compose.foundation.shape.CircleShape),
-                    contentAlignment = Alignment.Center) {
-                    Text("$", color = naranja, fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold) }
+            Column {
+                Text(tr("MONTO LIBRE"), color = Color.White,
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        Campo52(montoTexto, { montoTexto = it }, "100") }
+                    Text("MXN", color = turquesa, fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(14.dp))
+                    // Peso oficial: icono MXN oficial, sin $.
+                    IconoOficial50("MXN", 46)
+                }
             }
         }
         // MONEDA + CONVERSIÓN.
@@ -787,12 +787,6 @@ fun PanelCarinosa104(state: UiState) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).background(naranja))
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("MONEDA"), color = Color.White, fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold)
-                }
                 Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
                     .background(placa)
                     .border(bordeTema116, brochaTema116, forma42Chica)
@@ -801,15 +795,13 @@ fun PanelCarinosa104(state: UiState) {
                     contentAlignment = Alignment.CenterStart) {
                     TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(48.dp).clip(
-                            androidx.compose.foundation.shape.CircleShape)
-                            .background(Color(0xFFC9A227)),
-                            contentAlignment = Alignment.Center) {
-                            Text(red.simbolo.take(1), color = Color.White,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.ExtraBold) }
+                        // Icono oficial de la moneda, no letra.
+                        IconoOficial50(red.simbolo, 48)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
+                            Text(tr("MONEDA"), color = Suave43,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1)
                             Text(red.simbolo, color = Color.White,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold, maxLines = 1)
@@ -823,18 +815,15 @@ fun PanelCarinosa104(state: UiState) {
             }
             Column(Modifier.weight(1.15f).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).background(naranja))
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("CONVERSIÓN"), color = Color.White, fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold)
-                }
                 Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
                     .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp)) {
                     TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
                     Column(Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.SpaceBetween) {
+                        Text(tr("CONVERSIÓN"), color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
                         if (cantidad != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${fmt(monto, 0)} MXN", color = Color.White,
@@ -947,15 +936,8 @@ fun PanelCarinosa104(state: UiState) {
                         modifier = Modifier.size(230.dp)
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                             .background(Color.White).padding(8.dp))
-                    Box(Modifier.size(52.dp).clip(
-                        androidx.compose.foundation.shape.CircleShape)
-                        .background(Color(0xFFC9A227))
-                        .border(3.dp, Color.White,
-                            androidx.compose.foundation.shape.CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Text(red.simbolo.take(1), color = Color.White,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold) }
+                    // Icono oficial de la moneda al centro.
+                    IconoOficial50(red.simbolo, 52)
                 } else Box(Modifier.size(230.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .border(2.dp, Rojo43,
@@ -973,7 +955,7 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 // Red · Moneda · Monto.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
-                    .background(Color(0xFF0E161D))
+                    .background(Color.Black)
                     .border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -999,7 +981,7 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 // Dirección + copiar.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
-                    .background(Color(0xFF0E161D))
+                    .background(Color.Black)
                     .border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -1038,9 +1020,8 @@ fun PanelCarinosa104(state: UiState) {
             modifier = Modifier.fillMaxWidth()) }
         // DONAR CON PAYPAL.
         Box(Modifier.fillMaxWidth().heightIn(min = 76.dp).clip(forma42Chica)
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(
-                listOf(Color(0xFFFF9A1F), Color(0xFFFF6A00))))
-            .border(1.5.dp, naranja, forma42Chica)
+            .background(Color.Black)
+            .border(bordeTema116, brochaTema116, forma42Chica)
             .clickable {
                 val url = Carinosa104.urlPayPal(paypal, monto, "MXN")
                 if (url == null) aviso =
@@ -1049,22 +1030,35 @@ fun PanelCarinosa104(state: UiState) {
                     Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                     .onFailure { aviso = "NO SE PUDO ABRIR PAYPAL" }
             }, contentAlignment = Alignment.Center) {
+            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("P", color = Color(0xFF003087), fontSize = 44.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                // PayPal oficial: doble P solapada en azul
+                // oscuro oficial y azul claro oficial.
+                Box(Modifier.size(52.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text("P", color = Color(0xFF003087),
+                        fontSize = 46.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                        modifier = Modifier.offset(x = (-6).dp))
+                    Text("P", color = Color(0xFF009CDE),
+                        fontSize = 46.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                        modifier = Modifier.offset(x = 7.dp, y = 4.dp))
+                }
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(tr("DONAR CON"), color = Color(0xFF1A1A1A),
+                    Text(tr("DONAR CON"), color = Color.White,
                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("PAYPAL", color = Color(0xFF003087), fontSize = 30.sp,
+                    Text("PAYPAL", color = Color(0xFF009CDE), fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                 }
                 Spacer(Modifier.width(28.dp))
-                Box(Modifier.size(46.dp).clip(
-                    androidx.compose.foundation.shape.CircleShape)
-                    .background(Color(0xFFCC5500)),
+                Box(Modifier.size(46.dp).clip(forma42Chica)
+                    .background(Color.Black)
+                    .border(bordeTema116, brochaTema116, forma42Chica),
                     contentAlignment = Alignment.Center) {
                     Text("→", color = Color.White, fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold) }

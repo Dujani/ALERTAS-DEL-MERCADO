@@ -31,7 +31,7 @@ class Fase117Test {
     @Test fun blockstreamSinClaveMovimientoGrandeReal() {
         val json = """[{"txid":"abc123","fee":564,"vsize":141,""" +
             """"value":137021009},{"txid":"chica","value":1000}]"""
-        val r = parseBlockstreamRecientes117(json, 100_000.0, 250_000.0, 123L)
+        val r = parseBlockstreamRecientes117(json, 100_000.0, 100_000.0, 123L)
         assertEquals(1, r.size)
         assertEquals("BTC", r[0].simbolo)
         assertEquals(TipoMovimiento.TRANSFERENCIA, r[0].tipo)

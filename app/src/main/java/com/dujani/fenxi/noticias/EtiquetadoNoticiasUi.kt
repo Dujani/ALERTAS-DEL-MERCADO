@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,34 +71,6 @@ fun EtiquetaVerificada67(e: Expediente) {
 /** Tarjeta de noticia fase 67: titulo completo sin recorte,
  *  quien publico arriba a la derecha dentro del contorno y
  *  verificada/no verificada abajo a la derecha. */
-@Composable
-fun TarjetaNoticia67(e: Expediente, alTocar: () -> Unit) {
-    val af = NoticiasUniversalesCore.afectados(e)
-    Placa43(Modifier.fillMaxWidth(), alTocar = alTocar) { Column {
-        Row(verticalAlignment = Alignment.Top) {
-            IconoDiseno49(Icons.Filled.Newspaper, 46)
-            Spacer(Modifier.width(11.dp))
-            Text(e.titulo, color = Crema42, fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            EtiquetaQuienPublico67(e)
-        }
-        Spacer(Modifier.height(7.dp))
-        BarraImpactoNoticia91(e)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text((if (af.isEmpty()) "🟡 SIN MERCADO CLARO"
-                  else "🔴 " + af.first().simbolo) + " · " +
-                hora43(e.ultimaPublicacionEn) + " CDMX",
-                color = if (af.isEmpty()) Ambar41 else Rojo43,
-                fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f))
-            EtiquetaVerificada67(e)
-            Text("  ›", color = Ambar41, fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold)
-        }
-    } }
-}
 
 // Fase 68: fuera el diseno dorado de la primera imagen que
 // la fase 67 puso en Inteligencia IA (orden de Dujani).

@@ -23,23 +23,7 @@ import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 
 // Fase 25 (autorizada 2026-12-19): reconstrucción elemento por
 // elemento (cinco puntos) de las SUBPANTALLAS que la fase 24 dejó
@@ -145,26 +129,4 @@ fun salud25(estados: List<String>): Int? {
 }
 
 /** Panel biselado tipo Inicio/Fase24: esquinas cortadas y riel. */
-@Composable
-private fun Panel25(acento: Color = Cian, contenido: @Composable () -> Unit) {
-    val forma = RoundedCornerShape(
-        topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp
-    )
-    Box(
-        Modifier.fillMaxWidth().clip(forma)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))
-                )
-            )
-            .border(1.dp, acento.copy(alpha = 0.55f), forma)
-            .padding(14.dp)
-    ) {
-        Box(
-            Modifier.fillMaxWidth(0.42f).height(2.dp)
-                .background(Brush.horizontalGradient(listOf(acento, Color.Transparent)))
-        )
-        Column(Modifier.padding(top = 6.dp)) { contenido() }
-    }
-}
 

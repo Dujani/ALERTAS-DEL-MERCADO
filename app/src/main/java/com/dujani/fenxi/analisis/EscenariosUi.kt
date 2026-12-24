@@ -22,9 +22,6 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
 // ---------- Fase 8 UI: clon de fase08-*.webp ----------
 // Fase 22: filas densas badge/mini-velas, TrioStats22,
@@ -51,12 +48,6 @@ private fun cierresDe(state: UiState, assetId: String): List<Double> =
 private fun expedientesDe(state: UiState, def: AssetDef): List<Expediente> =
     state.expedientes.filter { e ->
         def.id in e.activos || def.simbolo in e.activos
-    }
-
-private fun puntuaciones(state: UiState): List<PuntuacionActivo> =
-    defsConPrecio(state).mapNotNull { def ->
-        val q = state.quotes[def.id] ?: return@mapNotNull null
-        puntuarActivo(def, q, cierresDe(state, def.id), expedientesDe(state, def).size)
     }
 
 // ---------- Simulador ----------

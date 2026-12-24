@@ -22,12 +22,4 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
-@Composable
-private fun ChipVentana(texto: String, elegido: Boolean, alPulsar: () -> Unit) {
-    Chip27(texto, Cian, elegido = elegido, alTocar = alPulsar)  // Fase 27
-}
 

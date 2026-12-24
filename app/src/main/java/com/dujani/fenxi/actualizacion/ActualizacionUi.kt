@@ -50,7 +50,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,19 +82,6 @@ fun versionInstalada51(ctx: Context): Pair<String, Long> = try {
     (p.versionName ?: "?") to if (Build.VERSION.SDK_INT >= 28) p.longVersionCode
     else @Suppress("DEPRECATION") p.versionCode.toLong()
 } catch (e: Exception) { "?" to 0L }
-
-@Composable
-private fun Tarjeta10(
-    borde: Color = Borde,
-    contenido: @Composable () -> Unit
-) {
-    Tarjeta27(acento = borde, contenido = contenido)  // Fase 27
-}
-
-@Composable
-private fun Chip10(texto: String, elegido: Boolean, alTocar: () -> Unit) {
-    Chip27(texto, MotorDiseno.verde, elegido = elegido, alTocar = alTocar)  // Fase 27
-}
 
 // ---------- Actualización: diálogo al abrir, descarga solo si acepta ----------
 

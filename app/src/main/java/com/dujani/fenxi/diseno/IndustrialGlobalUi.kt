@@ -75,11 +75,9 @@ object IndustrialGlobalUi {
 
     private val naranja73 = TemaAjustesCore.naranja
     private val ambar73 = IndustrialRetrofuturistaCore.ambarAdvertencia
-    private val metal73 = IndustrialRetrofuturistaCore.metalOscuro
-    private val elevado73 = IndustrialRetrofuturistaCore.superficieElevada
+
     private val fondo73 = IndustrialRetrofuturistaCore.fondo
-    private val fondo2_73 = IndustrialRetrofuturistaCore.fondoSecundario
-    private val borde73 = IndustrialRetrofuturistaCore.bordeMetalico
+
     private val bisel73 = IndustrialRetrofuturistaCore.biselIluminado
     private val texto73 = IndustrialRetrofuturistaCore.texto
     private val suave73 = IndustrialRetrofuturistaCore.textoSecundario

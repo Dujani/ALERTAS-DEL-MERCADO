@@ -7,7 +7,6 @@ import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
-import com.dujani.fenxi.ia.mediaMovil
 import com.dujani.fenxi.ia.rsi
 import com.dujani.fenxi.nucleo.AssetDef
 import androidx.compose.foundation.layout.*

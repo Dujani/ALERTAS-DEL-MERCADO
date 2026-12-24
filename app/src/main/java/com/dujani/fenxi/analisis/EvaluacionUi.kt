@@ -22,10 +22,6 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 
 // ---------- Fase 9 UI: clon de fase09-*.webp ----------
 // Fase 22: TrioStats22, Subtarjetas22, filas densas con badge,
@@ -42,12 +38,4 @@ import androidx.compose.ui.graphics.Color
 // Sin relleno, Mejora medida, Ajustes aplicados/descartados,
 // Evolución de precisión, Registro completo, Mejora continua).
 // Las cifras de la imagen son de ejemplo: aquí solo datos reales.
-
-@Composable
-private fun Tarjeta9(
-    borde: Color = Borde,
-    contenido: @Composable () -> Unit
-) {
-    Tarjeta27(acento = borde, contenido = contenido)  // Fase 27
-}
 

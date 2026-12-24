@@ -1,60 +1,28 @@
-# FĒNXĪ
+# FĒNXĪ es una versión Alfa
 
 © 2026 Dujani. Todos los derechos reservados. Sin permiso escrito de Dujani no se puede copiar, modificar ni redistribuir este código. Las bibliotecas y modelos de terceros conservan sus propias licencias, listadas en Ajustes → Acerca de → Licencias.
 
-Plataforma de inteligencia financiera para Android (Kotlin + Jetpack Compose),
-construida por fases con datos reales, evidencias y pruebas en cada entrega.
+**FĒNXĪ es una versión Alfa, para terceros, todo unificado sin resumir, todo detallado**
 
-# Descripción completa de FĒNXĪ
-
-Dujani, con honestidad: pongo **100%** solo lo que tú confirmaste en tu RedMagic. Lo demás entregado con pruebas y emulador, pero sin tu confirmación en el teléfono, va al **50%**, aunque el código esté hecho. Lo que todavía no funciona de verdad va **PRÓXIMAMENTE**.
-
-## Idiomas
-
-1. **Español** — idioma principal de toda la aplicación, menús, alertas, diagnósticos y noticias traducidas.
-2. **Selector universal de idioma** — lista completa de idiomas con variantes regionales, buscador, nombre nativo y nombre en español; el elegido se guarda.
-3. **Traducción de la interfaz en el teléfono** — en los idiomas que tienen modelo de traducción en el dispositivo, la interfaz se traduce ahí mismo y se guarda; en los que no tienen modelo, sale PRÓXIMAMENTE en rojo, sin fingir.
-4. **Noticias traducidas al español** — si una noticia viene en otro idioma, se traduce automáticamente en el teléfono, conservando la fuente, con el original a un toque.
-
-## Funciones al 100%, confirmadas por ti en tu RedMagic
-
-5. **Detalle sin apartado en medio** — en la fase 83 confirmaste que ya no sale el apartado USD/USDT entre el contorno y la gráfica.
-6. **Gráficas sin contorno interior** — confirmaste que el rectángulo interior desapareció en todas las gráficas.
-7. **VWAP de DXY** — confirmaste que salió como pediste: busca solo una fuente equivalente con volumen real y declara la fuente en pantalla; si no hay volumen, lo dice sin inventar.
-8. **Instalación y uso diario de la fase 83** — la instalaste y la usaste en tu teléfono, v1.1.68 Alfa.
-
-9. **Panel e Inicio** — resumen del mercado, señal destacada, tarjetas que rotan cada 10 segundos por todo el mercado y velocímetro de miedo y codicia de alternative.me.
-10. **Mercados completos** — Criptomonedas, Acciones, Forex, Materias primas, Índices, Bonos, ETF, Derivados, REITs y Mercado monetario, con iconos oficiales automáticos.
-11. **Gráficas de velas** — temporalidades de 15 segundos a 1 mes con datos reales, velas rojas y verdes sólidas, indicadores recalculados y vela activa con precio real; las de 15 y 30 segundos salen de datos en vivo y se declara así.
-12. **Señal destacada IA** — compite todo el mercado y rota las 10 más fuertes cada 10 segundos, con entrada, objetivo y stop; es hipótesis, no recomendación.
-13. **Análisis IA** — debajo de la gráfica, fuera de su contorno, con evidencias, confianza y riesgos, sin confundir correlación con causa.
-14. **Ballenas** — movimientos grandes reales de proveedores y exploradores verificados, con moneda, cantidad, dólares, origen, destino, hora y enlace; solo etiqueta billetera si la fuente la etiqueta.
-15. **Noticias y calendario económico** — noticias de todo el mercado, botones de los diez mercados, semáforo de impacto, quién publicó, resumen extenso y al abrir va al mercado que más afecta, no siempre a BTC.
-16. **Alertas** — reglas guardadas y disparadas con botón ELIMINAR en cada una, también en S&P 500, y aviso en la barra de notificaciones.
-17. **Radares** — fondo de puntitos verde y rojo, 50 botones en movimiento por todo el mercado y EN VIVO al pie.
-18. **Compartir** — botón arriba a la derecha en todas las pantallas, una sola imagen completa en Full HD mínimo 1080, sin repetir ni recortar.
-19. **Dinero y moneda** — precios convertidos a la moneda elegida con tasas reales; MXN sin signo de pesos, como pediste.
-20. **Ajustes y temas** — negro brillante, altura de contornos, grosor de contorno y color de contornos con selector RGB, HSV y HEX, todo global y guardado; fuentes descargables y tamaños.
-21. **Actualización** — detecta sola, ventana industrial, descarga solo si aceptas, progreso real de 0 a 100 y botón INSTALAR al terminar.
-22. **Administración de APIs** — claves cifradas una por una, administrador de APIs gratuitas y los tres de IA: APIs IA, IA Gratuita e IA Local.
-23. **Motor interno de FreeLLMAPI** — vive dentro de FĒNXĪ en el puerto 3002, sin abrir la otra aplicación, con sus 9 botones: guardar clave, verificar modelos, probar modelo, eliminar repositorio, iniciar, pausar, reanudar, detener y guardar. Fuera del teléfono devolvió 73 modelos reales; falta que lo confirmes dentro de tu RedMagic.
-24. **Repositorios externos** — cualquier repositorio que agregues se autentica, se conecta y descarga solo el modelo compatible; si es código sin servidor ni modelo, dice NO COMPATIBLE con la causa y no ejecuta scripts remotos.
-25. **Motores locales** — llama.cpp para GGUF, ONNX Runtime y ExecuTorch dentro de la aplicación, con inferencia local y botón de probar.
-26. **Auto Trading Paper** — Binance, Bitget, Bybit y Bitso solo en modo papel, dinero real bloqueado, con huella o PIN y apartado de enviar y copiar señales.
-27. **Portafolio y Vulnerabilidades** — apartados creados en la fase 54 junto con los diez mercados completos.
-28. **Seguridad, Actualización y Acerca de** — en ese orden al final de Ajustes, con tu © 2026 Dujani y licencias de terceros.
-
-## PRÓXIMAMENTE
-
-29. **MLC LLM** — apartado con diseño industrial, placas, relieve y colores junto a llama.cpp, ONNX Runtime y ExecuTorch, con Phi-3.5 mini, Qwen3 0.6B y 1.7B, Gemma 2 2B, Llama 3.2 3B y Mistral 7B, descarga real de 0 a 100 por modelo y eliminar sin residuos; la inferencia sigue PRÓXIMAMENTE en rojo con el motivo, porque MLC no publica un motor Android listo y se compila por modelo y chip. El mismo modelo en GGUF sí corre con llama.cpp.
-30. **Servidor 24/7 y push con la aplicación cerrada** — el backend está hecho, pero la instancia Oracle backend-docker todavía no se crea por capacidad y sesión; sin servidor desplegado no hay push real con la app cerrada.
-31. **Recepción automática de señales por Telegram o webhook** — espera el servidor desplegado.
-32. **IA Gratuita sin claves** — sin un acceso oficial verificado, sale PRÓXIMAMENTE honesto en vez de fingir respuestas.
-33. **Proveedores de pago sin tu clave** — ballenas y datos de pago solo funcionan si tú metes tu clave; sin clave no se consultan.
-34. **Dinero real en Auto Trading** — bloqueado a propósito, solo Paper.
-35. **Icono principal graffiti con zorro, zorro dentro de la aplicación, nombre FĒNXĪ, paquete com.dujani.fenxi y repositorio Dujani/FENXI** — entregado en la fase 85, FĒNXĪ v1.1.70 Alfa, con el icono principal graffiti fondo negro, el zorro dentro sin contorno ni fondo y el nombre en mayúsculas en el teléfono y en todos los apartados; falta tu comprobación en tu RedMagic y el paquete nuevo no actualiza encima de la instalada, empieza sin los datos y ajustes de la vieja.
-
-© 2026 Dujani. Todos los derechos reservados.
+1. **Qué es FĒNXĪ** — FĒNXĪ es una versión Alfa, una aplicación Android de inteligencia de mercado que vigila criptomonedas, acciones, forex, índices y materias primas, reúne noticias oficiales y de medios, las ordena por impacto, detecta movimientos grandes y anomalías, y presenta hipótesis con evidencias, confianza, riesgos e invalidación, sin inventar datos ni prometer ganancias.
+2. **Inicio y Señal Destacada** — El inicio resume mercado, miedo y codicia, alertas recientes y la señal más fuerte rotando entre activos, con confianza, riesgo, fuerza y Entrada, Objetivo y Stop como hipótesis, no recomendación.
+3. **Mercados y detalle** — Buscador universal sin lista fija, precio, variación, mini gráfica, icono oficial, velas OHLC, indicadores, VWAP con volumen real declarado y Análisis IA con 31 algoritmos agrupados.
+4. **Noticias** — Noticias de todo el mercado y oficiales, traducidas al idioma elegido, verificadas por fuentes, ordenadas por impacto propio con decimales, resumen extenso y análisis regulatorio sin asignar moneda al azar.
+5. **Alertas y notificaciones** — Reglas por precio, volumen, noticia o palabra clave, vigilancia en segundo plano, notificación persistente y tarjetas industriales una por una; Telegram y correo reales con datos del usuario, WhatsApp/SMS/llamada PRÓXIMAMENTE porque cobran.
+6. **Ballenas** — Movimientos grandes reales de fuentes públicas sin clave, flujo honesto sin etiquetar lo que no consta y proveedores con clave enlistados para etiquetado completo.
+7. **IA híbrida y modelos** — IA Local, Online, Nube y Automático, FreeLLMAPI interno, modelos GGUF, ONNX, ExecuTorch y MLC descargables, con límites de memoria declarados.
+8. **Donaciones y protección** — INVÍTAME UNA CARIÑOSA con cripto Binance y PayPal, QR automático y conversión real; cada donación ayuda a que FĒNXĪ siga existiendo y mejorando: pagar servidores, mantener fuentes, corregir fallos, añadir funciones y seguir probando cada versión, para que no se abandone y siga llegando a quien la usa, con direcciones dentro cifradas, firma verificada y aviso de copia alterada.
+9. **Kotlin** — Lenguaje principal de toda la interfaz y lógica Android con Jetpack Compose.
+10. **Rust** — Núcleo de cálculo rápido para algoritmos, correlación, EMA, RSI, MACD y anomalías.
+11. **JavaScript/Node** — Motor FreeLLMAPI interno dentro de la aplicación.
+12. **Python y SQL** — Backend servidor y base de datos preparados, aún sin desplegar en Oracle.
+13. **Java mínimo** — Solo puente para el motor MLC, no la interfaz.
+14. **PRÓXIMAMENTE WhatsApp, SMS y llamada** — Presentes y pulsables, PRÓXIMAMENTE en rojo porque esos servicios cobran y no hay servicio contratado.
+15. **PRÓXIMAMENTE dinero real en Auto Trading** — Solo Paper operativo; dinero real PRÓXIMAMENTE bloqueado por seguridad hasta servidor, claves sin retiro y pruebas.
+16. **PRÓXIMAMENTE etiquetado completo de ballenas** — PRÓXIMAMENTE donde falta clave API de proveedor especializado para etiquetar ballenas y exchanges.
+17. **PRÓXIMAMENTE servidor 24/7 y push con aplicación cerrada** — PRÓXIMAMENTE hasta desplegar backend; sin servidor vigila con el teléfono encendido.
+18. **PRÓXIMAMENTE datos sin fuente real** — PRÓXIMAMENTE o sin dato declarado cuando no hay fuente, serie, volumen, modelo o memoria suficiente, sin inventar.
+19. **Aplicación traducida a idiomas universales** — Interfaz, noticias y donaciones en el idioma elegido, con buscador universal de idiomas sin lista fija, para usarla en cualquier idioma disponible.
 
 ## Fase 1 (0.1.0-fase1): fundación y datos reales
 

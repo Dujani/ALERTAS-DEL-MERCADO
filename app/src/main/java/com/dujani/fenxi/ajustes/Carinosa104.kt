@@ -84,6 +84,19 @@ import java.util.Locale
  */
 object Carinosa104 {
     const val PREFS = "carinosa104"
+
+    /**
+     * Fase 108: destinos de Dujani ya dentro de la aplicacion,
+     * decodificados de sus propios QR (Binance Pay "Recibir" y
+     * PayPal), para que cada actualizacion los traiga puestos
+     * sin pegarlos manualmente en cada telefono. Son enlaces
+     * publicos de recepcion: no dan acceso a su cuenta. Si en
+     * el telefono hubiera otros guardados, mandan los guardados.
+     */
+    const val BINANCE_PAY_DUJANI =
+        "https://app.binance.com/uni-qr/3qAnXWSX"
+    const val PAYPAL_DUJANI =
+        "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"
     val montosRapidos = listOf(20, 50, 100, 200)
 
     /** monto en divisa -> cantidad de criptomoneda, o null sin datos. */
@@ -368,9 +381,11 @@ fun PanelCarinosa104(state: UiState) {
     val prefs = remember {
         ctx.getSharedPreferences(Carinosa104.PREFS, Context.MODE_PRIVATE) }
     val binance = remember { Proteccion106.descifrar(
-        prefs.getString("binance", "") ?: "") }
+        prefs.getString("binance", "") ?: "")
+        .ifBlank { Carinosa104.BINANCE_PAY_DUJANI } }
     val paypal = remember { Proteccion106.descifrar(
-        prefs.getString("paypal", "") ?: "") }
+        prefs.getString("paypal", "") ?: "")
+        .ifBlank { Carinosa104.PAYPAL_DUJANI } }
     val direcciones = remember {
         prefs.all.entries.filter { it.key.startsWith("dir_") }
             .associate { it.key.removePrefix("dir_") to
@@ -692,8 +707,10 @@ fun PanelCarinosa104(state: UiState) {
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Dirección ${red.simbolo}", color = Suave43,
-                            fontSize = 11.sp)
+                        Text(if (direccionRed != null)
+                            "Dirección ${red.simbolo}"
+                            else "Binance Pay · escanea con la app de Binance",
+                            color = Suave43, fontSize = 11.sp)
                         Text(destino?.let {
                             if (it.length > 24) it.take(4) + "…" + it.takeLast(18)
                             else it } ?: "PRÓXIMAMENTE · SIN CONFIGURAR",

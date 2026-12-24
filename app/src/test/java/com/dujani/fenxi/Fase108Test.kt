@@ -27,4 +27,18 @@ class Fase108Test {
         assertTrue(panel.contains("getISOLanguages"))
         assertTrue(panel.contains("BUSCAR IDIOMA"))
     }
+
+    @Test fun qrDujaniDentroDeLaApp108() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val panel = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ajustes/Carinosa104.kt").readText()
+        // Decodificados de los QR de Dujani, ya dentro de la app.
+        assertTrue(panel.contains(
+            "https://app.binance.com/uni-qr/3qAnXWSX"))
+        assertTrue(panel.contains(
+            "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"))
+        assertTrue(panel.contains("BINANCE_PAY_DUJANI"))
+        assertTrue(panel.contains("PAYPAL_DUJANI"))
+    }
 }

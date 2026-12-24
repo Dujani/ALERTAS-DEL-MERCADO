@@ -73,7 +73,7 @@ class Fase110Test {
             "if (fila.size == 1) Spacer"))
         val admin = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ia/AdministradoresIa.kt").readText()
-        assertTrue(admin.contains("modelos.chunked(3)"))
+        assertTrue(admin.contains("modelosVisibles116.chunked(3)"))
         assertTrue(admin.contains("SELECCIONADOS Y VERIFICADOS"))
         assertTrue(admin.contains("elegidosTodos(ctx, repo.id)"))
         val segundo = File(raiz, "src/main/java/com/dujani/" +

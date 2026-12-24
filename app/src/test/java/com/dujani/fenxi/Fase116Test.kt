@@ -119,6 +119,21 @@ class Fase116Test {
         assertTrue(main.contains("tema48.tamanoDescripcion"))
     }
 
+    @Test fun modelosVisiblePorPartesEImagenLimitada() {
+        val admin = File(
+            "src/main/java/com/dujani/fenxi/ia/" +
+                "AdministradoresIa.kt").readText()
+        assertTrue(admin.contains("visiblesModelos116"))
+        assertTrue(admin.contains("VER MÁS MODELOS"))
+        assertFalse(admin.contains(
+            "modelos.chunked(3).forEach"))
+        val notif = File(
+            "src/main/java/com/dujani/fenxi/alertas/" +
+                "Notificaciones111.kt").readText()
+        assertTrue(notif.contains("inSampleSize = 2"))
+        assertTrue(notif.contains("zorroCache116"))
+    }
+
     @Test fun version116() {
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 118"))

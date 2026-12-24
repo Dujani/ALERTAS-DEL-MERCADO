@@ -643,6 +643,23 @@ object Notificaciones111 {
         return bmp
     }
 
+    // Fase 116: imagen del zorro decodificada una sola
+    // vez y muestreada a su tamano visible (256), guardada
+    // para reutilizar; decodificarla entera en cada
+    // notificacion disparaba la memoria.
+    @Volatile private var zorroCache116:
+        android.graphics.Bitmap? = null
+    private fun zorro116(ctx: Context):
+        android.graphics.Bitmap? {
+        zorroCache116?.let { return it }
+        val opciones = BitmapFactory.Options().apply {
+            inSampleSize = 2 }
+        val bmp = BitmapFactory.decodeResource(
+            ctx.resources, R.drawable.icono_zorro85, opciones)
+        zorroCache116 = bmp
+        return bmp
+    }
+
     /** Placa persistente: mismo diseño industrial, sin
      *  fingir que es una tarjeta de sentimiento. */
     private fun placaPersistente(ctx: Context,
@@ -654,8 +671,7 @@ object Notificaciones111 {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         placaBase(c, w, h, TURQUESA)
         runCatching {
-            val zorro = BitmapFactory.decodeResource(
-                ctx.resources, R.drawable.icono_zorro85)
+            val zorro = zorro116(ctx)
             if (zorro != null) c.drawBitmap(zorro, null,
                 RectF(w - 300f, 56f, w - 70f, 286f), p)
         }
@@ -721,9 +737,7 @@ object Notificaciones111 {
                 NotificationCompat.DecoratedCustomViewStyle()
             )
         runCatching {
-            val zorro = BitmapFactory.decodeResource(
-                ctx.resources, R.drawable.icono_zorro85)
-            if (zorro != null) b.setLargeIcon(zorro)
+            zorro116(ctx)?.let { b.setLargeIcon(it) }
         }
         return b
     }

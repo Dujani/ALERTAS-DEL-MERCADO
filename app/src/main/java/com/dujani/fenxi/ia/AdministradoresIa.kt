@@ -1500,7 +1500,16 @@ fun PanelIaLocal58() {
                 // su nombre y ELEGIDO visible si esta elegido;
                 // el boton ELEGIR lleva su propio contorno y
                 // va al 80% del ancho de la celda, mas chico.
-                modelos.chunked(3).forEach { fila ->
+                // Fase 116: limitar lo visible por partes.
+                // Componer los 369 modelos a la vez cerraba
+                // la app y disparaba la memoria; se pintan
+                // 30 y se cargan mas por partes, con la
+                // seleccion guardada intacta.
+                var visiblesModelos116 by remember(repo.id) {
+                    mutableStateOf(30) }
+                val modelosVisibles116 =
+                    modelos.take(visiblesModelos116)
+                modelosVisibles116.chunked(3).forEach { fila ->
                     Row(Modifier.height(
                         androidx.compose.foundation.layout.IntrinsicSize.Max),
                         horizontalArrangement =
@@ -1515,7 +1524,8 @@ fun PanelIaLocal58() {
                                     Arrangement.SpaceBetween,
                                 horizontalAlignment =
                                     Alignment.CenterHorizontally) {
-                                Text("${modelos.indexOf(m) + 1} DE " +
+                                Text("${modelosVisibles116
+                                    .indexOf(m) + 1} DE " +
                                     "${modelos.size}",
                                     color = Suave43,
                                     fontSize = 10.sp,
@@ -1541,6 +1551,14 @@ fun PanelIaLocal58() {
                             Spacer(Modifier.weight(1f)) }
                     }
                 }
+                if (modelosVisibles116.size < modelos.size)
+                    Boton43("VER MÁS MODELOS (" +
+                        modelosVisibles116.size + " DE " +
+                        modelos.size + ")") {
+                        visiblesModelos116 += 30 }
+                else if (modelos.size > 30)
+                    Boton43("MOSTRAR MENOS MODELOS") {
+                        visiblesModelos116 = 30 }
                 modelos.forEach { m ->
                     if (elegido == m.id) Botones52(listOf(
                         "MODELO PRINCIPAL" to {

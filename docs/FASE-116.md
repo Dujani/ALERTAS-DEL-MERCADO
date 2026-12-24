@@ -53,3 +53,10 @@ principal 40/100 y descripción 18/100 sin cambiar nada) y
    (textura y marco de metal, relieve) y contornos con
    el grosor y la brocha de color del tema elegido, sin
    cambiar su diseño ni sus funciones.
+6. Cierre modelos IA e imagen gigante (añadido): la
+   rejilla de modelos limita lo visible a 30 y carga por
+   partes con VER MÁS MODELOS, con la selección guardada
+   intacta; la imagen del zorro de notificaciones se
+   decodifica una vez, muestreada a su tamaño visible y
+   guardada para reutilizar, sin decodificarla entera en
+   cada aviso.

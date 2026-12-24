@@ -368,9 +368,14 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             IndustrialRetrofuturistaCore.fondoSecundario)))) {
         TexturaMetal44()
         FondoShaderOmega(forma42, Cobre41)
-        MarcoMetal44()
-        Column(Modifier.padding(horizontal = 3.dp)
-            .rellenoContorno69(4f)) {
+        // Fase 131: fuera el primer contorno, el del
+        // centro (MarcoMetal44 dibujaba un segundo marco
+        // insetado dentro de la placa); queda solo el
+        // contorno exterior, el mas acercado a los
+        // botones, y todo el contenido se ajusta a ese
+        // contorno con relleno minimo.
+        Column(Modifier.padding(horizontal = 1.dp)
+            .rellenoContorno69(2f)) {
             if (conTiempos) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState())) {

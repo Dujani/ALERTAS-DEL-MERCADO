@@ -405,7 +405,16 @@ object Notificaciones111 {
             val cx = w * (i + 0.5f) / 3f
             texto(c, p, etiqueta, cx, y, GRIS, 40f,
                 alineacion = Paint.Align.CENTER)
-            texto(c, p, valor, cx, y + 58f, color, 42f,
+            // Fase 131: el valor se ajusta a su columna;
+            // antes valores largos como
+            // $ 25,376.0929 USD se salian del contorno y
+            // se encimaban con la columna vecina.
+            p.textSize = 42f; p.isFakeBoldText = true
+            val anchoValor = p.measureText(valor)
+            val maxColumna = w / 3f - 28f
+            val tamValor = if (anchoValor > maxColumna)
+                42f * maxColumna / anchoValor else 42f
+            texto(c, p, valor, cx, y + 58f, color, tamValor,
                 alineacion = Paint.Align.CENTER)
         }
         return y + 58f
@@ -579,21 +588,25 @@ object Notificaciones111 {
             .ifEmpty { listOf(Mercado112(
                 d.simbolo.ifBlank { "FĒNXĪ" },
                 d.titular)) }
-        val h = 560 + mercados.size * 210
+        // Fase 131: altura calculada con el avance real
+        // de cada mercado; antes 560 + 210 por mercado
+        // recortaba el ultimo mercado y la barra de
+        // calculo se encimaba sobre sus niveles.
+        val h = 700 + mercados.size * 220
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         placaBase(c, w, h, TURQUESA)
-        var y = 104f
+        var y = 92f
         texto(c, p, "⚙", 70f, y, AMBAR, 58f)
         texto(c, p, "ANÁLISIS IA · SENTIMIENTO", 148f, y,
             0xFF3FA9D8.toInt(), 48f)
-        y += 66f
+        y += 58f
         y = bloque(c, p,
             d.tonoLinea.ifBlank { d.titular }.uppercase(),
             64f, y, w - 128f, CREMA, 42f,
-            maxLineas = 3, salto = 56f) + 16f
+            maxLineas = 2, salto = 52f) + 12f
         // Barra NEGATIVO / NEUTRAL / POSITIVO.
         val tonoUp = (d.tono + " " + d.tonoLinea).uppercase()
         val posicion = when {
@@ -614,15 +627,15 @@ object Notificaciones111 {
         p.style = Paint.Style.FILL; p.color = CREMA
         val mx = 64f + (w - 128f) * posicion
         c.drawCircle(mx, y + 15f, 17f, p)
-        y += 76f
+        y += 68f
         texto(c, p, "NEGATIVO", 64f, y, ROJO, 34f)
         texto(c, p, "NEUTRAL", w / 2f, y, GRIS, 34f,
             alineacion = Paint.Align.CENTER)
         texto(c, p, "POSITIVO", w - 64f, y, VERDE, 34f,
             alineacion = Paint.Align.RIGHT)
-        y += 78f
+        y += 64f
         texto(c, p, "MERCADOS AFECTADOS", 64f, y, AMBAR, 46f)
-        y += 34f
+        y += 26f
         for (m in mercados) {
             iconoActivo(c, m.simbolo, 128f, y + 62f, 62f)
             bloque(c, p, (m.simbolo + if (m.nombre
@@ -635,12 +648,12 @@ object Notificaciones111 {
                 texto(c, p, m.variacion, w - 64f, y + 58f,
                     if (m.variacionPositiva) VERDE else ROJO,
                     40f, alineacion = Paint.Align.RIGHT)
-            y = niveles(c, p, w, y + 150f, m.entrada,
-                m.objetivo, m.stop) + 66f
+            y = niveles(c, p, w, y + 132f, m.entrada,
+                m.objetivo, m.stop) + 30f
         }
         texto(c, p, "IA UNIVERSAL · 50 ALGORITMOS · " +
-            "TODO EL MERCADO", 64f, y + 10f, AMBAR, 42f)
-        y += 76f
+            "TODO EL MERCADO", 64f, y + 34f, AMBAR, 42f)
+        y += 88f
         y = bloque(c, p, "CALCULANDO EN SEGUNDO PLANO " +
             "CON DATOS REALES.. LA PANTALLA SIGUE " +
             "RESPONDIENDO", 64f, y, w - 128f, GRIS, 34f,
@@ -726,15 +739,23 @@ object Notificaciones111 {
         // grupo unico por aviso para que no se agrupen y
         // se abra una por una eligiendo cual abrir.
         val tarjeta = placa(ctx, d)
+        // Fase 131: alturas fijas de la vista cerrada,
+        // abierta y flotante con fitXY; antes
+        // match_parent dejaba que Android midiera la
+        // tarjeta cuadrada por su aspecto y recortaba
+        // la parte de abajo. Asi se ve completa, todo
+        // el ancho y todo el largo de la notificacion,
+        // sin zorro a la derecha ni negro fuera del
+        // contorno azul.
         val vista = RemoteViews(ctx.packageName,
-            R.layout.notificacion_tarjeta114)
+            R.layout.notificacion_tarjeta131)
         vista.setImageViewBitmap(R.id.tarjeta114, tarjeta)
         val vistaGrande = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta114)
         vistaGrande.setImageViewBitmap(R.id.tarjeta114,
             tarjeta)
         val vistaFlotante = RemoteViews(ctx.packageName,
-            R.layout.notificacion_tarjeta114)
+            R.layout.notificacion_tarjeta131)
         vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
             tarjeta)
         b.setSmallIcon(R.drawable.icono_zorro85)

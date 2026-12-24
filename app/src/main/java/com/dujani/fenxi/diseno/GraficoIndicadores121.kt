@@ -128,16 +128,15 @@ fun GraficoIndicadores121(
 
         // Zonas: velas arriba y subpaneles abajo, todo dentro
         // del mismo contorno industrial.
-        // Fase 126: apartados de abajo menos anchos/altos
-        // como pidio Dujani: VOLUMEN 10 por ciento menos
-        // (1.0 x 0.90), RSI 40 por ciento menos
-        // (1.45 x 0.60) y MACD 50 por ciento menos
-        // (1.45 x 0.50); el espacio que liberan lo ganan
-        // las velas, sin cortar informacion.
+        // Fase 131: VOLUMEN, RSI y MACD un 30 por ciento
+        // menos anchos que en la fase 130 (cada peso de
+        // la fase 126 multiplicado por 0.70); el espacio
+        // que liberan lo ganan las velas, completos
+        // dentro del contorno sin cortar informacion.
         val pesos = mutableListOf("VELAS" to 5.2f)
-        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f * 0.90f
-        if ("RSI" in activos) pesos += "RSI" to 1.45f * 0.60f
-        if ("MACD" in activos) pesos += "MACD" to 1.45f * 0.50f
+        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f * 0.90f * 0.70f
+        if ("RSI" in activos) pesos += "RSI" to 1.45f * 0.60f * 0.70f
+        if ("MACD" in activos) pesos += "MACD" to 1.45f * 0.50f * 0.70f
         val pesoTotal = pesos.sumOf { it.second.toDouble() }
             .toFloat()
         val zonas = mutableMapOf<String, Pair<Float, Float>>()

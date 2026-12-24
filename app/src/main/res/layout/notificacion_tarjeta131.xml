@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- © 2026 Dujani. Todos los derechos reservados.
+     Fase 131: vista cerrada y flotante con altura fija
+     de 64dp y fitXY para que la tarjeta se vea completa,
+     todo el ancho y todo el largo, sin recorte cuadrado,
+     sin zorro a la derecha y sin negro fuera del
+     contorno azul. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tarjeta114"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:adjustViewBounds="false"
+    android:background="@android:color/transparent"
+    android:contentDescription="FĒNXĪ"
+    android:padding="0dp"
+    android:scaleType="fitXY" />

@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.dujani.fenxi.R
 import java.text.SimpleDateFormat
@@ -117,12 +118,23 @@ object Notificaciones111 {
         val t = (titulo + " " + texto).uppercase()
         return when {
             t.contains("NOTIFICACIÓN PERSISTENTE") ||
-                t.contains("NOTIFICACION PERSISTENTE") ->
+                t.contains("NOTIFICACION PERSISTENTE") ||
+                t.contains("AVISO DE ATRASO") ||
+                t.contains("AVISO DE PRUEBA") ||
+                t.contains("LIBRERÍA MLC") ||
+                t.contains("LIBRERIA MLC") ->
                 Formato.PERSISTENTE
             t.contains("IMPACTO ALTO") -> Formato.IMPACTO
             t.contains("SENTIMIENTO") || t.contains("FUERTES") ||
-                t.contains("ALERTA") || t.contains("OPORTUNIDAD") ||
-                t.contains("RESUMEN") -> Formato.SENTIMIENTO
+                t.contains("OPORTUNIDAD") ||
+                t.contains("RESUMEN") ||
+                t.contains("MIEDO Y CODICIA") ->
+                Formato.SENTIMIENTO
+            // Alerta de un mercado (volumen, rango, niveles):
+            // tarjeta NOTICIA de la imagen 1 con ese activo,
+            // nunca placa generica vacia (captura fase 114).
+            t.contains("VOLUMEN") || t.contains("ALERTA") ->
+                Formato.NOTICIA
             else -> Formato.NOTICIA
         }
     }
@@ -148,6 +160,10 @@ object Notificaciones111 {
         val impacto = Regex("""(\d+(?:[.,]\d+)?)\s*/\s*10""")
             .find(todo)?.groupValues?.get(1)
             ?.replace(',', '.')?.toDoubleOrNull()
+            ?: Regex("""(\d+(?:[.,]\d+)?)\s*/\s*100""")
+                .find(todo)?.groupValues?.get(1)
+                ?.replace(',', '.')?.toDoubleOrNull()
+                ?.div(10.0)
         val niveles = Regex(
             """ENTRADA\s+(\S+).*?OBJETIVO\s+(\S+).*?STOP\s+(\S+)""",
             RegexOption.IGNORE_CASE)
@@ -181,6 +197,16 @@ object Notificaciones111 {
                             variacionPositiva = false)
                     }
             }
+        if (mercados.isEmpty())
+            Regex("""MÁS (FUERTE|DÉBIL)\s+([A-Z0-9&/]+)\s+([+-]?\d+(?:[.,]\d+)?)%""")
+                .findAll(texto.uppercase()).forEach { m ->
+                    val v = m.groupValues[3].replace(',', '.')
+                        .toDoubleOrNull() ?: 0.0
+                    mercados += Mercado112(m.groupValues[2],
+                        m.groupValues[2],
+                        String.format(Locale.US, "%+.2f %%", v),
+                        v >= 0)
+                }
         if (mercados.isEmpty() && simbolo.isNotBlank())
             mercados += Mercado112(simbolo, simbolo,
                 variacion?.let { "$it %" } ?: "",
@@ -201,8 +227,9 @@ object Notificaciones111 {
             titular = lineas.firstOrNull() ?: titulo,
             descripcion = lineas.drop(1).joinToString("\n"),
             variacion = variacion?.let {
-                (if (it.startsWith("-") || it.startsWith("+"))
-                    it else "+$it") + " %"
+                val v = it.replace(',', '.').toDoubleOrNull()
+                if (v == null) "" else String.format(
+                    Locale.US, "%+.2f %%", v)
             } ?: "",
             variacionPositiva =
                 !(variacion?.startsWith("-") ?: false),
@@ -667,16 +694,30 @@ object Notificaciones111 {
         b: NotificationCompat.Builder, d: Datos112,
         titulo: String, texto: String):
         NotificationCompat.Builder {
+        // Fase 114 (captura 1000517131): BigPictureStyle
+        // colapsado solo muestra texto plano y Android
+        // agrupa todas en un bloque. Vista personalizada
+        // con la tarjeta exacta colapsada y expandida, y
+        // grupo unico por aviso para que no se agrupen y
+        // se abra una por una eligiendo cual abrir.
+        val tarjeta = placa(ctx, d)
+        val vista = RemoteViews(ctx.packageName,
+            R.layout.notificacion_tarjeta114)
+        vista.setImageViewBitmap(R.id.tarjeta114, tarjeta)
+        val vistaGrande = RemoteViews(ctx.packageName,
+            R.layout.notificacion_tarjeta114)
+        vistaGrande.setImageViewBitmap(R.id.tarjeta114,
+            tarjeta)
         b.setSmallIcon(R.drawable.icono_zorro85)
             .setColor(d.formato.color)
-            .setGroup(null)
+            .setContentTitle(titulo)
+            .setContentText(texto)
+            .setGroup("fenxi114-" + System.nanoTime())
             .setGroupSummary(false)
+            .setCustomContentView(vista)
+            .setCustomBigContentView(vistaGrande)
             .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(placa(ctx, d))
-                    .bigLargeIcon(null as Bitmap?)
-                    .setBigContentTitle(titulo)
-                    .setSummaryText(texto)
+                NotificationCompat.DecoratedCustomViewStyle()
             )
         runCatching {
             val zorro = BitmapFactory.decodeResource(

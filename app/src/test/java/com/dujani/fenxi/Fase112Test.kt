@@ -89,8 +89,8 @@ class Fase112Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 115"))
-        assertTrue(gradle.contains("1.1.98-fase113"))
+        assertTrue(gradle.contains("versionCode = 116"))
+        assertTrue(gradle.contains("1.1.99-fase114"))
         // Una por una: sin grupo ni resumen de grupo.
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()
@@ -112,7 +112,7 @@ class Fase112Test {
             "CORRELACIÓN NOTICIA-PRECIO", "PUBLICÓ:",
             "TAMBIÉN AFECTA", "IMPACTO ALTO", "ENTRADA",
             "OBJETIVO", "STOP", "NEGATIVO", "POSITIVO",
-            "setGroup(null)"))
+            "fenxi114-"))
             assertTrue(pieza, notif.contains(pieza))
         // Ningun archivo escapa del Text central.
         val escapes = File(raiz, "src/main/java")

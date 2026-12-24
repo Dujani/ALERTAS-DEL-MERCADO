@@ -164,6 +164,73 @@ object Alertas101 {
         return avisos
     }
 
+    /** Fase 114: datos reales de la tarjeta exacta segun
+     *  el aviso, no texto plano ni placa generica: fuertes
+     *  y debiles como la imagen de sentimiento con sus
+     *  variaciones y niveles, y volumen anormal como la
+     *  tarjeta noticia con serie real del mercado. */
+    fun datosAviso114(tipo: String, texto: String,
+        quotes: List<Quote>): Notificaciones111.Datos112? {
+        fun mercado(q: Quote): Notificaciones111.Mercado112 {
+            val def = ACTIVOS.firstOrNull { it.id == q.assetId }
+            val senal = def?.let { senalIA39(it, q) }
+            fun precio(v: Double?) = v?.let {
+                "$ " + String.format(java.util.Locale.US,
+                    "%,.4f", it) + " USD" } ?: "SIN DATO"
+            return Notificaciones111.Mercado112(
+                simboloDe(q),
+                def?.nombre ?: q.assetId.uppercase(),
+                String.format(java.util.Locale.US,
+                    "%+.2f %%", q.variacion24h),
+                q.variacion24h >= 0,
+                precio(senal?.entrada),
+                precio(senal?.objetivo),
+                precio(senal?.stopLoss))
+        }
+        return when (tipo) {
+            "oportunidad-cambio" -> Notificaciones111.Datos112(
+                formato = Notificaciones111.Formato.SENTIMIENTO,
+                titular = texto,
+                tonoLinea = "FUERTES Y DÉBILES DEL MERCADO " +
+                    "CON DATOS REALES DE ESTE CICLO.",
+                mercados = (quotes.sortedByDescending {
+                        it.variacion24h }.take(2) +
+                    quotes.sortedBy { it.variacion24h }
+                        .take(1)).distinctBy { it.assetId }
+                    .map { mercado(it) },
+                detalle = texto)
+            "volumen-volatilidad", "rango-rompe",
+            "divergencia", "fuente-caida",
+            "precio-niveles" -> {
+                val q = quotes.firstOrNull {
+                    texto.startsWith(simboloDe(it)) }
+                    ?: return null
+                val m = mercado(q)
+                Notificaciones111.Datos112(
+                    formato =
+                        Notificaciones111.Formato.NOTICIA,
+                    simbolo = m.simbolo,
+                    hora = Notificaciones111.horaCdmx(),
+                    titular = texto,
+                    variacion = m.variacion,
+                    variacionPositiva = m.variacionPositiva,
+                    serie = q.serie.ifEmpty {
+                        q.velas.map { it.cierre } },
+                    par = m.simbolo + " / USD · 24H",
+                    publico = q.fuente.uppercase(),
+                    tono = if (q.variacion24h >= 0)
+                        "POSITIVO" else "NEGATIVO",
+                    fuentes = 1,
+                    estado = "DATO REAL DE FUENTE",
+                    entrada = m.entrada,
+                    objetivo = m.objetivo,
+                    stop = m.stop,
+                    detalle = texto)
+            }
+            else -> null
+        }
+    }
+
     private fun notificar(ctx: Context, titulo: String,
         texto: String,
         datos: Notificaciones111.Datos112? = null): Int {
@@ -331,7 +398,9 @@ object Alertas101 {
             if (!enSilencio &&
                 opcion(ctx, "resumen", "AVISO AL MOMENTO") ==
                     "AVISO AL MOMENTO") {
-                notificar(ctx, "FĒNXĪ · ALERTA", texto); enviados++
+                notificar(ctx, "FĒNXĪ · ALERTA", texto,
+                    datosAviso114(tipo, texto, quotes))
+                enviados++
             }
         }
         // Miedo/codicia: cambio de zona con historial real.
@@ -385,8 +454,11 @@ object Alertas101 {
             val debil = quotes.minByOrNull { it.variacion24h }
             notificar(ctx, "FĒNXĪ · RESUMEN AL DESPERTAR",
                 "MÁS FUERTE ${fuerte?.assetId?.uppercase()} " +
-                "${fuerte?.variacion24h}% · MÁS DÉBIL " +
-                "${debil?.assetId?.uppercase()} ${debil?.variacion24h}%")
+                String.format(java.util.Locale.US, "%+.2f%%",
+                    fuerte?.variacion24h ?: 0.0) +
+                " · MÁS DÉBIL ${debil?.assetId?.uppercase()} " +
+                String.format(java.util.Locale.US, "%+.2f%%",
+                    debil?.variacion24h ?: 0.0))
             enviados++
         }
         // Registro y aviso de atraso del ciclo.

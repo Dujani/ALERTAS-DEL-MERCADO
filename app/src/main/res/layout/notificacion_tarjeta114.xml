@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- © 2026 Dujani. Todos los derechos reservados.
+     Fase 114: la tarjeta exacta de las tres imagenes de
+     Dujani tambien en la notificacion colapsada, no solo
+     expandida; Android con BigPictureStyle colapsado solo
+     muestra texto plano, por eso vista personalizada. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tarjeta114"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:adjustViewBounds="true"
+    android:background="#05080A"
+    android:contentDescription="FĒNXĪ"
+    android:scaleType="fitCenter" />

@@ -54,9 +54,9 @@ class Fase109Test {
         // destinoRed: guardada manda, si no la de dentro.
         assertEquals(Carinosa104.DIR_TRON_DUJANI,
             Carinosa104.destinoRed(emptyMap(), red("TRX", "TRX")))
-        assertEquals("guardada",
+        assertEquals("Tguardada",
             Carinosa104.destinoRed(
-                mapOf("trx-trx" to "guardada"),
+                mapOf("trx-trx" to "Tguardada"),
                 red("TRX", "TRX")))
     }
 

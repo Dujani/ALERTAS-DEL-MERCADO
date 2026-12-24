@@ -51,17 +51,14 @@ class Fase106Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 108"))
-        assertTrue(gradle.contains("1.1.91-fase106"))
+        assertTrue(gradle.contains("versionCode = 109"))
+        assertTrue(gradle.contains("1.1.92-fase107"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("getNetworkCoinAll", "cargarRedesBinance",
-            "BUSCAR MONEDA O RED", "DEPÓSITO ACTIVO EN BINANCE",
-            "filtrarRedes", "qrDonacion", "QR AUTOMÁTICO",
-            "PASO 1", "PASO 2", "PASO 3", "BINANCE PAY",
-            "OTRA CARTERA", "© 2026 DUJANI",
-            "Proteccion106", "FIRMA DE DUJANI VERIFICADA",
-            "DATOS CIFRADOS AES-256").forEach {
+            "BUSCAR MONEDA O RED", "filtrarRedes", "qrDonacion",
+            "QR generado automáticamente", "Proteccion106",
+            "icono_zorro85").forEach {
             assertTrue(it, panel.contains(it)) }
     }
 }

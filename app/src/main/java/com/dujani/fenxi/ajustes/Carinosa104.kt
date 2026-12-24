@@ -353,75 +353,71 @@ object Carinosa104 {
 
 @Composable
 fun PanelCarinosa104(state: UiState) {
+    // Fase 107: interfaz de la imagen de Dujani pixel por
+    // pixel; SOLO las funciones que se ven en la imagen:
+    // monto rapido, monto libre, moneda, conversion, QR
+    // automatico, red/moneda/monto, direccion con copiar y
+    // PayPal. Fuera la otra interfaz (meta, muro, mensaje,
+    // recurrente, historial, configuracion, compartir).
+    // El zorro es el mismo del icono de la aplicacion
+    // (icono_zorro85). Sin direccion configurada todavia,
+    // PRÓXIMAMENTE en rojo: nunca se inventa una direccion.
     val ctx = LocalContext.current
     val portapapeles = LocalClipboardManager.current
     val alcance = rememberCoroutineScope()
     val prefs = remember {
         ctx.getSharedPreferences(Carinosa104.PREFS, Context.MODE_PRIVATE) }
-    var binance by remember { mutableStateOf(Proteccion106.descifrar(prefs.getString("binance", "") ?: "")) }
-    var redClave by remember { mutableStateOf(
-        prefs.getString("red", "btc-bitcoin") ?: "btc-bitcoin") }
-    var direcciones by remember { mutableStateOf(
+    val binance = remember { Proteccion106.descifrar(
+        prefs.getString("binance", "") ?: "") }
+    val paypal = remember { Proteccion106.descifrar(
+        prefs.getString("paypal", "") ?: "") }
+    val direcciones = remember {
         prefs.all.entries.filter { it.key.startsWith("dir_") }
             .associate { it.key.removePrefix("dir_") to
-                Proteccion106.descifrar(it.value as? String ?: "") }) }
-    var memos by remember { mutableStateOf(
+                Proteccion106.descifrar(it.value as? String ?: "") } }
+    val memos = remember {
         prefs.all.entries.filter { it.key.startsWith("memo_") }
             .associate { it.key.removePrefix("memo_") to
-                Proteccion106.descifrar(it.value as? String ?: "") }) }
-    var catalogoRedes by remember { mutableStateOf(
-        Carinosa104.redes) }
-    var buscaRed by remember { mutableStateOf("") }
-    var cargandoRedes by remember { mutableStateOf(true) }
-    var redesBinanceOk by remember { mutableStateOf(false) }
-    var paypal by remember { mutableStateOf(Proteccion106.descifrar(prefs.getString("paypal", "") ?: "")) }
-    var metaTexto by remember { mutableStateOf(prefs.getString("meta", "3000") ?: "3000") }
+                Proteccion106.descifrar(it.value as? String ?: "") } }
+    var redClave by remember { mutableStateOf(
+        prefs.getString("red", "doge-dogecoin") ?: "doge-dogecoin") }
+    var catalogoRedes by remember { mutableStateOf(Carinosa104.redes) }
+    var buscaMoneda by remember { mutableStateOf("") }
+    var verMonedas by remember { mutableStateOf(false) }
     var montoTexto by remember { mutableStateOf("100") }
-    var divisa by remember { mutableStateOf("MXN") }
-    var verDivisas by remember { mutableStateOf(false) }
-    var buscaDivisa by remember { mutableStateOf("") }
     var cripto by remember { mutableStateOf(
-        Carinosa104.Cripto("BTC", "Bitcoin",
-            state.quotes["btc"]?.precio ?: 0.0, "cotización de la app")) }
-    var verCriptos by remember { mutableStateOf(false) }
-    var buscaCripto by remember { mutableStateOf("") }
-    var criptos by remember { mutableStateOf<List<Carinosa104.Cripto>>(emptyList()) }
-    var cargandoCriptos by remember { mutableStateOf(false) }
-    var mensajeDonante by remember { mutableStateOf("") }
-    var nombreMuro by remember { mutableStateOf("") }
-    var permisoMuro by remember { mutableStateOf(false) }
-    var recurrente by remember { mutableStateOf(false) }
-    var gracias by remember { mutableStateOf<String?>(null) }
+        Carinosa104.Cripto("DOGE", "Dogecoin",
+            state.quotes["doge"]?.precio ?: 0.0,
+            "cotización de la app")) }
     var aviso by remember { mutableStateOf<String?>(null) }
-    var muro by remember { mutableStateOf(
-        (prefs.getString("muro", "") ?: "").split("\n")
-            .filter { it.isNotBlank() }) }
-    var historial by remember { mutableStateOf(
-        (prefs.getString("historial", "") ?: "").split("\n")
-            .filter { it.isNotBlank() }) }
-    var regMonto by remember { mutableStateOf("") }
-    var regMedio by remember { mutableStateOf("BINANCE") }
+
+    fun elegirRed(r: Carinosa104.RedDonacion) {
+        redClave = r.clave; verMonedas = false
+        prefs.edit().putString("red", r.clave).apply()
+        alcance.launch {
+            val lista = withContext(Dispatchers.IO) {
+                Carinosa104.buscarCriptos(r.nombre) }
+            lista.firstOrNull { it.simbolo == r.simbolo }
+                ?.let { cripto = it } }
+    }
 
     LaunchedEffect(Unit) {
         val catalogo = withContext(Dispatchers.IO) {
             Carinosa104.cargarRedesBinance() }
-        if (catalogo.isNotEmpty()) {
-            catalogoRedes = catalogo; redesBinanceOk = true }
-        cargandoRedes = false
+        if (catalogo.isNotEmpty()) catalogoRedes = catalogo
         Moneda56.aplicarCache(ctx, state.ajustes.moneda)
         if (Moneda56.necesitaDescarga()) withContext(Dispatchers.IO) {
             Moneda56.descargar(ctx, state.ajustes.moneda) }
         if (cripto.precioUsd <= 0) {
             val lista = withContext(Dispatchers.IO) {
-                Carinosa104.buscarCriptos("bitcoin") }
-            lista.firstOrNull { it.simbolo == "BTC" }
+                Carinosa104.buscarCriptos("dogecoin") }
+            lista.firstOrNull { it.simbolo == "DOGE" }
                 ?.let { cripto = it }
         }
     }
     val monto = montoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
-    val tasa = Moneda56.tasas[divisa]
-    val cantidad = Carinosa104.convertir(monto, tasa,
-        cripto.precioUsd.takeIf { it > 0 })
+    val cantidad = Carinosa104.convertir(monto,
+        Moneda56.tasas["MXN"], cripto.precioUsd.takeIf { it > 0 })
     val red = catalogoRedes.firstOrNull { it.clave == redClave }
         ?: Carinosa104.red(redClave)
     val direccionRed = Carinosa104.destinoRed(direcciones, red)
@@ -430,535 +426,341 @@ fun PanelCarinosa104(state: UiState) {
         ?.trim()?.ifBlank { null }
     val enlaceBinancePay = Carinosa104.destinoBinance(binance)
         ?.takeIf { Carinosa104.esEnlace(it) }
-    // Destino de la moneda/red elegida; Binance Pay universal
-    // solo como enlace, nunca una direccion de otra red.
     val destino = direccionRed ?: enlaceBinancePay
-    val meta = metaTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
-    val mesActual = SimpleDateFormat("yyyy-MM", Locale.US).format(Date())
-    val recibidoMes = historial.sumOf { linea ->
-        val p = linea.split("|")
-        if (p.size >= 3 && p[0].startsWith(mesActual))
-            p[1].toDoubleOrNull() ?: 0.0 else 0.0 }
-    val pctMeta = Carinosa104.metaPct(recibidoMes, meta)
     val turquesa = Color(0xFF19E3E3)
     val naranja = Color(0xFFFF7A1A)
+    val fondo = Color(0xFF05090C)
+    val placa = Color(0xFF0B1116)
+    fun fmt(v: Double, dec: Int) =
+        "%,.${dec}f".format(Locale.US, v)
 
-    fun abrir(url: String) {
-        runCatching { ctx.startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            .onFailure { aviso = "NO SE PUDO ABRIR: " + url }
-    }
-    fun compartir(texto: String) {
-        runCatching { ctx.startActivity(Intent.createChooser(
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, texto) },
-            "INVÍTAME UNA CARIÑOSA")) }
-    }
-    fun guardarConfig() {
-        val editor = prefs.edit().putString("binance", Proteccion106.cifrar(binance.trim()))
-            .putString("paypal", Proteccion106.cifrar(paypal.trim()))
-            .putString("meta", metaTexto.trim())
-            .putString("red", redClave)
-        direcciones.forEach { (clave, valor) ->
-            editor.putString("dir_" + clave, Proteccion106.cifrar(valor.trim())) }
-        memos.forEach { (clave, valor) ->
-            editor.putString("memo_" + clave, Proteccion106.cifrar(valor.trim())) }
-        editor.apply()
-        aviso = "CONFIGURACIÓN GUARDADA EN ESTE TELÉFONO"
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Cabecera fiel a la imagen: titulo izquierda, zorro
-        // de nueve colas derecha, placa industrial.
-        Placa43(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().background(fondo)
+        .padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Cabecera: titulo izquierda, zorro del icono derecha.
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .padding(start = 16.dp, top = 14.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1.15f)) {
-                    Text(Idioma57.t("INVÍTAME"), color = Crema42,
-                        fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
+                Column(Modifier.weight(1.25f)) {
+                    Text("INVÍTAME", color = Color.White, fontSize = 36.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         maxLines = 1)
-                    Text(Idioma57.t("UNA"), color = naranja,
-                        fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    Text("UNA CARIÑOSA", color = naranja, fontSize = 25.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         maxLines = 1)
-                    Text(Idioma57.t("CARIÑOSA"), color = naranja,
-                        fontSize = 34.sp, fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1)
-                    Spacer(Modifier.height(6.dp))
-                    Text(Idioma57.t("TU APOYO IMPULSA EL PROYECTO FĒNXĪ"),
-                        color = Crema42, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
-                    Text(Idioma57.t("DONATIVO VOLUNTARIO · NO BLOQUEA NINGUNA FUNCIÓN"),
-                        color = Suave43, fontSize = 10.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Tu apoyo alimenta al zorro\nde nueve colas",
+                        color = Color(0xFFC9D4DA), fontSize = 14.sp,
+                        lineHeight = 19.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Box(Modifier.width(46.dp).height(3.dp)
+                        .background(turquesa))
                 }
-                Image(painterResource(com.dujani.fenxi.R.drawable.zorro_carinosa104),
-                    contentDescription = "Zorro de nueve colas",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.weight(1f).height(190.dp)
-                        .clip(forma42Chica)
-                        .border(1.dp, turquesa, forma42Chica))
+                Image(painterResource(
+                    com.dujani.fenxi.R.drawable.icono_zorro85),
+                    contentDescription = "Zorro de nueve colas del icono de FĒNXĪ",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.weight(1f).height(178.dp))
             }
         }
-        // Donar con cripto / PayPal, como la imagen.
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Placa43(Modifier.weight(1f), alTocar = {
-                if (destino == null) aviso =
-                    "PRÓXIMAMENTE · FALTA TU DIRECCIÓN " + red.simbolo +
-                        " RED " + red.red + " O TU ENLACE BINANCE PAY"
-                else if (Carinosa104.esEnlace(destino)) {
-                    abrir(destino)
-                    gracias = "GRACIAS POR TU APOYO · CONFIRMA EL ENVÍO EN BINANCE"
-                } else {
-                    portapapeles.setText(AnnotatedString(destino))
-                    aviso = "DIRECCIÓN " + red.simbolo + " " + red.red +
-                        " COPIADA · " + Carinosa104.avisoRed(red)
-                    gracias = "GRACIAS POR TU APOYO · CONFIRMA EL ENVÍO EN BINANCE"
-                }
-            }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(
-                        androidx.compose.foundation.shape.CircleShape)
-                        .border(2.dp, naranja,
-                            androidx.compose.foundation.shape.CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Text("₿", color = naranja, fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold) }
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(Idioma57.t("DONAR CON"), color = Crema42,
-                            fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text(Idioma57.t("CRIPTO"), color = turquesa,
-                            fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        // MONTO RÁPIDO 20/50/100/200 MXN.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(naranja))
+            Spacer(Modifier.width(8.dp))
+            Text("MONTO RÁPIDO", color = Color.White, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("MXN", color = Suave43, fontSize = 12.sp)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Carinosa104.montosRapidos.forEach { m ->
+                val elegido = monto == m.toDouble()
+                Box(Modifier.weight(1f).height(72.dp).clip(forma42Chica)
+                    .background(if (elegido) Color(0xFF7A2E00) else placa)
+                    .border(1.5.dp, if (elegido) naranja else turquesa.copy(alpha = .55f),
+                        forma42Chica)
+                    .clickable { montoTexto = m.toString() },
+                    contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(m.toString(),
+                            color = if (elegido) Color.White else Color(0xFF9FB0B8),
+                            fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("MXN",
+                            color = if (elegido) Color.White else Suave43,
+                            fontSize = 12.sp)
                     }
                 }
             }
-            Placa43(Modifier.weight(1f), alTocar = {
-                val url = Carinosa104.urlPayPal(paypal, monto, divisa)
-                if (url == null) aviso =
-                    "PRÓXIMAMENTE · FALTA TU ENLACE O USUARIO DE PAYPAL EN CONFIGURACIÓN"
-                else {
-                    abrir(url)
-                    gracias = "GRACIAS POR TU APOYO · CONFIRMA EN PAYPAL" +
-                        if (recurrente)
-                            " · ELIGE DONATIVO MENSUAL EN PAYPAL, CANCELABLE AHÍ"
-                        else ""
-                }
-            }) {
+        }
+        // MONTO LIBRE.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(naranja))
+            Spacer(Modifier.width(8.dp))
+            Text("MONTO LIBRE", color = Color.White, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("✎", color = turquesa, fontSize = 17.sp)
+        }
+        Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    Campo52(montoTexto, { montoTexto = it }, "100") }
+                Text("MXN", color = turquesa, fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(14.dp))
+                Box(Modifier.size(46.dp).clip(
+                    androidx.compose.foundation.shape.CircleShape)
+                    .border(2.dp, naranja,
+                        androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Text("$", color = naranja, fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+        // MONEDA + CONVERSIÓN.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("P", color = Color(0xFF2E9BFF), fontSize = 42.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(Idioma57.t("DONAR CON"), color = Crema42,
-                            fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text("PAYPAL", color = Crema42, fontSize = 22.sp,
+                    Box(Modifier.size(7.dp).background(naranja))
+                    Spacer(Modifier.width(8.dp))
+                    Text("MONEDA", color = Color.White, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+                    .background(placa)
+                    .border(1.dp, turquesa.copy(alpha = .55f), forma42Chica)
+                    .clickable { verMonedas = !verMonedas }
+                    .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.CenterStart) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(48.dp).clip(
+                            androidx.compose.foundation.shape.CircleShape)
+                            .background(Color(0xFFC9A227)),
+                            contentAlignment = Alignment.Center) {
+                            Text(red.simbolo.take(1), color = Color.White,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.ExtraBold) }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(red.simbolo, color = Color.White,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            Text(red.nombre, color = Suave43, fontSize = 13.sp,
+                                maxLines = 1)
+                        }
+                        Text("⌄", color = turquesa, fontSize = 26.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+            Column(Modifier.weight(1.15f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).background(naranja))
+                    Spacer(Modifier.width(8.dp))
+                    Text("CONVERSIÓN", color = Color.White, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+                    .background(placa).border(1.5.dp, turquesa, forma42Chica)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Column(Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceBetween) {
+                        if (cantidad != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${fmt(monto, 0)} MXN", color = Color.White,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.weight(1f), maxLines = 1)
+                                Text("→  ≈ ${fmt(cantidad, 2)} ${red.simbolo}",
+                                    color = turquesa, fontSize = 17.sp,
+                                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("1 MXN ≈ ${"%.4f".format(Locale.US,
+                                    if (monto > 0) cantidad / monto else 0.0)} ${red.simbolo}",
+                                    color = Suave43, fontSize = 12.sp,
+                                    modifier = Modifier.weight(1f), maxLines = 1)
+                                Text("⟳ Tasa actual", color = Suave43,
+                                    fontSize = 12.sp, maxLines = 1)
+                            }
+                        } else Text(
+                            "PRÓXIMAMENTE · SIN TASA O PRECIO REAL DE ${red.simbolo}",
+                            color = Rojo43, fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
         }
-        if (destino == null || paypal.isBlank())
-            Proximamente43("PRÓXIMAMENTE · CONFIGURA TU BINANCE Y TU PAYPAL ABAJO")
-        // Monto rapido 20/50/100/200 MXN.
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row {
-                Etiqueta43("PASO 1 · MONTO", turquesa, 13)
-                Spacer(Modifier.weight(1f))
-                Text("MXN", color = Suave43, fontSize = 12.sp) }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Carinosa104.montosRapidos.forEach { m ->
-                    Chip43("$m MXN",
-                        elegido = divisa == "MXN" && monto == m.toDouble(),
-                        modifier = Modifier.weight(1f)) {
-                        divisa = "MXN"; montoTexto = m.toString() }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Etiqueta43("CUÁNTO QUIERES DONAR", turquesa, 12)
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1.4f)) {
-                    Campo52(montoTexto, { montoTexto = it },
-                        "MONTO LIBRE") }
-                Chip43("$divisa ▾", elegido = verDivisas,
-                    modifier = Modifier.weight(1f)) {
-                    verDivisas = !verDivisas }
-            }
-            if (verDivisas) {
-                Campo52(buscaDivisa, { buscaDivisa = it },
-                    "BUSCAR DIVISA · TODAS")
-                Moneda56.catalogo().filter {
-                    buscaDivisa.isBlank() ||
-                        it.codigo.contains(buscaDivisa, true) ||
-                        it.nombre.contains(buscaDivisa, true)
-                }.take(30).forEach { d ->
-                    Chip43("${d.codigo} · ${d.nombre}",
-                        elegido = divisa == d.codigo,
-                        modifier = Modifier.fillMaxWidth()) {
-                        divisa = d.codigo; verDivisas = false }
-                    Spacer(Modifier.height(5.dp))
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text("LA MONEDA SE ELIGE EN EL PASO 2, CON SU RED " +
-                "DE BINANCE. SIN DUPLICADOS.", color = Suave43,
-                fontSize = 11.sp)
-            Spacer(Modifier.height(8.dp))
-            // Conversion visible antes de donar.
-            Placa43(Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(if (cantidad != null)
-                        "${formatoNumero(monto, 2)} $divisa ="
-                        else "SIN CONVERSIÓN",
-                        color = if (cantidad != null) turquesa
-                            else Rojo43,
-                        fontSize = 15.sp, lineHeight = 19.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        softWrap = true,
-                        modifier = Modifier.fillMaxWidth())
-                    Text(if (cantidad != null)
-                        "${"%.8f".format(Locale.US, cantidad)} " +
-                            cripto.simbolo
-                        else "FALTA TASA REAL DE $divisa O PRECIO " +
-                            "REAL DE ${cripto.simbolo}, NO SE INVENTA",
-                        color = if (cantidad != null) turquesa
-                            else Rojo43,
-                        fontSize = 15.sp, lineHeight = 19.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        softWrap = true,
-                        modifier = Modifier.fillMaxWidth())
-                }
-                val enUsd = Carinosa104.convertirDivisa(monto, tasa, 1.0)
-                if (enUsd != null) Text(
-                    "≈ ${formatoNumero(enUsd, 2)} USD · PAYPAL COBRA " +
-                        "${formatoNumero(monto, 2)} $divisa" +
-                        if (recurrente) " CADA MES" else "",
-                    color = Suave43, fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth())
-            }
-        } }
-        // Fase 105: moneda y red a recibir, cada una con su
-        // direccion de Binance; XRP con etiqueta obligatoria.
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("PASO 2 · MONEDA Y RED · CADA UNA SU DIRECCIÓN BINANCE",
-                turquesa, 12)
-            Text(if (cargandoRedes)
-                    "CARGANDO TODAS LAS MONEDAS Y REDES DE BINANCE…"
-                else if (redesBinanceOk)
-                    catalogoRedes.map { it.simbolo }.toSet().size
-                        .toString() + " MONEDAS · " +
-                        catalogoRedes.size +
-                        " PARES MONEDA-RED CON DEPÓSITO ACTIVO EN BINANCE"
-                else "PRÓXIMAMENTE · BINANCE NO RESPONDIÓ; " +
-                    "SE MUESTRAN LAS REDES PRINCIPALES",
-                color = if (redesBinanceOk) turquesa else Rojo43,
-                fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Campo52(buscaRed, { buscaRed = it },
+        if (verMonedas) {
+            Campo52(buscaMoneda, { buscaMoneda = it },
                 "BUSCAR MONEDA O RED · TODAS LAS DE BINANCE")
             val filtradas = Carinosa104.filtrarRedes(
-                catalogoRedes, buscaRed)
-            if (filtradas.isEmpty() && !cargandoRedes) Text(
+                catalogoRedes, buscaMoneda)
+            if (filtradas.isEmpty()) Text(
                 "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
-            filtradas.take(60).forEach { r ->
+            filtradas.take(40).forEach { r ->
                 Chip43(r.simbolo + " · " + r.nombre + " · " + r.red,
                     elegido = red.clave == r.clave,
-                    modifier = Modifier.fillMaxWidth()) {
-                    redClave = r.clave
-                    prefs.edit().putString("red", r.clave).apply()
-                    alcance.launch {
-                        val lista = withContext(Dispatchers.IO) {
-                            Carinosa104.buscarCriptos(r.nombre) }
-                        lista.firstOrNull {
-                            it.simbolo == r.simbolo }
-                            ?.let { cripto = it } } }
+                    modifier = Modifier.fillMaxWidth()) { elegirRed(r) }
             }
-            if (filtradas.size > 60) Text(
-                "Y " + (filtradas.size - 60) +
-                    " MÁS · BUSCA POR MONEDA O RED PARA VERLAS",
+            if (filtradas.size > 40) Text(
+                "Y " + (filtradas.size - 40) + " MÁS · BUSCA POR MONEDA O RED",
                 color = Suave43, fontSize = 11.sp)
-            Text(Carinosa104.avisoRed(red), color = Ambar41,
-                fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(red.nota.uppercase() +
-                " · BINANCE PAY RECIBE VARIAS MONEDAS A TU MISMA CUENTA",
-                color = Suave43, fontSize = 11.sp)
-        } }
-        // QR, direccion, copiar y compartir.
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("PASO 3 · ESCANEA EL QR CON BINANCE PAY " +
-                "U OTRA CARTERA", turquesa, 12)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        }
+        // QR automático.
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(placa).border(1.5.dp, turquesa.copy(alpha = .8f),
+                forma42Chica).padding(14.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val qrTexto = (direccionRed?.let {
-                            Carinosa104.qrDonacion(red, it,
-                                cantidad, memoRed) }
-                        ?: destino) ?: paypal.trim()
-                        .takeIf { it.isNotBlank() }
-                        ?.let { Carinosa104.urlPayPal(it, monto, divisa) }
-                    val bmp = remember(qrTexto) {
-                        qrTexto?.let { Carinosa104.qr(it) } }
-                    if (bmp != null) Box(
+                    Text("ESCANEA PARA DONAR CON ${red.simbolo}",
+                        color = Color.White, fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text("QR generado automáticamente ✓",
+                        color = Suave43, fontSize = 13.sp)
+                }
+                val qrTexto = direccionRed?.let {
+                    Carinosa104.qrDonacion(red, it, cantidad, memoRed) }
+                    ?: destino
+                val bmp = remember(qrTexto) {
+                    qrTexto?.let { Carinosa104.qr(it) } }
+                if (bmp != null) Box(contentAlignment = Alignment.Center) {
+                    Image(bmp.asImageBitmap(),
+                        contentDescription = "Código QR de donativo",
+                        modifier = Modifier.size(230.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .background(Color.White).padding(8.dp))
+                    Box(Modifier.size(52.dp).clip(
+                        androidx.compose.foundation.shape.CircleShape)
+                        .background(Color(0xFFC9A227))
+                        .border(3.dp, Color.White,
+                            androidx.compose.foundation.shape.CircleShape),
                         contentAlignment = Alignment.Center) {
-                        Image(bmp.asImageBitmap(),
-                            contentDescription = "Código QR de donativo",
-                            modifier = Modifier.size(148.dp)
-                                .clip(forma42Chica)
-                                .background(Color.White)
-                                .border(2.dp, turquesa, forma42Chica))
-                        Image(painterResource(
-                            com.dujani.fenxi.R.drawable.zorro_carinosa104),
-                            contentDescription = "Firma zorro FĒNXĪ",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(30.dp)
-                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(Color.White)
-                                .border(2.dp, Color.White,
-                                    androidx.compose.foundation.shape.CircleShape))
-                    }
-                    else Box(Modifier.size(132.dp).clip(forma42Chica)
-                        .border(2.dp, Rojo43, forma42Chica),
-                        contentAlignment = Alignment.Center) {
-                        Text("QR\nPRÓXIMAMENTE", color = Rojo43,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center) }
-                    Text("QR AUTOMÁTICO · " + red.simbolo +
-                        " · " + red.red, color = Suave43,
-                        fontSize = 10.sp, textAlign = TextAlign.Center)
-                    Text("© 2026 DUJANI · FĒNXĪ", color = naranja,
-                        fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center)
-                    if (cantidad != null) Text(
-                        "%.8f".format(Locale.US, cantidad) +
-                            " " + cripto.simbolo,
-                        color = turquesa, fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
+                        Text(red.simbolo.take(1), color = Color.White,
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.ExtraBold) }
+                } else Box(Modifier.size(230.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .border(2.dp, Rojo43,
+                        androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .padding(16.dp), contentAlignment = Alignment.Center) {
+                    Text("QR\nPRÓXIMAMENTE\nFALTA TU DIRECCIÓN ${red.simbolo} DE BINANCE",
+                        color = Rojo43, fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center)
                 }
-                Column(Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Etiqueta43("DIRECCIÓN " + red.simbolo +
-                        " · RED " + red.red + " · BINANCE", turquesa, 11)
-                    Text(direccionRed ?: enlaceBinancePay
-                        ?: "SIN CONFIGURAR TODAVÍA",
-                        color = if (destino != null) Crema42 else Rojo43,
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    if (red.etiqueta) {
-                        Text("ETIQUETA/MEMO " + red.simbolo +
-                            " OBLIGATORIA: " +
-                            (memoRed ?: "SIN CONFIGURAR TODAVÍA"),
-                            color = if (memoRed != null) Ambar41
-                                else Rojo43,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Chip43("COPIAR ETIQUETA/MEMO",
-                            modifier = Modifier.fillMaxWidth()) {
-                            if (memoRed != null) {
-                                portapapeles.setText(
-                                    AnnotatedString(memoRed))
-                                aviso = "ETIQUETA/MEMO COPIADA · " +
-                                    "SIN ELLA EL " + red.simbolo +
-                                    " NO LLEGA A TU CUENTA"
-                            } else aviso =
-                                "PRÓXIMAMENTE · FALTA TU ETIQUETA/MEMO " +
-                                    red.simbolo + " DE BINANCE" }
+                // Red · Moneda · Monto.
+                Row(Modifier.fillMaxWidth().clip(forma42Chica)
+                    .background(Color(0xFF0E161D))
+                    .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Red", color = Suave43, fontSize = 11.sp)
+                        Text(red.nombre, color = Color.White, fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
                     }
-                    Chip43("COPIAR DIRECCIÓN",
-                        modifier = Modifier.fillMaxWidth()) {
-                        if (destino != null) {
-                            portapapeles.setText(AnnotatedString(destino))
-                            aviso = "DIRECCIÓN COPIADA EN UN TOQUE"
-                        } else aviso =
-                            "PRÓXIMAMENTE · FALTA TU DIRECCIÓN " +
-                                red.simbolo + " RED " + red.red }
-                    Chip43("COMPARTIR", modifier = Modifier.fillMaxWidth()) {
-                        val enlace = destino?.takeIf {
-                            Carinosa104.esEnlace(it) }
-                            ?: Carinosa104.urlPayPal(paypal, monto, divisa)
-                        compartir("INVÍTAME UNA CARIÑOSA · FĒNXĪ\n" +
-                            (enlace ?: destino ?: "Configura tu enlace") +
-                            if (mensajeDonante.isNotBlank())
-                                "\n" + mensajeDonante else "") }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.ContentCopy, null, tint = turquesa,
-                            modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Icon(Icons.Filled.Share, null, tint = turquesa,
-                            modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("ESCANEA DESDE OTRO TELÉFONO",
-                            color = Suave43, fontSize = 10.sp) }
+                    Column(Modifier.weight(1f)) {
+                        Text("Moneda", color = Suave43, fontSize = 11.sp)
+                        Text(red.simbolo, color = Color.White, fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                    Column(Modifier.weight(1.2f)) {
+                        Text("Monto", color = Suave43, fontSize = 11.sp)
+                        Text("${fmt(monto, 0)} MXN", color = Color.White,
+                            fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 1)
+                        if (cantidad != null) Text(
+                            "≈ ${fmt(cantidad, 2)} ${red.simbolo}",
+                            color = turquesa, fontSize = 12.sp, maxLines = 1)
+                    }
+                }
+                // Dirección + copiar.
+                Row(Modifier.fillMaxWidth().clip(forma42Chica)
+                    .background(Color(0xFF0E161D))
+                    .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Dirección ${red.simbolo}", color = Suave43,
+                            fontSize = 11.sp)
+                        Text(destino?.let {
+                            if (it.length > 24) it.take(4) + "…" + it.takeLast(18)
+                            else it } ?: "PRÓXIMAMENTE · SIN CONFIGURAR",
+                            color = if (destino != null) Color(0xFFC9D4DA)
+                                else Rojo43,
+                            fontSize = 14.sp, maxLines = 1)
+                        if (red.etiqueta) Text(
+                            "Etiqueta/memo obligatoria: " +
+                                (memoRed ?: "PRÓXIMAMENTE · SIN CONFIGURAR"),
+                            color = if (memoRed != null) Ambar41 else Rojo43,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Icon(Icons.Filled.ContentCopy, "Copiar dirección",
+                        tint = turquesa, modifier = Modifier.size(26.dp)
+                            .clickable {
+                                if (destino != null) {
+                                    portapapeles.setText(
+                                        AnnotatedString(destino))
+                                    aviso = "DIRECCIÓN COPIADA"
+                                } else aviso =
+                                    "PRÓXIMAMENTE · FALTA TU DIRECCIÓN ${red.simbolo}"
+                            })
                 }
             }
-        } }
-        // Meta del mes con barra real.
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Row {
-                Text(Idioma57.t("META DEL MES"), color = Crema42,
-                    fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("$pctMeta%", color = turquesa, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Text("DE ${formatoNumero(meta, 2)} MXN CONFIRMADOS",
-                        color = Suave43, fontSize = 11.sp) } }
-            Barra43(pctMeta / 100f, naranja)
-            Row {
-                Text("${formatoNumero(recibidoMes, 2)} MXN",
-                    color = Crema42, fontSize = 12.sp,
-                    modifier = Modifier.weight(1f))
-                Text("FALTAN ${formatoNumero(
-                    (meta - recibidoMes).coerceAtLeast(0.0), 2)} MXN",
-                    color = Suave43, fontSize = 12.sp) }
-            Text("SOLO SUMAN DONATIVOS CONFIRMADOS EN BINANCE O " +
-                "PAYPAL; SIN CONFIRMAR NO SE INVENTA NADA.",
-                color = Suave43, fontSize = 10.sp)
-        } }
-        Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Filled.Favorite, null, tint = naranja,
-                modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(Idioma57.t("GRACIAS POR TU APOYO"), color = Crema42,
-                fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
-        Text(Idioma57.t("CADA DONACIÓN MANTIENE VIVO A FĒNXĪ"),
-            color = turquesa, fontSize = 12.sp,
+        }
+        aviso?.let { Text(it, color = Ambar41, fontSize = 13.sp,
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()) }
+        // DONAR CON PAYPAL.
+        Box(Modifier.fillMaxWidth().height(76.dp).clip(forma42Chica)
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                listOf(Color(0xFFFF9A1F), Color(0xFFFF6A00))))
+            .border(1.5.dp, naranja, forma42Chica)
+            .clickable {
+                val url = Carinosa104.urlPayPal(paypal, monto, "MXN")
+                if (url == null) aviso =
+                    "PRÓXIMAMENTE · FALTA TU ENLACE DE PAYPAL"
+                else runCatching { ctx.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure { aviso = "NO SE PUDO ABRIR PAYPAL" }
+            }, contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("P", color = Color(0xFF003087), fontSize = 44.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("DONAR CON", color = Color(0xFF1A1A1A),
+                        fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("PAYPAL", color = Color(0xFF003087), fontSize = 30.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                }
+                Spacer(Modifier.width(28.dp))
+                Box(Modifier.size(46.dp).clip(
+                    androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xFFCC5500)),
+                    contentAlignment = Alignment.Center) {
+                    Text("→", color = Color.White, fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+        Text("🛡 Pago seguro vía PayPal", color = Suave43, fontSize = 13.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
-        gracias?.let { Text(it, color = Verde43,
-            fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()) }
-        aviso?.let { Text(it, color = Ambar41,
-            fontWeight = FontWeight.Bold, fontSize = 13.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()) }
-        // Mensaje, recurrente y muro con permiso.
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("MENSAJE DEL DONANTE · OPCIONAL", turquesa, 12)
-            Campo52(mensajeDonante, { mensajeDonante = it },
-                "TU MENSAJE JUNTO AL DONATIVO")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("DONATIVO RECURRENTE CADA MES POR PAYPAL",
-                    color = Crema42, fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Interruptor43(recurrente) { recurrente = it } }
-            Text("CANCELABLE EN PAYPAL CUANDO QUIERAS.",
-                color = Suave43, fontSize = 11.sp)
-            Etiqueta43("MURO DE AGRADECIMIENTOS · SOLO CON PERMISO",
-                turquesa, 12)
-            if (muro.isEmpty()) Text(
-                "TODAVÍA NADIE EN EL MURO; NADIE APARECE SIN SU PERMISO.",
-                color = Suave43, fontSize = 12.sp)
-            muro.forEach { Text("♥ $it", color = Crema42,
-                fontSize = 14.sp, fontWeight = FontWeight.Bold) }
-            Campo52(nombreMuro, { nombreMuro = it },
-                "NOMBRE O APODO PARA EL MURO")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("DOY PERMISO DE APARECER EN EL MURO",
-                    color = Crema42, fontSize = 12.sp,
-                    modifier = Modifier.weight(1f))
-                Interruptor43(permisoMuro) { permisoMuro = it } }
-            Chip43("AÑADIRME AL MURO", modifier = Modifier.fillMaxWidth()) {
-                if (nombreMuro.isBlank() || !permisoMuro) aviso =
-                    "ESCRIBE TU NOMBRE O APODO Y DA PERMISO PARA EL MURO"
-                else {
-                    muro = muro + nombreMuro.trim()
-                    prefs.edit().putString("muro",
-                        muro.joinToString("\n")).apply()
-                    nombreMuro = ""; permisoMuro = false
-                    aviso = "GRACIAS · YA ESTÁS EN EL MURO" } }
-        } }
-        // Configuracion de Dujani e historial confirmado.
-        Placa43(Modifier.fillMaxWidth()) { Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta43("CONFIGURACIÓN · TUS DATOS DE COBRO", turquesa, 12)
-            Text(if (Proteccion106.firmaVerificada(ctx))
-                    "PROTECCIÓN · FIRMA DE DUJANI VERIFICADA · " +
-                        "DATOS CIFRADOS AES-256 EN ESTE TELÉFONO"
-                else "PROTECCIÓN · LA FIRMA NO COINCIDE CON LA " +
-                    "DE DUJANI · DATOS CIFRADOS AES-256",
-                color = if (Proteccion106.firmaVerificada(ctx))
-                    Verde43 else Rojo43,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("SE GUARDAN SOLO EN ESTE TELÉFONO. CADA MONEDA " +
-                "Y RED LLEVA SU DIRECCIÓN DE BINANCE: ELIGE ARRIBA " +
-                "BTC, TRX, XRP O LA QUE SEA Y PEGA AQUÍ LA SUYA. " +
-                "BINANCE PAY ES EL ENLACE UNIVERSAL OPCIONAL.",
-                color = Suave43, fontSize = 11.sp)
-            Campo52(direcciones[red.clave] ?: "",
-                { direcciones = direcciones + (red.clave to it) },
-                "DIRECCIÓN " + red.simbolo + " · RED " + red.red +
-                    " · BINANCE")
-            if (red.etiqueta) Campo52(memos[red.clave] ?: "",
-                { memos = memos + (red.clave to it) },
-                "ETIQUETA/MEMO " + red.simbolo + " · BINANCE")
-            Campo52(binance, { binance = it },
-                "ENLACE BINANCE PAY · UNIVERSAL OPCIONAL")
-            Campo52(paypal, { paypal = it },
-                "ENLACE O USUARIO PAYPAL")
-            Campo52(metaTexto, { metaTexto = it },
-                "META DEL MES EN MXN · OPCIONAL")
-            Boton43("GUARDAR CONFIGURACIÓN") { guardarConfig() }
-            Etiqueta43("HISTORIAL PARA TI · SOLO CONFIRMADOS",
-                turquesa, 12)
-            if (historial.isEmpty()) Text(
-                "SIN DONATIVOS CONFIRMADOS REGISTRADOS TODAVÍA.",
-                color = Suave43, fontSize = 12.sp)
-            historial.takeLast(20).reversed().forEach { linea ->
-                val p = linea.split("|")
-                if (p.size >= 3) Text(
-                    "${p[0]} · ${p[1]} MXN · ${p[2]}",
-                    color = Crema42, fontSize = 13.sp) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)) {
-                    Campo52(regMonto, { regMonto = it },
-                        "MONTO MXN CONFIRMADO") }
-                Chip43(regMedio) {
-                    regMedio = if (regMedio == "BINANCE")
-                        "PAYPAL" else "BINANCE" } }
-            Chip43("REGISTRAR CONFIRMADO EN BINANCE / PAYPAL",
-                modifier = Modifier.fillMaxWidth()) {
-                val m = regMonto.replace(",", ".").toDoubleOrNull()
-                if (m == null || m <= 0) aviso =
-                    "ESCRIBE EL MONTO QUE BINANCE O PAYPAL TE CONFIRMÓ"
-                else {
-                    val hoy = SimpleDateFormat("yyyy-MM-dd",
-                        Locale.US).format(Date())
-                    historial = historial + "$hoy|$m|$regMedio"
-                    prefs.edit().putString("historial",
-                        historial.joinToString("\n")).apply()
-                    regMonto = ""
-                    aviso = "DONATIVO CONFIRMADO REGISTRADO · GRACIAS" } }
-        } }
-        // Pie Binance como la imagen.
-        Placa43(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center) {
-                Text("◆ BINANCE", color = Color(0xFFF0B90B),
-                    fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(Idioma57.t("TODO LLEGA A"), color = Crema42,
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("BINANCE", color = turquesa, fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold) } }
-        }
-        Text("IDIOMA: ${Idioma57.nombreDe(state.ajustes.idioma).uppercase()} · " +
-            "DIVISA DE QUIEN DONA: $divisa CON CONVERSIÓN VISIBLE",
-            color = Suave43, fontSize = 11.sp,
-            textAlign = TextAlign.Center,
+        Text("El QR se genera automáticamente con la moneda y el monto seleccionados.",
+            color = Suave43, fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
     }
 }

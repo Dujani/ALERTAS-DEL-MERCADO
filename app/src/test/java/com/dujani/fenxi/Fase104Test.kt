@@ -38,8 +38,8 @@ class Fase104Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 108"))
-        assertTrue(gradle.contains("1.1.91-fase106"))
+        assertTrue(gradle.contains("versionCode = 109"))
+        assertTrue(gradle.contains("1.1.92-fase107"))
         assertTrue(gradle.contains("com.google.zxing:core"))
         val secundarias = leer("src/main/java/com/dujani/" +
             "fenxi/pantallas/PantallasSecundarias.kt")
@@ -47,21 +47,22 @@ class Fase104Test {
         assertTrue(secundarias.contains("PanelCarinosa104(state)"))
         val panel = leer("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt")
-        listOf("INVÍTAME", "CARIÑOSA", "zorro_carinosa104",
-            "DONAR CON", "CRIPTO", "PAYPAL", "PASO 1 · MONTO",
-            "CUÁNTO QUIERES DONAR", "PASO 2 · MONEDA Y RED",
-            "TODO LLEGA A", "COPIAR DIRECCIÓN",
-            "COMPARTIR", "META DEL MES", "GRACIAS POR TU APOYO",
-            "DONATIVO RECURRENTE", "MENSAJE DEL DONANTE",
-            "HISTORIAL PARA TI", "MURO DE AGRADECIMIENTOS",
-            "SOLO CON PERMISO", "PRÓXIMAMENTE",
-            "NO BLOQUEA NINGUNA FUNCIÓN",
-            "buscarCriptos", "Moneda56.catalogo()",
-            "Carinosa104.qr").forEach {
+        listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
+            "Tu apoyo alimenta al zorro", "MONTO RÁPIDO",
+            "MONTO LIBRE", "MONEDA", "CONVERSIÓN", "Tasa actual",
+            "ESCANEA PARA DONAR CON", "QR generado automáticamente",
+            "Dirección ", "DONAR CON", "PAYPAL",
+            "Pago seguro vía PayPal", "PRÓXIMAMENTE",
+            "buscarCriptos", "Carinosa104.qr").forEach {
             assertTrue(it, panel.contains(it)) }
         // Sin anuncios al donar: punto quitado por Dujani.
         assertFalse(panel.contains("SIN ANUNCIOS"))
         assertTrue(File(raiz, "src/main/res/drawable-nodpi/" +
-            "zorro_carinosa104.png").exists())
+            "icono_zorro85.png").exists())
+        // Fase 107: fuera la otra interfaz.
+        listOf("META DEL MES", "MURO DE AGRADECIMIENTOS",
+            "MENSAJE DEL DONANTE", "HISTORIAL PARA TI",
+            "CONFIGURACIÓN · TUS DATOS").forEach {
+            assertFalse(it, panel.contains(it)) }
     }
 }

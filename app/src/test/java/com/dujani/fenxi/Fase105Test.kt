@@ -35,8 +35,8 @@ class Fase105Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 108"))
-        assertTrue(gradle.contains("1.1.91-fase106"))
+        assertTrue(gradle.contains("versionCode = 109"))
+        assertTrue(gradle.contains("1.1.92-fase107"))
         val secundarias = leer("src/main/java/com/dujani/" +
             "fenxi/pantallas/PantallasSecundarias.kt")
         val p038 = secundarias.substringAfter("fun P038")
@@ -44,10 +44,7 @@ class Fase105Test {
             0 until p038.indexOf("\"Notificaciones\", notificaciones"))
         val panel = leer("src/main/java/com/dujani/fenxi/" +
             "ajustes/Carinosa104.kt")
-        listOf("PASO 2 · MONEDA Y RED",
-            "CADA UNA SU DIRECCIÓN BINANCE", "TRON TRC20",
-            "ETIQUETA/MEMO", "COPIAR ETIQUETA/MEMO",
-            "BINANCE PAY RECIBE VARIAS MONEDAS",
+        listOf("TRON TRC20", "Etiqueta/memo obligatoria",
             "destinoRed", "avisoRed").forEach {
             assertTrue(it, panel.contains(it)) }
     }

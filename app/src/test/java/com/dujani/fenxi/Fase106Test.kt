@@ -51,8 +51,8 @@ class Fase106Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 109"))
-        assertTrue(gradle.contains("1.1.92-fase107"))
+        assertTrue(gradle.contains("versionCode = 110"))
+        assertTrue(gradle.contains("1.1.93-fase108"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("getNetworkCoinAll", "cargarRedesBinance",

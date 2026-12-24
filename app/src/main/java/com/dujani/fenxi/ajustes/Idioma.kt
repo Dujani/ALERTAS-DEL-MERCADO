@@ -24,8 +24,8 @@ import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.OutlinedTextField
@@ -72,8 +72,23 @@ object Idioma57 {
     data class Idioma(val etiqueta: String, val nativo: String,
                       val espanol: String, val traduceUi: Boolean)
 
-    /** Todos los idiomas ISO, principales primero. */
+    @Volatile private var catalogoCache: List<Idioma>? = null
+
+    /**
+     * Todos los idiomas ISO, principales primero. Fase 108: se
+     * calcula una sola vez y se cachea; el panel lo pide fuera
+     * del hilo principal (antes abrir Idiomas congelaba la app
+     * calculando cientos de locales y dibujando todas las
+     * placas de golpe en una columna con scroll).
+     */
     fun catalogo(): List<Idioma> {
+        catalogoCache?.let { return it }
+        val calculado = calcularCatalogo()
+        catalogoCache = calculado
+        return calculado
+    }
+
+    private fun calcularCatalogo(): List<Idioma> {
         val es = Locale("es", "MX")
         val principales = listOf("es", "en", "pt", "fr", "de", "it",
             "zh", "ja", "ko", "ar", "hi", "ru")
@@ -236,11 +251,21 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
     var mensaje by remember { mutableStateOf<String?>(null) }
     var cargando by remember { mutableStateOf(false) }
     val elegido = state.ajustes.idioma
-    val catalogo = remember { Idioma57.catalogo() }
-    val filtrados = catalogo.filter {
-        busqueda.isBlank() || it.etiqueta.contains(busqueda, true) ||
-            it.nativo.contains(busqueda, true) ||
-            it.espanol.contains(busqueda, true)
+    // Fase 108: el catalogo completo se calcula fuera del hilo
+    // principal; abrir Idiomas ya no congela la aplicacion.
+    var catalogo by remember {
+        mutableStateOf<List<Idioma57.Idioma>?>(null) }
+    LaunchedEffect(Unit) {
+        catalogo = withContext(Dispatchers.Default) {
+            Idioma57.catalogo() }
+    }
+    val filtrados = remember(busqueda, catalogo) {
+        (catalogo ?: emptyList()).filter {
+            busqueda.isBlank() ||
+                it.etiqueta.contains(busqueda, true) ||
+                it.nativo.contains(busqueda, true) ||
+                it.espanol.contains(busqueda, true)
+        }
     }
     Placa43(Modifier.fillMaxWidth()) { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -257,7 +282,8 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
         }
         Spacer(Modifier.height(8.dp))
         Text("${Idioma57.nombreDe(elegido).uppercase()} ($elegido) · " +
-            "${catalogo.size} IDIOMAS",
+            (catalogo?.let { "${it.size} IDIOMAS" }
+                ?: "CARGANDO IDIOMAS…"),
             color = Suave43, fontSize = 11.sp)
         if (cargando) Text("DESCARGANDO MODELO Y TRADUCIENDO LA " +
             "INTERFAZ EN EL TELÉFONO…", color = Ambar41,
@@ -271,9 +297,12 @@ fun PanelIdiomas57(state: UiState, vm: CryptoViewModel) {
         Spacer(Modifier.height(8.dp))
         Text(Idioma57.t("TODOS LOS IDIOMAS · TOCA UNO PARA APLICARLO"),
             color = Suave43, fontSize = 11.sp)
-        Column(Modifier.height(420.dp).verticalScroll(rememberScrollState()),
+        // Fase 108: lista perezosa, solo se dibujan las placas
+        // visibles; todos los idiomas siguen en la lista y en
+        // el buscador, sin quitar ninguno.
+        LazyColumn(Modifier.height(420.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            filtrados.forEach { idioma ->
+            items(filtrados, key = { it.etiqueta }) { idioma ->
                 Placa43(Modifier.fillMaxWidth(),
                     acento = if (idioma.etiqueta == elegido) Verde43
                         else Cobre41,

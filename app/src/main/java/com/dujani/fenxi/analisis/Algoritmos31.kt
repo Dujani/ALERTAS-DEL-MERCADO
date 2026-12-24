@@ -4,7 +4,10 @@ package com.dujani.fenxi.analisis
 import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Vela
+import com.dujani.fenxi.graficas.VelaOHLCV
+import com.dujani.fenxi.noticias.NoticiasImpacto92
 import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.rsi
@@ -1120,6 +1123,74 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                 noticiasActivo.size + " NOTICIA(S) DEL ACTIVO",
             color = Crema42, fontSize = 11.sp,
             fontWeight = FontWeight.Bold)
+        // Fase 128: indicadores visibles de la grafica
+        // votando y complementandose con los 31 algoritmos
+        // de mercado, los algoritmos internos y de noticias
+        // hasta 50, las noticias relevantes, la IA
+        // disponible, el aprendizaje y el miedo/codicia,
+        // sin duplicar lo mismo y declarando lo que falte.
+        // Aplica a este activo sea el mercado que sea.
+        val votoInd128 = Indicadores121.voto(
+            velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
+                it.maximo, it.minimo, it.cierre,
+                if (it.volumen > 0) it.volumen else null) })
+        val ia128 = state.iaAnalisis?.takeIf {
+            it.assetId == def.id &&
+                System.currentTimeMillis() - it.generadoEn <
+                    2L * 3600_000 }
+        val impactoMax128 = noticiasActivo.maxOfOrNull {
+            NoticiasImpacto92.impacto10(it) }
+        val complemento128 = Complemento128.calcular(
+            indicadores = votoInd128.componentes,
+            algoritmos = resultados,
+            noticiasImpacto = impacto(false),
+            noticiasDetalle = if (noticiasActivo.isEmpty())
+                "SIN NOTICIAS RELEVANTES DE " + def.simbolo
+            else noticiasActivo.size.toString() +
+                " NOTICIA(S) DEL ACTIVO · IMPACTO MÁX " +
+                "%.1f/10".format(impactoMax128 ?: 0.0),
+            iaPuntuacion = ia128?.puntuacion?.toDouble(),
+            iaDetalle = ia128?.let {
+                it.proveedor + " · " + it.modelo + " · " +
+                    it.sesgo } ?: "",
+            aprendizaje = calculado92.third.map { it.second },
+            miedoCodicia = state.miedoCodicia?.valor)
+        Etiqueta43("COMPLEMENTO CONJUNTO · INDICADORES + " +
+            "ALGORITMOS + NOTICIAS + IA + APRENDIZAJE",
+            Ambar41, 13)
+        Text(Complemento128.resumen(complemento128),
+            color = when {
+                complemento128.consenso == null -> Rojo43
+                complemento128.consenso >= 18 -> Verde43
+                complemento128.consenso <= -18 -> Rojo43
+                else -> Crema42 },
+            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        BarraUnificada101(
+            (((complemento128.consenso ?: 0.0) + 100) / 200)
+                .toFloat(),
+            complemento128.consenso?.let { it >= 0 })
+        complemento128.grupos.forEach { grupo ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(grupo.nombre + " " + grupo.conDato + "/" +
+                    grupo.total,
+                    color = Crema42, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text(grupo.puntuacion?.let {
+                        "%+.0f".format(it) }
+                    ?: "PRÓXIMAMENTE · SIN DATO REAL",
+                    color = when {
+                        grupo.puntuacion == null -> Rojo43
+                        grupo.puntuacion >= 0 -> Verde43
+                        else -> Rojo43 },
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+            BarraUnificada101(
+                (((grupo.puntuacion ?: 0.0) + 100) / 200)
+                    .toFloat(),
+                grupo.puntuacion?.let { it >= 0 })
+        }
         // Los 10 apartados unificados
         @Composable fun filaApartado(numero: Int, nombre: String,
                          valor: String, fraccion: Float,

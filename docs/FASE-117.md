@@ -51,3 +51,16 @@ selector y centro del QR, peso oficial con icono MXN sin $
 y PayPal oficial con doble P solapada azul oscuro/claro
 dentro de su contorno industrial. Sin quitar funciones:
 monto, moneda, conversión, QR, dirección y PayPal siguen.
+
+## Añadidos noticias y tamaños Inicio
+
+Noticias traducidas al idioma elegido: al cambiar el
+idioma se limpian y se vuelven a traducir las visibles y
+el calendario al momento. Análisis regulatorio en el
+resumen extenso solo con datos del expediente; en noticia
+regulatoria el activo enlazado por el feed no inventa
+mercado si no aparece en titular/resumen.
+
+Tamaños principal/descripción en Inicio: Señal Destacada
+y Entrada/Objetivo/Stop etiquetados principal, sus
+números descripción, cada barra manda solo en su etiqueta.

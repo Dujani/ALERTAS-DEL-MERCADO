@@ -6,6 +6,14 @@ import com.dujani.fenxi.ballenas.etiquetaDireccion
 import com.dujani.fenxi.ballenas.parseBlockchainCom117
 import com.dujani.fenxi.ballenas.parseBlockstreamRecientes117
 import com.dujani.fenxi.ballenas.resumenFlujo117
+import com.dujani.fenxi.ajustes.Tamanos110
+import com.dujani.fenxi.noticias.ClasificacionNoticia
+import com.dujani.fenxi.noticias.EstadoVerificacion
+import com.dujani.fenxi.noticias.Expediente
+import com.dujani.fenxi.noticias.NoticiasUniversalesCore
+import com.dujani.fenxi.noticias.TipoAcontecimiento
+import com.dujani.fenxi.noticias.TipoActor
+import com.dujani.fenxi.nucleo.NewsItem
 import com.dujani.fenxi.radar.RadarSinContornoCore
 import org.junit.Assert.*
 import org.junit.Test
@@ -118,6 +126,45 @@ class Fase117Test {
         // Letras dentro: etiquetas en sus contornos.
         assertTrue(c.contains("MONTO RÁPIDO"))
         assertTrue(c.contains("MONTO LIBRE"))
+    }
+
+    @Test fun noticiasIdiomaElegidoYRegulatorioSinMercado() {
+        val main = File(
+            "src/main/java/com/dujani/fenxi/" +
+                "MainActivity.kt").readText()
+        assertTrue(main.contains("traducirPendientes()"))
+        assertTrue(main.contains("ajustes.idioma"))
+        // Regulatoria sin activo en el texto: aunque el feed
+        // enlace BTC, no se inventa mercado.
+        val e = Expediente(
+            "reg117", "El regulador anuncia nuevas reglas",
+            listOf(NewsItem("El regulador anuncia nuevas reglas",
+                "https://x/1", "Fuente", "es", "cripto", 1000L,
+                "La autoridad publico el marco de supervision.")),
+            EstadoVerificacion.NO_VERIFICADA, "una fuente",
+            listOf("btc"), emptyList(), "Neutral", emptyList(),
+            false, emptyList(), 1000L, 1000L, emptyList(),
+            ClasificacionNoticia(TipoActor.REGULADOR,
+                TipoAcontecimiento.REGULACION, "Regulador"))
+        assertTrue(NoticiasUniversalesCore.afectados(e).isEmpty())
+        val resumen = NoticiasUniversalesCore.resumenExtenso(e)
+        assertTrue(resumen.contains("ANALISIS REGULATORIO"))
+        assertTrue(resumen.contains("no se asigna"))
+    }
+
+    @Test fun tamanosSenalDestacadaEntradaObjetivoStop() {
+        // Etiquetas principal, numeros descripcion, cada
+        // barra manda solo sobre su etiqueta.
+        assertEquals(16f, Tamanos110.aplicado(
+            13f, "SEÑAL DESTACADA IA", null, 50, 50), 0.001f)
+        assertEquals(16f, Tamanos110.aplicado(
+            13f, "ENTRADA", null, 50, 50), 0.001f)
+        assertEquals(13f, Tamanos110.aplicado(
+            20f, "97,500", null, 50, 50), 0.001f)
+        assertTrue(Tamanos110.aplicado(
+            13f, "OBJETIVO", null, 100, 0) > 16f)
+        assertEquals(13f * 0.6f, Tamanos110.aplicado(
+            13f, "97,500", null, 100, 0), 0.001f)
     }
 
     @Test fun version117() {

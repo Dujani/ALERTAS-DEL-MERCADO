@@ -256,7 +256,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     tint = Color(0xFF38BDF8))
                 Spacer(Modifier.width(8.dp))
                 Etiqueta43("SEÑAL DESTACADA IA",
-                    Color(0xFF38BDF8), 13)
+                    Color(0xFF38BDF8), 15)
                 Spacer(Modifier.weight(1f))
                 Text("IA CALIBRADA", color = Color(0xFF38BDF8),
                     fontSize = 10.sp, fontWeight = FontWeight.Bold,

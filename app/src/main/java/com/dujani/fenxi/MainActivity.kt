@@ -728,6 +728,19 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                 val expedientes = withContext(Dispatchers.Default) {
                     agruparExpedientes(news, System.currentTimeMillis())
                 }
+                // Fase 117: al cambiar el idioma elegido las
+                // noticias visibles se retraducen a ese idioma
+                // al momento (antes se limpiaba la cache sin
+                // pintar ni volver a traducir).
+                _state.update {
+                    it.copy(news = news, expedientes = expedientes,
+                        eventosMacro = it.eventosMacro.map { ev ->
+                            ev.copy(tituloTraducido = "",
+                                detalleTraducido = "",
+                                idiomaDetectado = "") })
+                }
+                traducirPendientes()
+                traducirCalendario()
                 _state.update { it.copy(news = news, expedientes = expedientes) }
                 traducirPendientes()
             } catch (_: Exception) { }

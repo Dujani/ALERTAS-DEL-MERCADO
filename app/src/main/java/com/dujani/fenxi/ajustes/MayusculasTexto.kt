@@ -91,6 +91,16 @@ object Tamanos110 {
      *  descripcion, aunque vengan en tamano grande). */
     fun esPrincipal(base: Float, texto: String,
                     peso: FontWeight?): Boolean {
+        // Fase 117: Inicio, Senal Destacada y Entrada/
+        // Objetivo/Stop etiquetados principal de verdad
+        // (sus numeros siguen descripcion por digitos).
+        val limpio117 = texto.uppercase().trim()
+            .trim('↑', '↓', ' ', '·')
+        if (limpio117 in setOf(
+                "SEÑAL DESTACADA IA", "SENAL DESTACADA IA",
+                "ENTRADA", "OBJETIVO", "STOP", "STOP LOSS",
+                "COMPRA / LARGO", "VENTA / CORTO"))
+            return true
         val alnum = texto.filter { it.isLetterOrDigit() }
         val digitos = alnum.count { it.isDigit() }
         if (alnum.isNotEmpty() && digitos * 2 >= alnum.length)

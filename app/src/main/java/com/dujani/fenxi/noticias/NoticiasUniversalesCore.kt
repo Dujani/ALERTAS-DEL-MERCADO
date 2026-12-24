@@ -196,7 +196,15 @@ object NoticiasUniversalesCore {
                 if (contiene(titulo, a)) puntos += 3
                 if (contiene(resumen, a)) puntos += 1
             }
-            if (def.id in e.activos) puntos += 2
+            // Fase 117: en noticia regulatoria el activo
+            // enlazado por el feed no inventa mercado: solo
+            // cuenta si el activo aparece en titular/resumen.
+            val esRegulatoria117 =
+                e.clasificacion.actor == TipoActor.REGULADOR ||
+                    e.clasificacion.acontecimiento ==
+                        TipoAcontecimiento.REGULACION
+            if (def.id in e.activos &&
+                (!esRegulatoria117 || puntos > 0)) puntos += 2
             // Fase 94: a igual puntos manda el activo que
             // aparece primero en el titular, el sujeto de la
             // noticia (Zcash antes que bitcoin en el titular
@@ -260,6 +268,30 @@ object NoticiasUniversalesCore {
             partes += "MERCADO AFECTADO: aun sin activo concreto " +
                 "detectado en el titular ni en el resumen; no se " +
                 "asigna a BTC ni a ningun mercado al azar."
+        }
+        // Fase 117: analisis regulatorio solo con datos del
+        // expediente, sin mercado inventado ni causalidad.
+        if (e.clasificacion.actor == TipoActor.REGULADOR ||
+            e.clasificacion.acontecimiento ==
+                TipoAcontecimiento.REGULACION) {
+            partes += "ANALISIS REGULATORIO: actor " +
+                e.clasificacion.actor.etiqueta +
+                (e.clasificacion.quien?.let { " ($it)" } ?: "") +
+                ", acontecimiento " +
+                e.clasificacion.acontecimiento.etiqueta +
+                ", verificacion " + e.estado.etiqueta + ". " +
+                if (af.isEmpty())
+                    "Sin mercado concreto detectado en el " +
+                        "titular ni en el resumen: no se asigna " +
+                        "ningun mercado ni activo al azar; es " +
+                        "contexto regulatorio, no una senal de " +
+                        "compra o venta."
+                else
+                    "Mercado solo el detectado en el texto: " +
+                        af.joinToString(", ") {
+                            it.simbolo + " (" + it.mercado + ")" } +
+                        ". La reaccion de precio se mide, no " +
+                        "se afirma causalidad."
         }
         partes += "QUIEN LO PUBLICO: " + e.fuentes.joinToString(", ") +
             (e.clasificacion.quien?.let { "; declara $it" } ?: "") +

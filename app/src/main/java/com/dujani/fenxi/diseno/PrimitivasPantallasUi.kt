@@ -926,7 +926,7 @@ fun Dato43(etiqueta: String, valor: String, color: Color = Crema42,
         // como Analisis IA Sentimiento: etiqueta y numero a
         // 13, sin importar el tamano que pase cada pantalla.
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Etiqueta43(etiqueta, Suave43, 13)
+            Etiqueta43(etiqueta, Suave43, 15)
             Text(Idioma57.t(valor).uppercase(), color = color,
                 fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false,

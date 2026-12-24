@@ -97,6 +97,88 @@ object Carinosa104 {
         "https://app.binance.com/uni-qr/3qAnXWSX"
     const val PAYPAL_DUJANI =
         "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"
+
+    /**
+     * Fase 109: direcciones de deposito de Dujani ya dentro
+     * de la aplicacion, pasadas por el el 2026-12-23 para
+     * recibir desde cualquier exchange, identificadas por
+     * su formato sin inventar ninguna: BTC (empieza en 1),
+     * EVM 0x (Ethereum ERC20, BNB Smart Chain BEP20 y demas
+     * redes EVM de Binance comparten esta direccion),
+     * Tron T (TRX y TRC20), Solana, TON (UQ), Axelar
+     * (axelar1), Stellar G (XLM), XRP (r), Cardano
+     * (addr1), Hedera (0.0.x) y eCash (tex1). Son
+     * direcciones publicas de deposito: no dan acceso a
+     * su cuenta. Si en el telefono hubiera otra guardada
+     * para esa red, manda la guardada.
+     *
+     * Memo faltante declarado, sin inventar: XRP, XLM,
+     * HBAR y TON exigen etiqueta/memo en Binance y Dujani
+     * aun no lo paso; sin memo el QR de esas redes va
+     * PRÓXIMAMENTE en rojo con el motivo, porque enviar
+     * sin memo puede no acreditarse a su cuenta.
+     */
+    const val DIR_BTC_DUJANI = "12s7rvr3NWvLywE8F7PTjW6HYiHFw4f3PS"
+    const val DIR_EVM_DUJANI =
+        "0x78ecf5e947501e801fc2b9a0739d57fe26da839e"
+    const val DIR_TRON_DUJANI = "TSYtyKckkihec4g1kg6jSYGgvG7gTjQz6B"
+    const val DIR_SOLANA_DUJANI =
+        "F9Niwt1X3FJwepM1AohLHnyaiMCvnTT7JP7C6LDTaYkW"
+    const val DIR_TON_DUJANI =
+        "UQDQuYGINx-WShNcNBS0gynPHZcSFoyp9Yd050NFnKJSpZ7t"
+    const val DIR_AXELAR_DUJANI =
+        "axelar17ewha7y7fr0xsej6xfep88rq30rse9hgynll78"
+    const val DIR_STELLAR_DUJANI =
+        "GABFQIK63R2NETJM7T673EAMZN4RJLLGP3OFUEJU5SZVTGWUKULZJNL6"
+    const val DIR_XRP_DUJANI = "rNxp4h8apvRis6mJf9Sh8C6iRxfrDWN7AV"
+    const val DIR_CARDANO_DUJANI =
+        "addr1vynl49prwzwevmydhx46k66grdkp46wqktfxljwrg9ka00csjx5wq"
+    const val DIR_HEDERA_DUJANI = "0.0.1873771"
+    const val DIR_ECASH_DUJANI =
+        "tex1azutt2cwp7fc6sf6vz9l7j2787h3wdtprjvznj"
+
+    /** Redes EVM de Binance que comparten la direccion 0x. */
+    val redesEvm = listOf("ERC20", "ETHEREUM", "BEP20",
+        "BNB SMART CHAIN", "BSC", "POLYGON", "MATIC",
+        "ARBITRUM", "OPTIMISM", "BASE", "AVALANCHE",
+        "OPBNB", "LINEA", "SCROLL", "ZKSYNC", "FANTOM",
+        "CELO", "MANTLE", "BLAST", "TAIKO", "MODE")
+
+    /**
+     * Direccion de Dujani ya dentro para esa moneda/red, o
+     * null si no paso ninguna para esa red (nunca se
+     * inventa). En Binance una misma direccion sirve para
+     * todas las monedas de una red (p. ej. USDT TRC20 y TRX
+     * comparten la direccion Tron), por eso se resuelve
+     * por familia de red y, en redes nativas, solo para su
+     * moneda.
+     */
+    fun direccionDentro(red: RedDonacion): String? {
+        val r = red.red.uppercase(Locale.US)
+        val s = red.simbolo.uppercase(Locale.US)
+        return when {
+            s == "BTC" && r.contains("BITCOIN") ||
+                s == "BTC" && r == "BTC" -> DIR_BTC_DUJANI
+            redesEvm.any { r.contains(it) } -> DIR_EVM_DUJANI
+            r.contains("TRON") || r.contains("TRC20") ||
+                r == "TRX" -> DIR_TRON_DUJANI
+            r.contains("SOLANA") || r == "SOL" ->
+                DIR_SOLANA_DUJANI
+            s == "XRP" -> DIR_XRP_DUJANI
+            s == "TON" -> DIR_TON_DUJANI
+            s == "ADA" && r.contains("CARDANO") ||
+                s == "ADA" && r == "ADA" -> DIR_CARDANO_DUJANI
+            s == "XLM" -> DIR_STELLAR_DUJANI
+            s == "HBAR" -> DIR_HEDERA_DUJANI
+            s == "AXL" -> DIR_AXELAR_DUJANI
+            s == "XEC" -> DIR_ECASH_DUJANI
+            else -> null
+        }
+    }
+
+    /** Monedas cuyo memo de Binance aun no paso Dujani. */
+    val memoFaltante = setOf("XRP", "XLM", "HBAR", "TON")
+
     val montosRapidos = listOf(20, 50, 100, 200)
 
     /** monto en divisa -> cantidad de criptomoneda, o null sin datos. */
@@ -179,7 +261,21 @@ object Carinosa104 {
         RedDonacion("doge-dogecoin", "DOGE", "Dogecoin", "DOGECOIN",
             false, "DOGE solo por la red Dogecoin"),
         RedDonacion("ltc-litecoin", "LTC", "Litecoin", "LITECOIN",
-            false, "LTC solo por la red Litecoin"))
+            false, "LTC solo por la red Litecoin"),
+        // Fase 109: redes de las direcciones que paso Dujani,
+        // tambien sin respuesta del catalogo de Binance.
+        RedDonacion("ton-ton", "TON", "Toncoin", "TON",
+            true, "TON exige memo/comentario de Binance"),
+        RedDonacion("ada-ada", "ADA", "Cardano", "CARDANO",
+            false, "ADA solo por la red Cardano"),
+        RedDonacion("xlm-xlm", "XLM", "Stellar", "STELLAR",
+            true, "XLM exige memo de Binance"),
+        RedDonacion("hbar-hbar", "HBAR", "Hedera", "HEDERA",
+            true, "HBAR exige memo de Binance"),
+        RedDonacion("axl-axl", "AXL", "Axelar", "AXELAR",
+            false, "AXL solo por la red Axelar"),
+        RedDonacion("xec-xec", "XEC", "eCash", "ECASH",
+            false, "XEC solo por la red eCash"))
 
     fun red(clave: String): RedDonacion =
         redes.firstOrNull { it.clave == clave } ?: redes.first()
@@ -265,6 +361,9 @@ object Carinosa104 {
                    red: RedDonacion): String? =
         (direcciones[red.clave] ?: alias105[red.clave]
             ?.let { direcciones[it] })?.trim()?.ifBlank { null }
+            // Fase 109: si no hay guardada en el telefono,
+            // la direccion de Dujani ya dentro de la app.
+            ?: direccionDentro(red)
 
     fun avisoRed(red: RedDonacion): String =
         "ENVÍA SOLO " + red.simbolo + " POR LA RED " + red.red +
@@ -678,9 +777,16 @@ fun PanelCarinosa104(state: UiState) {
                     Text("QR generado automáticamente ✓",
                         color = Suave43, fontSize = 13.sp)
                 }
-                val qrTexto = direccionRed?.let {
-                    Carinosa104.qrDonacion(red, it, cantidad, memoRed) }
-                    ?: destino
+                // Fase 109: sin memo en red que lo exige no
+                // se genera QR incompleto: enviar sin memo
+                // puede no acreditarse; se declara en rojo.
+                val faltaMemo = direccionRed != null &&
+                    red.etiqueta && memoRed == null
+                val qrTexto = if (faltaMemo) null
+                    else direccionRed?.let {
+                        Carinosa104.qrDonacion(
+                            red, it, cantidad, memoRed) }
+                        ?: destino
                 val bmp = remember(qrTexto) {
                     qrTexto?.let { Carinosa104.qr(it) } }
                 if (bmp != null) Box(contentAlignment = Alignment.Center) {
@@ -703,7 +809,10 @@ fun PanelCarinosa104(state: UiState) {
                     .border(2.dp, Rojo43,
                         androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text("QR\nPRÓXIMAMENTE\nFALTA TU DIRECCIÓN ${red.simbolo} DE BINANCE",
+                    Text(if (faltaMemo)
+                        "QR\nPRÓXIMAMENTE\nFALTA TU MEMO ${red.simbolo} DE BINANCE"
+                        else
+                        "QR\nPRÓXIMAMENTE\nFALTA TU DIRECCIÓN ${red.simbolo} DE BINANCE",
                         color = Rojo43, fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center)

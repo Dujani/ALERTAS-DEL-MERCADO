@@ -159,10 +159,10 @@ fn escribir<'a>(env: &mut JNIEnv<'a>, valores: &[f64]) -> JObject<'a> {
 
 #[no_mangle]
 pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_mediaDesviacionRust(
-    mut env: JNIEnv,
-    _clase: JClass,
-    valores: JDoubleArray,
-) -> JObject {
+    mut env: JNIEnv<'local>,
+    _clase: JClass<'local>,
+    valores: JDoubleArray<'local>,
+) -> JObject<'local> {
     let v = leer(&env, &valores);
     escribir(&mut env, &[media(&v), desviacion(&v)])
 }
@@ -179,11 +179,11 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_correlacionRust
 
 #[no_mangle]
 pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_serieEmaRust(
-    mut env: JNIEnv,
-    _clase: JClass,
-    cierres: JDoubleArray,
+    mut env: JNIEnv<'local>,
+    _clase: JClass<'local>,
+    cierres: JDoubleArray<'local>,
     periodo: jint,
-) -> JObject {
+) -> JObject<'local> {
     let v = leer(&env, &cierres);
     let salida = if periodo <= 0 {
         Vec::new()

@@ -1,0 +1,77 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.ajustes.Fuentes54
+import com.dujani.fenxi.ajustes.Tamanos110
+import com.dujani.fenxi.ia.RepositoriosIaExtra
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/**
+ * Fase 116: capturas de Dujani en FUENTES. Las barras de
+ * tamano principal y de descripcion no cambiaban nada
+ * (la fase 114 las dejo sin efecto en el texto central)
+ * y DESCARGAR FUENTES no estaba alfabetico.
+ */
+class Fase116Test {
+    @Test fun barrasCambianCadaEtiqueta() {
+        // Con 50/50: titulo 16, descripcion y numeros 13.
+        assertEquals(16f, Tamanos110.aplicado(
+            17f, "TITULO", null, 50, 50), 0.001f)
+        assertEquals(13f, Tamanos110.aplicado(
+            12f, "Descripcion", null, 50, 50), 0.001f)
+        assertEquals(13f, Tamanos110.aplicado(
+            24f, "+4.23 %", null, 50, 50), 0.001f)
+        // Captura: principal 40 y descripcion 18 bajan
+        // cada etiqueta con su propia barra.
+        val titulo40 = Tamanos110.aplicado(
+            17f, "TITULO", null, 40, 18)
+        val descripcion18 = Tamanos110.aplicado(
+            12f, "Descripcion", null, 40, 18)
+        assertTrue(titulo40 < 16f)
+        assertTrue(descripcion18 < 13f)
+        // Mover solo principal no mueve descripcion ni
+        // numeros; mover solo descripcion no mueve titulo.
+        assertEquals(descripcion18, Tamanos110.aplicado(
+            12f, "Descripcion", null, 100, 18), 0.001f)
+        assertEquals(Tamanos110.aplicado(
+            24f, "47,060", null, 40, 18),
+            Tamanos110.aplicado(
+                24f, "47,060", null, 100, 18), 0.001f)
+        assertEquals(titulo40, Tamanos110.aplicado(
+            17f, "TITULO", null, 40, 100), 0.001f)
+        // Extremos de barra: 0 = 0.6 y 100 = 1.4.
+        assertEquals(16f * 0.6f, Tamanos110.aplicado(
+            17f, "TITULO", null, 0, 50), 0.001f)
+        assertEquals(13f * 1.4f, Tamanos110.aplicado(
+            12f, "Descripcion", null, 50, 100), 0.001f)
+    }
+
+    @Test fun textoCentralUsaLasBarrasDelTema() {
+        val f = File("src/main/java/com/dujani/fenxi/" +
+            "ajustes/MayusculasTexto.kt").readText()
+        assertTrue(f.contains("tema.tamanoPrincipal"))
+        assertTrue(f.contains("tema.tamanoDescripcion"))
+        assertFalse(f.contains("temaSinEscala"))
+    }
+
+    @Test fun descargarFuentesAlfabetico() {
+        val json = (1..1200).joinToString(",") {
+            "{\"family\":\"Fuente $it\"}" }
+        val lista = RepositoriosIaExtra.catalogo500_71(json)
+        assertEquals(1000, lista.size)
+        assertEquals(1000, lista.distinct().size)
+        assertEquals(lista.sortedBy { it.lowercase() }, lista)
+        assertEquals(listOf("Archivo", "Heebo", "Orbitron"),
+            Fuentes54.ordenAlfabetico116(
+                listOf("Orbitron", "Archivo", "Heebo",
+                    "archivo", "")))
+    }
+
+    @Test fun version116() {
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue(gradle.contains("versionCode = 118"))
+        assertTrue(gradle.contains("1.2.1-fase116"))
+    }
+}

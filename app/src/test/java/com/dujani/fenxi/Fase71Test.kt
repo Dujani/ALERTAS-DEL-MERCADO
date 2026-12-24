@@ -172,8 +172,8 @@ class Fase71Test {
         val lista = RepositoriosIaExtra.catalogo500_71(json)
         assertEquals(1000, lista.size)
         assertEquals(1000, lista.distinct().size)
-        assertEquals(EtiquetadoNoticiasCore.catalogoFuentes67.first(),
-            lista.first())
+        // Fase 116: catalogo completo alfabetico A-Z.
+        assertEquals(lista.sortedBy { it.lowercase() }, lista)
     }
 
     @Test fun selectorTodosLosMercados71() {

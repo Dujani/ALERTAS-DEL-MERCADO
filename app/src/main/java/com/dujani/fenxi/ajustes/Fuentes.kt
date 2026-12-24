@@ -187,6 +187,14 @@ object Fuentes54 {
      *  Se lee el metadata oficial y se cachea en el telefono;
      *  sin red se usa la cache y, si no hay, las 100 de la
      *  fase 67 declarandolo en la ventana. */
+    /** Fase 116: orden alfabetico A-Z sin duplicados,
+     *  aplicado al catalogo en red, a la cache guardada
+     *  y al respaldo sin red. */
+    fun ordenAlfabetico116(lista: List<String>): List<String> =
+        lista.filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }
+            .sortedBy { it.lowercase() }
+
     fun catalogo500(ctx: Context): List<String> {
         val cache = File(carpeta(ctx), "catalogo1000.txt")
         runCatching {
@@ -195,13 +203,15 @@ object Fuentes54 {
             val lista = RepositoriosIaExtra.catalogo500_71(json)
             if (lista.size >= RepositoriosIaExtra.totalFuentes71)
                 cache.writeText(lista.joinToString("\n"))
-            return lista
+            return ordenAlfabetico116(lista)
         }
         if (cache.isFile) {
             val lista = cache.readLines().filter { it.isNotBlank() }
-            if (lista.isNotEmpty()) return lista
+            if (lista.isNotEmpty())
+                return ordenAlfabetico116(lista)
         }
-        return EtiquetadoNoticiasCore.catalogoFuentes67
+        return ordenAlfabetico116(
+            EtiquetadoNoticiasCore.catalogoFuentes67)
     }
 
     private val cachePreview = mutableMapOf<String, FontFamily?>()
@@ -346,7 +356,8 @@ fun PanelModificarFuentes54(state: UiState, vm: CryptoViewModel) {
                         fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 LazyColumn(Modifier.height(520.dp)) {
-                    items(catalogo71.chunked(2)) { fila ->
+                    items(Fuentes54.ordenAlfabetico116(catalogo71)
+                        .chunked(2)) { fila ->
                         Row(horizontalArrangement =
                             Arrangement.spacedBy(7.dp)) {
                             fila.forEach { nombre ->

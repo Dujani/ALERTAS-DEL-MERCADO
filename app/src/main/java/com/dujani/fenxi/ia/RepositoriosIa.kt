@@ -750,23 +750,21 @@ object RepositoriosIaExtra {
         return x to y
     }
 
-    /** Catalogo de 1000 fuentes: mismas reglas que las
-     *  primeras 500 (las 100 de la fase 67 primero y el resto
-     *  del catalogo real de Google Fonts) y de la 501 a la
-     *  1000 en orden alfabetico, sin duplicados. */
+    /** Fase 116: catalogo de 1000 fuentes organizado de
+     *  forma alfabetica de la A a la Z completo, sin
+     *  duplicados y sin quitar ninguna fuente. */
     fun catalogo500_71(metadataJson: String): List<String> {
         val base = EtiquetadoNoticiasCore.catalogoFuentes67
-        val vistas = base.map { it.lowercase() }.toMutableSet()
-        val resto = Regex("\"family\"\\s*:\\s*\"([^\"]+)\"")
-            .findAll(metadataJson).map { it.groupValues[1].trim() }
-            .filter { it.isNotBlank() && vistas.add(it.lowercase()) }
-            .toList()
-        val primeras500 = (base + resto).take(500)
-        val vistas500 = primeras500.map { it.lowercase() }.toSet()
-        val restoAlfabetico = resto
-            .filter { it.lowercase() !in vistas500 }
+        val vistas = mutableSetOf<String>()
+        val todas = (base + Regex(
+            "\"family\"\\s*:\\s*\"([^\"]+)\"")
+            .findAll(metadataJson)
+            .map { it.groupValues[1].trim() }.toList())
+            .filter { it.isNotBlank() &&
+                vistas.add(it.lowercase()) }
+        // Primero se eligen las 1000 de siempre y despues
+        // se organizan A-Z: ninguna se quita por ordenar.
+        return todas.take(totalFuentes71)
             .sortedBy { it.lowercase() }
-        return (primeras500 + restoAlfabetico)
-            .take(totalFuentes71)
     }
 }

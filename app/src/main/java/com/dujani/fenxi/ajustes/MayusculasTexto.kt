@@ -85,24 +85,36 @@ object Tamanos110 {
     const val DESCRIPCION = 13f
     const val NUMERO = DESCRIPCION
     const val ETIQUETA = DESCRIPCION
-    fun unificado(base: Float, texto: String,
-                  peso: FontWeight?): Float {
+    /** Fase 116: etiqueta de cada texto. Principal =
+     *  titulos y botones; descripcion = textos de apoyo,
+     *  etiquetas y numeros (los numeros siempre como la
+     *  descripcion, aunque vengan en tamano grande). */
+    fun esPrincipal(base: Float, texto: String,
+                    peso: FontWeight?): Boolean {
         val alnum = texto.filter { it.isLetterOrDigit() }
         val digitos = alnum.count { it.isDigit() }
-        // Numeros como la descripcion, sin excepcion:
-        // variacion, impacto, precios, niveles, horas,
-        // aunque vengan en tamano grande.
         if (alnum.isNotEmpty() && digitos * 2 >= alnum.length)
-            return DESCRIPCION
-        // Fase 114: sin excepcion, ni cabecera de pantalla.
-        // Titulo = tamano del titular de Noticias;
-        // descripcion, etiquetas y numeros = tamano de la
-        // descripcion de Noticias. Solo dos tamanos.
+            return false
         val negrita = peso != null &&
             peso.weight >= FontWeight.Bold.weight
-        return if (base >= 15f || (negrita && base >= 14f))
-            TITULO else DESCRIPCION
+        return base >= 15f || (negrita && base >= 14f)
     }
+    fun unificado(base: Float, texto: String,
+                  peso: FontWeight?): Float =
+        if (esPrincipal(base, texto, peso)) TITULO
+        else DESCRIPCION
+    /** Fase 116: las barras 0-100 de FUENTES mandan de
+     *  verdad. Con 50/50 quedan los dos tamanos de la
+     *  captura de Noticias (titulo 16, descripcion y
+     *  numeros 13); al mover cada barra solo cambia su
+     *  etiqueta, al momento, en toda la aplicacion. */
+    fun aplicado(base: Float, texto: String,
+                 peso: FontWeight?, principal: Int,
+                 descripcion: Int): Float =
+        unificado(base, texto, peso) *
+            EtiquetadoNoticiasCore.escalaFuente67(
+                if (esPrincipal(base, texto, peso)) principal
+                else descripcion)
 }
 
 @Composable
@@ -115,10 +127,12 @@ private fun tamano67(fontSize: TextUnit, style: TextStyle,
         style.fontSize.isSpecified -> style.fontSize.value
         else -> Tamanos110.DESCRIPCION
     }
-    // Fase 114: las barras de tamano ya no rompen la
-    // uniformidad; dos tamanos exactos en toda la app.
-    @Suppress("UNUSED_VARIABLE") val temaSinEscala = tema
-    return Tamanos110.unificado(base, texto, peso).sp
+    // Fase 116: causa del fallo de la captura: la fase 114
+    // dejo las barras sin efecto. Ahora el tema vigente
+    // (state.ajustes, aplicado al momento al guardar)
+    // escala cada etiqueta con su propia barra.
+    return Tamanos110.aplicado(base, texto, peso,
+        tema.tamanoPrincipal, tema.tamanoDescripcion).sp
 }
 
 @Composable

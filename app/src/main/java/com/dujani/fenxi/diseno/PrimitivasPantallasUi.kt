@@ -437,6 +437,15 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             val faltantes121 = if (velasTF.isEmpty()) emptyList()
                 else Indicadores121.faltantes(velasTF, libro121)
                     .filter { it in indicadores121 }
+            // Fase 130: botones flotantes solo con deteccion
+            // real; fondos/ETF, derivados, noticia del
+            // momento y ballena a exchange sin fuente en la
+            // grafica se declaran sin dato, no inventados.
+            Text("BOTONES FLOTANTES COMPRA/VENTA SOBRE LA " +
+                "VELA DETECTADA · FONDOS/ETF, DERIVADOS, " +
+                "NOTICIA Y BALLENA A EXCHANGE SIN DATO SIN " +
+                "FUENTE", color = Suave43, fontSize = 9.sp,
+                fontWeight = FontWeight.Bold, maxLines = 2)
             if (faltantes121.isNotEmpty())
                 Text("PRÓXIMAMENTE · " +
                     faltantes121.joinToString(" · ") +

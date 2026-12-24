@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
+import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
@@ -8,8 +9,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -55,6 +63,24 @@ fun GraficoIndicadores121(
         .count { it in activos }
     val alto = when (subpaneles) {
         0 -> 230; 1 -> 285; 2 -> 335; else -> 385
+    }
+    // Fase 130: mini botones flotantes compra/venta sobre
+    // la vela detectada; aparecen con la deteccion nueva y
+    // desaparecen solos en unos segundos.
+    val botones130 = remember(velas, libro) {
+        BotonesFlotantes130.detectar(velas, libro)
+            .filter { it.indiceVela >= velas.size - 36 }
+            .takeLast(6)
+    }
+    val firma130 = botones130.joinToString("|") {
+        "${velas.getOrNull(it.indiceVela)?.tiempoEn}-${it.tipo}"
+    }
+    var edad130 by remember(firma130) { mutableLongStateOf(0L) }
+    LaunchedEffect(firma130) {
+        edad130 = 0L
+        while (edad130 < 6_000L) {
+            delay(250L); edad130 += 250L
+        }
     }
     Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
         if (velas.isEmpty()) {
@@ -366,6 +392,68 @@ fun GraficoIndicadores121(
         }
 
         }
+        // Fase 130: mini botoncitos flotantes industriales
+        // verdes compra / rojos venta encima de su vela,
+        // dentro del contorno, sin tapar indicadores; se
+        // apagan solos a los seis segundos de detectarse.
+        if (edad130 < 6_000L && botones130.isNotEmpty()) {
+            val alfa130 = if (edad130 < 4_500L) 1f
+                else 1f - (edad130 - 4_500L) / 1_500f
+            val paint130 = android.graphics.Paint().apply {
+                isAntiAlias = true
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                textSize = (size.width * .018f).coerceIn(15f, 23f)
+                color = android.graphics.Color.WHITE
+            }
+            botones130.forEachIndexed { orden, boton ->
+                val i = boton.indiceVela - desde
+                if (i !in visibles.indices) return@forEachIndexed
+                val v = visibles[i]
+                val texto = boton.tipo.etiqueta
+                val anchoB = paint130.measureText(texto) + 26f
+                val altoB = paint130.textSize + 18f
+                val xB = (xDe(i) - anchoB / 2f).coerceIn(
+                    4f, maxOf(4f, size.width - anchoB - 4f))
+                val yBase = if (boton.tipo.compra)
+                    yDe(v.maximo) - altoB - 14f
+                else yDe(v.minimo) + 14f
+                val yB = (yBase - (orden % 2) * (altoB + 6f) *
+                    if (boton.tipo.compra) 1f else -1f)
+                    .coerceIn(mainTop + 4f,
+                        maxOf(mainTop + 4f, mainBottom - altoB - 4f))
+                val fondo = if (boton.tipo.compra)
+                    Color(0xFF0E7A3E) else Color(0xFFB01E28)
+                drawRoundRect(fondo.copy(alpha = .92f * alfa130),
+                    Offset(xB, yB), Size(anchoB, altoB),
+                    CornerRadius(10f, 10f))
+                drawRoundRect(Color(0xFFD98A4A)
+                    .copy(alpha = alfa130),
+                    Offset(xB, yB), Size(anchoB, altoB),
+                    CornerRadius(10f, 10f), style = Stroke(2f))
+                // Punta hacia la vela detectada.
+                val punta = Path().apply {
+                    val cx = xDe(i).coerceIn(xB + 10f,
+                        xB + anchoB - 10f)
+                    if (boton.tipo.compra) {
+                        moveTo(cx - 8f, yB + altoB)
+                        lineTo(cx + 8f, yB + altoB)
+                        lineTo(cx, yB + altoB + 10f)
+                    } else {
+                        moveTo(cx - 8f, yB)
+                        lineTo(cx + 8f, yB)
+                        lineTo(cx, yB - 10f)
+                    }
+                    close()
+                }
+                drawPath(punta, fondo.copy(alpha = .92f * alfa130))
+                paint130.alpha = (255 * alfa130).toInt()
+                drawContext.canvas.nativeCanvas.drawText(
+                    texto, xB + 13f,
+                    yB + altoB / 2f + paint130.textSize * .35f,
+                    paint130)
+            }
+        }
+
         // Nombres a la izquierda de los indicadores de velas.
         val nombresVelas = listOf("MAPA DE CALOR", "BOLLINGER",
             "VWAP", "ICHIMOKU", "FIBONACCI")

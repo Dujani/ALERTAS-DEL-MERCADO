@@ -90,6 +90,11 @@ class Fase109Test {
         assertEquals(
             "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA",
             Carinosa104.PAYPAL_DUJANI)
+        // Aviso copia alterada como la imagen, DETECTADA rojo.
+        assertTrue(panel.contains("AvisoCopiaAlterada109"))
+        assertTrue(panel.contains("COPIA ALTERADA"))
+        assertTrue(panel.contains("AVISO PARA DUJANI"))
+        assertTrue(panel.contains("DONACIONES IMPEDIDAS"))
         assertEquals("", Carinosa104.destinoCifrado(
             "LjE6KDoXa3orMT5nT1heWCgmK3YqQil6Py8nZFxDHwo3BCAAHn4c",
             "0000000000000000"))

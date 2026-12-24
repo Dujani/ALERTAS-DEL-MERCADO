@@ -40,5 +40,15 @@
   firmada, y el panel verifica la firma CN=Dujani antes de
   mostrar destinos: copia alterada o firmada por otro no
   muestra direcciones ni QR, declara «FIRMA NO VERIFICADA».
+- Aviso COPIA ALTERADA DETECTADA como la imagen de Dujani
+  `1000517011_175_hhbu.webp`: placa industrial, zorro del
+  icono, DETECTADA en rojo, fecha/hora/firma distinta/
+  versión/país/idioma reales del teléfono, apartado
+  Donaciones modificado, acceso denegado, donaciones
+  impedidas, banner de archivo alterado, ENTENDIDO y VER
+  DETALLE con aviso para Dujani y huella de la firma
+  encontrada frente a la original; protección de integridad
+  activa con ID de detección. Sin firma verificada no se
+  muestran direcciones ni QR.
 - Versión 1.1.94-fase109, versionCode 111, APK solo en el
   chat, sin release y sin instalar, como ordenó Dujani.

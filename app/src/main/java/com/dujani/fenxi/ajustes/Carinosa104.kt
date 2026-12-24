@@ -493,6 +493,13 @@ fun PanelCarinosa104(state: UiState) {
     // (icono_zorro85). Sin direccion configurada todavia,
     // PRÓXIMAMENTE en rojo: nunca se inventa una direccion.
     val ctx = LocalContext.current
+    // Fase 109 proteccion: copia alterada detectada, aviso
+    // como la imagen de Dujani, DETECTADA en rojo, donaciones
+    // impedidas y aviso a Dujani en pantalla; sin mostrar
+    // direcciones ni QR de una copia no verificada.
+    val firmaOkPanel = remember {
+        Proteccion106.firmaVerificada(ctx) }
+    if (!firmaOkPanel) { AvisoCopiaAlterada109(); return }
     val portapapeles = LocalClipboardManager.current
     val alcance = rememberCoroutineScope()
     val prefs = remember {
@@ -951,5 +958,178 @@ fun PanelCarinosa104(state: UiState) {
         Text(tr("El QR se genera automáticamente con la moneda y el monto seleccionados."),
             color = Suave43, fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * Fase 109: aviso COPIA ALTERADA DETECTADA como la imagen
+ * de Dujani (placa industrial turquesa/naranja, zorro del
+ * icono, DETECTADA en rojo), con datos reales del telefono:
+ * fecha, hora, firma distinta, version, pais e idioma.
+ * Donaciones impedidas; aviso a Dujani en pantalla y en
+ * VER DETALLE la huella de la firma encontrada.
+ */
+@Composable
+fun AvisoCopiaAlterada109() {
+    val ctx = LocalContext.current
+    var verDetalle by remember { mutableStateOf(false) }
+    var entendido by remember { mutableStateOf(false) }
+    val ahora = remember { Date() }
+    val fecha = SimpleDateFormat("dd / MM / yyyy", Locale.US)
+        .format(ahora)
+    val hora = SimpleDateFormat("HH:mm:ss", Locale.US)
+        .format(ahora)
+    val zona = SimpleDateFormat("XXX", Locale.US).format(ahora)
+    val version = remember { runCatching {
+        ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+            .versionName }.getOrNull() ?: "SIN DATO" }
+    val local = Locale.getDefault()
+    val pais = local.getDisplayCountry(local)
+        .ifBlank { "SIN DATO" }
+    val idioma = local.getDisplayLanguage(local)
+        .ifBlank { "SIN DATO" }
+    val huella = remember {
+        Proteccion106.huellaCertificado(ctx) ?: "SIN FIRMA" }
+    val turquesa = Color(0xFF19E3E3)
+    val naranja = Color(0xFFFF7A1A)
+    val rojo = Color(0xFFFF2A2A)
+    val placa = Color(0xFF0B1116)
+    fun tr(s: String): String = Idioma57.t(s)
+
+    @Composable
+    fun Fila(etiqueta: String, valor: String,
+             sello: String?, alarma: Boolean) {
+        Row(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(if (alarma) Color(0xFF2A0E00) else placa)
+            .border(1.5.dp,
+                if (alarma) naranja else turquesa.copy(alpha = .5f),
+                forma42Chica)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr(etiqueta), color = turquesa, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+                Text(valor, color = if (alarma) naranja else Color.White,
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1)
+            }
+            if (sello != null) Text(tr(sello), color = rojo,
+                fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.border(1.dp, rojo, forma42Chica)
+                    .padding(horizontal = 8.dp, vertical = 4.dp))
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().background(Color(0xFF05090C))
+        .padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .padding(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    Text("⚠", color = naranja, fontSize = 34.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.weight(1f))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(tr("SISTEMA DE PROTECCIÓN"),
+                            color = turquesa, fontSize = 11.sp)
+                        Text("FĒNXĪ · " + tr("ALERTA"),
+                            color = turquesa, fontSize = 11.sp)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1.3f)) {
+                        Text(tr("COPIA ALTERADA"), color = Color.White,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1)
+                        Text(tr("DETECTADA"), color = rojo,
+                            fontSize = 44.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1)
+                        Spacer(Modifier.height(8.dp))
+                        Text(tr("Se ha detectado una copia modificada."),
+                            color = Color(0xFFC9D4DA), fontSize = 14.sp)
+                        Text(tr("La firma no coincide con la original."),
+                            color = Color(0xFFC9D4DA), fontSize = 14.sp)
+                    }
+                    Image(painterResource(
+                        com.dujani.fenxi.R.drawable.icono_zorro85),
+                        contentDescription = "Zorro de nueve colas del icono de FĒNXĪ",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.weight(1f).height(170.dp))
+                }
+            }
+        }
+        Text(tr("INFORMACIÓN DE LA DETECCIÓN"), color = turquesa,
+            fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Fila("FECHA", fecha, null, false)
+        Fila("HORA", hora + "  UTC" + zona, null, false)
+        Fila("FIRMA", tr("DISTINTA"), "✕ NO COINCIDE", true)
+        Fila("VERSIÓN", version, "⚠", true)
+        Fila("PAÍS", pais, local.country, false)
+        Fila("IDIOMA", idioma, local.language, false)
+        Fila("APARTADO ALTERADO", tr("Donaciones"),
+            "⚠ MODIFICADO", true)
+        Fila("ACCIÓN BLOQUEADA", tr("Acceso denegado"),
+            "✕ BLOQUEADA", true)
+        Fila("DONACIONES IMPEDIDAS", tr("Impedidas"),
+            "⊘ IMPEDIDAS", true)
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(Color(0xFF2A0E00))
+            .border(1.5.dp, naranja, forma42Chica)
+            .padding(14.dp)) {
+            Text("⚠  " + tr(
+                "Este archivo ha sido alterado y no debe usarse."),
+                color = naranja, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold)
+        }
+        if (verDetalle) Box(Modifier.fillMaxWidth()
+            .clip(forma42Chica).background(placa)
+            .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+            .padding(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(tr("AVISO PARA DUJANI"), color = turquesa,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(tr("Firma encontrada") + ": " + huella,
+                    color = Color(0xFFC9D4DA), fontSize = 12.sp)
+                Text(tr("Firma original de Dujani") + ": " +
+                    Proteccion106.CERTIFICADO_DUJANI,
+                    color = Color(0xFFC9D4DA), fontSize = 12.sp)
+            }
+        }
+        if (entendido) Text(
+            tr("Donaciones impedidas en esta copia."),
+            color = rojo, fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f).height(68.dp).clip(forma42Chica)
+                .background(turquesa)
+                .clickable { entendido = true },
+                contentAlignment = Alignment.Center) {
+                Text("✓ " + tr("ENTENDIDO"),
+                    color = Color(0xFF04222A), fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+            Box(Modifier.weight(1f).height(68.dp).clip(forma42Chica)
+                .background(placa).border(2.dp, naranja, forma42Chica)
+                .clickable { verDetalle = !verDetalle },
+                contentAlignment = Alignment.Center) {
+                Text(tr("VER DETALLE") + "  ›", color = naranja,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Text("🛡 " + tr("PROTECCIÓN DE INTEGRIDAD ACTIVA"),
+                color = turquesa, fontSize = 11.sp,
+                modifier = Modifier.weight(1f))
+            Text("ID: CX-" + SimpleDateFormat(
+                "yyyy-MMdd-HHmmss", Locale.US).format(ahora),
+                color = Suave43, fontSize = 11.sp)
+        }
     }
 }

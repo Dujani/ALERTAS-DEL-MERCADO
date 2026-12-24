@@ -175,7 +175,23 @@ object Idioma57 {
             "PRÓXIMAMENTE · SIN CONFIGURAR",
             "ETIQUETA/MEMO OBLIGATORIA", "DIRECCIÓN COPIADA",
             "PAGO SEGURO VÍA PAYPAL",
-            "EL QR SE GENERA AUTOMÁTICAMENTE CON LA MONEDA Y EL MONTO SELECCIONADOS.")
+            "EL QR SE GENERA AUTOMÁTICAMENTE CON LA MONEDA Y EL MONTO SELECCIONADOS.",
+            // Fase 109: aviso copia alterada detectada.
+            "SISTEMA DE PROTECCIÓN", "ALERTA", "COPIA ALTERADA",
+            "DETECTADA",
+            "SE HA DETECTADO UNA COPIA MODIFICADA.",
+            "LA FIRMA NO COINCIDE CON LA ORIGINAL.",
+            "INFORMACIÓN DE LA DETECCIÓN", "FECHA", "HORA",
+            "FIRMA", "DISTINTA", "VERSIÓN", "PAÍS",
+            "APARTADO ALTERADO", "DONACIONES",
+            "ACCIÓN BLOQUEADA", "ACCESO DENEGADO",
+            "DONACIONES IMPEDIDAS", "IMPEDIDAS",
+            "ESTE ARCHIVO HA SIDO ALTERADO Y NO DEBE USARSE.",
+            "AVISO PARA DUJANI", "FIRMA ENCONTRADA",
+            "FIRMA ORIGINAL DE DUJANI",
+            "DONACIONES IMPEDIDAS EN ESTA COPIA.",
+            "ENTENDIDO", "VER DETALLE",
+            "PROTECCIÓN DE INTEGRIDAD ACTIVA")
         val pantallas = InventarioPantallasCore.pantallas.flatMap {
             listOf(it.titulo, it.subtitulo, it.cta, it.nav) }
         val apartados = ApartadosCore.apartados.flatMap { a ->

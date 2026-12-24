@@ -183,7 +183,7 @@ fun GraficoIndicadores121(
             // ambiental verde a la izquierda y rojo a la derecha.
             drawRect(
                 Brush.radialGradient(
-                    listOf(Color(0xFF16C784).copy(alpha = .16f),
+                    listOf(Color(0xFF16C784).copy(alpha = .07f),
                         Color.Transparent),
                     center = Offset(size.width * .22f,
                         mainTop + mainH * .55f),
@@ -191,7 +191,7 @@ fun GraficoIndicadores121(
                 Offset(0f, mainTop), Size(size.width, mainH))
             drawRect(
                 Brush.radialGradient(
-                    listOf(Color(0xFFEA3943).copy(alpha = .16f),
+                    listOf(Color(0xFFEA3943).copy(alpha = .07f),
                         Color.Transparent),
                     center = Offset(size.width * .78f,
                         mainTop + mainH * .45f),
@@ -220,13 +220,20 @@ fun GraficoIndicadores121(
                     val base = if (compra) Color(0xFF16C784)
                         else Color(0xFFEA3943)
                     val yCentro = mainTop + altoFila * (fila + .5f)
-                    val altoDifuso = altoFila * 3.2f
+                    // Fase 125: color tenue difuminado, no tan
+                    // intenso, para que las velas se distingan
+                    // claramente encima como en la imagen de
+                    // ejemplo. Degradado ancho de cinco filas
+                    // con pico bajo y caida suave a transparente.
+                    val altoDifuso = altoFila * 5.0f
+                    val alfaPico = .02f + .13f * intensidad
                     drawRect(
                         Brush.verticalGradient(
-                            listOf(Color.Transparent,
-                                base.copy(alpha =
-                                    .05f + .30f * intensidad),
-                                Color.Transparent),
+                            0f to Color.Transparent,
+                            .30f to base.copy(alpha = alfaPico * .35f),
+                            .50f to base.copy(alpha = alfaPico),
+                            .70f to base.copy(alpha = alfaPico * .35f),
+                            1f to Color.Transparent,
                             startY = yCentro - altoDifuso / 2f,
                             endY = yCentro + altoDifuso / 2f),
                         Offset(0f, yCentro - altoDifuso / 2f),
@@ -337,6 +344,12 @@ fun GraficoIndicadores121(
             val yA = yDe(v.apertura); val yC = yDe(v.cierre)
             drawRect(c, Offset(x - ancho / 2f, minOf(yA, yC)),
                 Size(ancho, maxOf(4f, abs(yC - yA))))
+            // Contorno oscuro tenue: la vela se distingue
+            // claramente sobre el mapa de calor difuminado.
+            drawRect(Color.Black.copy(alpha = .35f),
+                Offset(x - ancho / 2f, minOf(yA, yC)),
+                Size(ancho, maxOf(4f, abs(yC - yA))),
+                style = Stroke(1f))
         }
 
         }

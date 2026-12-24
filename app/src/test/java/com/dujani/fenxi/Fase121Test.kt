@@ -85,7 +85,7 @@ class Fase121Test {
             if (it.exists()) it.readText()
             else File("build.gradle.kts").readText()
         }
-        assertTrue(gradle.contains("versionCode = 125"))
-        assertTrue(gradle.contains("1.2.8-fase124"))
+        assertTrue(gradle.contains("versionCode = 126"))
+        assertTrue(gradle.contains("1.2.9-fase125"))
     }
 }

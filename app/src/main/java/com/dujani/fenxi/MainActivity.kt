@@ -435,6 +435,10 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                         try {
                             val todos = agruparExpedientes(n,
                                 System.currentTimeMillis())
+                            // Fase 116: prefetch en fondo de
+                            // afectados e impacto para que al
+                            // entrar a Noticias ya este listo.
+                            NoticiasImpacto92.ordenadas(todos)
                             _state.update {
                                 if (it.news === n || it.news.size == n.size)
                                     it.copy(expedientes = todos)
@@ -500,8 +504,17 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                                 try {
                                     val previas = _state.value.news
                                     val enlaces = previas.map { it.enlace }.toSet()
+                                    // Fase 116: duplicadas fuera
+                                    // por enlace y titular antes
+                                    // de agrupar el lote nuevo.
+                                    val titulos = previas.map {
+                                        normalizarTitulo(it.titulo) }
+                                        .toHashSet()
                                     val nuevas = itemsLote.filter {
-                                        it.enlace !in enlaces }
+                                        it.enlace !in enlaces &&
+                                            titulos.add(
+                                                normalizarTitulo(
+                                                    it.titulo)) }
                                     if (nuevas.isNotEmpty()) {
                                         val fusion = (nuevas + previas)
                                             .sortedByDescending {

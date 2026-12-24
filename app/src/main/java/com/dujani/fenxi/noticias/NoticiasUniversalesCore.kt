@@ -122,6 +122,21 @@ object NoticiasUniversalesCore {
             "sector inmobiliario")
     )
 
+    // Fase 116: catalogo y alias se construyen una sola
+    // vez y se reutilizan en cada noticia; antes se
+    // reconstruia entero por expediente.
+    private data class EntradaCatalogo116(
+        val def: AssetDef, val mercado: String,
+        val alias: List<String>)
+    private val catalogo116: List<EntradaCatalogo116> by lazy {
+        catalogo().map { (def, mercado) ->
+            EntradaCatalogo116(def, mercado,
+                ALIAS[def.simbolo.uppercase()]
+                    ?: listOf(sinAcentos(def.nombre),
+                        def.simbolo.lowercase()))
+        }
+    }
+
     private fun catalogo(): List<Pair<AssetDef, String>> {
         val deMercados = Mercados54.lista.flatMap { m ->
             m.activos.map { it to m.titulo } }
@@ -172,9 +187,10 @@ object NoticiasUniversalesCore {
         val resumen = sinAcentos(e.items.joinToString(" ") {
             it.resumenMostrado })
         val titular = sinAcentos(e.titulo)
-        val crudos = catalogo().mapNotNull { (def, mercado) ->
-            val alias = ALIAS[def.simbolo.uppercase()]
-                ?: listOf(sinAcentos(def.nombre), def.simbolo.lowercase())
+        val crudos = catalogo116.mapNotNull { entrada ->
+            val def = entrada.def
+            val mercado = entrada.mercado
+            val alias = entrada.alias
             var puntos = 0
             alias.forEach { a ->
                 if (contiene(titulo, a)) puntos += 3

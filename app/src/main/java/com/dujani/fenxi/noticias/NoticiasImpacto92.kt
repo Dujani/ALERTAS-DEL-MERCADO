@@ -112,8 +112,30 @@ object NoticiasImpacto92 {
      * requisito ni baja una noticia importante porque el
      * precio aun no se movio en ese instante.
      */
+    // Fase 116: resultados de impacto reutilizados con
+    // cache acotada; la clave incluye hora para que la
+    // novedad se recalcule al pasar el tiempo.
+    private val cacheImpacto116 =
+        java.util.concurrent.ConcurrentHashMap<String, Double>()
+
     fun impacto10(e: Expediente,
                   variacionConfirmacion: Double? = null): Double {
+        val clave = e.id + "|" + e.items.size + "|" +
+            e.ultimaPublicacionEn + "|" + e.estado + "|" +
+            (variacionConfirmacion?.let {
+                kotlin.math.round(it * 10) } ?: "sin") + "|" +
+            (System.currentTimeMillis() / 3_600_000L)
+        cacheImpacto116[clave]?.let { return it }
+        val resultado = impacto10SinCache116(
+            e, variacionConfirmacion)
+        if (cacheImpacto116.size > 300) cacheImpacto116.clear()
+        cacheImpacto116[clave] = resultado
+        return resultado
+    }
+
+    private fun impacto10SinCache116(
+        e: Expediente,
+        variacionConfirmacion: Double? = null): Double {
         val af = NoticiasUniversalesCore.afectados(e)
         val puntos = af.maxOfOrNull { it.puntos } ?: 0
         var base = minOf(puntos, 8) * 4

@@ -27,3 +27,22 @@ principal 40/100 y descripción 18/100 sin cambiar nada) y
    regla), y ordenar por impacto calcula grupo e impacto
    una sola vez por expediente en vez de en cada
    comparación. Memoria estable cargando noticias.
+4. Listado de 16 puntos (añadido), estado de cada uno:
+   1 patrones una vez y reutilizar (Patrones116);
+   2 lotes (guardadas 60 primero, fuentes por lote);
+   3 tope de lectura 2 MB por fuente;
+   4 importante primero (orden por impacto);
+   5 resultados reutilizados (cache afectados e impacto
+     acotadas, catalogo de entidades una sola vez);
+   6 vigilancia con el mismo impacto cacheado;
+   7 guardadas primero al abrir;
+   8 nuevas entran por lote sin esperar a la mas lenta;
+   9 importante de impacto alto junto a confirmadas;
+   10 prefetch en fondo de afectados e impacto;
+   11 iconos vectoriales con remember, sin red;
+   12 visible primero (12 tarjetas y VER MAS);
+   13 duplicadas fuera por enlace y titular;
+   14 indice por token para agrupar;
+   15 fondo (Dispatchers.Default/IO, nunca pantalla);
+   16 paralelo con semaforo 8 y actualizacion por fuente
+     sin recargar todo ni cerrar si una falla.

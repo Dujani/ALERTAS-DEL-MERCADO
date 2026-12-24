@@ -66,5 +66,10 @@ class Fase110Test {
         assertFalse(mlc.contains("Text(Mlc85.MOTIVO"))
         assertFalse(mlc.contains("Text(Mlc85.OPERATIVO99"))
         assertTrue(mlc.contains("Text(Mlc85.OPERATIVO100"))
+        val botones = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/trading/AutoTradingUi.kt").readText()
+        assertTrue(botones.contains("sin huecos"))
+        assertFalse(botones.contains(
+            "if (fila.size == 1) Spacer"))
     }
 }

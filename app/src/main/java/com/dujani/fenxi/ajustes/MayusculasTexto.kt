@@ -186,7 +186,7 @@ fun Text(
     androidx.compose.material3.Text(
         text = enMayusculas, modifier = modifier,
         color = color, autoSize = autoSize,
-        fontSize = tamano67(fontSize, style, text, fontWeight),
+        fontSize = tamano67(fontSize, style, text.text, fontWeight),
         // Fase 88: tipo y estilo de fuente a todas sin
         // excepcion; la vista previa conserva su familia.
         fontStyle = if (LocalTema48.current.estiloFuente ==

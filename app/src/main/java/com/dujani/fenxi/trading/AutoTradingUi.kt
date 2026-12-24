@@ -707,12 +707,17 @@ fun Dato52(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun Botones52(botones: List<Pair<String, () -> Unit>>) {
+    // Fase 110: dos columnas uniformes sin huecos; si
+    // sobra uno ocupa todo el ancho, misma altura por fila
+    // adaptativa al texto mas alto.
     botones.chunked(2).forEach { fila ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.height(
+            androidx.compose.foundation.layout.IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             fila.forEach { (texto, accion) ->
-                Chip43(texto, modifier = Modifier.weight(1f)) { accion() }
+                Chip43(texto, modifier = Modifier.weight(1f)
+                    .fillMaxHeight()) { accion() }
             }
-            if (fila.size == 1) Spacer(Modifier.weight(1f))
         }
     }
 }

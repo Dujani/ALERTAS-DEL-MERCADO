@@ -160,13 +160,47 @@ object Carinosa104 {
 
     /** Fase 110: memo de Dujani ya dentro para esa moneda,
      *  o null si aun no lo paso (TON), sin inventar. */
-    fun memoDentro(red: RedDonacion): String? =
-        when (red.simbolo.uppercase(Locale.US)) {
-            "XRP" -> MEMO_XRP_DUJANI
-            "HBAR" -> MEMO_HBAR_DUJANI
-            "XLM" -> MEMO_XLM_DUJANI
+    fun memoDentro(red: RedDonacion): String? {
+        val r = red.red.uppercase(Locale.US)
+        return when (red.simbolo.uppercase(Locale.US)) {
+            "XRP" -> if (r == "XRP" || r.contains("RIPPLE"))
+                MEMO_XRP_DUJANI else null
+            "HBAR" -> if (r == "HBAR" || r.contains("HEDERA"))
+                MEMO_HBAR_DUJANI else null
+            "XLM" -> if (r == "XLM" || r.contains("STELLAR"))
+                MEMO_XLM_DUJANI else null
             else -> null
         }?.ifBlank { null }
+    }
+
+    /** Fase 110: formato esperado por familia; una guardada
+     *  de otra familia (XRP con 0x EVM) se descarta y manda
+     *  la direccion de Dujani ya dentro. */
+    fun formatoCompatible(red: RedDonacion, dir: String): Boolean {
+        val d = dir.trim(); val r = red.red.uppercase(Locale.US)
+        val s = red.simbolo.uppercase(Locale.US)
+        return when {
+            s == "XRP" && (r == "XRP" || r.contains("RIPPLE")) ->
+                d.startsWith("r")
+            s == "XLM" && (r == "XLM" || r.contains("STELLAR")) ->
+                d.startsWith("G")
+            s == "HBAR" && (r == "HBAR" || r.contains("HEDERA")) ->
+                d.startsWith("0.0.")
+            s == "TON" && r.contains("TON") ->
+                d.startsWith("UQ") || d.startsWith("EQ")
+            s == "ADA" -> d.startsWith("addr1")
+            s == "AXL" -> d.startsWith("axelar1")
+            s == "XEC" -> d.startsWith("tex1") || d.startsWith("ecash:")
+            r.contains("TRON") || r.contains("TRC20") || r == "TRX" ->
+                d.startsWith("T")
+            r == "ETH" || r == "BSC" ||
+                redesEvm.any { r.contains(it) } -> d.startsWith("0x")
+            s == "BTC" -> d.startsWith("1") || d.startsWith("3") ||
+                d.startsWith("bc1")
+            r.contains("SOLANA") || r == "SOL" -> !d.startsWith("0x")
+            else -> true
+        }
+    }
 
     /** Redes EVM de Binance que comparten la direccion 0x. */
     val redesEvm = listOf("ERC20", "ETHEREUM", "BEP20",
@@ -188,6 +222,15 @@ object Carinosa104 {
         val r = red.red.uppercase(Locale.US)
         val s = red.simbolo.uppercase(Locale.US)
         return when {
+            // Fase 110: red nativa manda sobre EVM: XRP por
+            // su red es direccion r..., nunca la 0x de EVM.
+            s == "XRP" && (r == "XRP" || r.contains("RIPPLE")) ->
+                DIR_XRP_DUJANI
+            s == "XLM" && (r == "XLM" || r.contains("STELLAR")) ->
+                DIR_STELLAR_DUJANI
+            s == "HBAR" && (r == "HBAR" || r.contains("HEDERA")) ->
+                DIR_HEDERA_DUJANI
+            s == "TON" && r.contains("TON") -> DIR_TON_DUJANI
             s == "BTC" && r.contains("BITCOIN") ||
                 s == "BTC" && r == "BTC" -> DIR_BTC_DUJANI
             r == "ETH" || r == "BSC" ||
@@ -390,12 +433,15 @@ object Carinosa104 {
         "ltc-ltc" to "ltc-litecoin")
 
     fun destinoRed(direcciones: Map<String, String>,
-                   red: RedDonacion): String? =
-        (direcciones[red.clave] ?: alias105[red.clave]
-            ?.let { direcciones[it] })?.trim()?.ifBlank { null }
-            // Fase 109: si no hay guardada en el telefono,
-            // la direccion de Dujani ya dentro de la app.
-            ?: direccionDentro(red)
+                   red: RedDonacion): String? {
+        val guardada = (direcciones[red.clave]
+            ?: alias105[red.clave]?.let { direcciones[it] })
+            ?.trim()?.ifBlank { null }
+        // Fase 110: guardada de otra familia no manda.
+        if (guardada != null && formatoCompatible(red, guardada))
+            return guardada
+        return direccionDentro(red) ?: guardada
+    }
 
     fun avisoRed(red: RedDonacion): String =
         "ENVÍA SOLO " + red.simbolo + " POR LA RED " + red.red +
@@ -438,6 +484,27 @@ object Carinosa104 {
             else android.graphics.Color.WHITE)
         bmp
     }.getOrNull()
+
+    /** Fase 110: precio real de TODA moneda del catalogo
+     *  Binance por su par USDT/USDC publico sin clave;
+     *  estables a 1; sin par se declara, nunca se usa el
+     *  precio de otra moneda en la conversion. */
+    fun precioReal(simbolo: String, nombre: String): Cripto? {
+        val s = simbolo.uppercase(Locale.US)
+        if (s in setOf("USDT", "USDC", "DAI", "FDUSD", "TUSD"))
+            return Cripto(s, nombre, 1.0, "estable USD")
+        for (par in listOf(s + "USDT", s + "USDC", s + "FDUSD")) {
+            val json = get("https://api.binance.com/api/v3/" +
+                "ticker/price?symbol=" + par) ?: continue
+            val precio = runCatching {
+                JSONObject(json).optString("price").toDouble() }
+                .getOrNull() ?: continue
+            if (precio > 0) return Cripto(s, nombre, precio,
+                "Binance " + par)
+        }
+        return buscarCriptos(nombre)
+            .firstOrNull { it.simbolo == s }
+    }
 
     data class Cripto(val simbolo: String, val nombre: String,
                       val precioUsd: Double, val fuente: String)
@@ -552,9 +619,8 @@ fun PanelCarinosa104(state: UiState) {
         redClave = r.clave; verMonedas = false
         prefs.edit().putString("red", r.clave).apply()
         alcance.launch {
-            val lista = withContext(Dispatchers.IO) {
-                Carinosa104.buscarCriptos(r.nombre) }
-            lista.firstOrNull { it.simbolo == r.simbolo }
+            withContext(Dispatchers.IO) {
+                Carinosa104.precioReal(r.simbolo, r.nombre) }
                 ?.let { cripto = it } }
     }
 
@@ -565,18 +631,17 @@ fun PanelCarinosa104(state: UiState) {
         Moneda56.aplicarCache(ctx, state.ajustes.moneda)
         if (Moneda56.necesitaDescarga()) withContext(Dispatchers.IO) {
             Moneda56.descargar(ctx, state.ajustes.moneda) }
-        if (cripto.precioUsd <= 0) {
-            val lista = withContext(Dispatchers.IO) {
-                Carinosa104.buscarCriptos("dogecoin") }
-            lista.firstOrNull { it.simbolo == "DOGE" }
-                ?.let { cripto = it }
-        }
+        val redActual = Carinosa104.red(redClave)
+        withContext(Dispatchers.IO) {
+            Carinosa104.precioReal(redActual.simbolo,
+                redActual.nombre) }?.let { cripto = it }
     }
     val monto = montoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
-    val cantidad = Carinosa104.convertir(monto,
-        Moneda56.tasas["MXN"], cripto.precioUsd.takeIf { it > 0 })
     val red = catalogoRedes.firstOrNull { it.clave == redClave }
         ?: Carinosa104.red(redClave)
+    val cantidad = if (cripto.simbolo == red.simbolo)
+        Carinosa104.convertir(monto, Moneda56.tasas["MXN"],
+            cripto.precioUsd.takeIf { it > 0 }) else null
     val direccionRed = Carinosa104.destinoRed(direcciones, red)
     val memoRed = (memos[red.clave]
         ?: Carinosa104.alias105[red.clave]?.let { memos[it] })
@@ -592,7 +657,7 @@ fun PanelCarinosa104(state: UiState) {
     val firmaOk = remember { Proteccion106.firmaVerificada(ctx) }
     val destino = if (firmaOk) direccionRed ?: enlaceBinancePay
         else null
-    val turquesa = Color(0xFF19E3E3)
+    val turquesa = Color(LocalTema48.current.colorContorno)
     val naranja = Color(0xFFFF7A1A)
     val fondo = Color(0xFF05090C)
     val placa = Color(0xFF0B1116)
@@ -644,7 +709,7 @@ fun PanelCarinosa104(state: UiState) {
                 val elegido = monto == m.toDouble()
                 Box(Modifier.weight(1f).height(72.dp).clip(forma42Chica)
                     .background(if (elegido) Color(0xFF7A2E00) else placa)
-                    .border(1.5.dp, if (elegido) naranja else turquesa.copy(alpha = .55f),
+                    .border(1.5.dp, if (elegido) naranja else turquesa,
                         forma42Chica)
                     .clickable { montoTexto = m.toString() },
                     contentAlignment = Alignment.Center) {
@@ -698,7 +763,7 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
                     .background(placa)
-                    .border(1.dp, turquesa.copy(alpha = .55f), forma42Chica)
+                    .border(1.5.dp, turquesa, forma42Chica)
                     .clickable { verMonedas = !verMonedas }
                     .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.CenterStart) {
@@ -788,7 +853,7 @@ fun PanelCarinosa104(state: UiState) {
                     .background(placa)
                     .border(1.5.dp,
                         if (elegido) naranja
-                        else turquesa.copy(alpha = .55f),
+                        else turquesa,
                         forma42Chica)
                     .clickable { elegirRed(r) }
                     .padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -816,7 +881,7 @@ fun PanelCarinosa104(state: UiState) {
         }
         // QR automático.
         Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(placa).border(1.5.dp, turquesa.copy(alpha = .8f),
+            .background(placa).border(1.5.dp, turquesa,
                 forma42Chica).padding(14.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -873,7 +938,7 @@ fun PanelCarinosa104(state: UiState) {
                 // Red · Moneda · Monto.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color(0xFF0E161D))
-                    .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+                    .border(1.5.dp, turquesa, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -899,7 +964,7 @@ fun PanelCarinosa104(state: UiState) {
                 // Dirección + copiar.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color(0xFF0E161D))
-                    .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+                    .border(1.5.dp, turquesa, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -1007,7 +1072,7 @@ fun AvisoCopiaAlterada109() {
         .ifBlank { "SIN DATO" }
     val huella = remember {
         Proteccion106.huellaCertificado(ctx) ?: "SIN FIRMA" }
-    val turquesa = Color(0xFF19E3E3)
+    val turquesa = Color(LocalTema48.current.colorContorno)
     val naranja = Color(0xFFFF7A1A)
     val rojo = Color(0xFFFF2A2A)
     val placa = Color(0xFF0B1116)
@@ -1019,7 +1084,7 @@ fun AvisoCopiaAlterada109() {
         Row(Modifier.fillMaxWidth().clip(forma42Chica)
             .background(if (alarma) Color(0xFF2A0E00) else placa)
             .border(1.5.dp,
-                if (alarma) naranja else turquesa.copy(alpha = .5f),
+                if (alarma) naranja else turquesa,
                 forma42Chica)
             .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -1032,7 +1097,7 @@ fun AvisoCopiaAlterada109() {
             }
             if (sello != null) Text(tr(sello), color = rojo,
                 fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.border(1.dp, rojo, forma42Chica)
+                modifier = Modifier.border(1.5.dp, rojo, forma42Chica)
                     .padding(horizontal = 8.dp, vertical = 4.dp))
         }
     }
@@ -1104,7 +1169,7 @@ fun AvisoCopiaAlterada109() {
         }
         if (verDetalle) Box(Modifier.fillMaxWidth()
             .clip(forma42Chica).background(placa)
-            .border(1.dp, turquesa.copy(alpha = .5f), forma42Chica)
+            .border(1.5.dp, turquesa, forma42Chica)
             .padding(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(tr("AVISO PARA DUJANI"), color = turquesa,

@@ -33,5 +33,22 @@ class Fase110Test {
         assertTrue(panel.contains("memoDentro"))
         assertTrue(panel.contains("MEMO_XRP_DUJANI"))
         assertTrue(panel.contains("destinoCifrado"))
+        // XRP nativa nunca direccion EVM, ni guardada mala.
+        val xrp = Carinosa104.RedDonacion("xrp-xrp", "XRP",
+            "XRP", "XRP", true, "")
+        assertTrue(Carinosa104.direccionDentro(xrp)!!
+            .startsWith("r"))
+        assertEquals(Carinosa104.DIR_XRP_DUJANI,
+            Carinosa104.destinoRed(
+                mapOf("xrp-xrp" to Carinosa104.DIR_EVM_DUJANI), xrp))
+        assertFalse(Carinosa104.formatoCompatible(xrp,
+            Carinosa104.DIR_EVM_DUJANI))
+        // Conversion precio real todas monedas + tema app.
+        assertTrue(panel.contains("precioReal"))
+        assertTrue(panel.contains("ticker/price?symbol="))
+        assertTrue(panel.contains("cripto.simbolo == red.simbolo"))
+        assertTrue(panel.contains(
+            "Color(LocalTema48.current.colorContorno)"))
+        assertFalse(panel.contains("turquesa.copy(alpha"))
     }
 }

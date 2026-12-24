@@ -24,7 +24,9 @@ class Fase89Test {
         val grafica = File(raiz,
             "src/main/java/com/dujani/fenxi/diseno/PrimitivasPantallasUi.kt")
             .readText()
-        assertTrue(grafica.contains("height(190.dp)"))
+        // Fase 121: grafica con indicadores de la imagen,
+        // mas alta con volumen/RSI/MACD dentro del contorno.
+        assertTrue(grafica.contains("GraficoIndicadores121"))
         // Boton COMPRA/LARGO y VENTA/CORTO sin modificar.
         val principal = File(raiz,
             "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")

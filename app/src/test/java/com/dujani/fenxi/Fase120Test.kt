@@ -1,0 +1,66 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.pantallas.MiedoPropio120
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class Fase120Test {
+    private fun estado() = UiState(quotes = mapOf(
+        "btc" to Quote("btc", 100000.0, 2.0,
+            (1..40).map { 90000.0 + it * 200 }, "Kraken",
+            System.currentTimeMillis(), variacion1h = 0.8,
+            volumenRatio = 1.6),
+        "eth" to Quote("eth", 3000.0, 1.0,
+            (1..40).map { 2800.0 + it * 4 }, "Kraken",
+            System.currentTimeMillis(), variacion1h = 0.5,
+            volumenRatio = 1.3)))
+
+    @Test fun calculoPropioConDatosReales() {
+        val r = MiedoPropio120.calcular(estado(), 54.0, 12,
+            emptyMap())
+        assertNotNull(r.valor)
+        assertTrue(r.valor!! in 0..100)
+        assertTrue(r.medidos >= 4)
+        // IA sin analisis reciente: declarada sin dato.
+        assertTrue("IA DISPONIBLE" in r.faltantes)
+    }
+
+    @Test fun sinDatosNoInventa() {
+        val r = MiedoPropio120.calcular(UiState(), null, null,
+            emptyMap())
+        assertNull(r.valor)
+        assertEquals(7, r.faltantes.size)
+    }
+
+    @Test fun parsersCoinGecko() {
+        assertEquals(54.5, MiedoPropio120.parseDominancia(
+            """{"data":{"market_cap_percentage":{"btc":54.5}}}""")!!,
+            0.001)
+        assertEquals(2, MiedoPropio120.parseTendencias(
+            """{"coins":[{},{}]}"""))
+        assertNull(MiedoPropio120.parseDominancia("{}"))
+    }
+
+    @Test fun aprendizajeAjustaPesos() {
+        val anterior = MiedoPropio120.Resultado(80, "", 0L, listOf(
+            MiedoPropio120.Componente("VOLATILIDAD", 85.0, ""),
+            MiedoPropio120.Componente("NOTICIAS", 15.0, "")))
+        val pesos = MiedoPropio120.aprender(emptyMap(), anterior,
+            100.0, 103.0)
+        assertTrue(pesos["VOLATILIDAD"]!! > pesos["NOTICIAS"]!!)
+    }
+
+    @Test fun historialYPesosIdaYVuelta() {
+        val h = listOf(1000L to 13, 2000L to 55)
+        assertEquals(h, MiedoPropio120.decodificarHistorial(
+            MiedoPropio120.codificarHistorial(h)))
+        val p = mapOf("VOLUMEN" to 1.2)
+        assertEquals(p, MiedoPropio120.decodificarPesos(
+            MiedoPropio120.codificarPesos(p)))
+    }
+}

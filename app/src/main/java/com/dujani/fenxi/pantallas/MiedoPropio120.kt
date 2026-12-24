@@ -1,0 +1,342 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi.pantallas
+
+import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Text
+import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
+import com.dujani.fenxi.noticias.NoticiasImpacto92
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.math.abs
+
+/**
+ * Fase 120: indice miedo/codicia PROPIO de FENXI, calculado
+ * cada hora y declarado como calculo propio, nunca como dato
+ * de alternative.me (esa vista queda tal cual, deslizando).
+ *
+ * Votan solo componentes con dato real medido esa hora:
+ * volatilidad, volumen, dominancia BTC, tendencias, noticias
+ * relevantes (impacto y tono), algoritmos implementados e IA
+ * disponible reciente. Lo que falte se declara sin dato y no
+ * vota inventado. Los pesos aprenden cada hora comparando el
+ * voto anterior con el movimiento real posterior de BTC.
+ */
+object MiedoPropio120 {
+    data class Componente(
+        val nombre: String, val valor: Double?,
+        val detalle: String, val peso: Double = 1.0)
+
+    data class Resultado(
+        val valor: Int?, val clasificacion: String,
+        val calculadoEn: Long, val componentes: List<Componente>) {
+        val medidos get() = componentes.count { it.valor != null }
+        val faltantes get() = componentes.filter { it.valor == null }
+            .map { it.nombre }
+    }
+
+    private fun lim(v: Double) = v.coerceIn(0.0, 100.0)
+
+    /** Volatilidad + direccion horaria real de las cotizaciones. */
+    fun volatilidad(state: UiState): Componente {
+        val vars = state.quotes.values.mapNotNull { it.variacion1h }
+        if (vars.isEmpty()) return Componente("VOLATILIDAD", null,
+            "SIN VARIACION HORARIA REAL EN LAS FUENTES")
+        val media = vars.average()
+        val dispersion = vars.map { abs(it - media) }.average()
+        // Subida horaria empuja a codicia; dispersion alta
+        // (movimiento brusco) empuja a miedo.
+        val valor = lim(50 + media * 9 - dispersion * 4)
+        return Componente("VOLATILIDAD", valor,
+            "${vars.size} ACTIVOS · MEDIA 1H " +
+                String.format("%+.2f", media) + "%")
+    }
+
+    /** Volumen real ultima hora frente a su media previa. */
+    fun volumen(state: UiState): Componente {
+        val conVol = state.quotes.values
+            .filter { it.volumenRatio != null }
+        if (conVol.isEmpty()) return Componente("VOLUMEN", null,
+            "SIN VOLUMEN REAL EN LAS FUENTES")
+        val ratio = conVol.mapNotNull { it.volumenRatio }.average()
+        val direccion = conVol.mapNotNull { it.variacion1h }
+            .averageOrNull() ?: conVol.map { it.variacion24h }
+            .averageOrNull() ?: 0.0
+        val fuerza = ((ratio - 1.0) * 22).coerceIn(-28.0, 28.0)
+        val valor = lim(50 + if (direccion >= 0) fuerza else -fuerza)
+        return Componente("VOLUMEN", valor,
+            "${conVol.size} ACTIVOS · VOLUMEN " +
+                String.format("%.2f", ratio) + "X SU MEDIA")
+    }
+
+    /** Dominancia BTC real (CoinGecko global, sin clave). */
+    fun dominancia(dominanciaBtc: Double?): Componente {
+        if (dominanciaBtc == null || dominanciaBtc !in 1.0..99.0)
+            return Componente("DOMINANCIA BTC", null,
+                "SIN DATO DE DOMINANCIA (COINGECKO GLOBAL)")
+        // Dominancia alta = refugio en BTC = miedo; baja =
+        // codicia hacia monedas mas riesgosas.
+        val valor = lim(50 - (dominanciaBtc - 52.0) * 2.2)
+        return Componente("DOMINANCIA BTC", valor,
+            "BTC " + String.format("%.1f", dominanciaBtc) +
+                "% DEL MERCADO · COINGECKO GLOBAL")
+    }
+
+    /** Tendencias reales (CoinGecko trending, sin clave). */
+    fun tendencias(tendencias: Int?): Componente {
+        if (tendencias == null) return Componente("TENDENCIAS",
+            null, "SIN DATO DE TENDENCIAS (COINGECKO TRENDING)")
+        // Mas monedas en tendencia = mas interes/euforia.
+        val valor = lim(32 + tendencias * 3.2)
+        return Componente("TENDENCIAS", valor,
+            "$tendencias MONEDAS EN TENDENCIA · COINGECKO")
+    }
+
+    /** Noticias relevantes: impacto y tono de los expedientes. */
+    fun noticias(state: UiState): Componente {
+        val recientes = state.expedientes.filter {
+            System.currentTimeMillis() - it.ultimaPublicacionEn <
+                24L * 3600_000 }
+        if (recientes.isEmpty()) return Componente("NOTICIAS", null,
+            "SIN NOTICIAS RELEVANTES DE LAS ULTIMAS 24 H")
+        var suma = 0.0; var pesos = 0.0
+        recientes.forEach { e ->
+            val impacto = NoticiasImpacto92.impacto10(e)
+                .coerceIn(0.0, 10.0)
+            val voto = when (e.tono) {
+                "Positivo" -> 82.0
+                "Negativo" -> 18.0
+                else -> 50.0
+            }
+            suma += voto * impacto; pesos += impacto
+        }
+        if (pesos <= 0) return Componente("NOTICIAS", null,
+            "NOTICIAS SIN IMPACTO MEDIBLE")
+        return Componente("NOTICIAS", lim(suma / pesos),
+            "${recientes.size} EXPEDIENTES 24H · IMPACTO Y TONO")
+    }
+
+    /** Algoritmos implementados sobre la serie real de BTC. */
+    fun algoritmos(state: UiState): Componente {
+        val btc = state.quotes["btc"]
+            ?: state.quotes.values.firstOrNull()
+        if (btc == null || btc.serie.size < 15)
+            return Componente("ALGORITMOS", null,
+                "SIN SERIE REAL SUFICIENTE PARA ALGORITMOS")
+        val impacto = state.expedientes.maxOfOrNull {
+            NoticiasImpacto92.impacto10(it) }
+        val resultados = Algoritmos31.calcular(
+            btc.serie, btc.velas, state.miedoCodicia?.valor,
+            state.quotes.values.filter { it.assetId != btc.assetId }
+                .map { it.serie }.filter { it.size >= 15 }.take(6),
+            impacto, impacto)
+        val conDato = resultados.mapNotNull { it.puntuacion }
+        if (conDato.isEmpty()) return Componente("ALGORITMOS", null,
+            "ALGORITMOS SIN DATO REAL ESTA HORA")
+        return Componente("ALGORITMOS",
+            lim(50 + conDato.average() / 2),
+            "${conDato.size}/${resultados.size} ALGORITMOS " +
+                "CON DATO REAL (31 MERCADO · 50 NOTICIAS)")
+    }
+
+    /** IA disponible: analisis reciente ya generado en la app. */
+    fun ia(state: UiState, ahora: Long): Componente {
+        val analisis = state.iaAnalisis
+        if (analisis == null ||
+            ahora - analisis.generadoEn > 2L * 3600_000)
+            return Componente("IA DISPONIBLE", null,
+                "SIN ANALISIS IA RECIENTE (FREELLMAPI/LOCAL)")
+        return Componente("IA DISPONIBLE",
+            lim(50 + analisis.puntuacion / 2.0),
+            "${analisis.proveedor} · ${analisis.modelo} · " +
+                analisis.sesgo)
+    }
+
+    fun calcular(state: UiState, dominanciaBtc: Double?,
+                 tendencias: Int?, pesos: Map<String, Double>,
+                 ahora: Long = System.currentTimeMillis()):
+            Resultado {
+        val base = listOf(
+            volatilidad(state), volumen(state),
+            dominancia(dominanciaBtc), tendencias(tendencias),
+            noticias(state), algoritmos(state), ia(state, ahora))
+        val componentes = base.map {
+            it.copy(peso = (pesos[it.nombre] ?: 1.0)
+                .coerceIn(0.25, 2.5)) }
+        val conDato = componentes.filter { it.valor != null }
+        val valor = if (conDato.isEmpty()) null else {
+            val suma = conDato.sumOf { it.valor!! * it.peso }
+            val total = conDato.sumOf { it.peso }
+            (suma / total).toInt().coerceIn(0, 100)
+        }
+        return Resultado(valor,
+            valor?.let { clasificacionMiedoCodicia(it) }
+                ?: "SIN DATO PROPIO", ahora, componentes)
+    }
+
+    /**
+     * Aprendizaje horario: ajusta el peso de cada componente
+     * segun que tan cerca estuvo su voto anterior del
+     * movimiento real posterior de BTC (direccion realizada).
+     */
+    fun aprender(pesos: Map<String, Double>,
+                 anterior: Resultado, precioBtcAntes: Double,
+                 precioBtcAhora: Double): Map<String, Double> {
+        if (precioBtcAntes <= 0 || precioBtcAhora <= 0) return pesos
+        val realizado = lim(50 +
+            (precioBtcAhora / precioBtcAntes - 1) * 900)
+        return anterior.componentes.filter { it.valor != null }
+            .fold(pesos) { acc, c ->
+                val error = abs(c.valor!! - realizado) / 100.0
+                val ajuste = 1.0 + (0.5 - error) * 0.12
+                acc + (c.nombre to ((acc[c.nombre] ?: 1.0) *
+                    ajuste).coerceIn(0.25, 2.5))
+            }
+    }
+
+    // ---------- Fuentes publicas sin clave ----------
+    private fun descargar(url: String): String? = runCatching {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 12000; conn.readTimeout = 20000
+        conn.setRequestProperty("Accept", "application/json")
+        if (conn.responseCode !in 200..299) null
+        else conn.inputStream.bufferedReader().readText()
+    }.getOrNull()
+
+    fun parseDominancia(json: String): Double? = runCatching {
+        JSONObject(json).getJSONObject("data")
+            .getJSONObject("market_cap_percentage")
+            .optDouble("btc").takeIf { it in 1.0..99.0 }
+    }.getOrNull()
+
+    fun parseTendencias(json: String): Int? = runCatching {
+        JSONObject(json).getJSONArray("coins").length()
+    }.getOrNull()
+
+    fun descargarDominancia(): Double? =
+        descargar("https://api.coingecko.com/api/v3/global")
+            ?.let { parseDominancia(it) }
+
+    fun descargarTendencias(): Int? =
+        descargar("https://api.coingecko.com/api/v3/search/trending")
+            ?.let { parseTendencias(it) }
+
+    // ---------- Historial propio horario persistente ----------
+    fun codificarHistorial(h: List<Pair<Long, Int>>): String =
+        h.joinToString(",") { "${it.first}:${it.second}" }
+
+    fun decodificarHistorial(s: String): List<Pair<Long, Int>> =
+        s.split(",").mapNotNull {
+            val p = it.split(":")
+            if (p.size != 2) null else {
+                val t = p[0].toLongOrNull(); val v = p[1].toIntOrNull()
+                if (t == null || v == null || v !in 0..100) null
+                else t to v
+            }
+        }.sortedBy { it.first }
+
+    fun codificarPesos(p: Map<String, Double>): String =
+        p.entries.joinToString(",") { "${it.key}=${it.value}" }
+
+    fun decodificarPesos(s: String): Map<String, Double> =
+        s.split(",").mapNotNull {
+            val p = it.split("=")
+            if (p.size != 2) null
+            else p[1].toDoubleOrNull()?.let { v -> p[0] to v }
+        }.toMap()
+}
+
+private fun List<Double>.averageOrNull(): Double? =
+    if (isEmpty()) null else average()
+
+/** Grafica del historial PROPIO horario, mismo formato y
+ *  meses ENE a DIC que la de alternative.me. Sin historial
+ *  suficiente se declara, nunca se inventan velas. */
+@Composable
+fun GraficoMiedoPropio120(historial: List<Pair<Long, Int>>,
+                          temporalidad: String, alto: Int = 158) {
+    val dias = MiedoGrafico90.dias(temporalidad)
+    val desde = System.currentTimeMillis() -
+        dias.toLong() * 24L * 3600_000
+    val puntos = historial.filter { it.first >= desde }
+        .ifEmpty { historial }
+    val velas = MiedoGrafico90.velas(puntos.map { it.second })
+    val etiquetasMes = if (puntos.isEmpty()) emptyList() else {
+        val porCubeta = maxOf(1, puntos.size / 30)
+        puntos.chunked(porCubeta).map {
+            MiedoGrafico90.mes119(it.first().first / 1000) }
+    }
+    Box(Modifier.fillMaxWidth().height(alto.dp),
+        contentAlignment = Alignment.Center) {
+        if (velas.size < 2) {
+            Text("HISTORIAL PROPIO EN CONSTRUCCION: " +
+                "${puntos.size} CALCULO(S) HORARIO(S) GUARDADO(S), " +
+                "SIN VELAS INVENTADAS",
+                color = Suave43, fontSize = 11.sp,
+                textAlign = androidx.compose.ui.text.style
+                    .TextAlign.Center)
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val ancho = size.width / velas.size
+                fun y(v: Int) = size.height -
+                    (v.coerceIn(0, 100) / 100f) * size.height
+                drawRect(Color(0xFF3A0D08),
+                    topLeft = Offset(0f, y(45)),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, size.height - y(45)))
+                drawRect(Color(0xFF2A2008),
+                    topLeft = Offset(0f, y(55)),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, y(45) - y(55)))
+                drawRect(Color(0xFF0A2A14),
+                    topLeft = Offset(0f, 0f),
+                    size = androidx.compose.ui.geometry.Size(
+                        size.width, y(55)))
+                velas.forEachIndexed { i, vela ->
+                    val color = when (MiedoGrafico90.zona(vela.cierre)) {
+                        "MIEDO" -> Rojo43
+                        "NEUTRAL" -> Ambar41
+                        else -> Verde43
+                    }
+                    val x = ancho * i + ancho / 2
+                    drawLine(color, Offset(x, y(vela.maximo)),
+                        Offset(x, y(vela.minimo)), strokeWidth = 2f)
+                    val arriba = y(maxOf(vela.apertura, vela.cierre))
+                    val abajo = y(minOf(vela.apertura, vela.cierre))
+                    drawRect(color,
+                        topLeft = Offset(x - ancho * 0.32f, arriba),
+                        size = androidx.compose.ui.geometry.Size(
+                            ancho * 0.64f,
+                            maxOf(3f, abajo - arriba)))
+                }
+                val pintura = android.graphics.Paint().apply {
+                    color = android.graphics.Color.rgb(214, 196, 168)
+                    textSize = 26f
+                    isFakeBoldText = true
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                var mesAnterior = ""
+                etiquetasMes.forEachIndexed { i, mes ->
+                    if (mes != mesAnterior) {
+                        mesAnterior = mes
+                        drawContext.canvas.nativeCanvas.drawText(
+                            mes, ancho * i + ancho / 2,
+                            size.height - 4f, pintura)
+                    }
+                }
+            }
+        }
+    }
+}

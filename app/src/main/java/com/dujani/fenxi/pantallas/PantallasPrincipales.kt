@@ -25,6 +25,11 @@ import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -80,17 +85,115 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // Fase 119: por defecto el ano completo, meses
     // enero a diciembre bajo la grafica de miedo/codicia.
     var temporalidadMiedo by remember { mutableStateOf("12MESES") }
+    // Fase 120: deslizar izquierda/derecha alterna entre
+    // alternative.me tal cual y el calculo propio FENXI cada
+    // hora, mismo formato, declarado y sin mezclarlos.
+    var miedoPropio120 by remember { mutableStateOf(false) }
+    val contexto120 = LocalContext.current
+    val prefs120 = remember { contexto120.getSharedPreferences(
+        "miedo_propio120", android.content.Context.MODE_PRIVATE) }
+    var historialPropio120 by remember { mutableStateOf(
+        MiedoPropio120.decodificarHistorial(
+            prefs120.getString("historial", "") ?: "")) }
+    var resultadoPropio120 by remember {
+        mutableStateOf<MiedoPropio120.Resultado?>(null) }
+    val hora120 = System.currentTimeMillis() / 3600_000L
+    LaunchedEffect(hora120, state.quotes.size,
+        state.expedientes.size) {
+        if (state.quotes.isEmpty()) return@LaunchedEffect
+        val pesos = MiedoPropio120.decodificarPesos(
+            prefs120.getString("pesos", "") ?: "")
+        val dominancia = withContext(Dispatchers.IO) {
+            MiedoPropio120.descargarDominancia() }
+        val tendencias = withContext(Dispatchers.IO) {
+            MiedoPropio120.descargarTendencias() }
+        val resultado = withContext(Dispatchers.Default) {
+            MiedoPropio120.calcular(state, dominancia,
+                tendencias, pesos) }
+        resultadoPropio120 = resultado
+        val valor = resultado.valor
+        if (valor != null) {
+            val anteriorHora = prefs120.getLong("hora", -1L)
+            if (anteriorHora != hora120) {
+                // Aprendizaje: peso segun acierto del voto
+                // anterior frente al movimiento real de BTC.
+                val precioAntes = prefs120.getFloat(
+                    "btc_antes", 0f).toDouble()
+                val precioAhora = state.quotes["btc"]?.precio ?: 0.0
+                val componentesAntes = prefs120.getString(
+                    "componentes", "") ?: ""
+                if (precioAntes > 0 && precioAhora > 0 &&
+                    componentesAntes.isNotBlank()) {
+                    val previo = MiedoPropio120.Resultado(null, "",
+                        0L, componentesAntes.split(";")
+                            .mapNotNull { parte ->
+                                val kv = parte.split("=")
+                                if (kv.size != 2) null else
+                                    kv[1].toDoubleOrNull()?.let {
+                                        MiedoPropio120.Componente(
+                                            kv[0], it, "") }
+                            })
+                    val nuevosPesos = MiedoPropio120.aprender(
+                        pesos, previo, precioAntes, precioAhora)
+                    prefs120.edit().putString("pesos",
+                        MiedoPropio120.codificarPesos(nuevosPesos))
+                        .apply()
+                }
+                val nuevoHistorial = (historialPropio120 +
+                    (resultado.calculadoEn to valor))
+                    .takeLast(24 * 366)
+                historialPropio120 = nuevoHistorial
+                prefs120.edit()
+                    .putLong("hora", hora120)
+                    .putFloat("btc_antes", precioAhora.toFloat())
+                    .putString("componentes",
+                        resultado.componentes
+                            .filter { it.valor != null }
+                            .joinToString(";") {
+                                it.nombre + "=" + it.valor })
+                    .putString("historial",
+                        MiedoPropio120.codificarHistorial(
+                            nuevoHistorial))
+                    .apply()
+            }
+        }
+    }
     Cuerpo43 {
         // Tocar alterna velocimetro / grafico, misma altura
         // (158) y misma informacion debajo.
         Placa43(Modifier.fillMaxWidth(),
-            alTocar = { verGraficoMiedo = !verGraficoMiedo }) { Column {
+            alTocar = { verGraficoMiedo = !verGraficoMiedo }) {
+            Column(Modifier.pointerInput(Unit) {
+                var arrastre = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { arrastre = 0f },
+                    onHorizontalDrag = { cambio, delta ->
+                        arrastre += delta; cambio.consume() },
+                    onDragEnd = {
+                        if (arrastre < -70f) miedoPropio120 = true
+                        else if (arrastre > 70f)
+                            miedoPropio120 = false
+                    })
+            }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Etiqueta43("MIEDO / CODICIA")
                 Spacer(Modifier.weight(1f))
                 if (!verGraficoMiedo) Text(
-                    "ÍNDICE DE SENTIMIENTO · TOCA",
+                    if (miedoPropio120)
+                        "CÁLCULO PROPIO FĒNXĪ · DESLIZA"
+                    else "ÍNDICE DE SENTIMIENTO · TOCA",
                     color = Suave43, fontSize = 11.sp)
+            }
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(4.dp)) {
+                Chip43("ALTERNATIVE.ME",
+                    elegido = !miedoPropio120,
+                    modifier = Modifier.weight(1f),
+                    tamanoSp = 10) { miedoPropio120 = false }
+                Chip43("CÁLCULO PROPIO FĒNXĪ",
+                    elegido = miedoPropio120,
+                    modifier = Modifier.weight(1f),
+                    tamanoSp = 10) { miedoPropio120 = true }
             }
             // Fase 96: botones de temporalidad de la imagen
             // en dos filas de cinco, mismo diseno industrial.
@@ -115,34 +218,89 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             // informacion: numero, clasificacion (MIEDO
             // EXTREMO...), indice actualizado y ayer, en
             // velocimetro y en grafica de velas.
-            if (verGraficoMiedo) GraficoMiedo90(temporalidadMiedo, 158)
-            else Medidor43(miedo?.valor ?: puntuacion43(state),
-                miedo?.clasificacion ?: "SIN DATO DE ALTERNATIVE.ME", alto = 158)
-            if (verGraficoMiedo) Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()) {
-                Text(miedo?.valor?.toString() ?: "SIN DATO",
-                    color = if (miedo == null) Rojo43
-                        else colorMiedo49(miedo.valor),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.width(10.dp))
-                Text((miedo?.clasificacion
-                    ?: "SIN DATO DE ALTERNATIVE.ME").uppercase(),
-                    color = if (miedo == null) Rojo43
-                        else colorMiedo49(miedo.valor),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold)
+            if (!miedoPropio120) {
+                // alternative.me tal cual, sin cambiarlo.
+                if (verGraficoMiedo)
+                    GraficoMiedo90(temporalidadMiedo, 158)
+                else Medidor43(miedo?.valor ?: puntuacion43(state),
+                    miedo?.clasificacion
+                        ?: "SIN DATO DE ALTERNATIVE.ME", alto = 158)
+                if (verGraficoMiedo) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()) {
+                    Text(miedo?.valor?.toString() ?: "SIN DATO",
+                        color = if (miedo == null) Rojo43
+                            else colorMiedo49(miedo.valor),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(10.dp))
+                    Text((miedo?.clasificacion
+                        ?: "SIN DATO DE ALTERNATIVE.ME").uppercase(),
+                        color = if (miedo == null) Rojo43
+                            else colorMiedo49(miedo.valor),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                }
+                Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
+                     else "SIN DATO: NO SE INVENTA EL ÍNDICE",
+                    color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("ACTUALIZACIÓN DIARIA", color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
+                        color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            } else {
+                // Calculo propio: mismo formato, declarado.
+                val propio = resultadoPropio120
+                if (verGraficoMiedo) GraficoMiedoPropio120(
+                    historialPropio120, temporalidadMiedo, 158)
+                else Medidor43(propio?.valor ?: 50,
+                    propio?.clasificacion
+                        ?: "CALCULANDO PROPIO…", alto = 158)
+                if (verGraficoMiedo) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()) {
+                    Text(propio?.valor?.toString() ?: "SIN DATO",
+                        color = if (propio?.valor == null) Rojo43
+                            else colorMiedo49(propio.valor),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(10.dp))
+                    Text((propio?.clasificacion
+                        ?: "SIN DATO PROPIO").uppercase(),
+                        color = if (propio?.valor == null) Rojo43
+                            else colorMiedo49(propio.valor),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                }
+                Row { Text(if (propio != null)
+                        "CÁLCULO PROPIO FĒNXĪ · ${hora43(propio.calculadoEn)} CDMX"
+                     else "CÁLCULO PROPIO FĒNXĪ · CALCULANDO…",
+                    color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("CADA HORA", color = Suave43, fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(historialPropio120.getOrNull(
+                        historialPropio120.size - 2)?.let {
+                            "ANTES ${it.second}" } ?: "",
+                        color = Ambar41, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold) }
+                propio?.componentes?.forEach { c ->
+                    Row { Text(c.nombre, color = Suave43,
+                            fontSize = 11.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(if (c.valor == null)
+                                "SIN DATO · " + c.detalle
+                            else c.valor.toInt().toString() +
+                                " · " + c.detalle,
+                            color = if (c.valor == null) Rojo43
+                                else colorMiedo49(c.valor.toInt()),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold) }
+                }
             }
-            Row { Text(if (miedo != null) "ACTUALIZADO · DATO ${hora43(miedo.datoEn)} CDMX"
-                 else "SIN DATO: NO SE INVENTA EL ÍNDICE",
-                color = Suave43, fontSize = 11.sp)
-                Spacer(Modifier.weight(1f))
-                Text("ACTUALIZACIÓN DIARIA", color = Suave43, fontSize = 11.sp)
-                Spacer(Modifier.weight(1f))
-                Text(if (miedo != null) "AYER ${miedo.valorAyer}" else "",
-                    color = Ambar41, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         } }
         // Fase 63: las tres tarjetas rotan cada 10 segundos por
         // todos los mercados seguidos con cotizacion real.

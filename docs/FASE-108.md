@@ -21,5 +21,8 @@
   recepción, sin acceso a sus cuentas. El QR cripto usa la
   dirección de la red si está guardada y, si no, el enlace
   Binance Pay (quien dona elige la moneda en Binance).
+- Lista de monedas: icono oficial de la moneda a la
+  izquierda y, a la derecha, solo el nombre oficial de la
+  cadena tal cual lo publica Binance, sin texto extra.
 - Versión 1.1.93-fase108, versionCode 110, APK solo en el chat,
   sin release y sin instalar, como ordenó Dujani.

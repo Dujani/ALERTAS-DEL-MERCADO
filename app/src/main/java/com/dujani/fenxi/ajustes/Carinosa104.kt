@@ -621,10 +621,37 @@ fun PanelCarinosa104(state: UiState) {
                 "SIN RESULTADOS EN BINANCE PARA ESA BÚSQUEDA",
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
+            // Fase 108: cada fila con el icono oficial de la
+            // moneda a la izquierda y, a la derecha, solo el
+            // nombre oficial de la cadena tal cual lo publica
+            // Binance (r.red), sin texto extra.
             filtradas.take(40).forEach { r ->
-                Chip43(r.simbolo + " · " + r.nombre + " · " + r.red,
-                    elegido = red.clave == r.clave,
-                    modifier = Modifier.fillMaxWidth()) { elegirRed(r) }
+                val elegido = red.clave == r.clave
+                Box(Modifier.fillMaxWidth().clip(forma42Chica)
+                    .background(placa)
+                    .border(1.5.dp,
+                        if (elegido) naranja
+                        else turquesa.copy(alpha = .55f),
+                        forma42Chica)
+                    .clickable { elegirRed(r) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconoOficial50(r.simbolo, 48)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(r.simbolo, color = Color.White,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1)
+                            Text(r.nombre, color = Suave43,
+                                fontSize = 12.sp, maxLines = 1)
+                        }
+                        Text(r.red, color = turquesa,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End, maxLines = 2)
+                    }
+                }
             }
             if (filtradas.size > 40) Text(
                 "Y " + (filtradas.size - 40) + " MÁS · BUSCA POR MONEDA O RED",

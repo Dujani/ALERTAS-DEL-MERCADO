@@ -40,5 +40,11 @@ class Fase108Test {
             "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"))
         assertTrue(panel.contains("BINANCE_PAY_DUJANI"))
         assertTrue(panel.contains("PAYPAL_DUJANI"))
+        // Lista: icono oficial izquierda, cadena derecha solo
+        // con su nombre oficial de Binance.
+        assertTrue(panel.contains("IconoOficial50(r.simbolo, 48)"))
+        assertTrue(panel.contains("Text(r.red,"))
+        assertFalse(panel.contains(
+            "r.simbolo + \" · \" + r.nombre"))
     }
 }

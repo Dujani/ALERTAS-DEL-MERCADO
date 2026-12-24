@@ -288,32 +288,40 @@ object Notificaciones111 {
 
     private fun placaBase(c: Canvas, w: Int, h: Int,
         acento: Int) {
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = FONDO
-        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
-        // Contorno turquesa doble de la placa industrial.
-        p.style = Paint.Style.STROKE
-        p.color = TURQUESA; p.strokeWidth = 7f
+        // Fase 127 (captura de Dujani): fuera del contorno
+        // azul salian las puntas negras del rectangulo.
+        // Todo lo que este fuera del contorno se quita: el
+        // bitmap queda transparente fuera, el contorno va
+        // al borde y el recorte se mantiene para que solo
+        // se dibuje el contorno y lo de dentro.
         val corte = 46f
         val marco = Path().apply {
-            moveTo(16f + corte, 16f); lineTo(w - 16f - corte, 16f)
-            lineTo(w - 16f, 16f + corte)
-            lineTo(w - 16f, h - 16f - corte)
-            lineTo(w - 16f - corte, h - 16f)
-            lineTo(16f + corte, h - 16f)
-            lineTo(16f, h - 16f - corte)
-            lineTo(16f, 16f + corte); close()
+            moveTo(5f + corte, 5f); lineTo(w - 5f - corte, 5f)
+            lineTo(w - 5f, 5f + corte)
+            lineTo(w - 5f, h - 5f - corte)
+            lineTo(w - 5f - corte, h - 5f)
+            lineTo(5f + corte, h - 5f)
+            lineTo(5f, h - 5f - corte)
+            lineTo(5f, 5f + corte); close()
         }
+        c.clipPath(marco)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color = FONDO
+        c.drawPath(marco, p)
+        // Contorno turquesa doble de la placa industrial,
+        // al borde para abarcar todo el largo.
+        p.style = Paint.Style.STROKE
+        p.color = TURQUESA; p.strokeWidth = 8f
         c.drawPath(marco, p)
         p.strokeWidth = 2.5f; p.color = acento
         p.alpha = 130
-        c.drawRoundRect(RectF(30f, 30f, w - 30f, h - 30f),
+        c.drawRoundRect(RectF(18f, 18f, w - 18f, h - 18f),
             26f, 26f, p)
         p.alpha = 255; p.style = Paint.Style.FILL
-        // Tornillos de las esquinas.
+        // Tornillos de las esquinas, dentro del contorno.
         p.color = 0xFF2A3944.toInt()
-        listOf(44f to 44f, w - 44f to 44f,
-            44f to h - 44f, w - 44f to h - 44f)
+        listOf(40f to 40f, w - 40f to 40f,
+            40f to h - 40f, w - 40f to h - 40f)
             .forEach { (x, y) -> c.drawCircle(x, y, 9f, p) }
     }
 
@@ -725,6 +733,10 @@ object Notificaciones111 {
             R.layout.notificacion_tarjeta114)
         vistaGrande.setImageViewBitmap(R.id.tarjeta114,
             tarjeta)
+        val vistaFlotante = RemoteViews(ctx.packageName,
+            R.layout.notificacion_tarjeta114)
+        vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
+            tarjeta)
         b.setSmallIcon(R.drawable.icono_zorro85)
             .setColor(d.formato.color)
             .setContentTitle(titulo)
@@ -733,12 +745,12 @@ object Notificaciones111 {
             .setGroupSummary(false)
             .setCustomContentView(vista)
             .setCustomBigContentView(vistaGrande)
-            .setStyle(
-                NotificationCompat.DecoratedCustomViewStyle()
-            )
-        runCatching {
-            zorro116(ctx)?.let { b.setLargeIcon(it) }
-        }
+            .setCustomHeadsUpContentView(vistaFlotante)
+        // Fase 127: sin icono grande a la derecha y sin
+        // cabecera decorada; todo lo que este fuera del
+        // contorno se quita y la tarjeta abarca todo el
+        // largo, abierta y cerrada. Solo queda el icono
+        // pequeno de la izquierda que pone el sistema.
         return b
     }
 

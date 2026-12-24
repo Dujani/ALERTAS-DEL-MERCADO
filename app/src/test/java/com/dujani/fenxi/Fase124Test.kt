@@ -44,7 +44,7 @@ class Fase124Test {
         val diseno = leer(
             "src/main/java/com/dujani/fenxi/alertas/" +
                 "Notificaciones111.kt")
-        assertTrue(diseno.contains("DecoratedCustomViewStyle"))
+        assertTrue(!diseno.contains("DecoratedCustomViewStyle()"))
         assertTrue(diseno.contains("ANÁLISIS IA · SENTIMIENTO"))
         assertTrue(diseno.contains("IMPACTO ALTO"))
         assertTrue(diseno.contains("NOTICIA · MERCADO AFECTADO"))
@@ -52,7 +52,7 @@ class Fase124Test {
 
     @Test fun version124() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 127"))
-        assertTrue(gradle.contains("1.3.0-fase126"))
+        assertTrue(gradle.contains("versionCode = 128"))
+        assertTrue(gradle.contains("1.3.1-fase127"))
     }
 }

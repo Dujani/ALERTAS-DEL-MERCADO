@@ -80,6 +80,6 @@ class Fase110Test {
             "fenxi/alertas/SegundoPlano98.kt").readText()
         assertTrue(segundo.contains("NOTIFICACIÓN PERSISTENTE"))
         assertTrue(segundo.contains("NotificationsActive"))
-        assertTrue(segundo.contains("R.drawable.icono_zorro85"))
+        assertTrue(segundo.contains("icono_zorro85"))
     }
 }

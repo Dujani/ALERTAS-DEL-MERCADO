@@ -22,6 +22,7 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -111,7 +112,7 @@ object SegundoPlano98 {
             PendingIntent.FLAG_UPDATE_CURRENT or
                 PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(ctx, CANAL)
-            .setSmallIcon(R.drawable.icono_zorro85)
+            .setSmallIcon(com.dujani.fenxi.R.drawable.icono_zorro85)
             .setContentTitle("FĒNXĪ · NOTIFICACIÓN PERSISTENTE")
             .setContentText(detalle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(

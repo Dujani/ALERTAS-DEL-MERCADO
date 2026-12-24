@@ -983,7 +983,7 @@ fun AvisoCopiaAlterada109() {
     val version = remember { runCatching {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0)
             .versionName }.getOrNull() ?: "SIN DATO" }
-    val local = Locale.getDefault()
+    val local = remember { Locale.getDefault() }
     val pais = local.getDisplayCountry(local)
         .ifBlank { "SIN DATO" }
     val idioma = local.getDisplayLanguage(local)

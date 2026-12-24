@@ -136,11 +136,12 @@ object Carinosa104 {
      * su cuenta. Si en el telefono hubiera otra guardada
      * para esa red, manda la guardada.
      *
-     * Memo faltante declarado, sin inventar: XRP, XLM,
-     * HBAR y TON exigen etiqueta/memo en Binance y Dujani
-     * aun no lo paso; sin memo el QR de esas redes va
-     * PRÓXIMAMENTE en rojo con el motivo, porque enviar
-     * sin memo puede no acreditarse a su cuenta.
+     * Fase 110: memos XRP, HBAR y XLM de Dujani ya dentro,
+     * cifrados y ofuscados igual que las direcciones, para
+     * que el QR los lleve automatico sin pegarlos en cada
+     * actualizacion. TON aun sin memo pasado: su QR sigue
+     * PRÓXIMAMENTE en rojo con el motivo, sin inventar,
+     * porque enviar sin memo puede no acreditarse.
      */
     val DIR_BTC_DUJANI: String get() = destinoCifrado("d3c9bztbNmYEFjgFVEZ1AQByHgwjenIdEygGD1oFVgoWFg==", "fe1c685979444cbc")
     val DIR_EVM_DUJANI: String get() = destinoCifrado("dj15YCxOImAveHp+GAEBXH51fz4qHyZsK3F5ehRVBQ4gIHxuLUx8ZnMk", "09afe6c6a4c9b9a5")
@@ -153,6 +154,19 @@ object Carinosa104 {
     val DIR_CARDANO_DUJANI: String get() = destinoCifrado("JyEqKnhbPTsmdXc5X0ZKTiMzIyEtRTxhfCp4f0pDVFI2cXgvOEYwMzItJD5fVglSJ3V+OzpHPGA9MA==", "1ba61c80ed795e69")
     val DIR_HEDERA_DUJANI: String get() = destinoCifrado("dmt+dngVc2Z9dn8=", "2bbe33b48f2452b6")
     val DIR_ECASH_DUJANI: String get() = destinoCifrado("MiA2aShXMSE+cy0+XQZWWnA2KG4/V305fSt8fhUGWAoxITooO0cyLyQr", "fd835abb51628892")
+    val MEMO_XRP_DUJANI: String get() = destinoCifrado("cnd7b3gbcWF5", "cc47f23aed1662f5")
+    val MEMO_HBAR_DUJANI: String get() = destinoCifrado("d3V8bnsbd2x/", "56e13198bd853e86")
+    val MEMO_XLM_DUJANI: String get() = destinoCifrado("cnV8bX8edmB8", "2429edb86ea2c5e8")
+
+    /** Fase 110: memo de Dujani ya dentro para esa moneda,
+     *  o null si aun no lo paso (TON), sin inventar. */
+    fun memoDentro(red: RedDonacion): String? =
+        when (red.simbolo.uppercase(Locale.US)) {
+            "XRP" -> MEMO_XRP_DUJANI
+            "HBAR" -> MEMO_HBAR_DUJANI
+            "XLM" -> MEMO_XLM_DUJANI
+            else -> null
+        }?.ifBlank { null }
 
     /** Redes EVM de Binance que comparten la direccion 0x. */
     val redesEvm = listOf("ERC20", "ETHEREUM", "BEP20",
@@ -195,7 +209,7 @@ object Carinosa104 {
     }
 
     /** Monedas cuyo memo de Binance aun no paso Dujani. */
-    val memoFaltante = setOf("XRP", "XLM", "HBAR", "TON")
+    val memoFaltante = setOf("TON")
 
     val montosRapidos = listOf(20, 50, 100, 200)
 
@@ -567,6 +581,9 @@ fun PanelCarinosa104(state: UiState) {
     val memoRed = (memos[red.clave]
         ?: Carinosa104.alias105[red.clave]?.let { memos[it] })
         ?.trim()?.ifBlank { null }
+        // Fase 110: si no hay guardado, el memo de Dujani
+        // ya dentro de la app va automatico en el QR.
+        ?: Carinosa104.memoDentro(red)
     val enlaceBinancePay = Carinosa104.destinoBinance(binance)
         ?.takeIf { Carinosa104.esEnlace(it) }
     // Fase 109: verificacion de firma antes de mostrar

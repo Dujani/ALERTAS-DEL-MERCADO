@@ -158,7 +158,7 @@ fn escribir<'a>(env: &mut JNIEnv<'a>, valores: &[f64]) -> JObject<'a> {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_mediaDesviacionRust(
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_mediaDesviacionRust<'local>(
     mut env: JNIEnv<'local>,
     _clase: JClass<'local>,
     valores: JDoubleArray<'local>,
@@ -178,7 +178,7 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_correlacionRust
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_serieEmaRust(
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_serieEmaRust<'local>(
     mut env: JNIEnv<'local>,
     _clase: JClass<'local>,
     cierres: JDoubleArray<'local>,

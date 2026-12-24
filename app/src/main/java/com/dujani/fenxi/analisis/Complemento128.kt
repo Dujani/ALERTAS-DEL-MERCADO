@@ -217,9 +217,12 @@ object Complemento128 {
 
     /** Texto de evidencia completo, sin relleno. */
     fun resumen(r: Resultado): String {
-        val consenso = r.consenso ?: return
-            "PRÓXIMAMENTE · SIN DATOS REALES SUFICIENTES " +
-                "PARA EL COMPLEMENTO CONJUNTO"
+        // Fase 129: el retorno va en la misma linea; con
+        // salto tras return Kotlin devolvia Unit y no
+        // compilaba.
+        val consenso = r.consenso ?: return "PRÓXIMAMENTE · " +
+            "SIN DATOS REALES SUFICIENTES PARA EL " +
+            "COMPLEMENTO CONJUNTO"
         return "CONSENSO CONJUNTO %+.0f · CONFIANZA %.0f %% · "
             .format(consenso, r.confianza ?: 0.0) +
             r.decision + " · " +

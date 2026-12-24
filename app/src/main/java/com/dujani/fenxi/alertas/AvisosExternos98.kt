@@ -254,6 +254,8 @@ fun PanelAvisosExternos98() {
         var resultado by remember(c) {
             mutableStateOf(AvisosExternos98.ultimoResultado(ctx, c)) }
         var enviando by remember(c) { mutableStateOf(false) }
+        // Fase 111: simplificado, formulario plegado.
+        var configurar111 by remember(c) { mutableStateOf(false) }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icono98(c), null, tint = Ambar41,
@@ -275,6 +277,11 @@ fun PanelAvisosExternos98() {
                 Proximamente43()
                 Text(c.motivo, color = Rojo43, fontSize = 12.sp)
             }
+            Chip43(if (configurar111) "OCULTAR CONFIGURACIÓN"
+                else "CONFIGURAR",
+                modifier = Modifier.fillMaxWidth()) {
+                configurar111 = !configurar111 }
+            if (configurar111) {
             Spacer(Modifier.height(8.dp))
             Campo52(destino, { destino = it }, c.pideDestino)
             if (c.pideExtra.isNotEmpty()) {
@@ -319,6 +326,7 @@ fun PanelAvisosExternos98() {
                     color = if (resultado.startsWith("PRÓXIMAMENTE") ||
                         resultado.contains("rechaz")) Rojo43 else Verde43,
                     fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
             }
         } }
     }

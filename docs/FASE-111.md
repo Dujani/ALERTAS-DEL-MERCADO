@@ -22,3 +22,11 @@ ballenas, anomalías, calendario), notificación persistente de
 segundo plano y push del servidor. Icono pequeño y grande:
 zorro del icono de la aplicación. Sin release, sin instalar;
 pendiente comprobación de Dujani en su RedMagic.
+
+Añadido con capturas 1000517054-1000517060: Alertas
+simplificado como la imagen 4 (interruptores visibles;
+niveles, silencio, sliders, sonido, mercado, formato y
+fuentes plegados tras OPCIONES AVANZADAS; formularios de
+avisos externos plegados tras CONFIGURAR, sin quitar
+funciones) y NOTIFICACIÓN PERSISTENTE visible justo arriba
+de ALERTAS DE TODO TIPO.

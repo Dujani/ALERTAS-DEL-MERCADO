@@ -373,6 +373,12 @@ object Alertas101 {
 fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
     val ctx = LocalContext.current
     var refresco by remember { mutableIntStateOf(0) }
+    // Fase 111: Alertas simplificado como la imagen 4 de
+    // Dujani: interruptores visibles y todo lo demas
+    // (niveles, silencio, sliders, sonido, mercado, formato
+    // y fuentes) plegado tras OPCIONES AVANZADAS, sin quitar
+    // ninguna funcion.
+    var avanzadas111 by remember { mutableStateOf(false) }
     Etiqueta43("ALERTAS DE TODO TIPO", Ambar41, 13)
     Placa43(Modifier.fillMaxWidth()) { Column {
         Text("CADA ALERTA CON SU INTERRUPTOR; SE EVALÚAN EN " +
@@ -396,6 +402,11 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
                     Alertas101.guardar(ctx, tipo.id, it); refresco++ }
             }
         }
+        Chip43(if (avanzadas111) "OCULTAR OPCIONES AVANZADAS"
+            else "OPCIONES AVANZADAS",
+            modifier = Modifier.fillMaxWidth()) {
+            avanzadas111 = !avanzadas111 }
+        if (avanzadas111) {
         // Niveles, silencio, resumen, confirmar y despertar.
         listOf(
             "nivel" to Alertas101.niveles,
@@ -615,5 +626,6 @@ fun PanelAlertas101(state: UiState, vm: CryptoViewModel) {
             "O PAGO: LIQUIDACIONES, FINANCIAMIENTO, DESBLOQUEOS " +
             "Y HACKEO DE EXCHANGE, EN ROJO SIN FINGIR.",
             color = Suave43, fontSize = 11.sp)
+        }
     } }
 }

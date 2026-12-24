@@ -36,5 +36,13 @@ class Fase111Test {
             "fenxi/alertas/MotoresVigilancia.kt").readText()
         assertTrue(motores.split("Notificaciones111.aplicar")
             .size - 1 >= 7)
+        // Alertas simplificado + persistente arriba de todo tipo.
+        assertTrue(alertas.contains("OPCIONES AVANZADAS"))
+        val pantallas = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/pantallas/PantallasPrincipales.kt").readText()
+        assertTrue(pantallas.indexOf("PanelSegundoPlano98()") <
+            pantallas.indexOf("PanelAlertas101(state, vm)"))
+        assertTrue(pantallas.indexOf("PanelAvisosExternos98()") <
+            pantallas.indexOf("PanelSegundoPlano98()"))
     }
 }

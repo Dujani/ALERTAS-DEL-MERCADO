@@ -61,5 +61,10 @@ class Fase110Test {
             FontWeight.Bold), 0f)
         assertTrue(panel.contains("IntrinsicSize.Max"))
         assertTrue(panel.contains("heightIn(min = 78.dp)"))
+        val mlc = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/Mlc85.kt").readText()
+        assertFalse(mlc.contains("Text(Mlc85.MOTIVO"))
+        assertFalse(mlc.contains("Text(Mlc85.OPERATIVO99"))
+        assertTrue(mlc.contains("Text(Mlc85.OPERATIVO100"))
     }
 }

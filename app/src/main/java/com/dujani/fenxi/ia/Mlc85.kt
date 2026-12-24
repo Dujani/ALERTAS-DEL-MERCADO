@@ -278,12 +278,10 @@ fun PanelMlc85() {
                 "DESCARGA REAL 0-100 POR MODELO DESDE MLC-AI EN " +
                 "HUGGING FACE Y ELIMINAR SIN RESIDUOS.",
                 color = Suave43, fontSize = 11.sp)
-            Text(Mlc85.OPERATIVO99, color = Verde43,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            // Fase 110: estado real unico, sin texto rojo
+            // PRÓXIMAMENTE contradictorio con OPERATIVO.
             Text(Mlc85.OPERATIVO100, color = Verde43,
                 fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text(Mlc85.MOTIVO, color = Rojo43, fontSize = 10.sp,
-                fontWeight = FontWeight.Bold)
             val chip87 = remember { Mlc87.detectarChip() }
             Text("CHIP DETECTADO PRIMERO: " + chip87.descripcion +
                 " · VARIANTE " + chip87.variante.etiqueta +

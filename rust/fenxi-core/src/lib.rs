@@ -136,6 +136,30 @@ pub fn contiene_palabra(texto: &str, palabras: &[&str]) -> bool {
     })
 }
 
+/// Minusculas sin acentos para noticias: quita diacriticos
+/// latinos y marcas combinantes, igual que Normalizer NFD +
+/// quitar Mn en el Kotlin anterior para texto de noticias.
+pub fn sin_acentos(texto: &str) -> String {
+    let mut salida = String::with_capacity(texto.len());
+    for c in texto.chars() {
+        for m in c.to_lowercase() {
+            match m {
+                '\u{0300}'..='\u{036f}' => {}
+                'á' | 'à' | 'ä' | 'â' | 'ã' | 'å' | 'ā' => salida.push('a'),
+                'é' | 'è' | 'ë' | 'ê' | 'ē' => salida.push('e'),
+                'í' | 'ì' | 'ï' | 'î' | 'ī' => salida.push('i'),
+                'ó' | 'ò' | 'ö' | 'ô' | 'õ' | 'ō' => salida.push('o'),
+                'ú' | 'ù' | 'ü' | 'û' | 'ū' => salida.push('u'),
+                'ñ' => salida.push('n'),
+                'ç' => salida.push('c'),
+                'ý' | 'ÿ' => salida.push('y'),
+                _ => salida.push(m),
+            }
+        }
+    }
+    salida
+}
+
 // ---------- Puente JNI (MotorRust115) ----------
 
 fn leer(env: &JNIEnv<'_>, arr: &JDoubleArray<'_>) -> Vec<f64> {
@@ -236,6 +260,19 @@ pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_contienePalabra
     }
 }
 
+#[no_mangle]
+pub extern "system" fn Java_com_dujani_fenxi_nucleo_MotorRust115_sinAcentosRust<'local>(
+    mut env: JNIEnv<'local>,
+    _clase: JClass<'local>,
+    texto: JString<'local>,
+) -> JObject<'local> {
+    let texto: String = env.get_string(&texto).map(Into::into).unwrap_or_default();
+    match env.new_string(sin_acentos(&texto)) {
+        Ok(s) => s.into(),
+        Err(_) => JObject::null(),
+    }
+}
+
 #[cfg(test)]
 mod pruebas {
     use super::*;
@@ -276,6 +313,13 @@ mod pruebas {
         assert!((z - 2.0 / 2f64.sqrt()).abs() < 1e-9);
         assert!(puntuacion_z(&h[..4], 5.0).is_none());
         assert!(puntuacion_z(&vec![3.0; 6], 3.0).is_none());
+    }
+
+    #[test]
+    fn sin_acentos_noticias() {
+        assert_eq!(sin_acentos("Fútbol y BIENESTAR ñandú"),
+            "futbol y bienestar nandu");
+        assert_eq!(sin_acentos("cafe\u{0301}"), "cafe");
     }
 
     #[test]

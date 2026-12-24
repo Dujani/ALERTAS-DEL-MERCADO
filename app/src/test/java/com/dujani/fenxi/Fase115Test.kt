@@ -69,6 +69,20 @@ class Fase115Test {
         assertTrue(abs(z) > 1.0)
     }
 
+    @Test fun cierresMemoriaPatronesYSinAcentos() {
+        assertEquals("futbol y bienestar nandu",
+            MotorRust115.sinAcentos("Fútbol y BIENESTAR ñandú"))
+        val historial = (1..12).joinToString("---\n") {
+            "Error: java.lang.OutOfMemoryError: x\n" }
+        val recortado = com.dujani.fenxi.seguridad
+            .RegistroCierre113.recortarHistorial(historial)
+        assertEquals(10, recortado.split("---").size)
+        assertTrue(com.dujani.fenxi.seguridad.RegistroCierre113
+            .patron(recortado).contains("OutOfMemoryError x10"))
+        assertEquals("SIN CIERRES REGISTRADOS",
+            com.dujani.fenxi.seguridad.RegistroCierre113.patron(""))
+    }
+
     @Test fun nucleoRustYCableadoEnCi() {
         val raiz = File("").absoluteFile
         val repo = if (File(raiz, "rust").exists()) raiz

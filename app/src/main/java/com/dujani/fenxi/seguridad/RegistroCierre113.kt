@@ -16,6 +16,8 @@ import java.util.Locale
  */
 object RegistroCierre113 {
     const val ARCHIVO = "ultimo-cierre.txt"
+    const val HISTORIAL = "historial-cierres.txt"
+    const val MAX_HISTORIAL = 10
 
     @Volatile private var instalado = false
 
@@ -26,9 +28,19 @@ object RegistroCierre113 {
         val carpeta = ctx.filesDir
         Thread.setDefaultUncaughtExceptionHandler { hilo, error ->
             runCatching {
-                File(carpeta, ARCHIVO).writeText(
-                    formatear(hilo.name, error,
-                        System.currentTimeMillis()))
+                val rt = Runtime.getRuntime()
+                val libreMb = rt.freeMemory() / 1048576
+                val totalMb = rt.totalMemory() / 1048576
+                val maxMb = rt.maxMemory() / 1048576
+                val registro = formatear(hilo.name, error,
+                    System.currentTimeMillis()) +
+                    "Memoria MB libre/total/max: " +
+                    "$libreMb/$totalMb/$maxMb\n"
+                File(carpeta, ARCHIVO).writeText(registro)
+                val previo = File(carpeta, HISTORIAL)
+                    .takeIf { it.exists() }?.readText() ?: ""
+                File(carpeta, HISTORIAL).writeText(
+                    recortarHistorial(registro + "---\n" + previo))
             }
             if (anterior != null) anterior.uncaughtException(hilo, error)
             else {
@@ -50,6 +62,32 @@ object RegistroCierre113 {
             "Hilo: $hilo\nError: ${error.javaClass.name}: " +
             "${error.message}$causa\nPila:\n$pila\n"
     }
+
+    /** Conserva solo los ultimos cierres registrados. */
+    fun recortarHistorial(texto: String): String =
+        texto.split("---\n").filter { it.isNotBlank() }
+            .take(MAX_HISTORIAL)
+            .joinToString("---\n") { it.trimEnd() + "\n" }
+
+    /**
+     * Patron de cierres: error que mas se repite en el
+     * historial y cuantas veces, para ver la causa que
+     * se repite sin inventarla.
+     */
+    fun patron(historial: String): String {
+        val errores = Regex("Error: ([^:\\n]+)")
+            .findAll(historial).map { it.groupValues[1] }
+            .toList()
+        if (errores.isEmpty()) return "SIN CIERRES REGISTRADOS"
+        val (error, veces) = errores.groupingBy { it }
+            .eachCount().maxByOrNull { it.value }!!
+        return "PATRON: $error x$veces de ${errores.size} cierres"
+    }
+
+    fun historial(ctx: Context): String? = runCatching {
+        File(ctx.filesDir, HISTORIAL).takeIf { it.exists() }
+            ?.readText()?.take(8000)
+    }.getOrNull()
 
     fun ultimo(ctx: Context): String? = runCatching {
         File(ctx.filesDir, ARCHIVO).takeIf { it.exists() }

@@ -94,8 +94,8 @@ data class Expediente(
 
 /** Quita acentos y pasa a minúsculas para comparar textos ES/EN. */
 fun sinAcentos(t: String): String =
-    Normalizer.normalize(t.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
+    // Fase 115: normalizacion de noticias en Rust.
+    com.dujani.fenxi.nucleo.MotorRust115.sinAcentos(t)
 
 private val PALABRAS_VACIAS = setOf(
     // Español

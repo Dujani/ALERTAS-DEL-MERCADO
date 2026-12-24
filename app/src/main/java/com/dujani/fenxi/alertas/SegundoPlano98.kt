@@ -73,8 +73,19 @@ object SegundoPlano98 {
     fun detener(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean("deseado", false).apply()
+        registrarDetencion(ctx, "detenido por el usuario")
         ctx.stopService(Intent(ctx, ServicioVigilancia98::class.java))
     }
+    /** Causa de la ultima detencion del servicio, registrada. */
+    fun registrarDetencion(ctx: Context, causa: String) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("ultimaDetencion", causa)
+            .putLong("ultimaDetencionEn",
+                System.currentTimeMillis()).apply()
+    }
+    fun ultimaDetencion(ctx: Context): String =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("ultimaDetencion", "") ?: ""
     /** Al abrir la app: si quedó encendido, vuelve a arrancar. */
     fun reanudarSiDeseado(ctx: Context) {
         if (deseado(ctx) && !corriendo) runCatching { arrancar(ctx) }
@@ -177,8 +188,19 @@ class ServicioVigilancia98 : Service() {
             "${disparadas.size} alertas disparadas"
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Quitar la app de recientes no detiene la vigilancia
+        // deseada: el servicio en primer plano sigue.
+        SegundoPlano98.registrarDetencion(this,
+            "app quitada de recientes, vigilancia sigue")
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         SegundoPlano98.corriendo = false
+        if (SegundoPlano98.deseado(this))
+            SegundoPlano98.registrarDetencion(this,
+                "sistema detuvo el servicio estando encendido")
         trabajo?.cancel(); alcance.cancel()
         super.onDestroy()
     }

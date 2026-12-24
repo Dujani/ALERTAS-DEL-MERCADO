@@ -34,6 +34,7 @@ object MotorRust115 {
         historial: DoubleArray, actual: Double): Double
     private external fun contienePalabraRust(
         texto: String, palabrasUnidas: String): Boolean
+    private external fun sinAcentosRust(texto: String): String
 
     /** Punto 1: media y desviacion poblacional de una serie. */
     fun mediaDesviacion(valores: List<Double>): Pair<Double, Double> {
@@ -142,4 +143,14 @@ object MotorRust115 {
                 "(?![a-z0-9])").containsMatchIn(texto)
         }
     }
+
+    /** Punto 3: minusculas sin acentos para noticias, en Rust. */
+    fun sinAcentos(texto: String): String {
+        if (rustActivo) return sinAcentosRust(texto)
+        return java.text.Normalizer.normalize(
+            texto.lowercase(java.util.Locale.ROOT),
+            java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+    }
 }
+

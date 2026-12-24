@@ -1126,7 +1126,18 @@ object Red {
             val flujo = if (con.contentEncoding?.contains("gzip", true) == true) {
                 GZIPInputStream(crudo)
             } else crudo
-            val texto = BufferedReader(InputStreamReader(flujo, Charsets.UTF_8)).use { it.readText() }
+            // Fase 114: tope de lectura. Una fuente lenta o
+            // gigante ya no llena la memoria ni cierra la app.
+            val texto = BufferedReader(InputStreamReader(flujo, Charsets.UTF_8)).use { lector ->
+                val sb = StringBuilder()
+                val bufer = CharArray(8192)
+                while (sb.length < 2_000_000) {
+                    val leidos = lector.read(bufer)
+                    if (leidos < 0) break
+                    sb.append(bufer, 0, leidos)
+                }
+                sb.toString()
+            }
             if (codigo !in 200..299) throw IllegalStateException("HTTP $codigo")
             return texto to (System.currentTimeMillis() - inicio)
         } finally {

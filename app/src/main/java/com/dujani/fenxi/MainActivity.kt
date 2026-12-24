@@ -418,11 +418,30 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             }
             val n = dao.news().map { it.aNews() }
             if (n.isNotEmpty()) {
+                // Fase 114: guardadas primero, por lotes en
+                // segundo plano. El primer lote se pinta ya;
+                // el resto entra sin bloquear ni cerrar.
+                val primerLote = n.take(60)
                 val expedientes = withContext(Dispatchers.Default) {
-                    agruparExpedientes(n, System.currentTimeMillis())
+                    agruparExpedientes(primerLote,
+                        System.currentTimeMillis())
                 }
                 _state.update {
-                    it.copy(news = n, expedientes = expedientes, cargando = false)
+                    it.copy(news = n, expedientes = expedientes,
+                        cargando = false)
+                }
+                if (n.size > primerLote.size) {
+                    viewModelScope.launch(Dispatchers.Default) {
+                        try {
+                            val todos = agruparExpedientes(n,
+                                System.currentTimeMillis())
+                            _state.update {
+                                if (it.news === n || it.news.size == n.size)
+                                    it.copy(expedientes = todos)
+                                else it
+                            }
+                        } catch (_: Exception) { }
+                    }
                 }
                 traducirPendientes()
             }
@@ -469,9 +488,37 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             _state.update { it.copy(estados = estados.toList()) }
                         }
                     },
-                    alRecibirNoticias = { _, estado ->
+                    alRecibirNoticias = { itemsLote, estado ->
                         estados.add(estado)
                         _state.update { it.copy(estados = estados.toList()) }
+                        // Fase 114: cada fuente que llega se
+                        // pinta por lote en segundo plano; una
+                        // fuente lenta no retrasa a las demas
+                        // ni cierra la app.
+                        if (itemsLote.isNotEmpty()) {
+                            viewModelScope.launch(Dispatchers.Default) {
+                                try {
+                                    val previas = _state.value.news
+                                    val enlaces = previas.map { it.enlace }.toSet()
+                                    val nuevas = itemsLote.filter {
+                                        it.enlace !in enlaces }
+                                    if (nuevas.isNotEmpty()) {
+                                        val fusion = (nuevas + previas)
+                                            .sortedByDescending {
+                                                it.publicadoEn }
+                                            .take(300)
+                                        val exp = agruparExpedientes(
+                                            fusion,
+                                            System.currentTimeMillis())
+                                        _state.update {
+                                            it.copy(news = fusion,
+                                                expedientes = exp,
+                                                cargandoNoticias = false)
+                                        }
+                                    }
+                                } catch (_: Exception) { }
+                            }
+                        }
                     },
                     alRecibirMiedoCodicia = { indice, estado ->
                         estados.add(estado)

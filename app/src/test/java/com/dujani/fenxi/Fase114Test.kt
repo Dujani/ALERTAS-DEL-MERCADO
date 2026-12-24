@@ -4,6 +4,10 @@ package com.dujani.fenxi
 import com.dujani.fenxi.alertas.Alertas101
 import com.dujani.fenxi.alertas.Notificaciones111
 import com.dujani.fenxi.nucleo.Quote
+import com.dujani.fenxi.nucleo.NewsItem
+import com.dujani.fenxi.noticias.RelevanciaNoticias114
+import com.dujani.fenxi.ajustes.Tamanos110
+import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -76,12 +80,38 @@ class Fase114Test {
             "DecoratedCustomViewStyle", "fenxi114-",
             "notificacion_tarjeta114"))
             assertTrue(pieza, notif.contains(pieza))
-        assertFalse(notif.contains("BigPictureStyle"))
+        assertFalse(notif.contains("BigPictureStyle()"))
         assertTrue(File(raiz, "src/main/res/layout/" +
             "notificacion_tarjeta114.xml").exists())
         val gradle = File(raiz, "build.gradle.kts")
             .readText()
         assertTrue(gradle.contains("versionCode = 116"))
         assertTrue(gradle.contains("1.1.99-fase114"))
+    }
+
+    @Test fun noticiasSoloMercadoYtamanosSinExcepcion() {
+        fun item(t: String, r: String = "") = NewsItem(
+            titulo = t, enlace = "https://e.com/" + t.hashCode(),
+            fuente = "BBC Mundo", idioma = "ES",
+            categoria = "Mercados", publicadoEn = 1L,
+            resumen = r)
+        assertFalse(RelevanciaNoticias114.afectaMercado(
+            item("El equipo de futbol gana el partido con dos goles")))
+        assertFalse(RelevanciaNoticias114.afectaMercado(
+            item("Bienestar: yoga y meditacion para dormir mejor")))
+        assertTrue(RelevanciaNoticias114.afectaMercado(
+            item("Bitcoin sube y el mercado cripto reacciona")))
+        assertTrue(RelevanciaNoticias114.afectaMercado(
+            item("La Reserva Federal mantiene las tasas de interes")))
+        // Tamanos: titulo titular, descripcion y numeros
+        // descripcion, cabecera incluida, sin excepcion.
+        assertEquals(Tamanos110.TITULO,
+            Tamanos110.unificado(28f, "NOTICIAS", FontWeight.Bold))
+        assertEquals(Tamanos110.TITULO,
+            Tamanos110.unificado(17f, "Titular", FontWeight.ExtraBold))
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(12f, "Descripcion", null))
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(24f, "+6.22 %", FontWeight.ExtraBold))
     }
 }

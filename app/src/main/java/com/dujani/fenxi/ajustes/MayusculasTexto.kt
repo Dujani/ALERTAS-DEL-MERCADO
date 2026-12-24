@@ -94,13 +94,14 @@ object Tamanos110 {
         // aunque vengan en tamano grande.
         if (alnum.isNotEmpty() && digitos * 2 >= alnum.length)
             return DESCRIPCION
-        // Cabecera de pantalla (NOTICIAS, ALERTAS...): es
-        // el titulo de la pantalla y conserva su tamano.
-        if (base >= 24f) return base
+        // Fase 114: sin excepcion, ni cabecera de pantalla.
+        // Titulo = tamano del titular de Noticias;
+        // descripcion, etiquetas y numeros = tamano de la
+        // descripcion de Noticias. Solo dos tamanos.
         val negrita = peso != null &&
             peso.weight >= FontWeight.Bold.weight
-        return if (negrita && base >= 14f) TITULO
-            else DESCRIPCION
+        return if (base >= 15f || (negrita && base >= 14f))
+            TITULO else DESCRIPCION
     }
 }
 
@@ -114,11 +115,10 @@ private fun tamano67(fontSize: TextUnit, style: TextStyle,
         style.fontSize.isSpecified -> style.fontSize.value
         else -> Tamanos110.DESCRIPCION
     }
-    val unificado = Tamanos110.unificado(base, texto, peso)
-    if (tema.tamanoPrincipal == 50 && tema.tamanoDescripcion == 50)
-        return unificado.sp
-    return EtiquetadoNoticiasCore.tamanoEscalado67(unificado,
-        tema.tamanoPrincipal, tema.tamanoDescripcion).sp
+    // Fase 114: las barras de tamano ya no rompen la
+    // uniformidad; dos tamanos exactos en toda la app.
+    @Suppress("UNUSED_VARIABLE") val temaSinEscala = tema
+    return Tamanos110.unificado(base, texto, peso).sp
 }
 
 @Composable

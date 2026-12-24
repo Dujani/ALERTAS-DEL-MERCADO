@@ -493,7 +493,10 @@ private fun construirExpediente(items: List<NewsItem>, ahoraMs: Long): Expedient
 fun agruparExpedientes(items: List<NewsItem>, ahoraMs: Long): List<Expediente> {
     val vistosEnlace = HashSet<String>()
     val vistosTituloFuente = HashSet<String>()
-    val unicos = items.filter { item ->
+    // Fase 114: fuera irrelevantes (futbol, bienestar...)
+    // sin efecto de mercado, antes de agrupar.
+    val relevantes = RelevanciaNoticias114.filtrar(items)
+    val unicos = relevantes.filter { item ->
         val claveTitulo = item.fuente + "|" + normalizarTitulo(item.titulo)
         vistosEnlace.add(item.enlace) && vistosTituloFuente.add(claveTitulo)
     }
@@ -501,9 +504,31 @@ fun agruparExpedientes(items: List<NewsItem>, ahoraMs: Long): List<Expediente> {
     val ordenados = unicos.sortedByDescending {
         if (it.publicadoEn > 0) it.publicadoEn else it.primeraVistaEn
     }
+    // Fase 114: indice por token. Antes cada noticia se
+    // comparaba contra todas las anteriores (cuadratico,
+    // con regex en cada comparacion): con 300 guardadas
+    // tardaba y podia cerrar por memoria/ANR. Ahora solo
+    // se compara contra grupos que comparten un token.
+    val indice114 = HashMap<String, MutableList<Int>>()
     for (item in ordenados) {
-        val grupo = grupos.firstOrNull { g -> g.any { mismoAcontecimiento(it, item) } }
-        if (grupo != null) grupo += item else grupos += mutableListOf(item)
+        val tokens = tokensSignificativos(item.titulo)
+        val candidatos = tokens.flatMap { indice114[it].orEmpty() }
+            .distinct().sorted()
+        var destino: Int? = null
+        for (gi in candidatos) {
+            if (grupos[gi].any { mismoAcontecimiento(it, item) }) {
+                destino = gi; break
+            }
+        }
+        if (destino != null) grupos[destino] += item
+        else {
+            grupos += mutableListOf(item)
+            destino = grupos.lastIndex
+        }
+        tokens.forEach { t ->
+            val lista = indice114.getOrPut(t) { mutableListOf() }
+            if (destino !in lista) lista += destino
+        }
     }
     return grupos.map { construirExpediente(it, ahoraMs) }
         .sortedWith(

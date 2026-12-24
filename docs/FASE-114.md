@@ -38,3 +38,5 @@ y 3 (`1000517074`, `1000517073`, `1000517072`).
 Pendiente: comprobación de Dujani en su RedMagic; su
 captura manda. Android limita la altura colapsada y la
 expandida, así que la tarjeta se escala a ese alto.
+
+Añadido: noticias irrelevantes (fútbol, deportes, bienestar, entretenimiento) fuera; solo las que afectan al mercado, con señal fuerte de empresa/cifras como única entrada de esos temas. Causa de tardanza/cierre: agrupar comparaba cada noticia contra todas (cuadrático con regex), se esperaba a todas las fuentes y la lectura de red no tenía tope. Ahora índice por token, guardadas primero por lotes en segundo plano, cada fuente se pinta al llegar y lectura con tope de 2 MB: una fuente lenta no retrasa ni cierra. Altura de contornos: misma base mínima en todas las placas, adaptativa al texto/información. Tamaños de letra sin excepción: título al tamaño del titular de Noticias, descripción y números al tamaño de la descripción, cabecera incluida y sin escala de barras que rompa la uniformidad.

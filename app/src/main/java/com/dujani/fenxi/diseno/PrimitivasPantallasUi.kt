@@ -94,7 +94,11 @@ fun Placa43(modifier: Modifier = Modifier, acento: Color = Cobre41,
         .background(Brush.verticalGradient(listOf(IndustrialRetrofuturistaCore.metalOscuro, IndustrialRetrofuturistaCore.superficieElevada, IndustrialRetrofuturistaCore.fondoSecundario)))
         .border(borde48, TemaAjustesCore.brochaContorno78(LocalTema48.current.colorContorno), forma42) // Fase 59: tarjetas fondo gris, contorno naranja
     if (alTocar != null) m = m.clickable { alTocar() }
-    Box(m) {
+    // Fase 114: altura de contorno misma base para todas
+    // las placas y adaptativa: crece con el texto o la
+    // informacion, nunca corta ni deja huecos distintos.
+    Box(m.heightIn(min = AlturaContornosCore.altura68(56f,
+        LocalTema48.current.alturaContornos).dp)) {
         TexturaMetal44()
         FondoShaderOmega(forma42, acento)
         MarcoMetal44()

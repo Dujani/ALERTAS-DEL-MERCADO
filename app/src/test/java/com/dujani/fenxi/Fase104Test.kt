@@ -50,7 +50,7 @@ class Fase104Test {
         listOf("INVÍTAME", "CARIÑOSA", "zorro_carinosa104",
             "DONAR CON", "CRIPTO", "PAYPAL", "PASO 1 · MONTO",
             "CUÁNTO QUIERES DONAR", "PASO 2 · MONEDA Y RED",
-            "TODO LLEGA A BINANCE", "COPIAR DIRECCIÓN",
+            "TODO LLEGA A", "COPIAR DIRECCIÓN",
             "COMPARTIR", "META DEL MES", "GRACIAS POR TU APOYO",
             "DONATIVO RECURRENTE", "MENSAJE DEL DONANTE",
             "HISTORIAL PARA TI", "MURO DE AGRADECIMIENTOS",

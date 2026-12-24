@@ -138,7 +138,7 @@ pub fn contiene_palabra(texto: &str, palabras: &[&str]) -> bool {
 
 // ---------- Puente JNI (MotorRust115) ----------
 
-fn leer(env: &JNIEnv, arr: &JDoubleArray) -> Vec<f64> {
+fn leer(env: &JNIEnv<'_>, arr: &JDoubleArray<'_>) -> Vec<f64> {
     let n = env.get_array_length(arr).unwrap_or(0).max(0) as usize;
     let mut buf = vec![0.0f64; n];
     if n > 0 {

@@ -1,9 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.alertas
 
+import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight

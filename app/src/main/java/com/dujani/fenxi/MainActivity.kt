@@ -1812,6 +1812,9 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.material3.LocalTextStyle provides
                         androidx.compose.material3.LocalTextStyle.current.copy(
+                            // Fase 112: sin tamano declarado,
+                            // descripcion; nada escapa del central.
+                            fontSize = 13.sp,
                             fontFamily = Fuentes54.familiaEspejo(this@MainActivity)
                                 ?: androidx.compose.ui.text.font.FontFamily.Default)) {
                 PuertaSeguridad52 { App(
@@ -2234,6 +2237,7 @@ fun App(
         LocalTema48 provides tema48,
         androidx.compose.material3.LocalTextStyle provides
             androidx.compose.material3.LocalTextStyle.current.copy(
+                fontSize = 13.sp,
                 fontFamily = familia54,
                 // Fase 62: estilo de fuente elegido en FUENTES.
                 fontWeight = if (state.ajustes.estiloFuente == "BOLD")

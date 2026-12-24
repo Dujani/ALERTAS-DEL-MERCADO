@@ -2,6 +2,7 @@
 package com.dujani.fenxi.alertas
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.Mlc87
 import com.dujani.fenxi.ia.senalIA39
@@ -11,7 +12,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

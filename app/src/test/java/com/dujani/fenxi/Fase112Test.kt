@@ -1,7 +1,9 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import com.dujani.fenxi.ajustes.Tamanos110
 import com.dujani.fenxi.alertas.Notificaciones111
+import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -39,6 +41,23 @@ class Fase112Test {
             Notificaciones111.formatoPara(
                 "FĒNXĪ · NOTIFICACIÓN PERSISTENTE",
                 "Última revisión: 14 mercados"))
+        // Tamanos captura: titulo como titular, descripcion
+        // y numeros como descripcion, sin excepcion.
+        assertEquals(Tamanos110.TITULO,
+            Tamanos110.unificado(17f, "LOS PROYECTOS DE " +
+                "CRIPTOGRAFIA", FontWeight.ExtraBold), 0.001f)
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(12f, "LOS PROYECTOS " +
+                "EXPERIMENTALES EN BITCOINTALK", null), 0.001f)
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(24f, "+4.23 %",
+                FontWeight.ExtraBold), 0.001f)
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(17f, "1.8 / 10",
+                FontWeight.ExtraBold), 0.001f)
+        assertEquals(Tamanos110.DESCRIPCION,
+            Tamanos110.unificado(10f, "PUBLICO",
+                FontWeight.Bold), 0.001f)
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
@@ -60,5 +79,12 @@ class Fase112Test {
             "OBJETIVO", "STOP", "NEGATIVO", "POSITIVO",
             "setGroup(null)"))
             assertTrue(pieza, notif.contains(pieza))
+        // Ningun archivo escapa del Text central.
+        val escapes = File(raiz, "src/main/java")
+            .walkTopDown().filter { it.extension == "kt" }
+            .filter { it.readText().contains(
+                "import androidx.compose.material3.Text\n") }
+            .map { it.name }.toList()
+        assertTrue("escapes: " + escapes, escapes.isEmpty())
     }
 }

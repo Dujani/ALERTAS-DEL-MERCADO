@@ -39,3 +39,12 @@ de ballenas, anomalías y calendario ya no se pisan entre sí).
 
 Sin release, sin instalar; pendiente comprobación de Dujani
 en su RedMagic. Su captura manda; no es 1:1 demostrado.
+
+Añadido tamaños (captura 1000517067_198_koeo.jpg): títulos al
+tamaño del titular de la tarjeta y descripción, números y
+etiquetas al tamaño de su descripción, sin excepción. Solo dos
+tamaños en el Text central; fuera los escapes que se lo
+saltaban (import directo de Material en 8 archivos, autoSize,
+tamaño en spans, texto sin tamaño declarado y alto de línea
+menor que el tamaño unificado). Cabecera de pantalla conserva
+su tamaño de título de pantalla.

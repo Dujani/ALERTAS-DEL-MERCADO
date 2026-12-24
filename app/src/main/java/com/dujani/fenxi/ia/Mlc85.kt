@@ -2,10 +2,10 @@
 package com.dujani.fenxi.ia
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext

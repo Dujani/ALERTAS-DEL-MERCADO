@@ -1474,29 +1474,68 @@ fun PanelIaLocal58() {
                         mensaje = "REPOSITORIO ELIMINADO; LOS MODELOS " +
                             "INSTALADOS NO SE BORRAN SIN TU ORDEN" }
                 ))
+                // Fase 112: ELEGIDO visible con conteo y
+                // nombre dentro de su propio contorno, siempre
+                // a la vista encima de la rejilla de modelos.
+                val elegidosSet = AdministradoresIa
+                    .elegidosTodos(ctx, repo.id)
+                val conteoElegidos = maxOf(elegidosSet.size,
+                    if (elegido.isNotBlank()) 1 else 0)
+                Placa43(Modifier.fillMaxWidth()) { Column(
+                    verticalArrangement =
+                        Arrangement.spacedBy(3.dp)) {
+                    Text("ELEGIDOS: $conteoElegidos DE " +
+                        "${modelos.size} MODELOS",
+                        color = Verde43, fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                    Text(if (elegido.isNotBlank())
+                        "ELEGIDO: $elegido"
+                        else "ELEGIDO: SIN ELEGIR TODAVIA",
+                        color = Crema42, fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 2)
+                } }
                 // Fase 110: modelos en tres columnas uniformes
-                // con su boton ELEGIR, sin huecos.
+                // con su boton ELEGIR, sin huecos. Fase 112:
+                // cada modelo en su contorno con su numero,
+                // su nombre y ELEGIDO visible si esta elegido;
+                // el boton ELEGIR lleva su propio contorno y
+                // va al 80% del ancho de la celda, mas chico.
                 modelos.chunked(3).forEach { fila ->
                     Row(Modifier.height(
                         androidx.compose.foundation.layout.IntrinsicSize.Max),
                         horizontalArrangement =
                             Arrangement.spacedBy(8.dp)) {
                         fila.forEach { m ->
-                            Column(Modifier.weight(1f).fillMaxHeight(),
+                            val esElegido = elegido == m.id ||
+                                m.id in elegidosSet
+                            Placa43(Modifier.weight(1f)
+                                .fillMaxHeight()) { Column(
+                                Modifier.fillMaxHeight(),
                                 verticalArrangement =
-                                    Arrangement.SpaceBetween) {
+                                    Arrangement.SpaceBetween,
+                                horizontalAlignment =
+                                    Alignment.CenterHorizontally) {
+                                Text("${modelos.indexOf(m) + 1} DE " +
+                                    "${modelos.size}",
+                                    color = Suave43,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold)
                                 Text(m.id, color = Crema42,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 2)
+                                if (esElegido) Text("ELEGIDO ✓",
+                                    color = Verde43,
+                                    fontSize = 11.sp,
+                                    fontWeight =
+                                        FontWeight.ExtraBold)
                                 Chip43("ELEGIR",
-                                    elegido = elegido == m.id ||
-                                        m.id in AdministradoresIa
-                                            .elegidosTodos(ctx, repo.id),
-                                    modifier = Modifier.fillMaxWidth()) {
+                                    elegido = esElegido,
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.8f)) {
                                     AdministradoresIa.seleccionar(
                                         ctx, repo.id, m.id); tick++ }
-                            }
+                            } }
                         }
                         repeat(3 - fila.size) {
                             Spacer(Modifier.weight(1f)) }

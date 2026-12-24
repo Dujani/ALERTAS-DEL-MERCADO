@@ -58,3 +58,11 @@ se aplicaba y el QR quedaba PRÓXIMAMENTE. Ahora cualquier
 nombre nativo (XRP Ledger, Ripple, Hedera Hashgraph, Stellar
 Lumens) lleva su memo automático en el QR; en otra cadena
 (BEP20, ERC20...) el memo nativo no se aplica.
+
+Añadido modelos: encima de la rejilla de modelos del
+repositorio, contorno propio con «ELEGIDOS: N DE M MODELOS»
+y «ELEGIDO: nombre» siempre visible; cada modelo en su
+contorno con su número (N DE M), su nombre y «ELEGIDO ✓» en
+verde si está elegido; el botón ELEGIR lleva su propio
+contorno y va al 80 % del ancho de la celda, más chico que
+antes (ocupaba todo el ancho).

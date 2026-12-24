@@ -95,6 +95,13 @@ class Fase112Test {
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()
         assertFalse(motores.contains("setGroupSummary(true)"))
+        // Modelos: ELEGIDO visible con conteo y nombre
+        // dentro de contorno; ELEGIR propio contorno 80%.
+        val admins = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ia/AdministradoresIa.kt").readText()
+        assertTrue(admins.contains("ELEGIDOS: $"))
+        assertTrue(admins.contains("ELEGIDO ✓"))
+        assertTrue(admins.contains("fillMaxWidth(0.8f)"))
         assertFalse(motores.contains(".setGroup(grupo)"))
         assertTrue(motores.contains("aplicarDatos"))
         assertTrue(motores.contains("NoticiasImpacto92.impacto10"))

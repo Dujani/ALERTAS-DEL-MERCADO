@@ -674,6 +674,15 @@ fun PanelCarinosa104(state: UiState) {
     val destino = if (firmaOk) direccionRed ?: enlaceBinancePay
         else null
     val turquesa = Color(LocalTema48.current.colorContorno)
+    // Fase 116: mismo diseno industrial del tema en
+    // INVITAME: grosor y brocha de contorno del tema,
+    // placas con textura y marco de metal, sin cambiar
+    // diseno ni funciones. Tamanos principal/descripcion
+    // ya aplican por el texto central.
+    val bordeTema116 = TemaAjustesCore.bordeDp(
+        LocalTema48.current.contorno)
+    val brochaTema116 = TemaAjustesCore.brochaContorno78(
+        LocalTema48.current.colorContorno)
     val naranja = Color(0xFFFF7A1A)
     val fondo = Color(0xFF05090C)
     val placa = Color(0xFF0B1116)
@@ -685,8 +694,9 @@ fun PanelCarinosa104(state: UiState) {
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Cabecera: titulo izquierda, zorro del icono derecha.
         Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
             .padding(start = 16.dp, top = 14.dp, bottom = 14.dp)) {
+            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1.25f)) {
                     Text(tr("INVÍTAME"), color = Color.White, fontSize = 36.sp,
@@ -726,7 +736,10 @@ fun PanelCarinosa104(state: UiState) {
                 val elegido = monto == m.toDouble()
                 Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).clip(forma42Chica)
                     .background(if (elegido) Color(0xFF7A2E00) else placa)
-                    .border(1.5.dp, if (elegido) naranja else turquesa,
+                    .border(bordeTema116,
+                        if (elegido)
+                            androidx.compose.ui.graphics.SolidColor(naranja)
+                        else brochaTema116,
                         forma42Chica)
                     .clickable { montoTexto = m.toString() },
                     contentAlignment = Alignment.Center) {
@@ -750,9 +763,10 @@ fun PanelCarinosa104(state: UiState) {
             Text("✎", color = turquesa, fontSize = 17.sp)
         }
         Box(Modifier.fillMaxWidth().heightIn(min = 78.dp).clip(forma42Chica)
-            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
             .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart) {
+            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     Campo52(montoTexto, { montoTexto = it }, "100") }
@@ -781,10 +795,11 @@ fun PanelCarinosa104(state: UiState) {
                 }
                 Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
                     .background(placa)
-                    .border(1.5.dp, turquesa, forma42Chica)
+                    .border(bordeTema116, brochaTema116, forma42Chica)
                     .clickable { verMonedas = !verMonedas }
                     .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.CenterStart) {
+                    TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(48.dp).clip(
                             androidx.compose.foundation.shape.CircleShape)
@@ -815,8 +830,9 @@ fun PanelCarinosa104(state: UiState) {
                         fontWeight = FontWeight.Bold)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
-                    .background(placa).border(1.5.dp, turquesa, forma42Chica)
+                    .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
                     Column(Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.SpaceBetween) {
                         if (cantidad != null) {
@@ -869,9 +885,10 @@ fun PanelCarinosa104(state: UiState) {
                 val elegido = red.clave == r.clave
                 Box(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(placa)
-                    .border(1.5.dp,
-                        if (elegido) naranja
-                        else turquesa,
+                    .border(bordeTema116,
+                        if (elegido)
+                            androidx.compose.ui.graphics.SolidColor(naranja)
+                        else brochaTema116,
                         forma42Chica)
                     .clickable { elegirRed(r) }
                     .padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -899,8 +916,9 @@ fun PanelCarinosa104(state: UiState) {
         }
         // QR automático.
         Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(placa).border(1.5.dp, turquesa,
+            .background(placa).border(bordeTema116, brochaTema116,
                 forma42Chica).padding(14.dp)) {
+            TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()) {
@@ -956,7 +974,7 @@ fun PanelCarinosa104(state: UiState) {
                 // Red · Moneda · Monto.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color(0xFF0E161D))
-                    .border(1.5.dp, turquesa, forma42Chica)
+                    .border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -982,7 +1000,7 @@ fun PanelCarinosa104(state: UiState) {
                 // Dirección + copiar.
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color(0xFF0E161D))
-                    .border(1.5.dp, turquesa, forma42Chica)
+                    .border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -1091,6 +1109,10 @@ fun AvisoCopiaAlterada109() {
     val huella = remember {
         Proteccion106.huellaCertificado(ctx) ?: "SIN FIRMA" }
     val turquesa = Color(LocalTema48.current.colorContorno)
+    val bordeTema116 = TemaAjustesCore.bordeDp(
+        LocalTema48.current.contorno)
+    val brochaTema116 = TemaAjustesCore.brochaContorno78(
+        LocalTema48.current.colorContorno)
     val naranja = Color(0xFFFF7A1A)
     val rojo = Color(0xFFFF2A2A)
     val placa = Color(0xFF0B1116)
@@ -1101,8 +1123,10 @@ fun AvisoCopiaAlterada109() {
              sello: String?, alarma: Boolean) {
         Row(Modifier.fillMaxWidth().clip(forma42Chica)
             .background(if (alarma) Color(0xFF2A0E00) else placa)
-            .border(1.5.dp,
-                if (alarma) naranja else turquesa,
+            .border(bordeTema116,
+                if (alarma)
+                    androidx.compose.ui.graphics.SolidColor(naranja)
+                else brochaTema116,
                 forma42Chica)
             .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -1124,7 +1148,7 @@ fun AvisoCopiaAlterada109() {
         .padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.fillMaxWidth().clip(forma42Chica)
-            .background(placa).border(1.5.dp, turquesa, forma42Chica)
+            .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
             .padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth()) {
@@ -1187,7 +1211,7 @@ fun AvisoCopiaAlterada109() {
         }
         if (verDetalle) Box(Modifier.fillMaxWidth()
             .clip(forma42Chica).background(placa)
-            .border(1.5.dp, turquesa, forma42Chica)
+            .border(bordeTema116, brochaTema116, forma42Chica)
             .padding(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(tr("AVISO PARA DUJANI"), color = turquesa,

@@ -46,3 +46,10 @@ principal 40/100 y descripción 18/100 sin cambiar nada) y
    15 fondo (Dispatchers.Default/IO, nunca pantalla);
    16 paralelo con semaforo 8 y actualizacion por fuente
      sin recargar todo ni cerrar si una falla.
+5. INVÍTAME UNA CARIÑOSA (añadido): tamaños principal y
+   descripción también ahí por el texto central y el
+   campo de monto libre con la barra de descripción;
+   mismo diseño industrial del tema en sus placas
+   (textura y marco de metal, relieve) y contornos con
+   el grosor y la brocha de color del tema elegido, sin
+   cambiar su diseño ni sus funciones.

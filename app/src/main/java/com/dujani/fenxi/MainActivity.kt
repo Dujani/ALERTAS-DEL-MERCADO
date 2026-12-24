@@ -2297,7 +2297,13 @@ fun App(
         LocalTema48 provides tema48,
         androidx.compose.material3.LocalTextStyle provides
             androidx.compose.material3.LocalTextStyle.current.copy(
-                fontSize = 13.sp,
+                // Fase 116: descripcion y campos de escritura
+                // (monto libre de INVITAME incluido) con la
+                // barra de descripcion, al momento.
+                fontSize = Tamanos110.aplicado(
+                    Tamanos110.DESCRIPCION, "", null,
+                    tema48.tamanoPrincipal,
+                    tema48.tamanoDescripcion).sp,
                 fontFamily = familia54,
                 // Fase 62: estilo de fuente elegido en FUENTES.
                 fontWeight = if (state.ajustes.estiloFuente == "BOLD")

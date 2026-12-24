@@ -100,6 +100,25 @@ class Fase116Test {
         assertFalse(verificacion.contains("Regex("))
     }
 
+    @Test fun invitameTamanosYTemaIndustrial() {
+        val carinosa = File(
+            "src/main/java/com/dujani/fenxi/ajustes/" +
+                "Carinosa104.kt").readText()
+        // Mismo diseno industrial del tema: contorno con
+        // grosor y brocha del tema, textura y marco.
+        assertTrue(carinosa.contains("bordeTema116"))
+        assertTrue(carinosa.contains("brochaTema116"))
+        assertTrue(carinosa.contains("TexturaMetal44"))
+        assertTrue(carinosa.contains("MarcoMetal44"))
+        // Sin texto directo que escape del central: los
+        // tamanos principal/descripcion le aplican igual.
+        assertFalse(carinosa.contains("material3.Text"))
+        val main = File(
+            "src/main/java/com/dujani/fenxi/" +
+                "MainActivity.kt").readText()
+        assertTrue(main.contains("tema48.tamanoDescripcion"))
+    }
+
     @Test fun version116() {
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 118"))

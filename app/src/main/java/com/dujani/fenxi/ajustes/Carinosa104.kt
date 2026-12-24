@@ -704,10 +704,11 @@ fun PanelCarinosa104(state: UiState) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("MXN", color = Suave43, fontSize = 12.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Carinosa104.montosRapidos.forEach { m ->
                 val elegido = monto == m.toDouble()
-                Box(Modifier.weight(1f).height(72.dp).clip(forma42Chica)
+                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).clip(forma42Chica)
                     .background(if (elegido) Color(0xFF7A2E00) else placa)
                     .border(1.5.dp, if (elegido) naranja else turquesa,
                         forma42Chica)
@@ -732,7 +733,7 @@ fun PanelCarinosa104(state: UiState) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("✎", color = turquesa, fontSize = 17.sp)
         }
-        Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+        Box(Modifier.fillMaxWidth().heightIn(min = 78.dp).clip(forma42Chica)
             .background(placa).border(1.5.dp, turquesa, forma42Chica)
             .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart) {
@@ -752,8 +753,9 @@ fun PanelCarinosa104(state: UiState) {
             }
         }
         // MONEDA + CONVERSIÓN.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f),
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(naranja))
@@ -761,7 +763,7 @@ fun PanelCarinosa104(state: UiState) {
                     Text(tr("MONEDA"), color = Color.White, fontSize = 15.sp,
                         fontWeight = FontWeight.Bold)
                 }
-                Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+                Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
                     .background(placa)
                     .border(1.5.dp, turquesa, forma42Chica)
                     .clickable { verMonedas = !verMonedas }
@@ -788,7 +790,7 @@ fun PanelCarinosa104(state: UiState) {
                     }
                 }
             }
-            Column(Modifier.weight(1.15f),
+            Column(Modifier.weight(1.15f).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(naranja))
@@ -796,7 +798,7 @@ fun PanelCarinosa104(state: UiState) {
                     Text(tr("CONVERSIÓN"), color = Color.White, fontSize = 15.sp,
                         fontWeight = FontWeight.Bold)
                 }
-                Box(Modifier.fillMaxWidth().height(78.dp).clip(forma42Chica)
+                Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 78.dp).clip(forma42Chica)
                     .background(placa).border(1.5.dp, turquesa, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Column(Modifier.fillMaxSize(),
@@ -1001,7 +1003,7 @@ fun PanelCarinosa104(state: UiState) {
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()) }
         // DONAR CON PAYPAL.
-        Box(Modifier.fillMaxWidth().height(76.dp).clip(forma42Chica)
+        Box(Modifier.fillMaxWidth().heightIn(min = 76.dp).clip(forma42Chica)
             .background(androidx.compose.ui.graphics.Brush.horizontalGradient(
                 listOf(Color(0xFFFF9A1F), Color(0xFFFF6A00))))
             .border(1.5.dp, naranja, forma42Chica)

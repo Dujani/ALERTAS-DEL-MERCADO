@@ -2,6 +2,8 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.ajustes.Carinosa104
+import com.dujani.fenxi.ajustes.Tamanos110
+import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -50,5 +52,14 @@ class Fase110Test {
         assertTrue(panel.contains(
             "Color(LocalTema48.current.colorContorno)"))
         assertFalse(panel.contains("turquesa.copy(alpha"))
+        // Tamanos unificados toda app + altura adaptativa.
+        assertEquals(16f, Tamanos110.unificado(19f, "NOTICIAS",
+            FontWeight.Bold), 0f)
+        assertEquals(13f, Tamanos110.unificado(14f, "Descripcion",
+            FontWeight.Normal), 0f)
+        assertEquals(15f, Tamanos110.unificado(20f, "47,060 USD",
+            FontWeight.Bold), 0f)
+        assertTrue(panel.contains("IntrinsicSize.Max"))
+        assertTrue(panel.contains("heightIn(min = 78.dp)"))
     }
 }

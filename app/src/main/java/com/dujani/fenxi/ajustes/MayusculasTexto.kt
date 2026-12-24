@@ -76,18 +76,46 @@ object MayusculasCore {
 
 /** Fase 67: escala el tamano segun la barra principal o de
  *  descripcion (0-100) elegida en FUENTES, en toda la app. */
+object Tamanos110 {
+    const val TITULO = 16f
+    const val DESCRIPCION = 13f
+    const val NUMERO = 15f
+    const val ETIQUETA = 11.5f
+    /** Fase 110: mismo tamano en toda la app por clase:
+     *  titulos, descripcion y numeros; cabeceras grandes
+     *  conservan su tamano de pantalla. */
+    fun unificado(base: Float, texto: String,
+                  peso: FontWeight?): Float {
+        if (base >= 24f) return base
+        val alnum = texto.filter { it.isLetterOrDigit() }
+        val digitos = alnum.count { it.isDigit() }
+        if (alnum.isNotEmpty() && digitos * 2 >= alnum.length)
+            return NUMERO
+        val negrita = peso != null &&
+            peso.weight >= FontWeight.Bold.weight
+        return when {
+            negrita && base >= 14f -> TITULO
+            base <= 12f -> ETIQUETA
+            else -> DESCRIPCION
+        }
+    }
+}
+
 @Composable
-private fun tamano67(fontSize: TextUnit, style: TextStyle): TextUnit {
+private fun tamano67(fontSize: TextUnit, style: TextStyle,
+                     texto: String = "",
+                     peso: FontWeight? = null): TextUnit {
     val tema = LocalTema48.current
-    if (tema.tamanoPrincipal == 50 && tema.tamanoDescripcion == 50)
-        return fontSize
     val base = when {
         fontSize.isSpecified -> fontSize.value
         style.fontSize.isSpecified -> style.fontSize.value
         else -> return fontSize
     }
-    return EtiquetadoNoticiasCore.tamanoEscalado67(base, tema.tamanoPrincipal,
-        tema.tamanoDescripcion).sp
+    val unificado = Tamanos110.unificado(base, texto, peso)
+    if (tema.tamanoPrincipal == 50 && tema.tamanoDescripcion == 50)
+        return unificado.sp
+    return EtiquetadoNoticiasCore.tamanoEscalado67(unificado,
+        tema.tamanoPrincipal, tema.tamanoDescripcion).sp
 }
 
 @Composable
@@ -114,7 +142,7 @@ fun Text(
     androidx.compose.material3.Text(
         text = MayusculasCore.mayusculas63(text), modifier = modifier,
         color = color, autoSize = autoSize,
-        fontSize = tamano67(fontSize, style),
+        fontSize = tamano67(fontSize, style, text, fontWeight),
         // Fase 88: tipo y estilo de fuente a todas sin
         // excepcion; la vista previa conserva su familia.
         fontStyle = if (LocalTema48.current.estiloFuente ==
@@ -158,7 +186,7 @@ fun Text(
     androidx.compose.material3.Text(
         text = enMayusculas, modifier = modifier,
         color = color, autoSize = autoSize,
-        fontSize = tamano67(fontSize, style),
+        fontSize = tamano67(fontSize, style, text, fontWeight),
         // Fase 88: tipo y estilo de fuente a todas sin
         // excepcion; la vista previa conserva su familia.
         fontStyle = if (LocalTema48.current.estiloFuente ==

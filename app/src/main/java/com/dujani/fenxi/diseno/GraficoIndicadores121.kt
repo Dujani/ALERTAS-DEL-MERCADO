@@ -101,10 +101,16 @@ fun GraficoIndicadores121(
 
         // Zonas: velas arriba y subpaneles abajo, todo dentro
         // del mismo contorno industrial.
+        // Fase 126: apartados de abajo menos anchos/altos
+        // como pidio Dujani: VOLUMEN 10 por ciento menos
+        // (1.0 x 0.90), RSI 40 por ciento menos
+        // (1.45 x 0.60) y MACD 50 por ciento menos
+        // (1.45 x 0.50); el espacio que liberan lo ganan
+        // las velas, sin cortar informacion.
         val pesos = mutableListOf("VELAS" to 5.2f)
-        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f
-        if ("RSI" in activos) pesos += "RSI" to 1.45f
-        if ("MACD" in activos) pesos += "MACD" to 1.45f
+        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f * 0.90f
+        if ("RSI" in activos) pesos += "RSI" to 1.45f * 0.60f
+        if ("MACD" in activos) pesos += "MACD" to 1.45f * 0.50f
         val pesoTotal = pesos.sumOf { it.second.toDouble() }
             .toFloat()
         val zonas = mutableMapOf<String, Pair<Float, Float>>()
@@ -136,12 +142,12 @@ fun GraficoIndicadores121(
             textSize = (size.width * .021f).coerceIn(17f, 27f)
         }
         fun etiqueta(nombre: String, y: Float) {
-            // Fondo oscuro tenue para leer el nombre encima de
-            // la grafica de contorno a contorno.
-            val anchoEtiqueta = 42f + paint.measureText(nombre) + 12f
-            drawRect(Color(0xFF050505).copy(alpha = .55f),
-                Offset(2f, y - paint.textSize * 1.05f),
-                Size(anchoEtiqueta, paint.textSize * 1.4f))
+            // Fase 126: sin fondo negro tras el nombre; el
+            // nombre va sobre el mismo fondo de la aplicacion
+            // con sombra tenue para leerse, sin tapar ni
+            // limitar la informacion de contorno a contorno.
+            paint.setShadowLayer(6f, 0f, 0f,
+                android.graphics.Color.argb(200, 0, 0, 0))
             // Marcador con el color del indicador a la izquierda.
             val yM = y - paint.textSize * .34f
             when (nombre) {
@@ -170,6 +176,7 @@ fun GraficoIndicadores121(
             paint.color = android.graphics.Color.rgb(225, 232, 238)
             drawContext.canvas.nativeCanvas.drawText(
                 nombre, 42f, y, paint)
+            paint.clearShadowLayer()
         }
 
         // 1. Mapa de calor real detras de las velas: verde

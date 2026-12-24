@@ -333,11 +333,23 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     // Fase 83: sin contorno interior rectangular (el mas
     // cercano al centro); queda solo el contorno exterior de
     // la placa que contiene la grafica, en todos los apartados.
+    // Fase 126: sin fondo negro en la grafica; el mismo
+    // fondo que ya tiene la aplicacion en sus placas
+    // (metal, textura, shader y marco), porque el fondo
+    // negro limitaba la informacion y no se veia completa
+    // de ancho izquierdo a derecho ni de altura arriba a
+    // abajo. Relleno minimo para que llegue de contorno
+    // a contorno.
     Box(modifier.fillMaxWidth().clip(forma42)
         .background(Brush.verticalGradient(listOf(
-            Color(0xFF000000), Color(0xFF000000), Color(0xFF000000))))
-        .padding(horizontal = 9.dp).rellenoContorno69(9f)) {
-        Column {
+            IndustrialRetrofuturistaCore.metalOscuro,
+            IndustrialRetrofuturistaCore.superficieElevada,
+            IndustrialRetrofuturistaCore.fondoSecundario)))) {
+        TexturaMetal44()
+        FondoShaderOmega(forma42, Cobre41)
+        MarcoMetal44()
+        Column(Modifier.padding(horizontal = 3.dp)
+            .rellenoContorno69(4f)) {
             if (conTiempos) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState())) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- © 2026 Dujani. Todos los derechos reservados.
-     Fase 114: la tarjeta exacta de las tres imagenes de
+     Fase 126: sin fondo negro, la tarjeta va sobre el fondo de la notificacion sin limitar su ancho ni alto. Fase 114: la tarjeta exacta de las tres imagenes de
      Dujani tambien en la notificacion colapsada, no solo
      expandida; Android con BigPictureStyle colapsado solo
      muestra texto plano, por eso vista personalizada. -->
@@ -9,6 +9,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:adjustViewBounds="true"
-    android:background="#05080A"
+    android:background="@android:color/transparent"
     android:contentDescription="FĒNXĪ"
     android:scaleType="fitCenter" />

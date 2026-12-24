@@ -279,6 +279,21 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var velasReales by remember(def?.id) {
         mutableStateOf<List<Vela>>(emptyList()) }
     var cargandoTF by remember { mutableStateOf(false) }
+    // Fase 121: indicadores de la imagen, todos activados por
+    // defecto y cada uno encendible/apagable sin perder su
+    // calculo interno. Libro real para el mapa de calor.
+    var indicadores121 by remember {
+        mutableStateOf(Indicadores121.nombres.toSet()) }
+    var libro121 by remember(def?.id) {
+        mutableStateOf<List<Indicadores121.NivelLibro>>(
+            emptyList()) }
+    LaunchedEffect(def?.id) {
+        if (def != null) while (true) {
+            val nuevo = Red.mapaCalor121(def)
+            if (nuevo.isNotEmpty()) libro121 = nuevo
+            delay(20_000L)
+        }
+    }
     LaunchedEffect(def?.id, tiempo) {
         if (def != null) {
             // Fase 119: si la fuente no responde a la
@@ -346,74 +361,53 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     "DIBUJA AL LLEGAR DATOS", color = Suave43,
                     fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, softWrap = false)
-            Canvas(Modifier.fillMaxWidth().height(190.dp)) {
-                // Fase 83: rejilla solo interior, sin las lineas
-                // de borde que formaban el rectangulo interior.
-                for (i in 1..4) drawLine(
-                    Color(0xFF8A5A2A).copy(alpha = .22f),
-                    Offset(0f, size.height * i / 5f),
-                    Offset(size.width, size.height * i / 5f), 1f)
-                for (i in 1..6) drawLine(
-                    Color(0xFF8A5A2A).copy(alpha = .16f),
-                    Offset(size.width * i / 7f, 0f),
-                    Offset(size.width * i / 7f, size.height), 1f)
-                // Tornillos de esquina del marco de cobre.
-                listOf(Offset(9f, 9f), Offset(size.width - 9f, 9f),
-                    Offset(9f, size.height - 9f),
-                    Offset(size.width - 9f, size.height - 9f)).forEach { c ->
-                    drawCircle(Color(0xFF8A4A12), 6f, c)
-                    drawCircle(Color(0xFFFFB35C), 3.4f, c)
-                    drawLine(Color(0xFF3A1E06), Offset(c.x - 3f, c.y),
-                        Offset(c.x + 3f, c.y), 1.6f)
-                }
-                if (serie.size < 2 && velasReales.isEmpty()) {
-                    drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
-                    return@Canvas
-                }
-                // Timeframe Controller: cambiar temporalidad
-                // reconstruye TODA la grafica OHLC desde la
-                // serie real horaria, no solo la ultima vela.
-                val velasTF = if (velasReales.isNotEmpty())
-                    velasReales.map { VelaOHLCV(it.tiempoEn, it.apertura,
-                        it.maximo, it.minimo, it.cierre) }
-                else when (val estadoTF = TimeframeController.cambiar(
-                    "grafico43", tiempo, cierres = serie,
-                    baseMs = 86_400_000L, ahoraMs = ahora)) {
-                    is ChartDataState.Datos -> estadoTF.velas
-                    is ChartDataState.Insuficiente -> estadoTF.velas
-                    else -> emptyList()
-                }
-                if (velasTF.isEmpty()) return@Canvas
-                val visiblesTF = velasTF.takeLast(36)
-                val min = visiblesTF.minOf { it.minimo }
-                val max = visiblesTF.maxOf { it.maximo }
-                val rango = if (max - min == 0.0) 1.0 else max - min
-                fun yDe(v: Double): Float = size.height -
-                    ((v - min) / rango).toFloat() * (size.height * .84f) -
-                    size.height * .08f
-                val paso = size.width / visiblesTF.size
-                val media = Path()
-                visiblesTF.forEachIndexed { i, v ->
-                    val ventana = visiblesTF.subList(maxOf(0, i - 6), i + 1)
-                    val x = paso * i + paso / 2f
-                    val y = yDe(ventana.map { it.cierre }.average())
-                    if (i == 0) media.moveTo(x, y) else media.lineTo(x, y)
-                }
-                drawPath(media, Color(0xFFD98A4A), style = Stroke(2.6f))
-                visiblesTF.forEachIndexed { i, v ->
-                    val c = if (v.alcista) Color(0xFF2ED573) else Color(0xFFE63B3B)
-                    val x = paso * i + paso / 2f
-                    val ancho = paso * .62f
-                    drawLine(c, Offset(x, yDe(v.maximo)), Offset(x, yDe(v.minimo)), 2f)
-                    val yA = yDe(v.apertura); val yC = yDe(v.cierre)
-                    // Fase 78: velas solidas rojas y verdes, sin degradado.
-                    drawRect(c,
-                        Offset(x - ancho / 2f, minOf(yA, yC)),
-                        Size(ancho, maxOf(4f, kotlin.math.abs(yC - yA))))
-                    drawRect(c, Offset(x - ancho / 2f, minOf(yA, yC)),
-                        Size(ancho, maxOf(4f, kotlin.math.abs(yC - yA))), style = Stroke(1.4f))
+            // Fase 121: encender/apagar cada indicador; en el
+            // grafico solo se ve lo activado y por dentro
+            // todos siguen votando con dato real.
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp),
+                modifier = Modifier.horizontalScroll(
+                    rememberScrollState())) {
+                Indicadores121.nombres.forEach { nombre ->
+                    Chip43(nombre,
+                        elegido = nombre in indicadores121,
+                        color = colorIndicador121(nombre),
+                        tamanoSp = 10) {
+                        indicadores121 = if (nombre in indicadores121)
+                            indicadores121 - nombre
+                        else indicadores121 + nombre
+                    }
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            // Timeframe Controller: cambiar temporalidad
+            // reconstruye TODA la grafica OHLC e indicadores
+            // desde la serie real, no solo la ultima vela.
+            val velasTF = if (velasReales.isNotEmpty())
+                velasReales.map { VelaOHLCV(it.tiempoEn, it.apertura,
+                    it.maximo, it.minimo, it.cierre,
+                    // Fase 121: volumen real por vela, antes
+                    // se descartaba al mapear a VelaOHLCV.
+                    if (it.volumen > 0) it.volumen else null) }
+            else when (val estadoTF = TimeframeController.cambiar(
+                "grafico43", tiempo, cierres = serie,
+                baseMs = 86_400_000L, ahoraMs = ahora)) {
+                is ChartDataState.Datos -> estadoTF.velas
+                is ChartDataState.Insuficiente -> estadoTF.velas
+                else -> emptyList()
+            }
+            GraficoIndicadores121(velasTF, libro121, indicadores121)
+            // Fase 121: lo que no tiene dato real en este
+            // mercado se declara, no se dibuja inventado.
+            val faltantes121 = if (velasTF.isEmpty()) emptyList()
+                else Indicadores121.faltantes(velasTF, libro121)
+                    .filter { it in indicadores121 }
+            if (faltantes121.isNotEmpty())
+                Text("PRÓXIMAMENTE · " +
+                    faltantes121.joinToString(" · ") +
+                    " SIN DATO REAL EN ESTE MERCADO",
+                    color = Rojo43, fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 2)
+
         }
     }
 }

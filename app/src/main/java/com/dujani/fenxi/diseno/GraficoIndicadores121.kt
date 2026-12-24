@@ -1,0 +1,406 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi.diseno
+
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.VelaOHLCV
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.ln
+
+/** Color que identifica a cada indicador, como en la imagen
+ *  de Dujani: mapa de calor tres colores, Bollinger azul,
+ *  VWAP morado, Ichimoku verde/rojo, Fibonacci naranja,
+ *  volumen verde/rojo, RSI morado y MACD azul/naranja. */
+fun colorIndicador121(nombre: String): Color = when (nombre) {
+    "BOLLINGER" -> Color(0xFF3FA9F5)
+    "VWAP" -> Color(0xFFB04DF0)
+    "ICHIMOKU" -> Color(0xFF7ED957)
+    "FIBONACCI" -> Color(0xFFF59A23)
+    "RSI" -> Color(0xFFB04DF0)
+    "MACD" -> Color(0xFF3FA9F5)
+    else -> Color(0xFF2ED573)
+}
+
+/**
+ * Fase 121: grafico de velas con indicadores en el mismo
+ * formato, informacion, estilo y colores de la imagen de
+ * Dujani. Nombres a la izquierda con su color, mapa de calor
+ * real detras de las velas, Bollinger azul, VWAP morado,
+ * nube Ichimoku translucida, Fibonacci dorado con
+ * porcentajes y abajo, dentro del mismo contorno, volumen,
+ * RSI morado y MACD. Solo se dibuja lo activado; lo que no
+ * tiene dato real no se dibuja inventado.
+ */
+@Composable
+fun GraficoIndicadores121(
+    velas: List<VelaOHLCV>,
+    libro: List<Indicadores121.NivelLibro>,
+    activos: Set<String>) {
+    val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
+        .count { it in activos }
+    val alto = when (subpaneles) {
+        0 -> 230; 1 -> 285; 2 -> 335; else -> 385
+    }
+    Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
+        if (velas.isEmpty()) {
+            drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
+            return@Canvas
+        }
+        val visibles = velas.takeLast(36)
+        val desde = velas.size - visibles.size
+        val bollinger = Indicadores121.bollinger(velas)
+        val vwap = Indicadores121.vwap(velas)
+        val ichimoku = Indicadores121.ichimoku(velas)
+        val rsi = Indicadores121.rsi(velas)
+        val macd = Indicadores121.macd(velas)
+        val fibonacci = Indicadores121.fibonacci(visibles)
+
+        // Rejilla tenue y tornillos, como el marco de cobre.
+        for (i in 1..4) drawLine(
+            Color(0xFF8A5A2A).copy(alpha = .20f),
+            Offset(0f, size.height * i / 5f),
+            Offset(size.width, size.height * i / 5f), 1f)
+        for (i in 1..6) drawLine(
+            Color(0xFF8A5A2A).copy(alpha = .14f),
+            Offset(size.width * i / 7f, 0f),
+            Offset(size.width * i / 7f, size.height), 1f)
+        listOf(Offset(9f, 9f), Offset(size.width - 9f, 9f),
+            Offset(9f, size.height - 9f),
+            Offset(size.width - 9f, size.height - 9f)).forEach { c ->
+            drawCircle(Color(0xFF8A4A12), 6f, c)
+            drawCircle(Color(0xFFFFB35C), 3.4f, c)
+            drawLine(Color(0xFF3A1E06), Offset(c.x - 3f, c.y),
+                Offset(c.x + 3f, c.y), 1.6f)
+        }
+
+        val margenIzq = size.width * .205f
+        val margenDer = 54f
+        val x0 = margenIzq + 6f
+        val x1 = size.width - margenDer
+        val anchoGrafico = x1 - x0
+        val paso = anchoGrafico / visibles.size
+        fun xDe(i: Int) = x0 + paso * i + paso / 2f
+
+        // Zonas: velas arriba y subpaneles abajo, todo dentro
+        // del mismo contorno industrial.
+        val pesos = mutableListOf("VELAS" to 5.2f)
+        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f
+        if ("RSI" in activos) pesos += "RSI" to 1.45f
+        if ("MACD" in activos) pesos += "MACD" to 1.45f
+        val pesoTotal = pesos.sumOf { it.second.toDouble() }
+            .toFloat()
+        val zonas = mutableMapOf<String, Pair<Float, Float>>()
+        var yCursor = 0f
+        pesos.forEach { (nombre, peso) ->
+            val h = size.height * peso / pesoTotal
+            zonas[nombre] = yCursor to (yCursor + h)
+            yCursor += h
+        }
+        val (mainTop, mainBottom) = zonas.getValue("VELAS")
+        val mainH = mainBottom - mainTop
+
+        var min = visibles.minOf { it.minimo }
+        var max = visibles.maxOf { it.maximo }
+        if ("BOLLINGER" in activos) visibles.indices.forEach { i ->
+            bollinger[desde + i]?.let {
+                max = maxOf(max, it.first); min = minOf(min, it.second)
+            }
+        }
+        if ("ICHIMOKU" in activos) visibles.indices.forEach { i ->
+            ichimoku[desde + i]?.let {
+                max = maxOf(max, it.first, it.second)
+                min = minOf(min, it.first, it.second)
+            }
+        }
+        val rango = if (max - min == 0.0) 1.0 else max - min
+        fun yDe(v: Double): Float = mainBottom -
+            ((v - min) / rango).toFloat() * (mainH * .86f) -
+            mainH * .07f
+
+        val paint = android.graphics.Paint().apply {
+            isAntiAlias = true
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            textSize = (size.width * .021f).coerceIn(17f, 27f)
+        }
+        fun etiqueta(nombre: String, y: Float) {
+            // Marcador con el color del indicador a la izquierda.
+            val yM = y - paint.textSize * .34f
+            when (nombre) {
+                "MAPA DE CALOR", "VOLUMEN" -> {
+                    listOf(Color(0xFF2ED573), Color(0xFF0B0B0B),
+                        Color(0xFFE63B3B)).forEachIndexed { i, c ->
+                        drawRect(c, Offset(8f + i * 9f, yM - 7f),
+                            Size(9f, 14f))
+                    }
+                }
+                "ICHIMOKU" -> {
+                    drawRect(Color(0xFF7ED957),
+                        Offset(8f, yM - 7f), Size(13f, 14f))
+                    drawRect(Color(0xFFE63B3B),
+                        Offset(21f, yM - 7f), Size(13f, 14f))
+                }
+                "MACD" -> {
+                    drawRect(Color(0xFF3FA9F5),
+                        Offset(8f, yM - 2f), Size(13f, 4f))
+                    drawRect(Color(0xFFF59A23),
+                        Offset(21f, yM - 2f), Size(13f, 4f))
+                }
+                else -> drawRect(colorIndicador121(nombre),
+                    Offset(8f, yM - 2f), Size(26f, 4f))
+            }
+            paint.color = android.graphics.Color.rgb(225, 232, 238)
+            drawContext.canvas.nativeCanvas.drawText(
+                nombre, 42f, y, paint)
+        }
+
+        // 1. Mapa de calor real detras de las velas: verde
+        // compra acumulada, rojo venta acumulada, oscuro
+        // neutro donde hay poco. Sin libro no se pinta.
+        if ("MAPA DE CALOR" in activos && libro.isNotEmpty()) {
+            drawRect(Color(0xFF050505),
+                Offset(x0, mainTop), Size(anchoGrafico, mainH))
+            val maxValor = libro.maxOf { it.valorUsd }
+            val altoBanda = mainH / 26f
+            libro.forEach { nivel ->
+                if (nivel.precio < min || nivel.precio > max)
+                    return@forEach
+                val intensidad = if (maxValor > 0)
+                    (ln(1 + nivel.valorUsd) /
+                        ln(1 + maxValor)).toFloat() else 0f
+                val base = if (nivel.compra) Color(0xFF16C784)
+                    else Color(0xFFEA3943)
+                val y = yDe(nivel.precio)
+                drawRect(
+                    Brush.horizontalGradient(listOf(
+                        base.copy(alpha = .04f + .30f * intensidad),
+                        base.copy(alpha = .10f + .45f * intensidad),
+                        base.copy(alpha = .04f + .30f * intensidad))),
+                    Offset(x0, y - altoBanda / 2f),
+                    Size(anchoGrafico, altoBanda))
+            }
+        }
+
+        // 4. Nube Ichimoku translucida verde/roja.
+        if ("ICHIMOKU" in activos) {
+            for (i in 0 until visibles.size - 1) {
+                val a = ichimoku[desde + i] ?: continue
+                val b = ichimoku[desde + i + 1] ?: continue
+                val colorNube = if (a.first >= a.second)
+                    Color(0xFF7ED957) else Color(0xFFE63B3B)
+                val nube = Path().apply {
+                    moveTo(xDe(i), yDe(a.first))
+                    lineTo(xDe(i + 1), yDe(b.first))
+                    lineTo(xDe(i + 1), yDe(b.second))
+                    lineTo(xDe(i), yDe(a.second))
+                    close()
+                }
+                drawPath(nube, colorNube.copy(alpha = .20f))
+            }
+        }
+
+        // 2. Bandas de Bollinger azul claro con relleno tenue.
+        if ("BOLLINGER" in activos) {
+            for (i in 0 until visibles.size - 1) {
+                val a = bollinger[desde + i] ?: continue
+                val b = bollinger[desde + i + 1] ?: continue
+                val relleno = Path().apply {
+                    moveTo(xDe(i), yDe(a.first))
+                    lineTo(xDe(i + 1), yDe(b.first))
+                    lineTo(xDe(i + 1), yDe(b.second))
+                    lineTo(xDe(i), yDe(a.second))
+                    close()
+                }
+                drawPath(relleno,
+                    Color(0xFF3FA9F5).copy(alpha = .08f))
+            }
+            listOf(true, false).forEach { superior ->
+                val linea = Path(); var iniciado = false
+                visibles.indices.forEach { i ->
+                    val banda = bollinger[desde + i]
+                        ?: return@forEach
+                    val y = yDe(if (superior) banda.first
+                        else banda.second)
+                    if (!iniciado) {
+                        linea.moveTo(xDe(i), y); iniciado = true
+                    } else linea.lineTo(xDe(i), y)
+                }
+                if (iniciado) drawPath(linea,
+                    Color(0xFF3FA9F5), style = Stroke(2.4f))
+            }
+        }
+
+        // 5. Fibonacci dorado discontinuo con porcentajes.
+        if ("FIBONACCI" in activos) {
+            val dash = PathEffect.dashPathEffect(
+                floatArrayOf(9f, 8f), 0f)
+            fibonacci.forEach { (pct, precio) ->
+                val y = yDe(precio)
+                drawLine(Color(0xFFF5C542).copy(alpha = .75f),
+                    Offset(x0, y), Offset(x1, y), 1.6f,
+                    pathEffect = dash)
+                paint.color =
+                    android.graphics.Color.rgb(245, 197, 66)
+                val texto = if (pct % 1.0 == 0.0)
+                    "${pct.toInt()}%" else "$pct%"
+                drawContext.canvas.nativeCanvas.drawText(
+                    texto, x1 + 7f, y + paint.textSize * .34f,
+                    paint)
+            }
+        }
+
+        // 3. VWAP morado solo con volumen real.
+        if ("VWAP" in activos) {
+            val linea = Path(); var iniciado = false
+            visibles.indices.forEach { i ->
+                val v = vwap[desde + i] ?: return@forEach
+                if (!iniciado) {
+                    linea.moveTo(xDe(i), yDe(v)); iniciado = true
+                } else linea.lineTo(xDe(i), yDe(v))
+            }
+            if (iniciado) drawPath(linea, Color(0xFFB04DF0),
+                style = Stroke(2.8f))
+        }
+
+        // Linea de media cobre que ya tenia el grafico.
+        val media = Path()
+        visibles.forEachIndexed { i, v ->
+            val ventana = visibles.subList(maxOf(0, i - 6), i + 1)
+            val y = yDe(ventana.map { it.cierre }.average())
+            if (i == 0) media.moveTo(xDe(i), y)
+            else media.lineTo(xDe(i), y)
+        }
+        drawPath(media, Color(0xFFD98A4A), style = Stroke(2.4f))
+
+        // Velas solidas neon verdes/rojas encima de todo.
+        visibles.forEachIndexed { i, v ->
+            val c = if (v.alcista) Color(0xFF2ED573)
+                else Color(0xFFE63B3B)
+            val x = xDe(i); val ancho = paso * .62f
+            drawLine(c, Offset(x, yDe(v.maximo)),
+                Offset(x, yDe(v.minimo)), 2.2f)
+            val yA = yDe(v.apertura); val yC = yDe(v.cierre)
+            drawRect(c, Offset(x - ancho / 2f, minOf(yA, yC)),
+                Size(ancho, maxOf(4f, abs(yC - yA))))
+        }
+
+        // Nombres a la izquierda de los indicadores de velas.
+        val nombresVelas = listOf("MAPA DE CALOR", "BOLLINGER",
+            "VWAP", "ICHIMOKU", "FIBONACCI")
+            .filter { it in activos }
+        nombresVelas.forEachIndexed { i, nombre ->
+            etiqueta(nombre,
+                mainTop + paint.textSize * 1.35f * (i + 1))
+        }
+
+        // Separadores de subpaneles dentro del contorno.
+        zonas.values.drop(1).forEach { (top, _) ->
+            drawLine(Color(0xFF1F6F5B).copy(alpha = .8f),
+                Offset(0f, top), Offset(size.width, top), 1.6f)
+        }
+
+        // 6. Volumen real abajo, barras verdes/rojas.
+        zonas["VOLUMEN"]?.let { (top, bottom) ->
+            etiqueta("VOLUMEN", top + paint.textSize * 1.2f)
+            val volumenes = visibles.map { it.volumen ?: 0.0 }
+            val maxVol = volumenes.maxOrNull() ?: 0.0
+            if (maxVol > 0) visibles.forEachIndexed { i, v ->
+                val h = ((volumenes[i] / maxVol).toFloat() *
+                    (bottom - top) * .82f)
+                val c = if (v.alcista) Color(0xFF2ED573)
+                    else Color(0xFFE63B3B)
+                drawRect(c.copy(alpha = .9f),
+                    Offset(xDe(i) - paso * .31f, bottom - h),
+                    Size(paso * .62f, h))
+            }
+        }
+
+        // 7. RSI morado entre 30 y 70 con fondo tenue.
+        zonas["RSI"]?.let { (top, bottom) ->
+            etiqueta("RSI", top + paint.textSize * 1.2f)
+            drawRect(Color(0xFFB04DF0).copy(alpha = .10f),
+                Offset(x0, top), Size(anchoGrafico, bottom - top))
+            fun yRsi(v: Double) = bottom -
+                (v / 100f).toFloat() * (bottom - top)
+            val dash = PathEffect.dashPathEffect(
+                floatArrayOf(8f, 8f), 0f)
+            listOf(70.0, 50.0, 30.0).forEach { nivel ->
+                drawLine(Color.White.copy(alpha = .35f),
+                    Offset(x0, yRsi(nivel)),
+                    Offset(x1, yRsi(nivel)), 1.2f,
+                    pathEffect = dash)
+                paint.color =
+                    android.graphics.Color.rgb(225, 232, 238)
+                drawContext.canvas.nativeCanvas.drawText(
+                    nivel.toInt().toString(), x1 + 7f,
+                    yRsi(nivel) + paint.textSize * .34f, paint)
+            }
+            val linea = Path(); var iniciado = false
+            visibles.indices.forEach { i ->
+                val v = rsi[desde + i] ?: return@forEach
+                if (!iniciado) {
+                    linea.moveTo(xDe(i), yRsi(v)); iniciado = true
+                } else linea.lineTo(xDe(i), yRsi(v))
+            }
+            if (iniciado) drawPath(linea, Color(0xFFB04DF0),
+                style = Stroke(2.6f))
+        }
+
+        // 8. MACD: histograma verde/rojo, linea azul y senal
+        // naranja, alineado con las velas.
+        zonas["MACD"]?.let { (top, bottom) ->
+            etiqueta("MACD", top + paint.textSize * 1.2f)
+            val valores = visibles.indices.flatMap { i ->
+                listOfNotNull(macd.macd[desde + i],
+                    macd.senal[desde + i],
+                    macd.histograma[desde + i])
+            }
+            val maxAbs = valores.maxOfOrNull { abs(it) } ?: 0.0
+            if (maxAbs > 0) {
+                val cero = (top + bottom) / 2f
+                fun yMacd(v: Double) = cero -
+                    (v / maxAbs).toFloat() * (bottom - top) * .42f
+                drawLine(Color.White.copy(alpha = .25f),
+                    Offset(x0, cero), Offset(x1, cero), 1.2f)
+                visibles.indices.forEach { i ->
+                    val h = macd.histograma[desde + i]
+                        ?: return@forEach
+                    val c = if (h >= 0) Color(0xFF2ED573)
+                        else Color(0xFFE63B3B)
+                    drawRect(c.copy(alpha = .9f),
+                        Offset(xDe(i) - paso * .31f,
+                            minOf(cero, yMacd(h))),
+                        Size(paso * .62f,
+                            maxOf(2f, abs(yMacd(h) - cero))))
+                }
+                listOf(macd.macd to Color(0xFF3FA9F5),
+                    macd.senal to Color(0xFFF59A23))
+                    .forEach { (serie, colorLinea) ->
+                        val linea = Path(); var iniciado = false
+                        visibles.indices.forEach { i ->
+                            val v = serie[desde + i]
+                                ?: return@forEach
+                            if (!iniciado) {
+                                linea.moveTo(xDe(i), yMacd(v))
+                                iniciado = true
+                            } else linea.lineTo(xDe(i), yMacd(v))
+                        }
+                        if (iniciado) drawPath(linea, colorLinea,
+                            style = Stroke(2.4f))
+                    }
+            }
+        }
+    }
+}

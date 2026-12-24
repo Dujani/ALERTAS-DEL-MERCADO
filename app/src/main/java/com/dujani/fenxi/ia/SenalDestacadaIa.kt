@@ -56,7 +56,16 @@ fun senalIA39(def: AssetDef, q: Quote?): SenalIA39? {
     val larga = if (serie.isNotEmpty())
         serie.takeLast(48).average() else q.precio
     val tendencia = if (larga > 0) (corta - larga) / larga * 100 else 0.0
-    val impulso = tendencia * 2 + q.variacion24h
+    // Fase 121: los indicadores del grafico (mapa de calor,
+    // Bollinger, VWAP, Ichimoku, Fibonacci, volumen, RSI y
+    // MACD) votan por dentro en Analisis IA con las velas
+    // reales, aunque en el grafico solo se vea lo activado.
+    val voto121 = Indicadores121.voto(
+        q.velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
+            it.maximo, it.minimo, it.cierre,
+            if (it.volumen > 0) it.volumen else null) })
+        .puntuacion ?: 0.0
+    val impulso = tendencia * 2 + q.variacion24h + voto121 * 1.5
     val alcista = impulso >= 0
     // Volatilidad real de la serie (desviación de retornos).
     val retornos = serie.zipWithNext { a, b -> if (a > 0) (b - a) / a else 0.0 }

@@ -5,6 +5,8 @@ import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.analisis.Algoritmos31
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
 import com.dujani.fenxi.noticias.NoticiasImpacto92
 import androidx.compose.foundation.Canvas
@@ -151,6 +153,30 @@ object MiedoPropio120 {
                 "CON DATO REAL (31 MERCADO · 50 NOTICIAS)")
     }
 
+    /** Fase 121: indicadores del grafico votando por dentro
+     *  en miedo/codicia propio junto con los 31 algoritmos,
+     *  con las velas reales de BTC; sin dato no vota. */
+    fun indicadores121(state: UiState): Componente {
+        val btc = state.quotes["btc"]
+            ?: state.quotes.values.firstOrNull()
+        if (btc == null || btc.velas.size < 15)
+            return Componente("INDICADORES 121", null,
+                "SIN VELAS REALES PARA INDICADORES 121")
+        val voto = Indicadores121.voto(
+            btc.velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
+                it.maximo, it.minimo, it.cierre,
+                if (it.volumen > 0) it.volumen else null) })
+        val puntuacion = voto.puntuacion
+            ?: return Componente("INDICADORES 121", null,
+                "INDICADORES 121 SIN DATO REAL ESTA HORA")
+        return Componente("INDICADORES 121",
+            lim(50 + puntuacion * 50),
+            voto.conDato.toString() +
+                "/8 INDICADORES CON DATO REAL (MAPA DE CALOR, " +
+                "BOLLINGER, VWAP, ICHIMOKU, FIBONACCI, " +
+                "VOLUMEN, RSI, MACD)")
+    }
+
     /** IA disponible: analisis reciente ya generado en la app. */
     fun ia(state: UiState, ahora: Long): Componente {
         val analisis = state.iaAnalisis
@@ -171,7 +197,8 @@ object MiedoPropio120 {
         val base = listOf(
             volatilidad(state), volumen(state),
             dominancia(dominanciaBtc), tendencias(tendencias),
-            noticias(state), algoritmos(state), ia(state, ahora))
+            noticias(state), algoritmos(state),
+            indicadores121(state), ia(state, ahora))
         val componentes = base.map {
             it.copy(peso = (pesos[it.nombre] ?: 1.0)
                 .coerceIn(0.25, 2.5)) }

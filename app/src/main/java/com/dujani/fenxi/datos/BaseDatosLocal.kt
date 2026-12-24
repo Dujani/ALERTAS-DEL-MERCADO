@@ -1644,6 +1644,24 @@ object Red {
             emptyList()
         }
 
+    /** Fase 121: mapa de calor con el libro de ordenes real
+     *  (Kraken Depth publico sin clave) donde el activo tiene
+     *  par en Kraken. Sin libro en la fuente devuelve vacio y
+     *  el grafico declara SIN DATO, nunca calor inventado. */
+    suspend fun mapaCalor121(def: AssetDef):
+            List<Indicadores121.NivelLibro> =
+        withContext(Dispatchers.IO) {
+            val par = paresKraken[def.id]
+                ?: TemporalidadVelasCore.parKraken119(def.simbolo)
+                ?: return@withContext emptyList()
+            runCatching {
+                val (json, _) = get(
+                    "https://api.kraken.com/0/public/Depth" +
+                        "?pair=$par&count=100")
+                Indicadores121.parseLibroKraken(json)
+            }.getOrDefault(emptyList())
+        }
+
     /** Fase 83: VWAP automatico para cualquier mercado: se
      *  prueban en orden las fuentes equivalentes con volumen
      *  real (propio simbolo negociable, futuro ICE DX=F y

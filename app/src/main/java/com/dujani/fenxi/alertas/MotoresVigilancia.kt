@@ -102,7 +102,8 @@ object Notificaciones {
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
 
-    /** Publica las alertas de una evaluación, agrupadas por activo y ventana. */
+    /** Fase 112: publica cada alerta sola, sin grupo ni resumen de grupo,
+     * para abrirla una por una y elegir cual abrir. */
     fun publicar(context: Context, alertas: List<AlertaEntity>, ajustes: Ajustes) {
         if (alertas.isEmpty() || !permisoConcedido(context)) return
         crearCanales(context, ajustes)
@@ -147,7 +148,6 @@ object Notificaciones {
                             else -> NotificationCompat.PRIORITY_LOW
                         }
                     )
-                    .setGroup(grupo)
                     .setAutoCancel(true)
                     .setContentIntent(pendiente)
                     ).build()
@@ -155,31 +155,6 @@ object Notificaciones {
                     manager.notify((10_000 + alerta.id).toInt(), notificacion)
                 } catch (_: SecurityException) {
                     // Sin permiso: la alerta queda guardada en la app.
-                }
-            }
-            if (lista.size > 1) {
-                val nivelMax = lista.maxByOrNull { it.puntuacion }
-                val nivel = NivelAlerta.entries.firstOrNull { it.name == nivelMax?.nivel }
-                    ?: NivelAlerta.MODERADO
-                val resumen = Notificaciones111.aplicar(context, NotificationCompat.Builder(
-                    context, idCanal(nivel, ajustes.sonidoAlertas, ajustes.vibracionAlertas)
-                )
-                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                    .setContentTitle("${lista.size} alertas relacionadas")
-                    .setContentText(lista.joinToString(" · ") { it.descripcion })
-                    .setStyle(
-                        NotificationCompat.InboxStyle().also { estilo ->
-                            lista.forEach { estilo.addLine(it.descripcion) }
-                        }
-                    )
-                    .setGroup(grupo)
-                    .setGroupSummary(true)
-                    .setAutoCancel(true)
-                    ).build()
-                try {
-                    manager.notify(grupo.hashCode(), resumen)
-                } catch (_: SecurityException) {
-                    // Sin permiso: quedan guardadas en la app.
                 }
             }
         }
@@ -423,7 +398,10 @@ object MotorNoticias {
                     )
                 )
             )
-            publicarNoticia(context, regla, primero, ajustes)
+            val quotes112 = runCatching {
+                dao.quotes().associate { it.assetId to it.aQuote() }
+            }.getOrDefault(emptyMap())
+            publicarNoticia(context, regla, primero, ajustes, quotes112)
             avisos++
         }
         return avisos
@@ -433,7 +411,8 @@ object MotorNoticias {
         context: Context,
         regla: ReglaNoticia,
         expediente: Expediente,
-        ajustes: Ajustes
+        ajustes: Ajustes,
+        quotes: Map<String, Quote> = emptyMap()
     ) {
         if (!Notificaciones.permisoConcedido(context)) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -467,9 +446,9 @@ object MotorNoticias {
                 }
                 manager.createNotificationChannel(canal)
             }
-            publicarConCanal(context, regla, expediente, idCanal)
+            publicarConCanal(context, regla, expediente, idCanal, quotes)
         } else {
-            publicarConCanal(context, regla, expediente, "noticias")
+            publicarConCanal(context, regla, expediente, "noticias", quotes)
         }
     }
 
@@ -477,7 +456,8 @@ object MotorNoticias {
         context: Context,
         regla: ReglaNoticia,
         expediente: Expediente,
-        idCanal: String
+        idCanal: String,
+        quotes: Map<String, Quote> = emptyMap()
     ) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -487,22 +467,74 @@ object MotorNoticias {
             context, expediente.id.hashCode(), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, idCanal)
-            .setSmallIcon(android.R.drawable.ic_dialog_email)
-            .setContentTitle(
-                "Noticia ${expediente.estado.etiqueta.lowercase(Locale.ROOT)} · " +
-                    expediente.fuentes.joinToString()
-            )
+        // Fase 112: tarjeta igual a las imagenes 1 y 2 de
+        // Dujani con los datos reales del expediente y la
+        // cotizacion guardada del mercado afectado.
+        val afectados112 = NoticiasUniversalesCore.afectados(expediente)
+        val principal112 = afectados112.firstOrNull()
+        val simbolo112 = principal112?.simbolo ?: "SIN MERCADO CLARO"
+        val quote112 = principal112?.def?.let { quotes[it.id] }
+        val impacto112 = NoticiasImpacto92.impacto10(
+            expediente, quote112?.variacion24h)
+        val correlacion112 = NoticiasImpacto92.correlacion(
+            null, quote112?.variacion24h)
+        val senal112 = principal112?.def?.let {
+            senalIA39(it, quote112) }
+        val titulo112 = "$simbolo112 \u00b7 " +
+            Notificaciones111.horaCdmx(expediente.ultimaPublicacionEn) +
+            if (impacto112 >= 7.0) " \u00b7 IMPACTO ALTO" else ""
+        val texto112 = expediente.titulo + "\n" +
+            expediente.motivoEstado +
+            "\nToca para ver el expediente con evidencias."
+        val datos112 = Notificaciones111.Datos112(
+            formato = if (impacto112 >= 7.0)
+                Notificaciones111.Formato.IMPACTO
+                else Notificaciones111.Formato.NOTICIA,
+            simbolo = simbolo112,
+            hora = Notificaciones111.horaCdmx(
+                expediente.ultimaPublicacionEn),
+            titular = expediente.titulo,
+            descripcion = expediente.items.firstOrNull()
+                ?.resumenMostrado ?: "",
+            tambienAfecta = afectados112.drop(1)
+                .joinToString(", ") { it.simbolo },
+            oficial = expediente.items.firstOrNull {
+                it.empresa.isNotBlank() }?.let { of ->
+                "OFICIAL \u00b7 " + of.empresa +
+                    if (of.pais.isNotBlank())
+                        " \u00b7 " + of.pais else "" } ?: "",
+            variacion = quote112?.let {
+                formatoVariacion(it.variacion24h) } ?: "",
+            variacionPositiva =
+                (quote112?.variacion24h ?: 0.0) >= 0,
+            serie = quote112?.serie?.ifEmpty {
+                quote112.velas.map { it.cierre } }
+                ?: emptyList(),
+            par = "$simbolo112 / USD \u00b7 24H",
+            publico = expediente.fuentes.joinToString(" \u00b7 "),
+            declara = expediente.clasificacion.quien ?: "",
+            impacto = impacto112,
+            correlacion = correlacion112?.first ?: "",
+            correlacionFraccion = correlacion112?.second ?: 0f,
+            tono = expediente.tono,
+            fuentes = expediente.fuentes.size,
+            primaria = expediente.hayPrimaria,
+            estado = expediente.estado.etiqueta,
+            entrada = senal112?.let {
+                formatoPrecio(it.entrada, 4) } ?: "SIN DATO",
+            objetivo = senal112?.let {
+                formatoPrecio(it.objetivo, 4) } ?: "SIN DATO",
+            stop = senal112?.let {
+                formatoPrecio(it.stopLoss, 4) } ?: "SIN DATO"
+        )
+        val notificacion = Notificaciones111.aplicarDatos(
+            context, NotificationCompat.Builder(context, idCanal)
+            .setContentTitle(titulo112)
             .setContentText(expediente.titulo)
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    expediente.titulo + "\n" + expediente.motivoEstado +
-                        "\nToca para ver el expediente con evidencias."
-                )
-            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
-            .setContentIntent(pendiente)
+            .setContentIntent(pendiente),
+            datos112, titulo112, texto112
             ).build()
         try {
             NotificationManagerCompat.from(context)
@@ -699,7 +731,7 @@ object MotorBallenas {
             .setContentIntent(pendiente)
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_001, notificacion)
+            NotificationManagerCompat.from(context).notify(77_001 + (m.simbolo + m.cantidad).hashCode() % 900, notificacion)
         } catch (_: SecurityException) { }
     }
 }
@@ -754,7 +786,7 @@ object MotorFase5 {
             .setContentIntent(pendiente(context, Seccion.RIESGOS, 77_501))
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_501, notificacion)
+            NotificationManagerCompat.from(context).notify(77_501 + (a.simbolo + a.variacion24h).hashCode() % 400, notificacion)
         } catch (_: SecurityException) { }
     }
 
@@ -785,7 +817,7 @@ object MotorFase5 {
             .setContentIntent(pendiente(context, Seccion.CALENDARIO, 77_502))
             ).build()
         try {
-            NotificationManagerCompat.from(context).notify(77_502, notificacion)
+            NotificationManagerCompat.from(context).notify(77_502 + (e.organismo + e.titulo).hashCode() % 400, notificacion)
         } catch (_: SecurityException) { }
     }
 }

@@ -165,18 +165,26 @@ object Alertas101 {
     }
 
     private fun notificar(ctx: Context, titulo: String,
-        texto: String): Int {
+        texto: String,
+        datos: Notificaciones111.Datos112? = null): Int {
         val manager = ctx.getSystemService(NotificationManager::class.java)
             ?: return -1
         manager.createNotificationChannel(NotificationChannel(
             "alertas101", "Alertas FĒNXĪ",
             NotificationManager.IMPORTANCE_DEFAULT))
-        // Fase 111: diseno de los tres formatos, no texto plano.
-        val n = Notificaciones111.aplicar(ctx,
-            NotificationCompat.Builder(ctx, "alertas101")
-                .setContentTitle(titulo).setContentText(texto)
-                .setAutoCancel(true), titulo, texto).build()
-        val id = (titulo + texto).hashCode()
+        // Fase 112: tarjeta con el mismo formato de las
+        // tres imagenes de Dujani, cada aviso solo y con
+        // id propio para abrirlo uno por uno.
+        val builder = NotificationCompat.Builder(ctx, "alertas101")
+            .setContentTitle(titulo).setContentText(texto)
+            .setAutoCancel(true)
+        val n = if (datos != null)
+            Notificaciones111.aplicarDatos(ctx, builder,
+                datos, titulo, texto).build()
+        else Notificaciones111.aplicar(ctx, builder,
+            titulo, texto).build()
+        val id = (titulo + texto).hashCode() +
+            (System.currentTimeMillis() / 1000L).toInt()
         manager.notify(id, n)
         return id
     }
@@ -213,8 +221,34 @@ object Alertas101 {
             "COMPLETO")
         val texto = textoNotificacion(formato, simbolo, titular,
             tono, impacto, entrada, objetivo, stop)
+        // Fase 112: campos reales de la tarjeta elegida
+        // (CORTO noticia, SENTIMIENTO mercados afectados,
+        // COMPLETO impacto alto), como las imagenes.
+        val impactoNum = impacto.replace("/10", "")
+            .trim().toDoubleOrNull()
+        val datos = Notificaciones111.Datos112(
+            formato = when (formato) {
+                "SENTIMIENTO" ->
+                    Notificaciones111.Formato.SENTIMIENTO
+                "CORTO" -> Notificaciones111.Formato.NOTICIA
+                else -> Notificaciones111.Formato.IMPACTO
+            },
+            simbolo = simbolo,
+            hora = Notificaciones111.horaCdmx(),
+            titular = titular,
+            impacto = impactoNum,
+            tono = tono,
+            entrada = entrada, objetivo = objetivo,
+            stop = stop,
+            tonoLinea = "TONO " + tono +
+                (impactoNum?.let { " \u00b7 IMPACTO " +
+                    it + " / 10" } ?: "") + "\n" + titular,
+            mercados = listOf(Notificaciones111.Mercado112(
+                simbolo, simbolo, "", true,
+                entrada, objetivo, stop))
+        )
         val id = notificar(ctx,
-            "FĒNXĪ · IMPACTO ALTO · $simbolo", texto)
+            "FĒNXĪ · IMPACTO ALTO · $simbolo", texto, datos)
         val manager = ctx.getSystemService(
             NotificationManager::class.java)
         val visible = manager != null && runCatching {

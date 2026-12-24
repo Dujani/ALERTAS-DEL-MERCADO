@@ -80,5 +80,18 @@ class Fase109Test {
             "fenxi/ajustes/Idioma.kt").readText()
         assertTrue(idioma.contains("ESCANEA PARA DONAR CON"))
         assertTrue(idioma.contains("PAGO SEGURO VÍA PAYPAL"))
+        // Destinos cifrados/ofuscados con integridad y firma.
+        assertTrue(panel.contains("destinoCifrado"))
+        assertTrue(panel.contains("firmaVerificada"))
+        assertTrue(panel.contains("FIRMA NO VERIFICADA"))
+        assertFalse(panel.contains("12s7rvr3NWvLywE8F7"))
+        assertEquals("https://app.binance.com/uni-qr/3qAnXWSX",
+            Carinosa104.BINANCE_PAY_DUJANI)
+        assertEquals(
+            "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA",
+            Carinosa104.PAYPAL_DUJANI)
+        assertEquals("", Carinosa104.destinoCifrado(
+            "LjE6KDoXa3orMT5nT1heWCgmK3YqQil6Py8nZFxDHwo3BCAAHn4c",
+            "0000000000000000"))
     }
 }

@@ -33,5 +33,12 @@
   diccionario ML Kit de Idioma57 y los textos del panel
   entraron a `textosUi()` para traducirse al elegir idioma;
   en español queda tal cual su imagen.
+- Direcciones, memos y QR de PayPal/Binance Pay cifrados
+  y ofuscados dentro de la aplicación (XOR + Base64, nunca
+  en claro en el código) con verificación de integridad
+  SHA-256 al descifrar; APK release ofuscada con R8 y
+  firmada, y el panel verifica la firma CN=Dujani antes de
+  mostrar destinos: copia alterada o firmada por otro no
+  muestra direcciones ni QR, declara «FIRMA NO VERIFICADA».
 - Versión 1.1.94-fase109, versionCode 111, APK solo en el
   chat, sin release y sin instalar, como ordenó Dujani.

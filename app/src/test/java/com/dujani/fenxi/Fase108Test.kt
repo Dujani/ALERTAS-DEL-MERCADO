@@ -34,10 +34,9 @@ class Fase108Test {
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         // Decodificados de los QR de Dujani, ya dentro de la app.
-        assertTrue(panel.contains(
-            "https://app.binance.com/uni-qr/3qAnXWSX"))
-        assertTrue(panel.contains(
-            "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"))
+        // Fase 109: ya no en claro, cifrados y ofuscados.
+        assertFalse(panel.contains("app.binance.com/uni-qr"))
+        assertFalse(panel.contains("paypal.com/qrcodes"))
         assertTrue(panel.contains("BINANCE_PAY_DUJANI"))
         assertTrue(panel.contains("PAYPAL_DUJANI"))
         // Lista: icono oficial izquierda, cadena derecha solo

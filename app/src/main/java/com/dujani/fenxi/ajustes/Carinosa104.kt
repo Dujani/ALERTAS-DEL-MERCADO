@@ -86,6 +86,32 @@ object Carinosa104 {
     const val PREFS = "carinosa104"
 
     /**
+     * Fase 109: direcciones, memos y QR de PayPal/Binance
+     * Pay cifrados y ofuscados dentro de la app (XOR +
+     * Base64, nunca en claro en el codigo) con verificacion
+     * de integridad SHA-256 al descifrar: si el destino no
+     * coincide con su huella, se descarta y se declara,
+     * nunca se muestra un destino alterado. La APK release
+     * va ademas ofuscada con R8 y firmada; el panel verifica
+     * la firma CN=Dujani antes de mostrar destinos.
+     */
+    fun destinoCifrado(cifrado: String, huella: String): String {
+        val llave = "FENXI-DUJANI-109".toByteArray(Charsets.UTF_8)
+        val bytes = runCatching {
+            java.util.Base64.getDecoder().decode(cifrado)
+        }.getOrNull() ?: return ""
+        val claro = String(ByteArray(bytes.size) { i ->
+            (bytes[i].toInt() xor
+                llave[i % llave.size].toInt()).toByte() },
+            Charsets.UTF_8)
+        val hash = java.security.MessageDigest
+            .getInstance("SHA-256")
+            .digest(claro.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        return if (hash.startsWith(huella)) claro else ""
+    }
+
+    /**
      * Fase 108: destinos de Dujani ya dentro de la aplicacion,
      * decodificados de sus propios QR (Binance Pay "Recibir" y
      * PayPal), para que cada actualizacion los traiga puestos
@@ -93,10 +119,8 @@ object Carinosa104 {
      * publicos de recepcion: no dan acceso a su cuenta. Si en
      * el telefono hubiera otros guardados, mandan los guardados.
      */
-    const val BINANCE_PAY_DUJANI =
-        "https://app.binance.com/uni-qr/3qAnXWSX"
-    const val PAYPAL_DUJANI =
-        "https://www.paypal.com/qrcodes/p2pqrc/Q6WA869PUZZKA"
+    val BINANCE_PAY_DUJANI: String get() = destinoCifrado("LjE6KDoXa3orMT5nT1heWCgmK3YqQil6Py8nZFxDHwo3BCAAHn4c", "0b584ed1a21379f8")
+    val PAYPAL_DUJANI: String get() = destinoCifrado("LjE6KDoXa3o9NjlnXVBJSScpYDsmQGskOCIhLUhCH0l0NT8qKgIVYx0Adn8UYWVjHA4P", "e56eac674bf6d441")
 
     /**
      * Fase 109: direcciones de deposito de Dujani ya dentro
@@ -118,24 +142,17 @@ object Carinosa104 {
      * PRÓXIMAMENTE en rojo con el motivo, porque enviar
      * sin memo puede no acreditarse a su cuenta.
      */
-    const val DIR_BTC_DUJANI = "12s7rvr3NWvLywE8F7PTjW6HYiHFw4f3PS"
-    const val DIR_EVM_DUJANI =
-        "0x78ecf5e947501e801fc2b9a0739d57fe26da839e"
-    const val DIR_TRON_DUJANI = "TSYtyKckkihec4g1kg6jSYGgvG7gTjQz6B"
-    const val DIR_SOLANA_DUJANI =
-        "F9Niwt1X3FJwepM1AohLHnyaiMCvnTT7JP7C6LDTaYkW"
-    const val DIR_TON_DUJANI =
-        "UQDQuYGINx-WShNcNBS0gynPHZcSFoyp9Yd050NFnKJSpZ7t"
-    const val DIR_AXELAR_DUJANI =
-        "axelar17ewha7y7fr0xsej6xfep88rq30rse9hgynll78"
-    const val DIR_STELLAR_DUJANI =
-        "GABFQIK63R2NETJM7T673EAMZN4RJLLGP3OFUEJU5SZVTGWUKULZJNL6"
-    const val DIR_XRP_DUJANI = "rNxp4h8apvRis6mJf9Sh8C6iRxfrDWN7AV"
-    const val DIR_CARDANO_DUJANI =
-        "addr1vynl49prwzwevmydhx46k66grdkp46wqktfxljwrg9ka00csjx5wq"
-    const val DIR_HEDERA_DUJANI = "0.0.1873771"
-    const val DIR_ECASH_DUJANI =
-        "tex1azutt2cwp7fc6sf6vz9l7j2787h3wdtprjvznj"
+    val DIR_BTC_DUJANI: String get() = destinoCifrado("d3c9bztbNmYEFjgFVEZ1AQByHgwjenIdEygGD1oFVgoWFg==", "fe1c685979444cbc")
+    val DIR_EVM_DUJANI: String get() = destinoCifrado("dj15YCxOImAveHp+GAEBXH51fz4qHyZsK3F5ehRVBQ4gIHxuLUx8ZnMk", "09afe6c6a4c9b9a5")
+    val DIR_TRON_DUJANI: String get() = destinoCifrado("EhYXLDBmJz4hKCYsTgVXCC0ieDIadAMyPAZ5LnlbYUNwBw==", "677b003d8f620b83")
+    val DIR_SOLANA_DUJANI: String get() = destinoCifrado("AHwAMT5ZdQ15BwQ+SEF9CAcqJhQBQz00IwwNP0NlZA4MFXkbf2EAASsYJR4=", "fe2833194ed5246b")
+    val DIR_TON_DUJANI: String get() = destinoCifrado("ExQKCTx0AxwEOWMefll+WggHHWguVCoFAhstGmteSUl/HCpofB0KEyQKBBpdawdN", "af8c3c1c4823b821")
+    val DIR_AXELAR_DUJANI: String get() = destinoCifrado("Jz0rNChfdWIvNiYoGkgHXzR1NissR3ItLCQ+cRVDQQp2Nz09cEUjLCQtIn4V", "642d6cf04c660eb3")
+    val DIR_STELLAR_DUJANI: String get() = destinoCifrado("AQQMHhhkD2N5E3wHaGV6dHEReG96aAUYEA96G2d9fH4WdgEeHGgOAH8SFB95dmdsDRACAgNjCGM=", "604d8463912f8778")
+    val DIR_XRP_DUJANI: String get() = destinoCifrado("NAs2KH1FfDQ6NxwgXgddcyB8HTBxbnI8GDkoO2lmfg4HEw==", "5813c105f1bca578")
+    val DIR_CARDANO_DUJANI: String get() = destinoCifrado("JyEqKnhbPTsmdXc5X0ZKTiMzIyEtRTxhfCp4f0pDVFI2cXgvOEYwMzItJD5fVglSJ3V+OzpHPGA9MA==", "1ba61c80ed795e69")
+    val DIR_HEDERA_DUJANI: String get() = destinoCifrado("dmt+dngVc2Z9dn8=", "2bbe33b48f2452b6")
+    val DIR_ECASH_DUJANI: String get() = destinoCifrado("MiA2aShXMSE+cy0+XQZWWnA2KG4/V305fSt8fhUGWAoxITooO0cyLyQr", "fd835abb51628892")
 
     /** Redes EVM de Binance que comparten la direccion 0x. */
     val redesEvm = listOf("ERC20", "ETHEREUM", "BEP20",
@@ -545,7 +562,12 @@ fun PanelCarinosa104(state: UiState) {
         ?.trim()?.ifBlank { null }
     val enlaceBinancePay = Carinosa104.destinoBinance(binance)
         ?.takeIf { Carinosa104.esEnlace(it) }
-    val destino = direccionRed ?: enlaceBinancePay
+    // Fase 109: verificacion de firma antes de mostrar
+    // destinos; copia alterada o firmada por otro no muestra
+    // direcciones ni QR de donativo, se declara en rojo.
+    val firmaOk = remember { Proteccion106.firmaVerificada(ctx) }
+    val destino = if (firmaOk) direccionRed ?: enlaceBinancePay
+        else null
     val turquesa = Color(0xFF19E3E3)
     val naranja = Color(0xFFFF7A1A)
     val fondo = Color(0xFF05090C)
@@ -785,9 +807,9 @@ fun PanelCarinosa104(state: UiState) {
                 // Fase 109: sin memo en red que lo exige no
                 // se genera QR incompleto: enviar sin memo
                 // puede no acreditarse; se declara en rojo.
-                val faltaMemo = direccionRed != null &&
+                val faltaMemo = firmaOk && direccionRed != null &&
                     red.etiqueta && memoRed == null
-                val qrTexto = if (faltaMemo) null
+                val qrTexto = if (faltaMemo || !firmaOk) null
                     else direccionRed?.let {
                         Carinosa104.qrDonacion(
                             red, it, cantidad, memoRed) }
@@ -814,7 +836,9 @@ fun PanelCarinosa104(state: UiState) {
                     .border(2.dp, Rojo43,
                         androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text(if (faltaMemo)
+                    Text(if (!firmaOk)
+                        "QR\nPRÓXIMAMENTE\nFIRMA NO VERIFICADA"
+                        else if (faltaMemo)
                         "QR\nPRÓXIMAMENTE\nFALTA TU MEMO ${red.simbolo} DE BINANCE"
                         else
                         "QR\nPRÓXIMAMENTE\nFALTA TU DIRECCIÓN ${red.simbolo} DE BINANCE",

@@ -120,4 +120,16 @@ class Fase119Test {
             "fenxi/diseno/PrimitivasPantallasUi.kt").readText()
         assertTrue(prim.contains("while (velasReales.isEmpty())"))
     }
+
+    @Test fun detalleCambiarMercadoSinEncimarse() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val pantallas = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/pantallas/PantallasPrincipales.kt").readText()
+        // Detalle y senal: selector sin panel encimado y
+        // detalle desde arriba al cambiar de mercado.
+        assertTrue(pantallas.contains("key(def.id) { Cuerpo43 {"))
+        assertEquals(2, pantallas.split(
+            "mostrarInfo = false").size - 1)
+    }
 }

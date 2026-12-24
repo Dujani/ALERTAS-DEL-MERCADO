@@ -49,3 +49,12 @@ activo y sin reintento: si fallaba, la gráfica quedaba vacía.
 Ahora cadena de fuentes reales en orden (Kraken por símbolo,
 Yahoo con clave/símbolo/cripto-USD, CoinGecko) y reintento cada
 15 s hasta tener velas reales, sin inventar velas.
+
+Añadido en la misma fase, por el video de Dujani: en el detalle,
+al cambiar de mercado (CSCO a XRP), el panel Análisis IA con el
+resumen de noticia del selector se encimaba antes de la gráfica
+y la gráfica quedaba debajo de todo ese panel, duplicado con el
+Análisis IA de debajo de la gráfica. Ahora en detalle y señal el
+selector no muestra ese panel encimado (el análisis sigue debajo
+de la gráfica, sin quitar información) y el detalle vuelve
+arriba al cambiar de mercado: selector, gráfica y análisis.

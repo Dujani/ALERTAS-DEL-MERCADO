@@ -557,8 +557,13 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val q = state.quotes[def.id]
     val serie = cierres43(state, def.id)
     val rsiValor = rsi(serie)
-    Cuerpo43 {
-        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = true)
+    // Fase 119: al cambiar de mercado en el detalle, el
+    // desplazamiento vuelve arriba (selector y grafica
+    // primero) y el panel Analisis IA/resumen noticia del
+    // selector ya no se encima antes de la grafica: ese
+    // analisis ya va debajo de la grafica en esta pantalla.
+    key(def.id) { Cuerpo43 {
+        SelectorMercado71(state, vm, def, cambiar, precio43(def, q), "/USDT", mostrarInfo = false)
         // Fase 83: fuera el apartado de en medio (simbolo/precio
         // repetido) entre el selector y la grafica; el selector
         // ya muestra simbolo, nombre y precio. Dentro del
@@ -591,7 +596,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         }
         PanelIndicadores56(state, def, serie)
         Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
-    }
+    } }
 }
 
 @Composable fun P005(state: UiState, vm: CryptoViewModel, nav: Nav43, def: AssetDef,
@@ -616,7 +621,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val q = state.quotes[def.id]
     val senal = senalIA39(def, q)
     Cuerpo43 {
-        SelectorMercado71(state, vm, def, { manual78 = true; cambiar(it) }, precio43(def, q), "/USDT", mostrarInfo = true)
+        // Fase 119: sin panel encimado antes de la grafica.
+        SelectorMercado71(state, vm, def, { manual78 = true; cambiar(it) }, precio43(def, q), "/USDT", mostrarInfo = false)
         // Fase 93: boton arriba en su contorno (selector)
         // y grafica debajo en contorno separado; el chip
         // alcista/bajista queda fuera de la grafica.

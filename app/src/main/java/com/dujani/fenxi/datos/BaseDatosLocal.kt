@@ -1582,43 +1582,66 @@ object Red {
      */
     suspend fun velasTemporalidad(def: AssetDef, tiempo: String): List<Vela> =
         withContext(Dispatchers.IO) {
-            try {
-                val velas = when {
-                    def.fuente == "Kraken" -> {
-                        val par = paresKraken[def.id]
-                            ?: return@withContext emptyList()
-                        val intervalo = TemporalidadVelasCore.intervaloKraken77(tiempo)
-                        if (intervalo == null) {
-                            val (json, _) = get(
-                                "https://api.kraken.com/0/public/Trades?pair=$par")
-                            TemporalidadVelasCore.velasDesdeOperacionesKraken(json, tiempo)
-                        } else {
-                            val (json, _) = get(
-                                "https://api.kraken.com/0/public/OHLC?pair=$par&interval=$intervalo")
-                            TemporalidadVelasCore.ajustarResolucion77(
-                                parseKrakenVelas(json), tiempo)
-                        }
-                    }
-                    def.fuente == "CoinGecko" -> {
-                        val dias = TemporalidadVelasCore.diasCoinGecko77(tiempo)
-                        val (json, _) = get(
-                            "https://api.coingecko.com/api/v3/coins/${def.claveFuente}" +
-                                "/market_chart?vs_currency=usd&days=$dias")
-                        GraficosVelas.velasDesdePuntos(
-                            parseCoinGeckoChart(json), tiempo)
-                    }
-                    else -> {
-                        val ri = TemporalidadVelasCore.yahoo77(tiempo)
-                            ?: return@withContext emptyList()
-                        val simbolo = URLEncoder.encode(def.claveFuente, "UTF-8")
-                        val (json, _) = getYahoo(
-                            "/v8/finance/chart/$simbolo?range=${ri.first}&interval=${ri.second}")
-                        TemporalidadVelasCore.ajustarResolucion77(
-                            parseYahooVelas(json), tiempo)
-                    }
+            // Fase 119: grafica del detalle para todos los
+            // activos (ETH, XRP, CSCO...): cadena de fuentes
+            // reales en orden y la primera que trae velas
+            // manda; si una falla se prueba la siguiente en
+            // vez de dejar la grafica vacia. Sin inventar.
+            suspend fun deKraken(par: String): List<Vela> {
+                val intervalo =
+                    TemporalidadVelasCore.intervaloKraken77(tiempo)
+                return if (intervalo == null) {
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/Trades?pair=$par")
+                    TemporalidadVelasCore
+                        .velasDesdeOperacionesKraken(json, tiempo)
+                } else {
+                    val (json, _) = get(
+                        "https://api.kraken.com/0/public/OHLC?pair=$par&interval=$intervalo")
+                    TemporalidadVelasCore.ajustarResolucion77(
+                        parseKrakenVelas(json), tiempo)
                 }
-                velas.sortedBy { it.tiempoEn }.takeLast(240)
-            } catch (_: Exception) { emptyList() }
+            }
+            suspend fun deYahoo(simboloY: String): List<Vela> {
+                val ri = TemporalidadVelasCore.yahoo77(tiempo)
+                    ?: return emptyList()
+                val simbolo = URLEncoder.encode(simboloY, "UTF-8")
+                val (json, _) = getYahoo(
+                    "/v8/finance/chart/$simbolo?range=${ri.first}&interval=${ri.second}")
+                return TemporalidadVelasCore.ajustarResolucion77(
+                    parseYahooVelas(json), tiempo)
+            }
+            suspend fun deCoinGecko(): List<Vela> {
+                val dias =
+                    TemporalidadVelasCore.diasCoinGecko77(tiempo)
+                val (json, _) = get(
+                    "https://api.coingecko.com/api/v3/coins/${def.claveFuente}" +
+                        "/market_chart?vs_currency=usd&days=$dias")
+                return GraficosVelas.velasDesdePuntos(
+                    parseCoinGeckoChart(json), tiempo)
+            }
+            val intentos = mutableListOf<suspend () -> List<Vela>>()
+            val par = paresKraken[def.id]
+                ?: TemporalidadVelasCore.parKraken119(def.simbolo)
+            if (def.fuente == "Kraken" && par != null)
+                intentos += { deKraken(par) }
+            if (def.fuente == "CoinGecko")
+                intentos += { deCoinGecko() }
+            for (simboloY in TemporalidadVelasCore
+                .simbolosYahoo119(def.simbolo, def.claveFuente))
+                intentos += { deYahoo(simboloY) }
+            if (def.fuente != "Kraken" && par != null)
+                intentos += { deKraken(par) }
+            if (def.fuente != "CoinGecko" && par != null)
+                intentos += { deCoinGecko() }
+            for (intento in intentos) {
+                val velas = runCatching { intento() }
+                    .getOrDefault(emptyList())
+                if (velas.size >= 2)
+                    return@withContext velas
+                        .sortedBy { it.tiempoEn }.takeLast(240)
+            }
+            emptyList()
         }
 
     /** Fase 83: VWAP automatico para cualquier mercado: se

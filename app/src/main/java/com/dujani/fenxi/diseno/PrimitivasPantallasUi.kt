@@ -281,10 +281,17 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var cargandoTF by remember { mutableStateOf(false) }
     LaunchedEffect(def?.id, tiempo) {
         if (def != null) {
-            cargandoTF = true
-            val nuevas = Red.velasTemporalidad(def, tiempo)
-            if (nuevas.isNotEmpty()) velasReales = nuevas
-            cargandoTF = false
+            // Fase 119: si la fuente no responde a la
+            // primera, reintentar cada 15 s hasta que la
+            // grafica del detalle tenga velas reales, en
+            // todos los activos; no quedarse vacia.
+            while (velasReales.isEmpty()) {
+                cargandoTF = true
+                val nuevas = Red.velasTemporalidad(def, tiempo)
+                if (nuevas.isNotEmpty()) velasReales = nuevas
+                cargandoTF = false
+                if (velasReales.isEmpty()) delay(15_000L)
+            }
         }
     }
     LaunchedEffect(def?.id, tiempo) {

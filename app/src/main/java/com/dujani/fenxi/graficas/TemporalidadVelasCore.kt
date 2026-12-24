@@ -35,6 +35,41 @@ import org.json.JSONObject
  * CoinGecko) y mover la vela activa con el precio real.
  */
 object TemporalidadVelasCore {
+    /** Fase 119: grafica del detalle para TODOS los
+     *  activos (ETH, XRP, CSCO y demas). Antes una sola
+     *  fuente segun def.fuente y si fallaba o el id no
+     *  estaba en paresKraken, la grafica quedaba vacia.
+     *  Ahora candidatos reales en orden, sin inventar. */
+    fun parKraken119(simbolo: String): String? =
+        when (simbolo.uppercase()) {
+            "BTC" -> "XBTUSD"; "ETH" -> "ETHUSD"
+            "XRP" -> "XRPUSD"; "XLM" -> "XLMUSD"
+            "HBAR" -> "HBARUSD"; "SOL" -> "SOLUSD"
+            "ZEC" -> "ZECUSD"; "ADA" -> "ADAUSD"
+            "DOGE" -> "DOGEUSD"; "LINK" -> "LINKUSD"
+            "AVAX" -> "AVAXUSD"; "LTC" -> "LTCUSD"
+            "DOT" -> "DOTUSD"; "UNI" -> "UNIUSD"
+            "ATOM" -> "ATOMUSD"; "NEAR" -> "NEARUSD"
+            else -> null
+        }
+
+    /** Simbolos Yahoo a probar para el mismo activo:
+     *  clave de la fuente, simbolo tal cual (CSCO) y
+     *  cripto con -USD (ETH-USD, XRP-USD). */
+    fun simbolosYahoo119(simbolo: String,
+                         claveFuente: String): List<String> {
+        val s = simbolo.uppercase().trim()
+        val lista = mutableListOf<String>()
+        fun agregar(x: String) {
+            val v = x.trim()
+            if (v.isNotBlank() && v !in lista) lista += v
+        }
+        agregar(claveFuente)
+        agregar(s)
+        if (parKraken119(s) != null) agregar("$s-USD")
+        return lista
+    }
+
     /** Intervalo Kraken OHLC en minutos; null = desde operaciones. */
     fun intervaloKraken77(t: String): Int? = when (t.uppercase()) {
         "15S", "30S" -> null

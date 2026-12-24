@@ -2,6 +2,7 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.diseno.serieEnVivo119
+import com.dujani.fenxi.graficas.TemporalidadVelasCore
 import com.dujani.fenxi.seguridad.Proteccion106
 import org.junit.Assert.*
 import org.junit.Test
@@ -95,5 +96,28 @@ class Fase119Test {
             "fenxi/diseno/PrimitivasPantallasUi.kt").readText()
         assertTrue(prim.contains("precioActual = q?.precio"))
         assertTrue(prim.contains("delay(3_000L)"))
+    }
+
+    @Test fun graficaDetalleTodosEthXrpCsco() {
+        assertEquals("ETHUSD",
+            TemporalidadVelasCore.parKraken119("ETH"))
+        assertEquals("XRPUSD",
+            TemporalidadVelasCore.parKraken119("XRP"))
+        assertNull(TemporalidadVelasCore.parKraken119("CSCO"))
+        assertEquals(listOf("ETH-USD", "ETH"),
+            TemporalidadVelasCore.simbolosYahoo119("ETH", "ETH-USD"))
+        assertEquals(listOf("XRP-USD", "XRP"),
+            TemporalidadVelasCore.simbolosYahoo119("XRP", "XRP-USD"))
+        assertEquals(listOf("CSCO"),
+            TemporalidadVelasCore.simbolosYahoo119("CSCO", "CSCO"))
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val datos = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/datos/BaseDatosLocal.kt").readText()
+        assertTrue(datos.contains("cadena de fuentes"))
+        assertTrue(datos.contains("simbolosYahoo119"))
+        val prim = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/diseno/PrimitivasPantallasUi.kt").readText()
+        assertTrue(prim.contains("while (velasReales.isEmpty())"))
     }
 }

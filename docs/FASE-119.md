@@ -42,3 +42,10 @@ Noticias y alertas) e iconos oficiales del mismo tamaño (48 en
 toda la aplicación, también donaciones) y sin círculo (fuera el
 aro interior que rodeaba la marca; quedan las marcas oficiales
 centradas en su placa industrial).
+
+Añadido en la misma fase: gráfica del detalle de activo para
+todos (ETH, XRP, CSCO y demás). Antes una sola fuente según el
+activo y sin reintento: si fallaba, la gráfica quedaba vacía.
+Ahora cadena de fuentes reales en orden (Kraken por símbolo,
+Yahoo con clave/símbolo/cripto-USD, CoinGecko) y reintento cada
+15 s hasta tener velas reales, sin inventar velas.

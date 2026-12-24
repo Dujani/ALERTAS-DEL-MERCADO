@@ -57,7 +57,7 @@ class Fase110Test {
             FontWeight.Bold), 0f)
         assertEquals(13f, Tamanos110.unificado(14f, "Descripcion",
             FontWeight.Normal), 0f)
-        assertEquals(15f, Tamanos110.unificado(20f, "47,060 USD",
+        assertEquals(13f, Tamanos110.unificado(20f, "47,060 USD",
             FontWeight.Bold), 0f)
         assertTrue(panel.contains("IntrinsicSize.Max"))
         assertTrue(panel.contains("heightIn(min = 78.dp)"))

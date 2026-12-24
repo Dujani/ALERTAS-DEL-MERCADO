@@ -152,8 +152,12 @@ object Notificaciones111 {
             """ENTRADA\s+(\S+).*?OBJETIVO\s+(\S+).*?STOP\s+(\S+)""",
             RegexOption.IGNORE_CASE)
             .find(todo.replace("\n", " "))
-        val variacion = Regex("""([+-]?\d+(?:[.,]\d+)?)\s*%""")
-            .find(texto)?.groupValues?.get(1)
+        // Variacion firmada primero: el titular puede
+        // traer otro porcentaje sin signo (FALLS 19%).
+        val variacion = (Regex("""([+-]\d+(?:[.,]\d+)?)\s*%""")
+            .find(texto) ?: Regex(
+            """([+-]?\d+(?:[.,]\d+)?)\s*%""").find(texto))
+            ?.groupValues?.get(1)
         val simboloTitulo = Regex("""·\s*([A-Z0-9&/]{2,10})\s*$""")
             .find(titulo.trim())?.groupValues?.get(1)
         val simboloTexto = Regex("""^([A-Z][A-Z0-9&/]{1,9})\b""")

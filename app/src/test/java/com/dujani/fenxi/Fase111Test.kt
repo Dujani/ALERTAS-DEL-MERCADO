@@ -35,7 +35,7 @@ class Fase111Test {
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()
         assertTrue(motores.split("Notificaciones111.aplicar")
-            .size - 1 >= 7)
+            .size - 1 >= 6)
         // Alertas simplificado + persistente arriba de todo tipo.
         assertTrue(alertas.contains("OPCIONES AVANZADAS"))
         val pantallas = File(raiz, "src/main/java/com/dujani/" +

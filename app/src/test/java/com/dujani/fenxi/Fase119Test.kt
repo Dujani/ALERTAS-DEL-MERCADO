@@ -118,7 +118,10 @@ class Fase119Test {
         assertTrue(datos.contains("simbolosYahoo119"))
         val prim = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/diseno/PrimitivasPantallasUi.kt").readText()
-        assertTrue(prim.contains("while (velasReales.isEmpty())"))
+        // Fase 129: ya no solo hasta llenar; descarga
+        // continua sincronizada fusionando velas.
+        assertTrue(prim.contains("fusionarVelas"))
+        assertTrue(prim.contains("SINCRONIZADO"))
     }
 
     @Test fun detalleCambiarMercadoSinEncimarse() {

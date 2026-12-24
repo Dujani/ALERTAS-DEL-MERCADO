@@ -36,7 +36,8 @@ class Fase120Test {
         val r = MiedoPropio120.calcular(UiState(), null, null,
             emptyMap())
         assertNull(r.valor)
-        assertEquals(8, r.faltantes.size)
+        // Fase 128: aprendizaje tambien vota, 9 componentes.
+        assertEquals(9, r.faltantes.size)
     }
 
     @Test fun parsersCoinGecko() {

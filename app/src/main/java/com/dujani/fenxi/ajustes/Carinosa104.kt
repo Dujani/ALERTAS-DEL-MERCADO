@@ -612,8 +612,9 @@ fun PanelCarinosa104(state: UiState) {
     // como la imagen de Dujani, DETECTADA en rojo, donaciones
     // impedidas y aviso a Dujani en pantalla; sin mostrar
     // direcciones ni QR de una copia no verificada.
+    // Fase 119: tambien paquete cambiado, no solo firma.
     val firmaOkPanel = remember {
-        Proteccion106.firmaVerificada(ctx) }
+        !Proteccion106.copiaAlterada(ctx) }
     if (!firmaOkPanel) { AvisoCopiaAlterada109(); return }
     val portapapeles = LocalClipboardManager.current
     val alcance = rememberCoroutineScope()
@@ -688,7 +689,8 @@ fun PanelCarinosa104(state: UiState) {
     // Fase 109: verificacion de firma antes de mostrar
     // destinos; copia alterada o firmada por otro no muestra
     // direcciones ni QR de donativo, se declara en rojo.
-    val firmaOk = remember { Proteccion106.firmaVerificada(ctx) }
+    val firmaOk = remember {
+        !Proteccion106.copiaAlterada(ctx) }
     val destino = if (firmaOk) direccionRed ?: enlaceBinancePay
         else null
     val turquesa = Color(LocalTema48.current.colorContorno)
@@ -1120,6 +1122,11 @@ fun AvisoCopiaAlterada109() {
         .ifBlank { "SIN DATO" }
     val huella = remember {
         Proteccion106.huellaCertificado(ctx) ?: "SIN FIRMA" }
+    // Fase 119: paquete encontrado y motivo real (paquete
+    // cambiado al clonarla, firma distinta, o ambos).
+    val paqueteEncontrado = remember { ctx.packageName }
+    val motivo119 = remember {
+        Proteccion106.motivoCopiaAlterada(ctx) }
     val turquesa = Color(LocalTema48.current.colorContorno)
     val bordeTema116 = TemaAjustesCore.bordeDp(
         LocalTema48.current.contorno)
@@ -1187,7 +1194,15 @@ fun AvisoCopiaAlterada109() {
                         Spacer(Modifier.height(8.dp))
                         Text(tr("Se ha detectado una copia modificada."),
                             color = Color(0xFFC9D4DA), fontSize = 14.sp)
-                        Text(tr("La firma no coincide con la original."),
+                        Text(tr(when (motivo119) {
+                            "PAQUETE" ->
+                                "El paquete no coincide con el original."
+                            "PAQUETE_Y_FIRMA" ->
+                                "El paquete y la firma no coinciden " +
+                                "con los originales."
+                            else ->
+                                "La firma no coincide con la original."
+                        }),
                             color = Color(0xFFC9D4DA), fontSize = 14.sp)
                     }
                     Image(painterResource(
@@ -1202,6 +1217,11 @@ fun AvisoCopiaAlterada109() {
             fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Fila("FECHA", fecha, null, false)
         Fila("HORA", hora + "  UTC" + zona, null, false)
+        Fila("PAQUETE", paqueteEncontrado,
+            if (paqueteEncontrado ==
+                Proteccion106.PAQUETE_ORIGINAL) null
+            else "✕ NO COINCIDE",
+            paqueteEncontrado != Proteccion106.PAQUETE_ORIGINAL)
         Fila("FIRMA", tr("DISTINTA"), "✕ NO COINCIDE", true)
         Fila("VERSIÓN", version, "⚠", true)
         Fila("PAÍS", pais, local.country, false)
@@ -1232,6 +1252,12 @@ fun AvisoCopiaAlterada109() {
                     color = Color(0xFFC9D4DA), fontSize = 12.sp)
                 Text(tr("Firma original de Dujani") + ": " +
                     Proteccion106.CERTIFICADO_DUJANI,
+                    color = Color(0xFFC9D4DA), fontSize = 12.sp)
+                Text(tr("Paquete encontrado") + ": " +
+                    paqueteEncontrado,
+                    color = Color(0xFFC9D4DA), fontSize = 12.sp)
+                Text(tr("Paquete original") + ": " +
+                    Proteccion106.PAQUETE_ORIGINAL,
                     color = Color(0xFFC9D4DA), fontSize = 12.sp)
             }
         }

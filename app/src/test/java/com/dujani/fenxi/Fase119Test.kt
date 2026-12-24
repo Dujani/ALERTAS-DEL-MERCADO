@@ -1,0 +1,72 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.seguridad.Proteccion106
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/**
+ * Fase 119: Dujani cambio el paquete para clonarla y no
+ * aparecio el cuadro COPIA ALTERADA. Causa: hasta la
+ * fase 117 solo se verificaba la firma y solo dentro de
+ * donaciones. Ahora paquete cambiado o firma distinta se
+ * detecta al abrir, con cuadro y donaciones impedidas.
+ */
+class Fase119Test {
+    @Test fun originalPaqueteYFirmaPasa() {
+        assertNull(Proteccion106.motivoCopiaAlterada(
+            Proteccion106.PAQUETE_ORIGINAL,
+            Proteccion106.CERTIFICADO_DUJANI, false))
+    }
+
+    @Test fun clonPaqueteCambiadoDetectado() {
+        // Aunque la vuelvan a firmar con la firma que sea.
+        assertEquals("PAQUETE_Y_FIRMA",
+            Proteccion106.motivoCopiaAlterada(
+                "com.dujani.fenxi.clon", "otrahuella", false))
+        assertEquals("PAQUETE",
+            Proteccion106.motivoCopiaAlterada(
+                "com.dujani.fenxi.clon",
+                Proteccion106.CERTIFICADO_DUJANI, false))
+    }
+
+    @Test fun firmaDistintaMismoPaqueteDetectada() {
+        assertEquals("FIRMA",
+            Proteccion106.motivoCopiaAlterada(
+                Proteccion106.PAQUETE_ORIGINAL,
+                "otrahuella", false))
+        assertEquals("FIRMA",
+            Proteccion106.motivoCopiaAlterada(
+                Proteccion106.PAQUETE_ORIGINAL, null, false))
+    }
+
+    @Test fun pruebaDepurableEmuladorNoSeMarcaPorFirma() {
+        // Debug CI: mismo paquete, firma de depuracion.
+        assertNull(Proteccion106.motivoCopiaAlterada(
+            Proteccion106.PAQUETE_ORIGINAL,
+            "firmadepuracion", true))
+        // Pero un clon con paquete cambiado se marca igual.
+        assertEquals("PAQUETE",
+            Proteccion106.motivoCopiaAlterada(
+                "com.dujani.fenxi.clon",
+                "firmadepuracion", true))
+    }
+
+    @Test fun cuadroAlAbrirYDonacionesBloqueadas() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val main = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/MainActivity.kt").readText()
+        assertTrue(main.contains("copiaAlterada119"))
+        assertTrue(main.contains("AvisoCopiaAlterada109()"))
+        // Sin vigilancia en la copia clonada.
+        assertTrue(main.contains("if (!copiaAlterada119)"))
+        val carinosa = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/ajustes/Carinosa104.kt").readText()
+        assertTrue(carinosa.contains(
+            "!Proteccion106.copiaAlterada(ctx)"))
+        assertTrue(carinosa.contains("PAQUETE"))
+        assertTrue(carinosa.contains("DETECTADA"))
+    }
+}

@@ -63,8 +63,8 @@ class Fase99Test {
             "diseno/PrimitivasPantallasUi.kt").readText()
         assertTrue(primitivas.contains("Fase 99: sin fillMaxWidth"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 119"))
-        assertTrue(gradle.contains("1.2.2-fase117"))
+        assertTrue(gradle.contains("versionCode = 120"))
+        assertTrue(gradle.contains("1.2.3-fase119"))
         assertTrue(gradle.contains("tvm4j_core.jar"))
     }
 }

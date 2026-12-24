@@ -1,0 +1,36 @@
+# Fase 119 — Copia clonada por cambio de paquete (v1.2.3 Alfa, vc120)
+
+Dujani cambió el paquete de la aplicación para clonarla y no
+apareció el cuadro COPIA ALTERADA DETECTADA.
+
+Causa verificada en el código de la fase 117: la verificación
+(`Proteccion106.firmaVerificada`) solo miraba la firma y solo se
+llamaba dentro del panel INVÍTAME UNA CARIÑOSA. Al abrir la copia
+clonada la aplicación arrancaba normal y el cuadro solo habría
+salido entrando a donaciones. El paquete nunca se comprobaba.
+
+Corrección:
+- `Proteccion106.PAQUETE_ORIGINAL = "com.dujani.fenxi"` y
+  `motivoCopiaAlterada(paquete, huella, depurable)`:
+  paquete distinto cuenta siempre; firma distinta cuenta en la
+  app instalada de verdad (release). En compilación de prueba
+  depurable (emulador CI, firma de depuración, mismo paquete)
+  no se marca por firma, pero el paquete se exige igual.
+- `MainActivity` comprueba `copiaAlterada` al abrir: si es copia
+  clonada no arranca vigilancia ni segundo plano ni la app;
+  solo el cuadro COPIA ALTERADA / DETECTADA en rojo, desplazable,
+  con fila PAQUETE encontrado, motivo real (paquete, firma o
+  ambos) y donaciones impedidas.
+- El panel de donaciones usa la misma comprobación completa
+  (paquete + firma), no solo firma.
+
+Límite honesto: un clon virtual que conserve paquete y firma
+originales dentro de un contenedor no se distingue desde dentro
+de la aplicación; lo que se detecta es la copia instalada con
+paquete cambiado y/o firmada por otro, que es el caso reportado.
+Aviso a Dujani desde otro teléfono sigue requiriendo servidor.
+
+Sin release y sin instalar, por la orden vigente; APK firmada en
+Termux entregada en el chat. Pendiente su comprobación: instalar
+la v1.2.3 encima (abre normal) y repetir el clon con paquete
+cambiado (debe salir el cuadro al abrir, sin entrar a donaciones).

@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -1869,8 +1871,19 @@ class MainActivity : ComponentActivity() {
         pestanaInicial = intent?.getStringExtra("pestana")
         ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
         ModoCaptura.activo = ejemploInicial
-        MotorAlertas.programarPeriodico(this)
-        SegundoPlano98.reanudarSiDeseado(this)
+        // Fase 119: copia clonada (paquete cambiado o firma
+        // distinta) se detecta AL ABRIR: no arranca la
+        // vigilancia ni la app, solo el cuadro COPIA
+        // ALTERADA DETECTADA con donaciones impedidas.
+        // Hasta la fase 117 solo se miraba la firma dentro
+        // de donaciones y el clon abria normal.
+        val copiaAlterada119 =
+            com.dujani.fenxi.seguridad.Proteccion106
+                .copiaAlterada(this)
+        if (!copiaAlterada119) {
+            MotorAlertas.programarPeriodico(this)
+            SegundoPlano98.reanudarSiDeseado(this)
+        }
         setContent {
             MaterialTheme(
                 // Fase 73: toda la aplicacion industrial. Esquema
@@ -1890,7 +1903,15 @@ class MainActivity : ComponentActivity() {
                             fontSize = 13.sp,
                             fontFamily = Fuentes54.familiaEspejo(this@MainActivity)
                                 ?: androidx.compose.ui.text.font.FontFamily.Default)) {
-                PuertaSeguridad52 { App(
+                if (copiaAlterada119) {
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        com.dujani.fenxi.ajustes
+                            .AvisoCopiaAlterada109()
+                    }
+                } else PuertaSeguridad52 { App(
                     alertaInicialId = alertaInicialId,
                     expedienteInicialId = expedienteInicialId,
                     seccionInicial = seccionInicial,

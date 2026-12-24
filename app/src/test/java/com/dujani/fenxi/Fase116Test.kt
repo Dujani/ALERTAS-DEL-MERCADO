@@ -4,6 +4,8 @@ package com.dujani.fenxi
 import com.dujani.fenxi.ajustes.Fuentes54
 import com.dujani.fenxi.ajustes.Tamanos110
 import com.dujani.fenxi.ia.RepositoriosIaExtra
+import com.dujani.fenxi.noticias.entidadesEnTexto
+import com.dujani.fenxi.nucleo.Patrones116
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -67,6 +69,35 @@ class Fase116Test {
             Fuentes54.ordenAlfabetico116(
                 listOf("Orbitron", "Archivo", "Heebo",
                     "archivo", "")))
+    }
+
+    @Test fun patronesUnaVezEntidadesMemoriaEstable() {
+        // Misma frontera que el regex anterior, sin compilar.
+        assertTrue(Patrones116.contienePalabra(
+            "bitcoin y xrp suben", "xrp"))
+        assertFalse(Patrones116.contienePalabra(
+            "xrplabs anuncia", "xrp"))
+        assertFalse(Patrones116.contienePalabra(
+            "el futbolero", "futbol"))
+        assertEquals(8, Patrones116.posicionPalabra(
+            "bitcoin xrp", "xrp"))
+        assertEquals(-1, Patrones116.posicionPalabra(
+            "sin activo", "xrp"))
+        // Buscar entidades sigue encontrando las mismas.
+        assertTrue("Kraken" in entidadesEnTexto(
+            "Kraken anuncia salida a bolsa"))
+        assertTrue("Anthropic" in entidadesEnTexto(
+            "Anthropic publica investigacion"))
+        // Patrones fijos: misma instancia reutilizada.
+        assertSame(Patrones116.campo("title"),
+            Patrones116.campo("title"))
+        assertSame(Patrones116.enlaceOficial("/news/"),
+            Patrones116.enlaceOficial("/news/"))
+        // El camino caliente ya no compila por alias.
+        val verificacion = File(
+            "src/main/java/com/dujani/fenxi/noticias/" +
+                "VerificacionNoticias.kt").readText()
+        assertFalse(verificacion.contains("Regex("))
     }
 
     @Test fun version116() {

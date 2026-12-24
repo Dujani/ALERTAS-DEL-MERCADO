@@ -160,8 +160,9 @@ fun antigüedad(desdeMs: Long, ahoraMs: Long): String {
 }
 
 fun normalizarTitulo(t: String): String =
-    t.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9áéíóúñ ]"), " ")
-        .replace(Regex("\\s+"), " ").trim()
+    t.lowercase(Locale.ROOT)
+        .replace(Patrones116.tituloNormalizado, " ")
+        .replace(Patrones116.espacios, " ").trim()
 
 /**
  * Deduplica por enlace exacto y por título idéntico de la misma fuente.
@@ -296,11 +297,11 @@ private fun desescapar(s: String): String = s
     .replace("<![CDATA[", "").replace("]]>", "")
     .replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
     .replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'")
-    .replace(Regex("<[^>]+>"), " ")
-    .replace(Regex("\\s+"), " ").trim()
+    .replace(Patrones116.etiquetaHtml, " ")
+    .replace(Patrones116.espacios, " ").trim()
 
 private fun campo(item: String, etiqueta: String): String {
-    val m = Regex("<$etiqueta[^>]*>(.*?)</$etiqueta>", RegexOption.DOT_MATCHES_ALL).find(item)
+    val m = Patrones116.campo(etiqueta).find(item)
     return m?.groupValues?.get(1)?.let { desescapar(it) } ?: ""
 }
 
@@ -326,7 +327,7 @@ fun parseRss(
     primaria: Boolean = false, empresa: String = "",
     pais: String = ""
 ): List<NewsItem> {
-    val items = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
+    val items = Patrones116.itemRss.findAll(xml)
     val rss = items.mapNotNull { m ->
         val cuerpo = m.groupValues[1]
         val titulo = campo(cuerpo, "title")
@@ -343,12 +344,11 @@ fun parseRss(
     if (rss.isNotEmpty()) return rss
     // Fase 96: Atom oficial (Apple Newsroom): <entry> con
     // <link href="...">, <updated>/<published> y <summary>.
-    val entradas = Regex("<entry>(.*?)</entry>",
-        RegexOption.DOT_MATCHES_ALL).findAll(xml)
+    val entradas = Patrones116.entradaAtom.findAll(xml)
     return entradas.mapNotNull { m ->
         val cuerpo = m.groupValues[1]
         val titulo = campo(cuerpo, "title")
-        val enlace = Regex("<link[^>]*href=\"([^\"]+)\"")
+        val enlace = Patrones116.enlaceAtom
             .find(cuerpo)?.groupValues?.get(1)?.let { desescapar(it) }
             ?: campo(cuerpo, "link")
         if (titulo.isEmpty() || enlace.isEmpty())
@@ -379,30 +379,22 @@ fun parseOficialHtml96(
     fuente: String, empresa: String, pais: String,
     categoria: String
 ): List<NewsItem> {
-    val patron = Regex(
-        "<a[^>]+href=\"((?:https?://[^\"]*)?" +
-            Regex.escape(rutaNoticia) + "[^\"#?]*)\"[^>]*>(.*?)</a>",
-        RegexOption.DOT_MATCHES_ALL)
+    val patron = Patrones116.enlaceOficial(rutaNoticia)
     val vistos = LinkedHashSet<String>()
     val salida = ArrayList<NewsItem>()
     for (m in patron.findAll(html)) {
         var enlace = desescapar(m.groupValues[1])
         if (enlace.startsWith("/")) enlace = base + enlace
         val titulo = desescapar(m.groupValues[2])
-            .replace(Regex("^(Announcements|News|Research|Policy|" +
-                "Press Release|Company)\\s+"), "")
-            .replace(Regex("\\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|" +
-                "Sep|Oct|Nov|Dec)[a-z]* \\d{1,2}, \\d{4}.*$"), "")
+            .replace(Patrones116.prefijoOficial, "")
+            .replace(Patrones116.fechaCortaOficial, "")
             .trim()
         if (titulo.length < 15 || !vistos.add(enlace)) continue
         val alrededor = html.substring(
             maxOf(0, m.range.first - 600),
             minOf(html.length, m.range.last + 600))
-        val fechaTexto = Regex(
-            "(January|February|March|April|May|June|July|August|" +
-                "September|October|November|December|Jan|Feb|Mar|" +
-                "Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\\.? " +
-                "\\d{1,2}, \\d{4}").find(alrededor)?.value ?: ""
+        val fechaTexto = Patrones116.fechaLargaOficial
+            .find(alrededor)?.value ?: ""
         salida.add(NewsItem(
             titulo = titulo, enlace = enlace, fuente = fuente,
             idioma = "EN", categoria = categoria,
@@ -423,9 +415,7 @@ fun parseOficialHtml96(
 fun parseNetflixOficial96(json: String): List<NewsItem> {
     val vistos = LinkedHashSet<String>()
     val salida = ArrayList<NewsItem>()
-    val patron = Regex(
-        "\"title\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"" +
-            "[^{}]{0,400}?\"slug\"\\s*:\\s*\"([^\"]+)\"")
+    val patron = Patrones116.tituloSlugNetflix
     for (m in patron.findAll(json)) {
         val titulo = desescapar(m.groupValues[1]
             .replace("\\u0026", "&").replace("\\\\\"", "\""))
@@ -434,9 +424,7 @@ fun parseNetflixOficial96(json: String): List<NewsItem> {
         if (titulo.length < 10 || !vistos.add(enlace)) continue
         val alrededor = json.substring(m.range.first,
             minOf(json.length, m.range.last + 600))
-        val fechaTexto = Regex(
-            "\"(?:date|publishedDate|publishDate|createdAt)\"" +
-                "\\s*:\\s*\"([^\"]+)\"")
+        val fechaTexto = Patrones116.fechaNetflix
             .find(alrededor)?.groupValues?.get(1) ?: ""
         salida.add(NewsItem(
             titulo = titulo, enlace = enlace,

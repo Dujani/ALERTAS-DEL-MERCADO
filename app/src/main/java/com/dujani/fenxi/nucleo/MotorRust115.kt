@@ -138,10 +138,8 @@ object MotorRust115 {
     fun contienePalabra(texto: String, palabras: List<String>): Boolean {
         if (rustActivo) return contienePalabraRust(
             texto, palabras.joinToString("\n"))
-        return palabras.any { p ->
-            Regex("(?<![a-z0-9])" + Regex.escape(p) +
-                "(?![a-z0-9])").containsMatchIn(texto)
-        }
+        // Fase 116: respaldo sin compilar patrones.
+        return Patrones116.contieneAlguna(texto, palabras)
     }
 
     /** Punto 3: minusculas sin acentos para noticias, en Rust. */
@@ -150,7 +148,7 @@ object MotorRust115 {
         return java.text.Normalizer.normalize(
             texto.lowercase(java.util.Locale.ROOT),
             java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(Patrones116.marcasMn, "")
     }
 }
 

@@ -121,9 +121,8 @@ object NoticiasImpacto92 {
             e.items.joinToString(" ") {
                 it.tituloMostrado + " " + it.resumenMostrado })
         val temas = TEMAS_MUEVEN_MERCADO.count { grupo ->
-            grupo.any { palabra ->
-                Regex("(?<![a-z0-9])" + Regex.escape(palabra) +
-                    "(?![a-z0-9])").containsMatchIn(texto) } }
+            // Fase 116: temas sin compilar patron por palabra.
+            Patrones116.contieneAlguna(texto, grupo) }
         base += minOf(temas, 4) * 6
         base += when (e.clasificacion.acontecimiento) {
             TipoAcontecimiento.HACK_SEGURIDAD -> 14
@@ -229,34 +228,40 @@ object NoticiasImpacto92 {
         // revolverlas con las confirmadas. Al llegar una
         // noticia nueva la clave de la pantalla cambia y
         // se reordena al momento.
-        fun grupo(e: Expediente): Int {
+        // Fase 116: grupo e impacto se calculan una sola
+        // vez por expediente antes de ordenar; antes se
+        // recalculaban en cada comparacion del orden,
+        // gastando memoria y tiempo con muchas noticias.
+        data class Clave(val grupo: Int, val impacto: Double)
+        fun clave(e: Expediente): Clave {
             val principal = NoticiasUniversalesCore
                 .afectados(e).firstOrNull()
-            val conCorrelacion = principal?.def?.id
-                ?.let { variaciones[it] } != null
-            return when {
+            val variacion = principal?.def?.id
+                ?.let { variaciones[it] }
+            val impacto = impacto10(e, variacion)
+            val grupo = when {
                 e.estado == EstadoVerificacion.DESMENTIDA -> 3
                 // Confirmada con correlacion suma extra, no
                 // es requisito: no verificada de impacto alto
                 // sube junto a las confirmadas, marcada
                 // NO VERIFICADA en su tarjeta.
                 (e.estado == EstadoVerificacion.CONFIRMADA &&
-                    conCorrelacion) || impacto10(e,
-                    principal?.def?.id?.let { variaciones[it] }) >= 6.0 -> 0
+                    variacion != null) || impacto >= 6.0 -> 0
                 e.estado == EstadoVerificacion.CONFIRMADA ||
                     e.estado == EstadoVerificacion.PARCIAL -> 1
                 else -> 2
             }
+            return Clave(grupo, impacto +
+                if (e.estado ==
+                    EstadoVerificacion.CONFIRMADA) 0.5 else 0.0)
         }
-        return lista.sortedWith(compareBy<Expediente> { grupo(it) }
-            .thenByDescending { e ->
-                val principal = NoticiasUniversalesCore
-                    .afectados(e).firstOrNull()
-                impacto10(e, principal?.def?.id?.let {
-                    variaciones[it] }) +
-                    if (e.estado ==
-                        EstadoVerificacion.CONFIRMADA) 0.5 else 0.0
-            }.thenByDescending { it.ultimaPublicacionEn })
+        return lista.map { it to clave(it) }
+            .sortedWith(compareBy<Pair<Expediente, Clave>> {
+                it.second.grupo }
+                .thenByDescending { it.second.impacto }
+                .thenByDescending {
+                    it.first.ultimaPublicacionEn })
+            .map { it.first }
     }
 }
 

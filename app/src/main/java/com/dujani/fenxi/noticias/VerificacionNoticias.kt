@@ -125,8 +125,9 @@ private val PALABRAS_COMUNES = setOf(
 )
 
 fun tokensSignificativos(texto: String): Set<String> =
-    sinAcentos(texto).replace(Regex("[^a-z0-9 ]"), " ")
-        .split(Regex("\\s+"))
+    // Fase 116: patrones fijos compilados una sola vez.
+    sinAcentos(texto).replace(Patrones116.noAlfanumerico, " ")
+        .split(Patrones116.espacios)
         .filter { it.length >= 3 && it !in PALABRAS_VACIAS }
         .toSet()
 
@@ -223,10 +224,10 @@ private val ENTIDADES_CONOCIDAS: List<Pair<String, List<String>>> = listOf(
     "ARK" to listOf("ark invest", "cathie wood")
 )
 
-private fun contieneAlias(textoSinAcentos: String, alias: String): Boolean {
-    val patron = Regex("(?<![a-z0-9])" + Regex.escape(alias) + "(?![a-z0-9])")
-    return patron.containsMatchIn(textoSinAcentos)
-}
+private fun contieneAlias(textoSinAcentos: String, alias: String): Boolean =
+    // Fase 116: buscar entidades sin compilar un patron
+    // por alias; misma frontera [a-z0-9], memoria estable.
+    Patrones116.contienePalabra(textoSinAcentos, alias)
 
 /** Activos prioritarios mencionados en título+resumen (diccionario local). */
 fun activosEnTexto(texto: String): List<String> {
@@ -281,13 +282,12 @@ private data class Cifra(val tipo: String, val valor: Double, val texto: String)
 private fun cifrasEn(texto: String): List<Cifra> {
     val t = sinAcentos(texto)
     val cifras = ArrayList<Cifra>()
-    Regex("""(\d+(?:[.,]\d+)?)\s*(%|por ciento|percent)""").findAll(t).forEach { m ->
+    Patrones116.porcentaje.findAll(t).forEach { m ->
         m.groupValues[1].replace(",", ".").toDoubleOrNull()?.let { v ->
             cifras += Cifra("porcentaje", v, "${m.groupValues[1]} %")
         }
     }
-    Regex("""(?:\$|usd|dolares?)\s*(\d+(?:[.,]\d+)?)\s*(mil millones|millones|billion|million|bn|m)?\b""")
-        .findAll(t).forEach { m ->
+    Patrones116.dinero.findAll(t).forEach { m ->
             val base = m.groupValues[1].replace(",", ".").toDoubleOrNull() ?: return@forEach
             val factor = when (m.groupValues[2]) {
                 "mil millones", "billion", "bn" -> 1_000_000_000.0

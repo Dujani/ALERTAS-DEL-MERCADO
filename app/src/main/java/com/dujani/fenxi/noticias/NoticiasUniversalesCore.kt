@@ -145,8 +145,8 @@ object NoticiasUniversalesCore {
     }
 
     private fun contiene(texto: String, alias: String): Boolean =
-        Regex("(?<![a-z0-9])" + Regex.escape(alias) + "(?![a-z0-9])")
-            .containsMatchIn(texto)
+        // Fase 116: sin compilar patron por alias.
+        Patrones116.contienePalabra(texto, alias)
 
     // Fase 92: cache de afectados; detectar el mercado de
     // cada noticia con expresiones regulares sobre todo el
@@ -186,9 +186,8 @@ object NoticiasUniversalesCore {
             // noticia (Zcash antes que bitcoin en el titular
             // de Anthropic), no el orden del catalogo.
             val posicion = alias.map { a ->
-                Regex("(?<![a-z0-9])" + Regex.escape(a) +
-                    "(?![a-z0-9])").find(titular)?.range?.first
-                    ?: Int.MAX_VALUE
+                Patrones116.posicionPalabra(titular, a)
+                    .takeIf { it >= 0 } ?: Int.MAX_VALUE
             }.minOrNull() ?: Int.MAX_VALUE
             if (puntos <= 0) null
             else Afectado65(def, mercado, def.simbolo, def.nombre,

@@ -1369,29 +1369,81 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     }
 }
 
-@Composable fun P013(state: UiState, nav: Nav43) {
+@Composable fun P013(state: UiState, nav: Nav43,
+                      vm: CryptoViewModel? = null) {
+    // Fase 117: Ballenas con lo publico sin clave de verdad.
+    // Blockchain.com y Blockstream (y Kraken, mempool.space,
+    // Blockscout, Horizon, Hedera, XRPL) alimentan Ultimos
+    // Movimientos; ya no es marcador fijo «sin proveedor».
+    // Entradas = compras grandes + hacia exchange conocido;
+    // salidas = ventas grandes + desde exchange conocido;
+    // neto = entradas - salidas. Lo sin etiquetar se declara
+    // aparte, sin fingir destino. Proveedores con clave
+    // siguen enlistados en P014, no se quita ninguno.
+    var movimientos by remember {
+        mutableStateOf<List<MovimientoGrande>>(emptyList()) }
+    var cargando by remember { mutableStateOf(true) }
+    var fuentesOk by remember { mutableStateOf(0) }
+    LaunchedEffect(vm) {
+        if (vm != null) {
+            cargando = true
+            try {
+                val precios = state.quotes.mapValues { it.value.precio }
+                val r = vm.cargarBallenas(
+                    precios, state.ajustes.umbralBallenasUsd)
+                movimientos = r.movimientos
+                fuentesOk = r.estados.count { it.ok }
+            } catch (_: Exception) {
+                movimientos = emptyList()
+            } finally { cargando = false }
+        } else cargando = false
+    }
+    val resumen = resumenFlujo117(movimientos)
     Cuerpo43 {
-        Proximamente43()
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("MOVIMIENTOS GRANDES")
+            Etiqueta43("MOVIMIENTOS GRANDES · PÚBLICO SIN CLAVE")
             Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
-            Text("SIN PROVEEDOR CONECTADO NO SE MUESTRAN MOVIMIENTOS DE BALLENAS INVENTADOS.",
-                color = Suave43, fontSize = 13.sp)
+            Text(when {
+                cargando -> "CARGANDO MOVIMIENTOS GRANDES REALES DE BLOCKCHAIN.COM, BLOCKSTREAM Y DEMÁS FUENTES PÚBLICAS SIN CLAVE…"
+                movimientos.isEmpty() -> "SIN MOVIMIENTOS SOBRE EL UMBRAL EN ESTA CONSULTA A LAS FUENTES PÚBLICAS; NO SE INVENTAN MOVIMIENTOS."
+                else -> "${movimientos.size} MOVIMIENTOS GRANDES REALES · $fuentesOk FUENTES PÚBLICAS RESPONDIERON SIN CLAVE · SIN ETIQUETAR: " +
+                    formatoUsdGrande(resumen.sinEtiquetarUsd) +
+                    " CON DESTINO NO IDENTIFICADO DECLARADO."
+            }, color = Suave43, fontSize = 13.sp)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Dato43("ENTRADAS 24 H", "sin proveedor", Modifier.weight(1f), Icons.Filled.ArrowDownward)
-            Dato43("SALIDAS 24 H", "sin proveedor", Modifier.weight(1f), Icons.Filled.ArrowUpward)
-            Dato43("FLUJO NETO", "sin proveedor", Modifier.weight(1f), Icons.Filled.SwapHoriz)
+            Dato43("ENTRADAS RECIENTES",
+                if (cargando) "CARGANDO" else formatoUsdGrande(resumen.entradasUsd),
+                Modifier.weight(1f), Icons.Filled.ArrowDownward)
+            Dato43("SALIDAS RECIENTES",
+                if (cargando) "CARGANDO" else formatoUsdGrande(resumen.salidasUsd),
+                Modifier.weight(1f), Icons.Filled.ArrowUpward)
+            Dato43("FLUJO NETO",
+                if (cargando) "CARGANDO" else formatoUsdGrande(resumen.netoUsd),
+                Modifier.weight(1f), Icons.Filled.SwapHoriz)
         }
         Etiqueta43("ÚLTIMOS MOVIMIENTOS", Ambar41, 13)
-        listOf("BTC", "ETH", "USDT").forEach { s ->
-            FilaActivo43(s, "$s · destino no identificado",
-                "Sin proveedor: no se etiqueta ningún destino", "PRÓXIMAMENTE", Rojo43)
+        if (!cargando && movimientos.isEmpty())
+            SinDato43("SIN MOVIMIENTOS GRANDES SOBRE EL UMBRAL AHORA; PULSA CONECTAR PROVEEDOR PARA VER LOS QUE PIDEN TU CLAVE.")
+        movimientos.take(12).forEach { m ->
+            FilaActivo43(m.simbolo,
+                m.simbolo + " · " + m.tipo.etiqueta,
+                formatoUsdGrande(m.valorUsd) + " · " +
+                    "%.4f".format(m.cantidad) + " " + m.simbolo +
+                    " · " + m.fuente + " · " +
+                    if (m.horaEn > 0) hora43(m.horaEn) + " CDMX"
+                    else "SIN HORA",
+                etiquetaDireccion(m.destino).uppercase(),
+                if (m.tipo == TipoMovimiento.COMPRA_GRANDE ||
+                    m.tipo == TipoMovimiento.HACIA_EXCHANGE) Verde43
+                else if (m.tipo == TipoMovimiento.VENTA_GRANDE ||
+                    m.tipo == TipoMovimiento.DESDE_EXCHANGE) Rojo43
+                else Ambar41)
         }
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Info, null, tint = Ambar41)
                 Spacer(Modifier.width(8.dp)); Etiqueta43("ETIQUETADO HONESTO") }
-            Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. SIN FUENTE VERIFICADA SE DECLARA PRÓXIMAMENTE.",
+            Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. ENTRADAS Y SALIDAS SON COMPRAS Y VENTAS GRANDES PÚBLICAS Y FLUJO HACIA O DESDE EXCHANGE SOLO CUANDO LA DIRECCIÓN CONSTA CON FUENTE; LO DEMÁS SE DECLARA DESTINO NO IDENTIFICADO. EL ETIQUETADO COMPLETO DE BALLENAS Y EXCHANGES QUEDA PRÓXIMAMENTE SOLO DONDE FALTA TU CLAVE API.",
                 color = Crema42, fontSize = 14.sp)
         } }
         Boton43("CONECTAR PROVEEDOR") { nav.ir("014") }

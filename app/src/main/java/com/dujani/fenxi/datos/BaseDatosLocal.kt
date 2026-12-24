@@ -2162,6 +2162,27 @@ object Red {
                     parseMempoolRecientes(json, precios["btc"], umbralUsd)
                 } ?: emptyList()
             }
+            // Fase 117: Blockchain.com y Blockstream publicos
+            // sin clave alimentan de verdad Ultimos Movimientos
+            // (verificado en vivo 2026-12-24, HTTP 200 sin clave).
+            val blockstream = async {
+                fuente("Blockstream", "Transferencias BTC grandes sin clave") {
+                    val (json, _) = get(
+                        "https://blockstream.info/api/mempool/recent"
+                    )
+                    parseBlockstreamRecientes117(
+                        json, precios["btc"], umbralUsd, ahora)
+                } ?: emptyList()
+            }
+            val blockchainCom = async {
+                fuente("Blockchain.com", "BTC sin confirmar sin clave") {
+                    val (json, _) = get(
+                        "https://blockchain.info/" +
+                            "unconfirmed-transactions?format=json"
+                    )
+                    parseBlockchainCom117(json, precios["btc"], umbralUsd)
+                } ?: emptyList()
+            }
             val eth = async {
                 fuente("Blockscout", "Transferencias ETH grandes") {
                     val (json, _) = get(
@@ -2207,7 +2228,9 @@ object Red {
                 } ?: emptyList()
             }
             val movimientos = (
-                trades.awaitAll().flatten() + btc.await() + eth.await() +
+                trades.awaitAll().flatten() + btc.await() +
+                    blockstream.await() + blockchainCom.await() +
+                    eth.await() +
                     xlm.await() + hbar.await() + xrp.await()
                 ).distinctBy { it.id }
                 .sortedByDescending { it.horaEn }

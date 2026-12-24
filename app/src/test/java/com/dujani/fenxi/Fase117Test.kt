@@ -1,0 +1,106 @@
+// © 2026 Dujani. Todos los derechos reservados.
+package com.dujani.fenxi
+
+import com.dujani.fenxi.ballenas.TipoMovimiento
+import com.dujani.fenxi.ballenas.etiquetaDireccion
+import com.dujani.fenxi.ballenas.parseBlockchainCom117
+import com.dujani.fenxi.ballenas.parseBlockstreamRecientes117
+import com.dujani.fenxi.ballenas.resumenFlujo117
+import com.dujani.fenxi.radar.RadarSinContornoCore
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/**
+ * Fase 117: capturas de Dujani en Ballenas. Blockchain.com y
+ * Blockstream dicen API publica sin clave pero Entradas,
+ * Salidas, Flujo Neto y Ultimos Movimientos seguian en
+ * PROXIMAMENTE / sin proveedor. Ahora lo publico sin clave
+ * alimenta de verdad, sin inventar etiquetado, y los
+ * proveedores que piden clave siguen enlistados.
+ */
+class Fase117Test {
+    @Test fun blockstreamSinClaveMovimientoGrandeReal() {
+        val json = """[{"txid":"abc123","fee":564,"vsize":141,""" +
+            """"value":137021009},{"txid":"chica","value":1000}]"""
+        val r = parseBlockstreamRecientes117(json, 100_000.0, 250_000.0, 123L)
+        assertEquals(1, r.size)
+        assertEquals("BTC", r[0].simbolo)
+        assertEquals(TipoMovimiento.TRANSFERENCIA, r[0].tipo)
+        assertEquals(1.37021009, r[0].cantidad, 0.0000001)
+        assertTrue(r[0].fuente.contains("Blockstream"))
+        assertTrue(r[0].detalle.contains("destino no identificado"))
+        assertEquals("btc-tx-abc123", r[0].id)
+    }
+
+    @Test fun blockchainComSinClaveMayorSalidaSinEtiquetar() {
+        val json = """{"txs":[{"hash":"def456","time":1798133564,""" +
+            """"inputs":[{"prev_out":{"addr":"bc1qorigen123456",""" +
+            """"value":500000000}}],"out":[{"addr":"bc1qdestino12345",""" +
+            """"value":400000000},{"addr":"bc1qcambio123456",""" +
+            """"value":90000000}]}]}"""
+        val r = parseBlockchainCom117(json, 100_000.0, 250_000.0)
+        assertEquals(1, r.size)
+        assertEquals(4.0, r[0].cantidad, 0.0000001)
+        assertEquals(TipoMovimiento.TRANSFERENCIA, r[0].tipo)
+        assertEquals("destino no identificado",
+            etiquetaDireccion("bc1qdestino12345"))
+        assertTrue(r[0].fuente.contains("Blockchain.com"))
+        assertEquals(1798133564000L, r[0].horaEn)
+    }
+
+    @Test fun resumenFlujoHonestoSinEtiquetarAparte() {
+        val compra = parseBlockstreamRecientes117(
+            """[{"txid":"t1","value":100000000}]""",
+            100_000.0, 1.0, 1L)[0]
+        val resumen = resumenFlujo117(listOf(
+            compra.copy(tipo = TipoMovimiento.COMPRA_GRANDE,
+                valorUsd = 300_000.0),
+            compra.copy(tipo = TipoMovimiento.VENTA_GRANDE,
+                valorUsd = 100_000.0),
+            compra.copy(tipo = TipoMovimiento.TRANSFERENCIA,
+                valorUsd = 500_000.0)
+        ))
+        assertEquals(300_000.0, resumen.entradasUsd, 0.1)
+        assertEquals(100_000.0, resumen.salidasUsd, 0.1)
+        assertEquals(200_000.0, resumen.netoUsd, 0.1)
+        assertEquals(500_000.0, resumen.sinEtiquetarUsd, 0.1)
+    }
+
+    @Test fun proveedoresConClaveSiguenEnlistados() {
+        val ids = RadarSinContornoCore.enlaces19.map { it.id }
+        // No se quita ninguno: con clave siguen enlistados y
+        // los publicos sin clave siguen visibles.
+        assertEquals(19, ids.size)
+        assertTrue("arkham" in ids && "whalealert" in ids)
+        assertTrue("blockchaincom" in ids && "blockstream" in ids)
+        val publicos = RadarSinContornoCore.enlaces19
+            .filter { !it.pideClave }.map { it.id }
+        assertTrue("blockchaincom" in publicos)
+        assertTrue("blockstream" in publicos)
+    }
+
+    @Test fun pantallaBallenasYaNoEsMarcadorFijo() {
+        val pantallas = File(
+            "src/main/java/com/dujani/fenxi/pantallas/" +
+                "PantallasPrincipales.kt").readText()
+        val p013 = pantallas.substringAfter("@Composable fun P013(")
+            .substringBefore("@Composable fun P014(")
+        assertTrue(p013.contains("cargarBallenas"))
+        assertTrue(p013.contains("resumenFlujo117"))
+        assertTrue(p013.contains("ENTRADAS RECIENTES"))
+        assertFalse(p013.contains("SIN PROVEEDOR CONECTADO"))
+        assertFalse(p013.contains("\"sin proveedor\""))
+        val datos = File(
+            "src/main/java/com/dujani/fenxi/datos/" +
+                "BaseDatosLocal.kt").readText()
+        assertTrue(datos.contains("blockstream.info/api/mempool/recent"))
+        assertTrue(datos.contains("unconfirmed-transactions"))
+    }
+
+    @Test fun version117() {
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue(gradle.contains("versionCode = 119"))
+        assertTrue(gradle.contains("1.2.2-fase117"))
+    }
+}

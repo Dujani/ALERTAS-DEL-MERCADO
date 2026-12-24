@@ -208,7 +208,7 @@ fun parseMempoolRecientes(
         if (valor == null && btc < 10) continue
         val txid = tx.optString("txid")
         salida += MovimientoGrande(
-            id = "mempool-$txid", assetId = "btc", simbolo = "BTC",
+            id = "btc-tx-$txid", assetId = "btc", simbolo = "BTC",
             tipo = TipoMovimiento.TRANSFERENCIA,
             cantidad = btc, valorUsd = valor, precioUsd = precioBtcUsd,
             horaEn = System.currentTimeMillis(),

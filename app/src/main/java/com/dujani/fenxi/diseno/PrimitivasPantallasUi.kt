@@ -411,22 +411,39 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     }
 }
 
+/** Fase 119: serie del mini grafico EN VIVO: el precio
+ *  real actual entra como ultima vela, asi el mini grafico
+ *  se mueve con cada cotizacion nueva en vez de quedarse
+ *  con la serie guardada. Sin precio real no se inventa. */
+fun serieEnVivo119(serie: List<Double>,
+                   precioActual: Double?): List<Double> {
+    if (precioActual == null || precioActual <= 0) return serie
+    if (serie.isEmpty()) return listOf(precioActual)
+    if (serie.last() == precioActual) return serie
+    return serie + precioActual
+}
+
 @Composable
 fun Spark43(serie: List<Double>, positivo: Boolean,
-            modifier: Modifier = Modifier, tiempo: String = "15M") {
+            modifier: Modifier = Modifier, tiempo: String = "15M",
+            precioActual: Double? = null) {
     var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(tiempo) {
         while (true) {
             ahora = System.currentTimeMillis()
-            // Fase 97: mini grafica ligera, no repintar cada
-            // segundo; la vela activa se sincroniza cada 15 s.
-            delay(15_000L)
+            // Fase 119: mini grafico en vivo, repinta cada
+            // 3 s como la grafica grande y la ultima vela
+            // sigue el precio real (precioActual).
+            delay(3_000L)
         }
     }
+    val serieViva = serieEnVivo119(serie, precioActual)
+    @Suppress("UNUSED_EXPRESSION") ahora
     // Fase 69: mismo diseno de barras en las tarjetas, con
     // linea de media cobre y ultima barra sincronizada al
     // tiempo elegido segun la hora real del mercado.
     Canvas(modifier.height(RadarVerdeCore.altoSparkDp.dp)) {
+        val serie = serieViva
         if (serie.size < 2) return@Canvas
         val min = serie.min(); val max = serie.max()
         val rango = if (max - min == 0.0) 1.0 else max - min
@@ -457,6 +474,16 @@ fun Spark43(serie: List<Double>, positivo: Boolean,
                 Offset(x - ancho / 2f, minOf(y1, y2)),
                 Size(ancho, maxOf(2.5f, abs(y2 - y1))))
         }
+        // Fase 119: punto en vivo en la ultima vela, con el
+        // precio real actual; late con el repintado de 3 s.
+        val xVivo = paso * (serie.size - 1 - desde) + paso / 2f
+        val yVivo = yDe(serie.last())
+        val cVivo = if (serie.last() >= serie[serie.size - 2])
+            Color(0xFF2ED573) else Color(0xFFE63B3B)
+        val pulso = if ((ahora / 3000L) % 2L == 0L) 6.5f else 4.5f
+        drawCircle(cVivo.copy(alpha = .30f), pulso,
+            Offset(xVivo, yVivo))
+        drawCircle(cVivo, 3f, Offset(xVivo, yVivo))
     }
 }
 
@@ -796,7 +823,8 @@ fun FilaActivo43(def: AssetDef, q: Quote?, cargando: Boolean = false, alTocar: (
                     overflow = TextOverflow.Ellipsis)
             }
             Spark43(q?.serie ?: emptyList(), (q?.variacion24h ?: 0.0) >= 0,
-                Modifier.width(RadarVerdeCore.anchoSparkFilaDp.dp))
+                Modifier.width(RadarVerdeCore.anchoSparkFilaDp.dp),
+                precioActual = q?.precio)
             Spacer(Modifier.width(9.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text(precio43(def, q), color = Crema42, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
@@ -851,7 +879,8 @@ fun TarjetaMercado97(def: AssetDef, q: Quote?,
                     color = Suave43, fontSize = 9.sp, maxLines = 1)
             }
             Spark43(q?.serie ?: emptyList(),
-                (q?.variacion24h ?: 0.0) >= 0, Modifier.width(72.dp))
+                (q?.variacion24h ?: 0.0) >= 0, Modifier.width(72.dp),
+                precioActual = q?.precio)
             if (senal != null) {
                 Spacer(Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.End) {

@@ -218,7 +218,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     }
                     Spark43(q?.serie ?: emptyList(),
                         (q?.variacion24h ?: 0.0) >= 0,
-                        Modifier.fillMaxWidth())
+                        Modifier.fillMaxWidth(),
+                        precioActual = q?.precio)
                     }
                 }
             }
@@ -963,7 +964,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             overflow = TextOverflow.Ellipsis)
                     }
                     Spark43(state.quotes[a.assetId]?.serie ?: emptyList(), variacion >= 0,
-                        Modifier.width(RadarVerdeCore.anchoSparkFilaDp.dp))
+                        Modifier.width(RadarVerdeCore.anchoSparkFilaDp.dp),
+                        precioActual = state.quotes[a.assetId]?.precio)
                     Column(horizontalAlignment = Alignment.End) {
                         Text(formatoVariacion(variacion),
                             color = if (variacion >= 0) Verde43 else Rojo43,

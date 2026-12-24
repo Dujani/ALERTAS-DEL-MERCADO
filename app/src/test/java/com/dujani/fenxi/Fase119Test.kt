@@ -1,6 +1,7 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi
 
+import com.dujani.fenxi.diseno.serieEnVivo119
 import com.dujani.fenxi.seguridad.Proteccion106
 import org.junit.Assert.*
 import org.junit.Test
@@ -68,5 +69,31 @@ class Fase119Test {
             "!Proteccion106.copiaAlterada(ctx)"))
         assertTrue(carinosa.contains("PAQUETE"))
         assertTrue(carinosa.contains("DETECTADA"))
+    }
+
+    @Test fun miniGraficoEnVivoConPrecioReal() {
+        assertEquals(listOf(1.0, 2.0, 3.5),
+            serieEnVivo119(listOf(1.0, 2.0), 3.5))
+        assertEquals(listOf(1.0, 2.0),
+            serieEnVivo119(listOf(1.0, 2.0), 2.0))
+        assertEquals(listOf(1.0, 2.0),
+            serieEnVivo119(listOf(1.0, 2.0), null))
+        assertEquals(listOf(1.0, 2.0),
+            serieEnVivo119(listOf(1.0, 2.0), 0.0))
+    }
+
+    @Test fun iconosOficialesMismoTamanoSinCirculo() {
+        var raiz = File(System.getProperty("user.dir"))
+        if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
+        val icono = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/diseno/IconoOficialUi.kt").readText()
+        assertTrue(icono.contains("TAMANO_ICONO_MERCADO103"))
+        assertTrue(icono.contains("sin circulo"))
+        // Fuera el aro interior que rodeaba la marca.
+        assertFalse(icono.contains("r * .88f"))
+        val prim = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/diseno/PrimitivasPantallasUi.kt").readText()
+        assertTrue(prim.contains("precioActual = q?.precio"))
+        assertTrue(prim.contains("delay(3_000L)"))
     }
 }

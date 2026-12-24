@@ -461,7 +461,8 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                         quote.velas.map { it.cierre } }
                     if (serie96.size >= 2) {
                         Spark43(serie96, quote.variacion24h >= 0,
-                            Modifier.fillMaxWidth())
+                            Modifier.fillMaxWidth(),
+                            precioActual = quote.precio)
                     } else {
                         Text("SIN SERIE REAL TODAVÍA",
                             color = Rojo43, fontSize = 10.sp,

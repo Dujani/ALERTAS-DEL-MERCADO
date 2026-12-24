@@ -82,7 +82,7 @@ class Fase109Test {
         assertTrue(idioma.contains("PAGO SEGURO VÍA PAYPAL"))
         // Destinos cifrados/ofuscados con integridad y firma.
         assertTrue(panel.contains("destinoCifrado"))
-        assertTrue(panel.contains("firmaVerificada"))
+        assertTrue(panel.contains("copiaAlterada"))
         assertTrue(panel.contains("FIRMA NO VERIFICADA"))
         assertFalse(panel.contains("12s7rvr3NWvLywE8F7"))
         assertEquals("https://app.binance.com/uni-qr/3qAnXWSX",

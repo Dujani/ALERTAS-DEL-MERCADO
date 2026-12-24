@@ -34,3 +34,11 @@ Sin release y sin instalar, por la orden vigente; APK firmada en
 Termux entregada en el chat. Pendiente su comprobación: instalar
 la v1.2.3 encima (abre normal) y repetir el clon con paquete
 cambiado (debe salir el cuadro al abrir, sin entrar a donaciones).
+
+Añadido en la misma fase, por orden de Dujani: mini gráficos en
+vivo (la última vela sigue el precio real actual y repinta cada
+3 s, con punto en vivo, en Inicio, Mercados, filas de activo,
+Noticias y alertas) e iconos oficiales del mismo tamaño (48 en
+toda la aplicación, también donaciones) y sin círculo (fuera el
+aro interior que rodeaba la marca; quedan las marcas oficiales
+centradas en su placa industrial).

@@ -46,11 +46,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Fase 50: marca oficial exactamente centrada en el circulo.
- *  Sin bitmap descentrado ni brillo desplazado que empuje la
- *  lectura visual hacia una esquina. */
+/** Fase 50: marca oficial exactamente centrada.
+ *  Fase 119: iconos oficiales del mismo tamano en toda la
+ *  aplicacion (48, el de mercado de la fase 103) y SIN
+ *  circulo: fuera el aro interior y el arco de luz que
+ *  rodeaban la marca; queda la marca oficial centrada en
+ *  su placa industrial, sin circulo alrededor. */
 @Composable
-fun IconoOficial50(simbolo: String, tam: Int = 48) {
+fun IconoOficial50(simbolo: String, tamPedido: Int = 48) {
+    @Suppress("UNUSED_PARAMETER") val pedido119 = tamPedido
+    val tam = TAMANO_ICONO_MERCADO103
     val marca = androidx.compose.runtime.remember(simbolo) {
         marcaOficial50(simbolo) }
     val color = Color(marca.colorArgb)
@@ -69,14 +74,7 @@ fun IconoOficial50(simbolo: String, tam: Int = 48) {
         Canvas(Modifier.matchParentSize()) {
             val c = center
             val r = size.minDimension / 2f
-            // Aro interior y luz superior centrados: el centro
-            // geometrico del glifo coincide con el del circulo.
-            drawCircle(Color.Black.copy(alpha = .45f), r * .88f, c,
-                style = Stroke(r * .035f))
-            drawArc(Color.White.copy(alpha = .30f), 205f, 130f, false,
-                Offset(c.x - r * .86f, c.y - r * .86f),
-                Size(r * 1.72f, r * 1.72f),
-                style = Stroke(r * .025f, cap = StrokeCap.Round))
+            // Fase 119: sin circulo alrededor de la marca.
 
             fun punto(x: Float, y: Float) = Offset(c.x + x * r, c.y + y * r)
             fun poligono(puntos: List<Offset>, relleno: Color) {

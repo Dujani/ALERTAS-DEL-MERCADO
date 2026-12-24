@@ -111,8 +111,8 @@ object SegundoPlano98 {
             PendingIntent.FLAG_UPDATE_CURRENT or
                 PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(ctx, CANAL)
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("FĒNXĪ · VIGILANCIA EN SEGUNDO PLANO")
+            .setSmallIcon(R.drawable.icono_zorro85)
+            .setContentTitle("FĒNXĪ · NOTIFICACIÓN PERSISTENTE")
             .setContentText(detalle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(
                 "$detalle\nToca para abrir Alertas. Se detiene " +
@@ -192,9 +192,14 @@ fun PanelSegundoPlano98() {
     val corriendo = SegundoPlano98.corriendo
     val bateria = SegundoPlano98.sinRestriccionBateria(ctx)
     val ultimo = SegundoPlano98.ultimoCiclo(ctx)
-    Etiqueta43("SEGUNDO PLANO", TemaAjustesCore.naranja, 13)
+    Etiqueta43("NOTIFICACIÓN PERSISTENTE · SEGUNDO PLANO", TemaAjustesCore.naranja, 13)
     Placa43(Modifier.fillMaxWidth()) { Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.NotificationsActive,
+                "Notificación persistente de segundo plano",
+                tint = TemaAjustesCore.naranja,
+                modifier = Modifier.size(34.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("VIGILANCIA SIN DETENERSE", color = Crema42,
                     fontSize = 17.sp, fontWeight = FontWeight.Bold)

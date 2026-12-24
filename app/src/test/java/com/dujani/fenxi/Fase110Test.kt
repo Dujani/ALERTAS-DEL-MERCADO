@@ -76,5 +76,10 @@ class Fase110Test {
         assertTrue(admin.contains("modelos.chunked(3)"))
         assertTrue(admin.contains("SELECCIONADOS Y VERIFICADOS"))
         assertTrue(admin.contains("elegidosTodos(ctx, repo.id)"))
+        val segundo = File(raiz, "src/main/java/com/dujani/" +
+            "fenxi/alertas/SegundoPlano98.kt").readText()
+        assertTrue(segundo.contains("NOTIFICACIÓN PERSISTENTE"))
+        assertTrue(segundo.contains("NotificationsActive"))
+        assertTrue(segundo.contains("R.drawable.icono_zorro85"))
     }
 }

@@ -673,6 +673,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         "Disparadas" -> state.alertas.any { it.reglaId == r.id }
         else -> true } }
     Cuerpo43 {
+        // Fase 110: NOTIFICACIÓN PERSISTENTE arriba en
+        // Alertas, encima de Alertas de todo tipo.
+        PanelSegundoPlano98()
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Todas", "Activas", "Disparadas", "Pausadas").forEach { f ->
                 Chip43(f, elegido = filtro == f, modifier = Modifier.weight(1f)) { filtro = f }
@@ -738,9 +741,6 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             eliminarTodas62 = true }
         Boton43("NUEVA ALERTA") { nav.crearAlerta(ACTIVOS[0]) }
         PanelAvisosExternos98()
-        // Fase 103: Segundo Plano completo en Alertas,
-        // movido de Ajustes sin perder funciones.
-        PanelSegundoPlano98()
         PanelAlertas101(state, vm)
         PanelRedes102()
             Submenu46("006", nav)

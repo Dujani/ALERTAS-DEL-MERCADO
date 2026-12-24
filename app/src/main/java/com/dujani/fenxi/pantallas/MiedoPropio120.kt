@@ -4,6 +4,7 @@ package com.dujani.fenxi.pantallas
 import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.AprendizajeAvanzado91
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.VelaOHLCV
@@ -150,7 +151,8 @@ object MiedoPropio120 {
         return Componente("ALGORITMOS",
             lim(50 + conDato.average() / 2),
             "${conDato.size}/${resultados.size} ALGORITMOS " +
-                "CON DATO REAL (31 MERCADO · 50 NOTICIAS)")
+                "CON DATO REAL (31 DE MERCADO + INTERNOS Y " +
+                "DE NOTICIAS HASTA 50)")
     }
 
     /** Fase 121: indicadores del grafico votando por dentro
@@ -177,6 +179,29 @@ object MiedoPropio120 {
                 "VOLUMEN, RSI, MACD)")
     }
 
+    /** Fase 128: aprendizaje avanzado votando junto con
+     *  indicadores, algoritmos, noticias e IA en el calculo
+     *  propio, con la serie real; sin serie no vota. */
+    fun aprendizaje(state: UiState): Componente {
+        val btc = state.quotes["btc"]
+            ?: state.quotes.values.firstOrNull()
+        if (btc == null || btc.serie.size < 30)
+            return Componente("APRENDIZAJE", null,
+                "SIN SERIE REAL SUFICIENTE PARA APRENDIZAJE")
+        val valores = listOf(
+            AprendizajeAvanzado91.transformerProfundo(btc.serie),
+            AprendizajeAvanzado91.refuerzoProfundo(btc.serie),
+            AprendizajeAvanzado91.autosupervisado(btc.serie))
+            .filterNotNull()
+        if (valores.isEmpty()) return Componente(
+            "APRENDIZAJE", null,
+            "APRENDIZAJE SIN DATO REAL ESTA HORA")
+        return Componente("APRENDIZAJE",
+            lim(50 + valores.average() / 2),
+            valores.size.toString() +
+                "/3 MODELOS DE APRENDIZAJE CON DATO REAL")
+    }
+
     /** IA disponible: analisis reciente ya generado en la app. */
     fun ia(state: UiState, ahora: Long): Componente {
         val analisis = state.iaAnalisis
@@ -198,7 +223,8 @@ object MiedoPropio120 {
             volatilidad(state), volumen(state),
             dominancia(dominanciaBtc), tendencias(tendencias),
             noticias(state), algoritmos(state),
-            indicadores121(state), ia(state, ahora))
+            indicadores121(state), aprendizaje(state),
+            ia(state, ahora))
         val componentes = base.map {
             it.copy(peso = (pesos[it.nombre] ?: 1.0)
                 .coerceIn(0.25, 2.5)) }

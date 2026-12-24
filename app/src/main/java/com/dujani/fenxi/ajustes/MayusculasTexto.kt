@@ -87,15 +87,16 @@ object Tamanos110 {
     const val ETIQUETA = DESCRIPCION
     fun unificado(base: Float, texto: String,
                   peso: FontWeight?): Float {
-        // Cabecera de pantalla (NOTICIAS, ALERTAS...): es
-        // el titulo de la pantalla y conserva su tamano.
-        if (base >= 24f) return base
         val alnum = texto.filter { it.isLetterOrDigit() }
         val digitos = alnum.count { it.isDigit() }
         // Numeros como la descripcion, sin excepcion:
-        // variacion, impacto, precios, niveles, horas.
+        // variacion, impacto, precios, niveles, horas,
+        // aunque vengan en tamano grande.
         if (alnum.isNotEmpty() && digitos * 2 >= alnum.length)
             return DESCRIPCION
+        // Cabecera de pantalla (NOTICIAS, ALERTAS...): es
+        // el titulo de la pantalla y conserva su tamano.
+        if (base >= 24f) return base
         val negrita = peso != null &&
             peso.weight >= FontWeight.Bold.weight
         return if (negrita && base >= 14f) TITULO

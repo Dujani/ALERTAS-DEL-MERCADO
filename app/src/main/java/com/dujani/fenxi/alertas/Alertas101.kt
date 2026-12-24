@@ -171,11 +171,11 @@ object Alertas101 {
         manager.createNotificationChannel(NotificationChannel(
             "alertas101", "Alertas FĒNXĪ",
             NotificationManager.IMPORTANCE_DEFAULT))
-        val n = NotificationCompat.Builder(ctx, "alertas101")
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(titulo).setContentText(texto)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
-            .setAutoCancel(true).build()
+        // Fase 111: diseno de los tres formatos, no texto plano.
+        val n = Notificaciones111.aplicar(ctx,
+            NotificationCompat.Builder(ctx, "alertas101")
+                .setContentTitle(titulo).setContentText(texto)
+                .setAutoCancel(true), titulo, texto).build()
         val id = (titulo + texto).hashCode()
         manager.notify(id, n)
         return id

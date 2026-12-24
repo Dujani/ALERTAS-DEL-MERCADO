@@ -121,7 +121,7 @@ object Notificaciones {
                     context, (10_000 + alerta.id).toInt(), intent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                val notificacion = NotificationCompat.Builder(
+                val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(
                     context, idCanal(nivel, ajustes.sonidoAlertas, ajustes.vibracionAlertas)
                 )
                     .setSmallIcon(android.R.drawable.ic_dialog_alert)
@@ -150,7 +150,7 @@ object Notificaciones {
                     .setGroup(grupo)
                     .setAutoCancel(true)
                     .setContentIntent(pendiente)
-                    .build()
+                    ).build()
                 try {
                     manager.notify((10_000 + alerta.id).toInt(), notificacion)
                 } catch (_: SecurityException) {
@@ -161,7 +161,7 @@ object Notificaciones {
                 val nivelMax = lista.maxByOrNull { it.puntuacion }
                 val nivel = NivelAlerta.entries.firstOrNull { it.name == nivelMax?.nivel }
                     ?: NivelAlerta.MODERADO
-                val resumen = NotificationCompat.Builder(
+                val resumen = Notificaciones111.aplicar(context, NotificationCompat.Builder(
                     context, idCanal(nivel, ajustes.sonidoAlertas, ajustes.vibracionAlertas)
                 )
                     .setSmallIcon(android.R.drawable.ic_dialog_alert)
@@ -175,7 +175,7 @@ object Notificaciones {
                     .setGroup(grupo)
                     .setGroupSummary(true)
                     .setAutoCancel(true)
-                    .build()
+                    ).build()
                 try {
                     manager.notify(grupo.hashCode(), resumen)
                 } catch (_: SecurityException) {
@@ -487,7 +487,7 @@ object MotorNoticias {
             context, expediente.id.hashCode(), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notificacion = NotificationCompat.Builder(context, idCanal)
+        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, idCanal)
             .setSmallIcon(android.R.drawable.ic_dialog_email)
             .setContentTitle(
                 "Noticia ${expediente.estado.etiqueta.lowercase(Locale.ROOT)} · " +
@@ -503,7 +503,7 @@ object MotorNoticias {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente)
-            .build()
+            ).build()
         try {
             NotificationManagerCompat.from(context)
                 .notify(expediente.id.hashCode(), notificacion)
@@ -626,7 +626,7 @@ object MotorIntermercado {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val anterior = ruptura.coeficienteAnterior ?: 0.0
-        val notificacion = NotificationCompat.Builder(context, idCanal)
+        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, idCanal)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Correlación $nombreA ↔ $nombreB cambió")
             .setContentText(
@@ -644,7 +644,7 @@ object MotorIntermercado {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente)
-            .build()
+            ).build()
         try {
             NotificationManagerCompat.from(context)
                 .notify(("ruptura-" + ruptura.a + ruptura.b).hashCode(), notificacion)
@@ -680,7 +680,7 @@ object MotorBallenas {
             context, 77_001, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notificacion = NotificationCompat.Builder(context, "ballenas")
+        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, "ballenas")
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("${m.simbolo} · ${m.tipo.etiqueta}")
             .setContentText(
@@ -697,7 +697,7 @@ object MotorBallenas {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente)
-            .build()
+            ).build()
         try {
             NotificationManagerCompat.from(context).notify(77_001, notificacion)
         } catch (_: SecurityException) { }
@@ -741,7 +741,7 @@ object MotorFase5 {
         val z = a.zRendimiento?.let {
             String.format(Locale.US, "%+.2f", it)
         } ?: "—"
-        val notificacion = NotificationCompat.Builder(context, "anomalias")
+        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, "anomalias")
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("${a.simbolo} · Anomalía Z $z")
             .setContentText(
@@ -752,7 +752,7 @@ object MotorFase5 {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente(context, Seccion.RIESGOS, 77_501))
-            .build()
+            ).build()
         try {
             NotificationManagerCompat.from(context).notify(77_501, notificacion)
         } catch (_: SecurityException) { }
@@ -769,7 +769,7 @@ object MotorFase5 {
         ).apply {
             timeZone = java.util.TimeZone.getTimeZone("America/Mexico_City")
         }.format(Date(e.instanteEn))
-        val notificacion = NotificationCompat.Builder(context, "calendario_macro")
+        val notificacion = Notificaciones111.aplicar(context, NotificationCompat.Builder(context, "calendario_macro")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("${e.organismo} · ${e.titulo}")
             .setContentText("$cuando hora de México · impacto ${e.impacto.etiqueta}")
@@ -783,7 +783,7 @@ object MotorFase5 {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendiente(context, Seccion.CALENDARIO, 77_502))
-            .build()
+            ).build()
         try {
             NotificationManagerCompat.from(context).notify(77_502, notificacion)
         } catch (_: SecurityException) { }

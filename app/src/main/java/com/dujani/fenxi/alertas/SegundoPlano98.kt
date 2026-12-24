@@ -111,7 +111,8 @@ object SegundoPlano98 {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or
                 PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(ctx, CANAL)
+        return Notificaciones111.aplicar(ctx,
+            NotificationCompat.Builder(ctx, CANAL)
             .setSmallIcon(com.dujani.fenxi.R.drawable.icono_zorro85)
             .setContentTitle("FĒNXĪ · NOTIFICACIÓN PERSISTENTE")
             .setContentText(detalle)
@@ -120,7 +121,8 @@ object SegundoPlano98 {
                     "desde Ajustes → Segundo plano."))
             .setOngoing(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(abrir).build()
+            .setContentIntent(abrir),
+            "FĒNXĪ · NOTIFICACIÓN PERSISTENTE", detalle).build()
     }
 }
 

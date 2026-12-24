@@ -293,14 +293,13 @@ class ServicioPushFcm : FirebaseMessagingService() {
             this, 77_700, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notificacion = NotificationCompat.Builder(this, canal)
+        val notificacion = com.dujani.fenxi.alertas.Notificaciones111.aplicar(this, NotificationCompat.Builder(this, canal)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(titulo)
             .setContentText(cuerpo)
             .setStyle(NotificationCompat.BigTextStyle().bigText(cuerpo))
             .setContentIntent(pendiente)
-            .setAutoCancel(true)
-            .build()
+            .setAutoCancel(true)).build()
         try {
             NotificationManagerCompat.from(this).notify(
                 (System.currentTimeMillis() % 100_000).toInt(), notificacion

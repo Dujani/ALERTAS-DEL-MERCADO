@@ -115,6 +115,14 @@ object Mlc99 {
     /** Fase 100: libreria descargada junto al modelo. Se
      *  intenta cargar de verdad; si Android bloquea codigo
      *  nativo descargado, se declara el error real. */
+    /** Fase 113: memoria libre real antes de inferir; un
+     *  modelo grande sin memoria cierra la aplicacion por
+     *  OOM nativo, asi que se declara en vez de cerrar. */
+    fun memoriaSuficiente(disponibleBytes: Long,
+                          vramGb: Double): Boolean =
+        vramGb <= 0.0 ||
+            disponibleBytes >= (vramGb * 1_000_000_000.0).toLong()
+
     fun inferirDescargado(carpetaModelo: File, modelLib: String,
                           nombre: String, libreria: File,
                           prompt: String = "Responde en una frase: " +

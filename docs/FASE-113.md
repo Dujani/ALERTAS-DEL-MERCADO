@@ -83,3 +83,17 @@ navegación ni comportamiento; sin perder ninguna función.
 - Algoritmos: 50 nombres distintos (31 originales + 19),
   con serie real calculan al menos 31 y sin serie todos
   declaran sin dato. Todo fijado en `Fase113Test`.
+
+## Cierre de la aplicación (sin Shizuku)
+
+- Sin registro de logcat no se declara una causa inventada.
+  Causa probable revisada en código: PROBAR un modelo MLC
+  grande (Mistral 7B, 6,0 GB) sin memoria libre suficiente
+  puede cerrar por OOM nativo, que no se puede atrapar.
+- Corrección: antes de inferir se mide la memoria libre
+  real y, si no alcanza para la VRAM del modelo, se declara
+  «SIN MEMORIA LIBRE» con cifras en vez de cerrar.
+- Nuevo `RegistroCierre113`: el último cierre por error
+  queda guardado dentro de la aplicación (fecha, hilo,
+  error, causa y pila) para revisar la causa sin Shizuku;
+  el manejador anterior se sigue llamando, no se oculta.

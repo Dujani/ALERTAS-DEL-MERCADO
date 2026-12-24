@@ -1788,6 +1788,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.dujani.fenxi.seguridad.RegistroCierre113.instalar(this)
         pantallaCompleta()
         alertaInicialId = intent?.getLongExtra(EXTRA_ALERTA_ID, -1L)?.takeIf { it > 0 }
         expedienteInicialId = intent?.getStringExtra(EXTRA_EXPEDIENTE_ID)

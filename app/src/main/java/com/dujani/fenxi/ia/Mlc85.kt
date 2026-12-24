@@ -236,9 +236,23 @@ object Mlc85 {
             !(libDescargada.exists() && libDescargada.length() > 0))
             return Mlc99.inferir(ctx, carpeta(ctx, m))
         if (libDescargada.exists() && libDescargada.length() > 0 &&
-            File(carpeta(ctx, m), "mlc-chat-config.json").exists())
+            File(carpeta(ctx, m), "mlc-chat-config.json").exists()) {
+            val am = ctx.getSystemService(
+                android.content.Context.ACTIVITY_SERVICE)
+                as android.app.ActivityManager
+            val info = android.app.ActivityManager.MemoryInfo()
+            am.getMemoryInfo(info)
+            val vram = m.vramGb.replace(",", ".")
+                .filter { it.isDigit() || it == '.' }
+                .toDoubleOrNull() ?: 0.0
+            if (!Mlc99.memoriaSuficiente(info.availMem, vram))
+                return "SIN MEMORIA LIBRE PARA " + m.nombre +
+                    ": NECESITA " + m.vramGb + " Y HAY " +
+                    (info.availMem / 1_000_000) +
+                    " MB LIBRES; CIERRA APLICACIONES Y REINTENTA"
             return Mlc99.inferirDescargado(carpeta(ctx, m),
                 m.modelLib, m.nombre, libDescargada)
+        }
         val bytes = bytesDescargados(ctx, m)
         if (m.repoHf == null) return "PRÓXIMAMENTE · " + m.nombre +
             " SIN BUILD MLC OFICIAL DE MLC-AI"

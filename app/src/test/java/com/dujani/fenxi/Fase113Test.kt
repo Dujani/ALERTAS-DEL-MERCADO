@@ -92,4 +92,22 @@ class Fase113Test {
         assertEquals(50, vacio.size)
         assertTrue(vacio.all { it.puntuacion == null })
     }
+
+    @Test fun cierreRegistradoYMemoriaMlc113() {
+        // Sin Shizuku: el ultimo cierre queda registrado
+        // dentro de la aplicacion con causa y pila.
+        val texto = com.dujani.fenxi.seguridad
+            .RegistroCierre113.formatear("main",
+                IllegalStateException("prueba",
+                    RuntimeException("causa raiz")), 0L)
+        assertTrue(texto.contains("ULTIMO CIERRE"))
+        assertTrue(texto.contains("IllegalStateException"))
+        assertTrue(texto.contains("causa raiz"))
+        // Mistral 7B pide 6,0 GB: sin memoria libre se
+        // declara en vez de cerrar la aplicacion por OOM.
+        val mlc = com.dujani.fenxi.ia.Mlc99
+        assertFalse(mlc.memoriaSuficiente(2_000_000_000L, 6.0))
+        assertTrue(mlc.memoriaSuficiente(8_000_000_000L, 6.0))
+        assertTrue(mlc.memoriaSuficiente(0L, 0.0))
+    }
 }

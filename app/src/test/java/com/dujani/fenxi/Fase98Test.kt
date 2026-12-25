@@ -52,7 +52,7 @@ class Fase98Test {
         assertTrue(manifiesto.contains(
             "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 142"))
-        assertTrue(gradle.contains("1.4.5-fase141"))
+        assertTrue(gradle.contains("versionCode = 143"))
+        assertTrue(gradle.contains("1.4.6-fase142"))
     }
 }

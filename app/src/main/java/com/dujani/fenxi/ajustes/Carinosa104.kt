@@ -647,6 +647,107 @@ object Carinosa104 {
         }
     }
 
+    /** Fase 142: cartera destino detectada automaticamente
+     *  al elegir moneda/red y camino, para que quien dona
+     *  sepa a que cartera va y en que escaner va el QR,
+     *  aunque no sea Binance. Se clasifica por el formato
+     *  real de la direccion (EVM 0x, BTC 1/3/bc1, XRP r,
+     *  XLM G, TRON T, TON UQ/EQ, ADA addr1, HBAR 0.0.,
+     *  AXL axelar1, XEC tex1) y se contrasta con la red
+     *  elegida: si el formato no coincide con la red, se
+     *  declara en rojo y no se finge que coincide. El
+     *  escaner de Binance no se puede cambiar desde
+     *  FENXI: por eso cada QR declara su camino correcto. */
+    data class Cartera142(val titulo: String,
+                          val detalle: String,
+                          val camino: String,
+                          val coincide: Boolean)
+
+    fun familiaDireccion142(direccion: String): String {
+        val d = direccion.trim()
+        return when {
+            d.isBlank() -> "SIN DIRECCIÓN"
+            Regex("^0x[0-9a-fA-F]{40}$").matches(d) -> "EVM"
+            d.startsWith("bc1") || d.startsWith("1") ||
+                d.startsWith("3") -> "BITCOIN"
+            d.startsWith("ltc1") || d.startsWith("L") ||
+                d.startsWith("M") -> "LITECOIN"
+            d.startsWith("D") -> "DOGECOIN"
+            d.startsWith("r") && d.length in 25..35 -> "XRP"
+            d.startsWith("G") && d.length == 56 -> "STELLAR"
+            d.startsWith("T") && d.length == 34 -> "TRON"
+            d.startsWith("UQ") || d.startsWith("EQ") -> "TON"
+            d.startsWith("addr1") -> "CARDANO"
+            Regex("^0\\.0\\.[0-9]+$").matches(d) -> "HEDERA"
+            d.startsWith("axelar1") -> "AXELAR"
+            d.startsWith("tex1") || d.startsWith("ecash:") ->
+                "ECASH"
+            Regex("^[1-9A-HJ-NP-Za-km-z]{32,44}$")
+                .matches(d) -> "SOLANA"
+            else -> "FORMATO NO RECONOCIDO"
+        }
+    }
+
+    fun familiaEsperada142(red: RedDonacion): String {
+        val s = red.simbolo.uppercase(Locale.US)
+        val r = red.red.uppercase(Locale.US)
+        return when {
+            cadenaIdEvm141(red) != null -> "EVM"
+            r.contains("TRON") || r.contains("TRC20") -> "TRON"
+            r.contains("SOLANA") -> "SOLANA"
+            r.contains("TON") -> "TON"
+            r.contains("STELLAR") || s == "XLM" -> "STELLAR"
+            r.contains("XRP") || s == "XRP" -> "XRP"
+            r.contains("CARDANO") || s == "ADA" -> "CARDANO"
+            r.contains("HEDERA") || s == "HBAR" -> "HEDERA"
+            r.contains("AXELAR") || s == "AXL" -> "AXELAR"
+            r.contains("ECASH") || s == "XEC" -> "ECASH"
+            s == "BTC" || r.contains("BITCOIN") -> "BITCOIN"
+            s == "LTC" || r.contains("LITECOIN") -> "LITECOIN"
+            s == "DOGE" || r.contains("DOGE") -> "DOGECOIN"
+            else -> "OTRA RED"
+        }
+    }
+
+    fun detectarCartera142(red: RedDonacion,
+                           direccion: String?,
+                           viaBinancePay: Boolean): Cartera142 {
+        if (viaBinancePay) return Cartera142(
+            "CUENTA BINANCE PAY",
+            "Cartera destino detectada: cuenta de Binance " +
+                "Pay, sin red en cadena; moneda y monto se " +
+                "eligen dentro de Binance.",
+            "Camino correcto: Binance, Escanea para pagar.",
+            true)
+        val esperada = familiaEsperada142(red)
+        val dir = direccion?.trim().orEmpty()
+        if (dir.isBlank()) return Cartera142(
+            "SIN DIRECCIÓN " + red.simbolo + " · " + red.red,
+            "Cartera destino detectada: deposito en cadena " +
+                "de " + red.simbolo + " por la red " + red.red +
+                ", pero falta la direccion dentro de la app.",
+            "Camino correcto: usa Binance Pay o espera la " +
+                "direccion; no inventes una.",
+            false)
+        val familia = familiaDireccion142(dir)
+        val coincide = esperada == "OTRA RED" ||
+            familia == esperada
+        return Cartera142(
+            "DEPÓSITO EN CADENA · " + red.simbolo + " · " +
+                red.red,
+            "Cartera destino detectada por el formato de la " +
+                "direccion: " + familia + "; red elegida: " +
+                red.red + (if (red.etiqueta)
+                    "; etiqueta/memo obligatoria." else ".") +
+                (if (coincide) ""
+                 else " EL FORMATO NO COINCIDE CON LA RED " +
+                     "ELEGIDA: no envies hasta revisarlo."),
+            "Camino correcto: retiro de otro exchange o " +
+                "billetera externa en la red " + red.red +
+                "; NO Escanea para pagar de Binance Pay.",
+            coincide)
+    }
+
     fun esEnlace(texto: String): Boolean =
         texto.startsWith("http://") || texto.startsWith("https://")
 
@@ -1118,6 +1219,37 @@ fun PanelCarinosa104(state: UiState) {
             if (filtradas.size > 40) Text(
                 "Y " + (filtradas.size - 40) + " MÁS · BUSCA POR MONEDA O RED",
                 color = Suave43, fontSize = 11.sp)
+        }
+        // Fase 142: cartera destino detectada
+        // automaticamente al elegir moneda/red/camino,
+        // placa industrial con el camino correcto.
+        val cartera142 = Carinosa104.detectarCartera142(
+            red, direccionRed, viaBinancePay)
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
+            .background(Color.Black)
+            .border(bordeTema116,
+                if (cartera142.coincide) brochaTema116
+                else androidx.compose.ui.graphics
+                    .SolidColor(Rojo43), forma42Chica)
+            .padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Column(verticalArrangement =
+                Arrangement.spacedBy(4.dp)) {
+                Text(tr("CARTERA DESTINO DETECTADA " +
+                    "AUTOMÁTICAMENTE"),
+                    color = Suave43, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+                Text(cartera142.titulo,
+                    color = if (cartera142.coincide)
+                        Color.White else Rojo43,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text(tr(cartera142.detalle),
+                    color = Color(0xFFC9D4DA),
+                    fontSize = 12.sp)
+                Text(tr(cartera142.camino),
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold)
+            }
         }
         // Fase 141: selector de camino, industrial, con
         // el escanner correcto declarado en cada opcion.

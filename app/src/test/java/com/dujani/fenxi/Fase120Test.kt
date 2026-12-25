@@ -28,8 +28,9 @@ class Fase120Test {
         assertNotNull(r.valor)
         assertTrue(r.valor!! in 0..100)
         assertTrue(r.medidos >= 4)
-        // IA sin analisis reciente: declarada sin dato.
-        assertTrue("IA DISPONIBLE" in r.faltantes)
+        // Fase 147: sin analisis reciente vota la IA
+        // local de todo el mercado con datos reales.
+        assertTrue("IA DISPONIBLE" !in r.faltantes)
     }
 
     @Test fun sinDatosNoInventa() {

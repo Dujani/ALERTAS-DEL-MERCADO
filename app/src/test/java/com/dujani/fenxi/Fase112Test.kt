@@ -79,7 +79,7 @@ class Fase112Test {
             assertNotNull(dir)
             assertTrue(com.dujani.fenxi.ajustes.Carinosa104
                 .qrDonacion(redReal, dir!!, 6.37, memo)
-                .contains("memo=" + memo))
+                .contains(memo))
         }
         // XRP en otra cadena no lleva el memo nativo.
         assertNull(com.dujani.fenxi.ajustes.Carinosa104
@@ -89,8 +89,8 @@ class Fase112Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 141"))
-        assertTrue(gradle.contains("1.4.4-fase140"))
+        assertTrue(gradle.contains("versionCode = 142"))
+        assertTrue(gradle.contains("1.4.5-fase141"))
         // Una por una: sin grupo ni resumen de grupo.
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()

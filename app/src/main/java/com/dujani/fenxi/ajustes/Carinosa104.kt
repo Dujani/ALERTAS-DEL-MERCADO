@@ -44,12 +44,15 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -483,33 +486,181 @@ object Carinosa104 {
             (if (red.etiqueta)
                 ". LA ETIQUETA/MEMO ES OBLIGATORIA" else "")
 
-    /** QR automatico: se regenera al elegir moneda, monto
-     *  o cadena, con direccion, cantidad y etiqueta/memo. */
+    /** Fase 141: cantidad tal cual va en el QR y tal cual
+     *  se muestra en pantalla, sin redondeos distintos:
+     *  hasta 8 decimales, sin ceros de relleno. Si la
+     *  cantidad es menor que 0.00000001 devuelve "0" y la
+     *  pantalla lo declara, nunca un QR con monto cero. */
+    fun formatoCantidad141(cantidad: Double): String {
+        if (cantidad <= 0) return "0"
+        val t = "%.8f".format(Locale.US, cantidad)
+            .trimEnd('0').trimEnd('.')
+        return if (t.isBlank() || t == "0") "0" else t
+    }
+
+    /** Fase 141: identificador de cadena EVM conocido, o
+     *  null si la red no es EVM o no se conoce su numero;
+     *  nunca se inventa un chainId. */
+    fun cadenaIdEvm141(red: RedDonacion): Long? {
+        val r = red.red.uppercase(Locale.US)
+        return when {
+            r.contains("OPBNB") -> 204L
+            r.contains("ARBITRUM") -> 42161L
+            r.contains("OPTIMISM") -> 10L
+            r.contains("POLYGON") || r.contains("MATIC") -> 137L
+            r.contains("AVALANCHE") -> 43114L
+            r.contains("LINEA") -> 59144L
+            r.contains("SCROLL") -> 534352L
+            r.contains("ZKSYNC") -> 324L
+            r.contains("FANTOM") -> 250L
+            r.contains("CELO") -> 42220L
+            r.contains("MANTLE") -> 5000L
+            r.contains("BLAST") -> 81457L
+            r.contains("TAIKO") -> 167000L
+            r.contains("MODE") -> 34443L
+            r.contains("BASE") -> 8453L
+            r.contains("BEP20") || r.contains("BSC") ||
+                r.contains("BNB SMART CHAIN") -> 56L
+            r == "ETH" || r.contains("ERC20") ||
+                r.contains("ETHEREUM") -> 1L
+            else -> null
+        }
+    }
+
+    /** Fase 141: moneda nativa de esa cadena EVM (la que
+     *  paga la comision); un token ERC20/BEP20 no es la
+     *  nativa y su QR no puede llevar monto sin el
+     *  contrato del token, que no se inventa. */
+    fun esNativaEvm141(red: RedDonacion): Boolean {
+        val r = red.red.uppercase(Locale.US)
+        val s = red.simbolo.uppercase(Locale.US)
+        if (cadenaIdEvm141(red) == null) return false
+        return when {
+            r.contains("POLYGON") || r.contains("MATIC") ->
+                s == "POL" || s == "MATIC"
+            r.contains("AVALANCHE") -> s == "AVAX"
+            r.contains("FANTOM") -> s == "FTM"
+            r.contains("CELO") -> s == "CELO"
+            r.contains("MANTLE") -> s == "MNT"
+            r.contains("BEP20") || r.contains("BSC") ||
+                r.contains("BNB") -> s == "BNB"
+            else -> s == "ETH"
+        }
+    }
+
+    /** Fase 141: si el QR de cadena de esa moneda/red
+     *  lleva el monto dentro con un formato estandar; si
+     *  no, el QR lleva solo la direccion y la pantalla
+     *  declara que la cantidad se teclea a mano. */
+    fun qrLlevaMonto141(red: RedDonacion): Boolean {
+        val s = red.simbolo.uppercase(Locale.US)
+        val r = red.red.uppercase(Locale.US)
+        return when {
+            s in setOf("BTC", "LTC", "DOGE") -> true
+            esRedNativaMemo(red) && s in setOf("XRP", "XLM") ->
+                true
+            s == "SOL" && r.contains("SOLANA") -> true
+            s == "TON" && r.contains("TON") -> true
+            esNativaEvm141(red) -> true
+            else -> false
+        }
+    }
+
+    /** Fase 141: QR de direccion en cadena con el formato
+     *  estandar de cada red, sin parametros inventados
+     *  (fuera el chain= y el memo= generico de antes):
+     *  BTC/LTC/DOGE BIP-21, XRP con dt= (destination tag),
+     *  XLM SEP-7, SOL Solana Pay, TON ton://transfer con
+     *  nanotons y comentario, moneda nativa EVM EIP-681
+     *  con chainId y valor en wei. Donde no hay estandar
+     *  seguro (tokens ERC20/BEP20/TRC20, HBAR, ADA, AXL,
+     *  XEC y demas) el QR lleva SOLO la direccion, que es
+     *  lo que espera el escaneo de retiro de Binance y de
+     *  las billeteras, y la cantidad/etiqueta se teclean
+     *  con lo que muestra la pantalla. Este QR NO va en
+     *  "Escanea para pagar" de Binance Pay: ese escanner
+     *  solo acepta Binance Pay/Sobre Rojo/Web3. */
     fun qrDonacion(red: RedDonacion, direccion: String,
                    cantidad: Double?, memo: String?): String {
-        val esquema = when (red.simbolo) {
-            "BTC" -> "bitcoin"; "ETH" -> "ethereum"
-            "TRX", "USDT" -> if (red.red.contains("TRON")) "tron"
-                else red.simbolo.lowercase(Locale.US)
-            "XRP" -> "ripple"; "SOL" -> "solana"
-            "DOGE" -> "dogecoin"; "LTC" -> "litecoin"
-            else -> red.simbolo.lowercase(Locale.US) }
-        val params = mutableListOf<String>()
-        if (cantidad != null && cantidad > 0) params +=
-            "amount=" + "%.8f".format(Locale.US, cantidad)
-        params += "chain=" + URLEncoder.encode(red.red, "UTF-8")
-        if (!memo.isNullOrBlank()) params +=
-            "memo=" + URLEncoder.encode(memo.trim(), "UTF-8")
-        return esquema + ":" + direccion.trim() + "?" +
-            params.joinToString("&")
+        val dir = direccion.trim()
+        val monto = cantidad?.takeIf { it > 0 }
+            ?.let { formatoCantidad141(it) }
+            ?.takeIf { it != "0" }
+        val s = red.simbolo.uppercase(Locale.US)
+        val r = red.red.uppercase(Locale.US)
+        val memoLimpio = memo?.trim()?.ifBlank { null }
+        fun conParams(base: String, params: List<String>) =
+            if (params.isEmpty()) base
+            else base + "?" + params.joinToString("&")
+        return when {
+            s == "BTC" -> conParams("bitcoin:" + dir,
+                listOfNotNull(monto?.let { "amount=" + it }))
+            s == "LTC" -> conParams("litecoin:" + dir,
+                listOfNotNull(monto?.let { "amount=" + it }))
+            s == "DOGE" -> conParams("dogecoin:" + dir,
+                listOfNotNull(monto?.let { "amount=" + it }))
+            esRedNativaMemo(red) && s == "XRP" ->
+                if (memoLimpio != null &&
+                    !memoLimpio.all { it.isDigit() }) dir
+                else conParams("ripple:" + dir, listOfNotNull(
+                    monto?.let { "amount=" + it },
+                    memoLimpio?.let { "dt=" + it }))
+            esRedNativaMemo(red) && s == "XLM" ->
+                conParams("stellar:pay", listOfNotNull(
+                    "destination=" +
+                        URLEncoder.encode(dir, "UTF-8"),
+                    monto?.let { "amount=" + it },
+                    memoLimpio?.let { "memo=" +
+                        URLEncoder.encode(it, "UTF-8") },
+                    memoLimpio?.let { "memo_type=MEMO_TEXT" }))
+            s == "SOL" && r.contains("SOLANA") ->
+                conParams("solana:" + dir,
+                    listOfNotNull(monto?.let { "amount=" + it }))
+            s == "TON" && r.contains("TON") -> {
+                val nano = cantidad?.takeIf { it > 0 }?.let {
+                    java.math.BigDecimal.valueOf(it)
+                        .movePointRight(9)
+                        .setScale(0,
+                            java.math.RoundingMode.HALF_UP)
+                        .toPlainString() }
+                conParams("ton://transfer/" + dir,
+                    listOfNotNull(
+                        nano?.let { "amount=" + it },
+                        memoLimpio?.let { "text=" +
+                            URLEncoder.encode(it, "UTF-8") }))
+            }
+            esNativaEvm141(red) -> {
+                val chainId = cadenaIdEvm141(red)
+                if (chainId == null) dir else {
+                    val wei = cantidad?.takeIf { it > 0 }
+                        ?.let { java.math.BigDecimal.valueOf(it)
+                            .movePointRight(18)
+                            .setScale(0,
+                                java.math.RoundingMode.HALF_UP)
+                            .toPlainString() }
+                    conParams("ethereum:" + dir + "@" + chainId,
+                        listOfNotNull(
+                            wei?.let { "value=" + it }))
+                }
+            }
+            else -> dir
+        }
     }
 
     fun esEnlace(texto: String): Boolean =
         texto.startsWith("http://") || texto.startsWith("https://")
 
+    /** Fase 141: correccion de errores ALTA y margen de
+     *  silencio, para que el QR se lea tambien desde una
+     *  captura guardada; sin icono tapando el centro. */
     fun qr(texto: String, lado: Int = 512): Bitmap? = runCatching {
+        val pistas = mapOf(
+            EncodeHintType.ERROR_CORRECTION to
+                ErrorCorrectionLevel.H,
+            EncodeHintType.MARGIN to 2,
+            EncodeHintType.CHARACTER_SET to "UTF-8")
         val matriz = QRCodeWriter().encode(
-            texto, BarcodeFormat.QR_CODE, lado, lado)
+            texto, BarcodeFormat.QR_CODE, lado, lado, pistas)
         val bmp = Bitmap.createBitmap(
             lado, lado, Bitmap.Config.ARGB_8888)
         for (x in 0 until lado) for (y in 0 until lado)
@@ -645,6 +796,12 @@ fun PanelCarinosa104(state: UiState) {
             state.quotes["doge"]?.precio ?: 0.0,
             "cotización de la app")) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    // Fase 141: dos caminos separados y declarados.
+    // Binance Pay primero: es el QR que si acepta la
+    // pantalla "Escanea para pagar" de Binance. El de
+    // direccion en cadena va en retiro/billetera externa.
+    var viaBinancePay by remember { mutableStateOf(true) }
+    var horaPrecio141 by remember { mutableStateOf(0L) }
     // Fase 109: donaciones en el idioma elegido en la app,
     // completo: todo texto visible pasa por el diccionario
     // ML Kit de Idioma57; en espanol queda tal cual.
@@ -656,7 +813,8 @@ fun PanelCarinosa104(state: UiState) {
         alcance.launch {
             withContext(Dispatchers.IO) {
                 Carinosa104.precioReal(r.simbolo, r.nombre) }
-                ?.let { cripto = it } }
+                ?.let { cripto = it
+                    horaPrecio141 = System.currentTimeMillis() } }
     }
 
     LaunchedEffect(Unit) {
@@ -664,12 +822,18 @@ fun PanelCarinosa104(state: UiState) {
             Carinosa104.cargarRedesBinance() }
         if (catalogo.isNotEmpty()) catalogoRedes = catalogo
         Moneda56.aplicarCache(ctx, state.ajustes.moneda)
-        if (Moneda56.necesitaDescarga()) withContext(Dispatchers.IO) {
+        // Fase 141: la tasa MXN se refresca si tiene mas
+        // de una hora, no se afirma "actual" con cache de
+        // hasta doce horas; su hora se muestra en pantalla.
+        if (Moneda56.necesitaDescarga() ||
+            System.currentTimeMillis() - Moneda56.actualizadoEn >
+                3600_000L) withContext(Dispatchers.IO) {
             Moneda56.descargar(ctx, state.ajustes.moneda) }
         val redActual = Carinosa104.red(redClave)
         withContext(Dispatchers.IO) {
             Carinosa104.precioReal(redActual.simbolo,
-                redActual.nombre) }?.let { cripto = it }
+                redActual.nombre) }?.let { cripto = it
+                horaPrecio141 = System.currentTimeMillis() }
     }
     val monto = montoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
     val red = catalogoRedes.firstOrNull { it.clave == redClave }
@@ -691,8 +855,14 @@ fun PanelCarinosa104(state: UiState) {
     // direcciones ni QR de donativo, se declara en rojo.
     val firmaOk = remember {
         !Proteccion106.copiaAlterada(ctx) }
-    val destino = if (firmaOk) direccionRed ?: enlaceBinancePay
-        else null
+    // Fase 141: sin mezclar caminos: en Binance Pay el
+    // destino es el enlace; en cadena, la direccion de
+    // esa moneda/red. Sin direccion en cadena no se
+    // sustituye en silencio por Binance Pay prometiendo
+    // la moneda y el monto elegidos.
+    val destino = if (!firmaOk) null
+        else if (viaBinancePay) enlaceBinancePay
+        else direccionRed
     val turquesa = Color(LocalTema48.current.colorContorno)
     // Fase 116: mismo diseno industrial del tema en
     // INVITAME: grosor y brocha de contorno del tema,
@@ -708,6 +878,24 @@ fun PanelCarinosa104(state: UiState) {
     val placa = Color.Black
     fun fmt(v: Double, dec: Int) =
         "%,.${dec}f".format(Locale.US, v)
+    // Fase 141: el monto en MXN con sus centavos si los
+    // tiene, y la cantidad con la misma precision que
+    // lleva el QR, para que lo visto sea lo que se pide.
+    fun fmtMxn141(v: Double): String =
+        if (v % 1.0 == 0.0) fmt(v, 0) else fmt(v, 2)
+    fun hora141(ms: Long): String = if (ms <= 0) "sin hora"
+        else SimpleDateFormat("HH:mm", Locale.US)
+            .format(Date(ms))
+    fun antiguedad141(ms: Long): String {
+        if (ms <= 0) return "sin hora registrada"
+        val min = (System.currentTimeMillis() - ms) / 60000
+        return when {
+            min < 2 -> "de hace un momento"
+            min < 60 -> "de hace " + min + " min"
+            min < 48 * 60 -> "de hace " + (min / 60) + " h"
+            else -> "de hace " + (min / (24 * 60)) + " dias"
+        }
+    }
 
     Column(Modifier.fillMaxWidth().background(fondo)
         .padding(6.dp),
@@ -783,22 +971,28 @@ fun PanelCarinosa104(state: UiState) {
             }
         }
         // MONTO LIBRE: letras dentro del contorno.
-        Box(Modifier.fillMaxWidth().heightIn(min = 78.dp).clip(forma42Chica)
+        // Fase 141: sin textos encimados ni recortados:
+        // titulo, campo con su etiqueta dentro del
+        // contorno con aire arriba y MXN a su lado sin
+        // pisar el borde del campo.
+        Box(Modifier.fillMaxWidth().clip(forma42Chica)
             .background(placa).border(bordeTema116, brochaTema116, forma42Chica)
-            .padding(horizontal = 16.dp),
-            contentAlignment = Alignment.CenterStart) {
+            .padding(horizontal = 16.dp, vertical = 12.dp)) {
             TexturaMetal44(.65f); MarcoMetal44(forma42Chica)
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(tr("MONTO LIBRE"), color = Color.White,
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
-                        Campo52(montoTexto, { montoTexto = it }, "100") }
-                    Text("MXN", color = turquesa, fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.width(14.dp))
+                        Campo52(montoTexto, { montoTexto = it },
+                            tr("Escribe el monto")) }
+                    Spacer(Modifier.width(10.dp))
+                    Text("MXN", color = turquesa, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Spacer(Modifier.width(10.dp))
                     // Peso oficial: icono MXN oficial, sin $.
-                    IconoOficial50("MXN", 46)
+                    IconoOficial50("MXN", 42)
                 }
             }
         }
@@ -845,23 +1039,25 @@ fun PanelCarinosa104(state: UiState) {
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1)
                         if (cantidad != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${fmt(monto, 0)} MXN", color = Color.White,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.weight(1f), maxLines = 1)
-                                Text("→  ≈ ${fmt(cantidad, 2)} ${red.simbolo}",
-                                    color = turquesa, fontSize = 17.sp,
-                                    fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("1 MXN ≈ ${"%.4f".format(Locale.US,
-                                    if (monto > 0) cantidad / monto else 0.0)} ${red.simbolo}",
-                                    color = Suave43, fontSize = 12.sp,
-                                    modifier = Modifier.weight(1f), maxLines = 1)
-                                Text("⟳ " + tr("Tasa actual"), color = Suave43,
-                                    fontSize = 12.sp, maxLines = 1)
-                            }
+                            // Fase 141: renglones que se
+                            // adaptan dentro del contorno,
+                            // sin salirse ni recortarse, con
+                            // la misma cantidad que el QR.
+                            Text("${fmtMxn141(monto)} MXN → ≈ " +
+                                Carinosa104.formatoCantidad141(cantidad) +
+                                " " + red.simbolo,
+                                color = Color.White, fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold)
+                            Text("1 MXN ≈ " +
+                                Carinosa104.formatoCantidad141(
+                                    if (monto > 0) cantidad / monto
+                                    else 0.0) + " " + red.simbolo,
+                                color = Suave43, fontSize = 12.sp)
+                            Text(tr("Precio") + ": " + cripto.fuente +
+                                " · " + hora141(horaPrecio141) +
+                                " · " + tr("Tasa MXN") + " " +
+                                antiguedad141(Moneda56.actualizadoEn),
+                                color = Suave43, fontSize = 11.sp)
                         } else Text(
                             "PRÓXIMAMENTE · SIN TASA O PRECIO REAL DE ${red.simbolo}",
                             color = Rojo43, fontSize = 13.sp,
@@ -923,7 +1119,39 @@ fun PanelCarinosa104(state: UiState) {
                 "Y " + (filtradas.size - 40) + " MÁS · BUSCA POR MONEDA O RED",
                 color = Suave43, fontSize = 11.sp)
         }
-        // QR automático.
+        // Fase 141: selector de camino, industrial, con
+        // el escanner correcto declarado en cada opcion.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(true to "BINANCE PAY",
+                false to "EN CADENA").forEach { (esPay, titulo) ->
+                val elegido = viaBinancePay == esPay
+                Box(Modifier.weight(1f).heightIn(min = 64.dp)
+                    .clip(forma42Chica).background(Color.Black)
+                    .border(bordeTema116,
+                        if (elegido)
+                            androidx.compose.ui.graphics
+                                .SolidColor(naranja)
+                        else brochaTema116, forma42Chica)
+                    .clickable { viaBinancePay = esPay }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment =
+                        Alignment.CenterHorizontally) {
+                        Text(titulo, color = if (elegido)
+                            Color.White else Color(0xFF9FB0B8),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1)
+                        Text(tr(if (esPay)
+                            "Escanea para pagar en Binance"
+                            else "Retiro o billetera externa"),
+                            color = Suave43, fontSize = 11.sp,
+                            textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+        // QR automatico segun el camino elegido.
         Box(Modifier.fillMaxWidth().clip(forma42Chica)
             .background(placa).border(bordeTema116, brochaTema116,
                 forma42Chica).padding(14.dp)) {
@@ -932,33 +1160,43 @@ fun PanelCarinosa104(state: UiState) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(tr("ESCANEA PARA DONAR CON") + " " + red.simbolo,
+                    Text(tr(if (viaBinancePay)
+                        "ESCANEA CON BINANCE PAY"
+                        else "ESCANEA PARA DONAR CON") +
+                        if (viaBinancePay) "" else " " + red.simbolo,
                         color = Color.White, fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text(tr("QR generado automáticamente") + " ✓",
-                        color = Suave43, fontSize = 13.sp)
+                    Text(tr(if (viaBinancePay)
+                        "En Binance: Escanea para pagar · eliges " +
+                        "moneda y monto dentro de Binance"
+                        else "QR generado automáticamente") +
+                        if (viaBinancePay) "" else " ✓",
+                        color = Suave43, fontSize = 13.sp,
+                        textAlign = TextAlign.Center)
                 }
-                // Fase 109: sin memo en red que lo exige no
-                // se genera QR incompleto: enviar sin memo
-                // puede no acreditarse; se declara en rojo.
-                val faltaMemo = firmaOk && direccionRed != null &&
-                    red.etiqueta && memoRed == null
-                val qrTexto = if (faltaMemo || !firmaOk) null
-                    else direccionRed?.let {
+                // Fase 109/141: sin memo en red que lo exige
+                // no se genera QR incompleto en cadena.
+                val faltaMemo = !viaBinancePay && firmaOk &&
+                    direccionRed != null && red.etiqueta &&
+                    memoRed == null
+                val qrTexto = when {
+                    !firmaOk || faltaMemo -> null
+                    viaBinancePay -> enlaceBinancePay
+                    else -> direccionRed?.let {
                         Carinosa104.qrDonacion(
                             red, it, cantidad, memoRed) }
-                        ?: destino
+                }
                 val bmp = remember(qrTexto) {
                     qrTexto?.let { Carinosa104.qr(it) } }
-                if (bmp != null) Box(contentAlignment = Alignment.Center) {
-                    Image(bmp.asImageBitmap(),
-                        contentDescription = "Código QR de donativo",
-                        modifier = Modifier.size(230.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                            .background(Color.White).padding(8.dp))
-                    // Icono oficial de la moneda al centro.
-                    IconoOficial50(red.simbolo, 52)
-                } else Box(Modifier.size(230.dp)
+                // Fase 141: sin icono tapando el centro del
+                // QR; correccion de errores alta en qr().
+                if (bmp != null) Image(bmp.asImageBitmap(),
+                    contentDescription = "Código QR de donativo",
+                    modifier = Modifier.size(250.dp)
+                        .clip(androidx.compose.foundation.shape
+                            .RoundedCornerShape(14.dp))
+                        .background(Color.White).padding(10.dp))
+                else Box(Modifier.size(250.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .border(2.dp, Rojo43,
                         androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -967,71 +1205,201 @@ fun PanelCarinosa104(state: UiState) {
                         "QR\nPRÓXIMAMENTE\nFIRMA NO VERIFICADA"
                         else if (faltaMemo)
                         "QR\nPRÓXIMAMENTE\nFALTA TU MEMO ${red.simbolo} DE BINANCE"
+                        else if (viaBinancePay)
+                        "QR\nPRÓXIMAMENTE\nFALTA TU ENLACE DE BINANCE PAY"
                         else
                         "QR\nPRÓXIMAMENTE\nFALTA TU DIRECCIÓN ${red.simbolo} DE BINANCE",
                         color = Rojo43, fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center)
                 }
-                // Red · Moneda · Monto.
+                // Fase 141: que escanner acepta este QR y
+                // que lleva dentro, sin prometer de mas.
+                if (viaBinancePay) Text(
+                    tr("Este QR es de Binance Pay: se escanea " +
+                        "en Binance, Escanea para pagar. No " +
+                        "fija moneda ni monto; los eliges " +
+                        "dentro de Binance."),
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center)
+                else {
+                    Text(tr("Este QR es de dirección en " +
+                        "cadena: va en el retiro de otro " +
+                        "exchange o en una billetera externa, " +
+                        "NO en Escanea para pagar de " +
+                        "Binance Pay."),
+                        color = Ambar41, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center)
+                    Text(Carinosa104.avisoRed(red),
+                        color = Rojo43, fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center)
+                    if (cantidad == null && monto > 0) Text(
+                        tr("QR SIN MONTO: esperando precio " +
+                            "real de") + " " + red.simbolo +
+                            "; " + tr("teclea la cantidad " +
+                            "a mano o espera el precio"),
+                        color = Rojo43, fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center)
+                    else if (cantidad != null &&
+                        Carinosa104.formatoCantidad141(cantidad) ==
+                            "0") Text(
+                        tr("Cantidad menor que 0.00000001: " +
+                            "el QR va sin monto, sube el " +
+                            "monto en MXN"),
+                        color = Rojo43, fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center)
+                    else if (cantidad != null &&
+                        !Carinosa104.qrLlevaMonto141(red)) Text(
+                        tr("Este QR lleva solo la dirección; " +
+                            "teclea la cantidad") + " ≈ " +
+                            Carinosa104.formatoCantidad141(
+                                cantidad) + " " + red.simbolo +
+                            if (red.etiqueta) " " + tr(
+                                "y la etiqueta obligatoria")
+                                else "",
+                        color = Ambar41, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center)
+                    Text(tr("Binance puede rechazar un " +
+                        "depósito bajo su mínimo o menor que " +
+                        "la comisión de red; verifica el " +
+                        "mínimo de") + " " + red.simbolo + " " +
+                        tr("en Binance antes de enviar"),
+                        color = Suave43, fontSize = 11.sp,
+                        textAlign = TextAlign.Center)
+                }
+                // Red · Moneda · Monto (fase 141: la red
+                // real, no el nombre de la moneda; en
+                // Binance Pay no se promete moneda/monto).
                 Row(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color.Black)
                     .border(bordeTema116, brochaTema116, forma42Chica)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(tr("Red"), color = Suave43, fontSize = 11.sp)
-                        Text(red.nombre, color = Color.White, fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1)
+                    Column(Modifier.weight(1.1f)) {
+                        Text(tr(if (viaBinancePay) "Vía"
+                            else "Red"),
+                            color = Suave43, fontSize = 11.sp)
+                        Text(if (viaBinancePay) "BINANCE PAY"
+                            else red.red, color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(tr("Moneda"), color = Suave43, fontSize = 11.sp)
-                        Text(red.simbolo, color = Color.White, fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(tr("Moneda"), color = Suave43,
+                            fontSize = 11.sp)
+                        Text(if (viaBinancePay)
+                            tr("EN BINANCE") else red.simbolo,
+                            color = Color.White, fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2)
                     }
                     Column(Modifier.weight(1.2f)) {
-                        Text(tr("Monto"), color = Suave43, fontSize = 11.sp)
-                        Text("${fmt(monto, 0)} MXN", color = Color.White,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        Text(tr(if (viaBinancePay)
+                            "Monto sugerido" else "Monto"),
+                            color = Suave43, fontSize = 11.sp)
+                        Text("${fmtMxn141(monto)} MXN",
+                            color = Color.White, fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1)
                         if (cantidad != null) Text(
-                            "≈ ${fmt(cantidad, 2)} ${red.simbolo}",
-                            color = turquesa, fontSize = 12.sp, maxLines = 1)
+                            "≈ " + Carinosa104
+                                .formatoCantidad141(cantidad) +
+                                " " + red.simbolo,
+                            color = turquesa, fontSize = 12.sp,
+                            maxLines = 1)
                     }
                 }
-                // Dirección + copiar.
-                Row(Modifier.fillMaxWidth().clip(forma42Chica)
+                // Direccion completa + copiar; etiqueta con
+                // su propio copiar y copia conjunta.
+                Column(Modifier.fillMaxWidth().clip(forma42Chica)
                     .background(Color.Black)
                     .border(bordeTema116, brochaTema116, forma42Chica)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(if (direccionRed != null)
-                            tr("Dirección") + " " + red.simbolo
-                            else tr("Binance Pay · escanea con la app de Binance"),
-                            color = Suave43, fontSize = 11.sp)
-                        Text(destino?.let {
-                            if (it.length > 24) it.take(4) + "…" + it.takeLast(18)
-                            else it } ?: tr("PRÓXIMAMENTE · SIN CONFIGURAR"),
-                            color = if (destino != null) Color(0xFFC9D4DA)
-                                else Rojo43,
-                            fontSize = 14.sp, maxLines = 1)
-                        if (red.etiqueta) Text(
-                            tr("Etiqueta/memo obligatoria") + ": " +
-                                (memoRed ?: tr("PRÓXIMAMENTE · SIN CONFIGURAR")),
-                            color = if (memoRed != null) Ambar41 else Rojo43,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (viaBinancePay)
+                                tr("Binance Pay · escanea con la app de Binance")
+                                else tr("Dirección") + " " +
+                                    red.simbolo + " · " + red.red,
+                                color = Suave43, fontSize = 11.sp)
+                            // Fase 141: direccion COMPLETA,
+                            // en monoespaciada para que las
+                            // mayusculas/minusculas se vean
+                            // tal cual son, sin truncar.
+                            Text(destino ?:
+                                tr("PRÓXIMAMENTE · SIN CONFIGURAR"),
+                                color = if (destino != null)
+                                    Color(0xFFC9D4DA) else Rojo43,
+                                fontSize = 13.sp,
+                                fontFamily = FontFamily.Monospace)
+                        }
+                        Icon(Icons.Filled.ContentCopy,
+                            "Copiar dirección", tint = turquesa,
+                            modifier = Modifier.size(26.dp)
+                                .clickable {
+                                    if (destino != null) {
+                                        portapapeles.setText(
+                                            AnnotatedString(destino))
+                                        aviso = tr(
+                                            "DIRECCIÓN COPIADA")
+                                    } else aviso =
+                                        "PRÓXIMAMENTE · FALTA TU DIRECCIÓN ${red.simbolo}"
+                                })
                     }
-                    Icon(Icons.Filled.ContentCopy, "Copiar dirección",
-                        tint = turquesa, modifier = Modifier.size(26.dp)
+                    if (!viaBinancePay && red.etiqueta) Row(
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Etiqueta/memo obligatoria"),
+                                color = Suave43, fontSize = 11.sp)
+                            Text(memoRed ?:
+                                tr("PRÓXIMAMENTE · SIN CONFIGURAR"),
+                                color = if (memoRed != null)
+                                    Ambar41 else Rojo43,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontFamily = FontFamily.Monospace)
+                        }
+                        Icon(Icons.Filled.ContentCopy,
+                            "Copiar etiqueta", tint = turquesa,
+                            modifier = Modifier.size(26.dp)
+                                .clickable {
+                                    if (memoRed != null) {
+                                        portapapeles.setText(
+                                            AnnotatedString(memoRed))
+                                        aviso = tr(
+                                            "ETIQUETA COPIADA")
+                                    } else aviso =
+                                        "PRÓXIMAMENTE · FALTA TU MEMO ${red.simbolo}"
+                                })
+                    }
+                    if (!viaBinancePay && red.etiqueta &&
+                        destino != null && memoRed != null) Box(
+                        Modifier.fillMaxWidth().clip(forma42Chica)
+                            .background(Color.Black)
+                            .border(bordeTema116, brochaTema116,
+                                forma42Chica)
                             .clickable {
-                                if (destino != null) {
-                                    portapapeles.setText(
-                                        AnnotatedString(destino))
-                                    aviso = tr("DIRECCIÓN COPIADA")
-                                } else aviso =
-                                    "PRÓXIMAMENTE · FALTA TU DIRECCIÓN ${red.simbolo}"
-                            })
+                                portapapeles.setText(AnnotatedString(
+                                    destino + "\n" +
+                                    tr("Etiqueta/memo") + ": " +
+                                    memoRed))
+                                aviso = tr(
+                                    "DIRECCIÓN + ETIQUETA COPIADAS")
+                            }.padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center) {
+                        Text(tr("COPIAR DIRECCIÓN + ETIQUETA"),
+                            color = turquesa, fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1)
+                    }
                 }
             }
         }

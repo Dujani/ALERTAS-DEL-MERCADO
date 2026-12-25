@@ -38,21 +38,28 @@ class Fase106Test {
     }
 
     @Test fun qrAutomaticoMonedaMontoCadena() {
+        // Fase 141: formato estandar sin parametros
+        // inventados; TRX lleva solo la direccion y XRP
+        // su etiqueta como dt=.
         val trx = Carinosa104.red("trx-tron")
-        val qr = Carinosa104.qrDonacion(trx, "Tdireccion", 12.5, null)
-        assertTrue(qr.startsWith("tron:Tdireccion?amount=12.50000000"))
-        assertTrue(qr.contains("chain=TRON+TRC20"))
+        assertEquals("Tdireccion",
+            Carinosa104.qrDonacion(trx, "Tdireccion", 12.5, null))
         val xrp = Carinosa104.red("xrp-ripple")
-        assertTrue(Carinosa104.qrDonacion(xrp, "rDireccion", 3.0, "123")
-            .contains("memo=123"))
+        val qrXrp = Carinosa104.qrDonacion(
+            xrp, "rDireccion", 3.0, "123")
+        assertTrue(qrXrp.startsWith("ripple:rDireccion?"))
+        assertTrue(qrXrp.contains("amount=3"))
+        assertTrue(qrXrp.contains("dt=123"))
+        assertFalse(qrXrp.contains("chain="))
+        assertFalse(qrXrp.contains("memo="))
     }
 
     @Test fun versionYBuscador() {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 141"))
-        assertTrue(gradle.contains("1.4.4-fase140"))
+        assertTrue(gradle.contains("versionCode = 142"))
+        assertTrue(gradle.contains("1.4.5-fase141"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("getNetworkCoinAll", "cargarRedesBinance",

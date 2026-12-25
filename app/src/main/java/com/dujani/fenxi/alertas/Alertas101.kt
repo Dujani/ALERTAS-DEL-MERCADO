@@ -9,6 +9,7 @@ import com.dujani.fenxi.analisis.MaquinaTiempo149
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.pantallas.MiedoGrafico90
+import com.dujani.fenxi.trading.PlanSalida152
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -377,6 +378,37 @@ object Alertas101 {
         return "FORMATO $formato · " + if (visible)
             "NOTIFICACIÓN VISIBLE EN LA BARRA"
             else "NOTIFICACIÓN ENVIADA, REVISA LA BARRA"
+    }
+
+    /** Fase 152: aviso de importancia del temporizador
+     *  de entrada (disparado o expirado) con la
+     *  notificacion completa ya existente, una por una:
+     *  tarjeta con entrada, objetivo y stop del plan
+     *  guardado y la linea de la maquina del tiempo. */
+    fun notificarPlan152(ctx: Context, titulo: String,
+            texto: String,
+            plan: PlanSalida152.Plan152): Int {
+        fun precio(v: Double) = "$ " +
+            String.format(java.util.Locale.US, "%,.4f", v)
+                .trimEnd('0').trimEnd('.') + " USD"
+        val datos = Notificaciones111.Datos112(
+            formato = Notificaciones111.Formato.NOTICIA,
+            simbolo = plan.simbolo,
+            hora = Notificaciones111.horaCdmx(),
+            titular = titulo,
+            variacion = "",
+            tono = if (plan.alcista) "POSITIVO"
+                else "NEGATIVO",
+            fuentes = 1,
+            estado = "TEMPORIZADOR " + plan.estado.nombre,
+            entrada = precio(plan.entrada),
+            objetivo = precio(plan.objetivo),
+            stop = precio(plan.stop),
+            detalle = texto,
+            maquinaTiempo149 =
+                MaquinaTiempo149.ultimoTexto149(
+                    plan.simbolo))
+        return notificar(ctx, titulo, texto, datos)
     }
 
     /** Aviso de prueba verificable: manda la notificación y

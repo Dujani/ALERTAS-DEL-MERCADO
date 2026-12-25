@@ -736,7 +736,19 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
         }
     }
     val senal = senalIA39(def, q)
-    val plan = senal?.let { MaquinaTiempo149.plan149(it) }
+    // Fase 152: si Dujani eligio el plan de salida
+    // guardado como un solo objeto, la maquina del
+    // tiempo usa ese plan (entrada, objetivo y stop
+    // elegibles) y declara si difiere del de senalIA39;
+    // sin plan elegido manda senalIA39 como antes.
+    val ctx152 = androidx.compose.ui.platform
+        .LocalContext.current
+    val planGuardado152 = remember(def.id) {
+        PlanSalida152.elegido152(ctx152, def.id) }
+    val plan = planGuardado152?.let {
+        PlanSalida152.plan149De152(it,
+            q?.precio ?: it.entrada) }
+        ?: senal?.let { MaquinaTiempo149.plan149(it) }
     val (velasBase149, resolucionBase149) = when {
         velas != null -> velas to
             (resolucionReal ?: temporalidad)
@@ -792,6 +804,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 MayusculasCore.decimales63(plan.stop)),
                 Rojo43, Modifier.weight(1f))
         }
+        if (planGuardado152 != null) Text(
+            PlanSalida152.difiereDeSenal152(
+                planGuardado152, senal),
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
         val r = resultado
         if (r == null) {
             // Rojo pulsable con el motivo, como todo lo

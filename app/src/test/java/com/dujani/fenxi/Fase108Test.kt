@@ -10,8 +10,8 @@ class Fase108Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 152"))
-        assertTrue(gradle.contains("1.5.5-fase151"))
+        assertTrue(gradle.contains("versionCode = 153"))
+        assertTrue(gradle.contains("1.5.6-fase152"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Idioma.kt").readText()
         // Catalogo fuera del hilo principal y cacheado.

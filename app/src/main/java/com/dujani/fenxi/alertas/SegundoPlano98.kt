@@ -6,6 +6,7 @@ import com.dujani.fenxi.ajustes.*
 import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.datos.*
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.trading.PlanSalida152
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -225,8 +226,16 @@ class ServicioVigilancia98 : Service() {
             this, resultado.quotes, "segundo plano continuo")
         // Fase 101: alertas de todo tipo en el mismo ciclo.
         runCatching { Alertas101.ciclo(this, resultado.quotes) }
+        // Fase 152: temporizadores de entrada guardados,
+        // vigilados en este mismo ciclo cada minuto sin
+        // duplicar servicios; avisa solo disparado o
+        // expirado con la notificacion completa.
+        val planes152 = runCatching {
+            PlanSalida152.cicloSegundoPlano152(
+                this, resultado.quotes) }.getOrDefault(0)
         return "Última revisión: ${resultado.quotes.size} mercados, " +
-            "${disparadas.size} alertas disparadas"
+            "${disparadas.size} alertas disparadas, " +
+            "$planes152 temporizadores de entrada avisados"
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {

@@ -573,6 +573,12 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 PanelMaquinaTiempo149(state, defSenal,
                     completo = false)
                 Spacer(Modifier.height(7.dp))
+                // Fase 152: plan de salida elegible y
+                // temporizador en la tarjeta de la senal,
+                // compacto aqui y completo en Senales.
+                PanelPlan152(state, defSenal,
+                    compacto = true)
+                Spacer(Modifier.height(7.dp))
                 Text("FUERZA " + senal.fuerzaEtiqueta + " · " +
                     senal.fuerza + " % · " +
                     if (senal.alcista) "ALCISTA" else "BAJISTA",
@@ -907,6 +913,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             // Fase 149: maquina del tiempo completa en
             // Senales con entrada, objetivo y stop reales.
             PanelMaquinaTiempo149(state, def)
+            // Fase 152: plan de salida elegible guardado
+            // como un solo objeto y temporizador de
+            // entrada esperando/disparado/expirado.
+            PanelPlan152(state, def)
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Placa43(Modifier.weight(1f)) { Column {
                     Etiqueta43("CONFIANZA IA", Suave43, 10)
@@ -1020,6 +1030,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // con sus capturas; antes quedaba al principio y no
         // se veia al llegar a ese apartado.
         PanelSegundoPlano98()
+        // Fase 152: planes y temporizadores guardados,
+        // el mismo objeto que en Senales.
+        PanelPlanesAlertas152(state)
         PanelAlertas101(state, vm)
         PanelRedes102()
             Submenu46("006", nav)

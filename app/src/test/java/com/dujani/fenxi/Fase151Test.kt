@@ -157,7 +157,7 @@ class Fase151Test {
         assertTrue(fuentes.contains("newFixedThreadPool(4)"))
         assertTrue(fuentes.contains("enCurso151"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 152"))
-        assertTrue(gradle.contains("1.5.5-fase151"))
+        assertTrue(gradle.contains("versionCode = 153"))
+        assertTrue(gradle.contains("1.5.6-fase152"))
     }
 }

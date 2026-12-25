@@ -119,24 +119,50 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             TamanoTicket150.Datos150 {
         val senalPlan = senalIA39(defActual,
             state.quotes[defActual.id])
+        // Fase 152: el plan de salida elegible guardado
+        // como un solo objeto manda en el tamano y el
+        // riesgo cuando Dujani lo eligio y el lado
+        // coincide; si difiere del de senalIA39 se
+        // declara en la fuente del ticket.
+        val planGuardado152 = PlanSalida152
+            .elegido152(ctx, defActual.id)
         val ladoSenal = senalPlan?.let {
             if (it.alcista) Lado52.LONG else Lado52.SHORT }
         val entradaCampo = precioOrden.toDoubleOrNull()
         val stopCampo = stopTexto.toDoubleOrNull()
         val objetivoCampo = takeTexto.toDoubleOrNull()
         val usaSenal = ladoSenal == lado
+        val usaPlan152 = planGuardado152 != null &&
+            (if (planGuardado152.alcista) Lado52.LONG
+             else Lado52.SHORT) == lado
         val entrada = entradaCampo
-            ?: if (usaSenal) senalPlan?.entrada
+            ?: if (usaPlan152) planGuardado152?.entrada
+               else if (usaSenal) senalPlan?.entrada
                else precioActual
         val stop = stopCampo
-            ?: if (usaSenal) senalPlan?.stopLoss else null
+            ?: if (usaPlan152) planGuardado152?.stop
+               else if (usaSenal) senalPlan?.stopLoss
+               else null
         val objetivo = objetivoCampo
-            ?: if (usaSenal) senalPlan?.objetivo else null
+            ?: if (usaPlan152) planGuardado152?.objetivo
+               else if (usaSenal) senalPlan?.objetivo
+               else null
         val fuente = when {
             stopCampo != null || objetivoCampo != null ||
                 entradaCampo != null ->
                 "LOS CAMPOS QUE TÚ ESCRIBISTE EN " +
                     "OPERACIONES PAPER"
+            usaPlan152 && planGuardado152 != null ->
+                "EL PLAN DE SALIDA ELEGIBLE GUARDADO " +
+                    "COMO UN SOLO OBJETO (STOP " +
+                    planGuardado152.tipoStop.nombre +
+                    ", OBJETIVO " +
+                    planGuardado152.objetivoR.toInt() +
+                    "R EXACTO, CIERRE PLANO " +
+                    planGuardado152.horaCierrePlano +
+                    "); " + PlanSalida152
+                        .difiereDeSenal152(
+                            planGuardado152, senalPlan)
             usaSenal && senalPlan != null ->
                 "LA SEÑAL IA YA IMPLEMENTADA " +
                     "(senalIA39), LA MISMA DE LAS " +

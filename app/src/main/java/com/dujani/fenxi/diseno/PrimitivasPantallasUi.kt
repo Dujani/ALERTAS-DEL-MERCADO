@@ -687,6 +687,7 @@ fun Spark43(serie: List<Double>, positivo: Boolean,
 @Composable
 fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
               alto: Int = 190) {
+    val tema140p = LocalTema48.current
     Box(modifier.fillMaxWidth().height(alto.dp), contentAlignment = Alignment.Center) {
         // Fase 48: informacion en el fondo, DETRAS de la aguja,
         // sin fondo negro transparente encima del velocimetro.
@@ -766,7 +767,7 @@ fun Medidor43(valor: Int, etiqueta: String, modifier: Modifier = Modifier,
             with(drawContext.canvas.nativeCanvas) {
                 val paint = android.graphics.Paint().apply {
                     isAntiAlias = true; textSize = 29f
-                    typeface = Fuentes54.typefaceActual?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+                    typeface = Fuentes54.typefaceCanvas140(tema140p.fuente, tema140p.estiloFuente)
                 }
                 paint.color = android.graphics.Color.rgb(240, 90, 60)
                 drawText("MIEDO", 4f, centro.y - radio * .42f, paint)
@@ -897,6 +898,7 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
             }
         }
     }
+    val tema140r = LocalTema48.current
     val verde64 = Color(RadarVerdeCore.verdeRadar)
     val verdeSuave64 = Color(0xFF2ECC71)
     Box(modifier.fillMaxWidth().heightIn(min = RadarAjustesCore.altoRadarMinDp.dp)
@@ -951,6 +953,8 @@ fun Radar43(state: UiState, modifier: Modifier = Modifier,
                         color = android.graphics.Color.argb(210, 190, 205, 190)
                         textSize = 20f
                         isAntiAlias = true
+                        typeface = Fuentes54.typefaceCanvas140(
+                            tema140r.fuente, tema140r.estiloFuente)
                     })
             }
         }

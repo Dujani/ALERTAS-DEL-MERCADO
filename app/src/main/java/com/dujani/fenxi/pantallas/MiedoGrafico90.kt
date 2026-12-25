@@ -2,6 +2,8 @@
 package com.dujani.fenxi.pantallas
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Fuentes54
+import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import androidx.compose.foundation.Canvas
@@ -118,6 +120,7 @@ object MiedoGrafico90 {
 
 @Composable
 fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
+    val tema140m = LocalTema48.current
     var historial by remember {
         mutableStateOf<List<Pair<Long, Int>>>(emptyList()) }
     var cargando by remember { mutableStateOf(true) }
@@ -203,7 +206,8 @@ fun GraficoMiedo90(temporalidad: String, alto: Int = 158) {
                 val pintura = android.graphics.Paint().apply {
                     color = android.graphics.Color.rgb(214, 196, 168)
                     textSize = 26f
-                    isFakeBoldText = true
+                    typeface = Fuentes54.typefaceCanvas140(
+                        tema140m.fuente, tema140m.estiloFuente)
                     textAlign = android.graphics.Paint.Align.CENTER
                 }
                 var mesAnterior = ""

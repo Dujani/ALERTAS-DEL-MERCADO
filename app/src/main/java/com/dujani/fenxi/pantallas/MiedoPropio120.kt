@@ -13,6 +13,8 @@ import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
 import com.dujani.fenxi.ia.senalIA39
+import com.dujani.fenxi.nucleo.ACTIVOS
+import com.dujani.fenxi.nucleo.Quote
 import com.dujani.fenxi.noticias.NoticiasImpacto92
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*

@@ -17,10 +17,11 @@ class Fase144Test {
         assertTrue(bloque.contains("Barra43("))
         assertTrue(bloque.contains("GROSOR_BARRA103"))
         assertTrue(bloque.contains("(c.valor ?: 0.0) / 100.0"))
-        assertTrue(bloque.contains("\"SIN DATO\""))
+        assertTrue(bloque.contains("Color.Transparent"))
+        assertFalse(bloque.contains("c.valor.toInt().toString()"))
         assertFalse(bloque.contains("c.detalle"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 147"))
-        assertTrue(gradle.contains("1.5.0-fase146"))
+        assertTrue(gradle.contains("versionCode = 148"))
+        assertTrue(gradle.contains("1.5.1-fase147"))
     }
 }

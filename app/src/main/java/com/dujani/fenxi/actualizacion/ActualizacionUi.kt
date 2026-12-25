@@ -92,6 +92,28 @@ fun versionInstalada51(ctx: Context): Pair<String, Long> = try {
  * al cambiar de pantalla. Al detectarse: diálogo y tarjeta de aviso
  * en pantalla; descarga solo si acepta, progreso 0-100.
  */
+
+/** Fase 147: tamaño real instalado de la app actual
+ *  (APK + librerías extraídas + datos + caché, medido
+ *  por Android), para no confundirlo con el tamaño de
+ *  descarga. Sin medición se declara sin dato. */
+fun tamanoInstalado147(ctx: Context): Long = runCatching {
+    val sm = ctx.getSystemService(
+        android.app.usage.StorageStatsManager::class.java)
+    val uuid = android.os.storage.StorageManager.UUID_DEFAULT
+    val stats = sm.queryStatsForUid(uuid,
+        android.os.Process.myUid())
+    stats.appBytes + stats.dataBytes + stats.cacheBytes
+}.getOrElse {
+    runCatching {
+        val info = ctx.applicationInfo
+        var total = java.io.File(info.sourceDir).length()
+        info.splitSourceDirs?.forEach {
+            total += java.io.File(it).length() }
+        total
+    }.getOrDefault(0L)
+}
+
 @Composable
 fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     val ctx = LocalContext.current
@@ -214,6 +236,15 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
                     Chip43(RadarSinContornoCore.tamano51(rel.tamanoBytes))
                 }
                 Spacer(Modifier.height(8.dp))
+                Text("DESCARGA " +
+                    RadarSinContornoCore.tamano51(rel.tamanoBytes) +
+                    " · INSTALADA AHORA " +
+                    RadarSinContornoCore.tamano51(
+                        tamanoInstalado147(
+                            androidx.compose.ui.platform
+                                .LocalContext.current)) +
+                    " (CON LIBRERÍAS Y DATOS)",
+                    color = Suave43, fontSize = 12.sp)
                 Text("DESDE EL REPOSITORIO OFICIAL FENXI.",
                     color = Suave43, fontSize = 12.sp)
                 if (rel.notas.isNotBlank()) {

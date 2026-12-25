@@ -860,12 +860,27 @@ object Notificaciones111 {
         return bmp
     }
 
-    fun placa(ctx: Context, d: Datos112): Bitmap =
-        when (d.formato) {
+    fun placa(ctx: Context, d: Datos112): Bitmap {
+        val completa = when (d.formato) {
             Formato.SENTIMIENTO -> placaSentimiento(d)
             Formato.PERSISTENTE -> placaPersistente(ctx, d)
             else -> placaNoticia(d)
         }
+        // Fase 147: por que seguia con zonas grises pese a
+        // la fase 143. La imagen grande del sistema tiene
+        // un alto maximo: con la tarjeta 1440x1024 (casi
+        // cuadrada) el sistema la encogia hasta ese alto y
+        // sobraba gris a los lados, como en la captura de
+        // Dujani. YouTube llena todo el ancho porque su
+        // miniatura es 16:9. La tarjeta se entrega ahora
+        // en 1440x810 (16:9) y ocupa todo el ancho y todo
+        // el largo que el sistema da a la imagen, sin
+        // zonas grises a los lados ni abajo. Queda solo
+        // la cabecera del sistema (icono, nombre y hora),
+        // que ninguna aplicacion puede quitar.
+        return Bitmap.createScaledBitmap(
+            completa, 1440, 810, true)
+    }
 
     /** Compatibilidad fase 111. */
     fun placa(ctx: Context, formato: Formato, titulo: String,

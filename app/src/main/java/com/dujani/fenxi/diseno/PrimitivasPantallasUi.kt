@@ -125,6 +125,7 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 @Composable
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, tamanoSp: Int = 13,
+           altoDp147: Float = 40f,
            familiaFuente: FontFamily? = null,
            colorTexto: Color? = null,
            alTocar: (() -> Unit)? = null) {
@@ -135,7 +136,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
     if (alTocar != null) m = m.clickable { alTocar() }
     // Fase 89: todos los botones iguales, mismo alto minimo;
     // COMPRA/LARGO y VENTA/CORTO conservan tamano y color.
-    Box(m.altoMinContorno69(40f), contentAlignment = Alignment.Center) {
+    Box(m.altoMinContorno69(altoDp147), contentAlignment = Alignment.Center) {
         // Fase 45: chip metalico con textura de su imagen y marco.
         TexturaMetal44()
         FondoShaderOmega(forma42Chica, color)

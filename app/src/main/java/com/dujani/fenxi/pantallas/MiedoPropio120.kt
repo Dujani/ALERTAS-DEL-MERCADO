@@ -12,6 +12,7 @@ import com.dujani.fenxi.graficas.GraficosVelas
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
+import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.noticias.NoticiasImpacto92
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -94,31 +95,63 @@ object MiedoPropio120 {
 
     private fun lim(v: Double) = v.coerceIn(0.0, 100.0)
 
-    /** Volatilidad + direccion horaria real de las cotizaciones. */
-    fun volatilidad(state: UiState): Componente {
-        val vars = state.quotes.values.mapNotNull { it.variacion1h }
+    /** Fase 147: variación real de cada activo dentro de
+     *  la temporalidad elegida, medida con sus velas
+     *  reales (cierre actual contra cierre de hace esa
+     *  temporalidad). Sin velas que cubran la ventana no
+     *  se inventa: ese activo no vota en esta ventana. */
+    fun variacionVentana147(q: Quote, ventanaMs: Long): Double? {
+        val velas = q.velas.filter { it.cierre > 0 }
+            .sortedBy { it.tiempoEn }
+        if (velas.size < 2) return null
+        val ultima = velas.last()
+        val desde = ultima.tiempoEn - ventanaMs
+        val base = velas.lastOrNull { it.tiempoEn <= desde }
+            ?: velas.first().takeIf {
+                ultima.tiempoEn - it.tiempoEn >= ventanaMs / 2 }
+            ?: return null
+        if (base.cierre <= 0 || base == ultima) return null
+        return (ultima.cierre / base.cierre - 1) * 100
+    }
+
+    /** Volatilidad + direccion real de todo el mercado en
+     *  la temporalidad elegida (fase 147: antes usaba
+     *  siempre la variación de 1 h, por eso cambiar 15S o
+     *  30S no cambiaba el miedo/codicia). */
+    fun volatilidad(state: UiState,
+                    temporalidad: String = "1H"): Componente {
+        val ventana = CalculoPropio145.intervaloMs(temporalidad)
+        val vars = state.quotes.values.mapNotNull {
+            variacionVentana147(it, ventana) }
+            .ifEmpty { state.quotes.values
+                .mapNotNull { it.variacion1h } }
         if (vars.isEmpty()) return Componente("VOLATILIDAD", null,
-            "SIN VARIACION HORARIA REAL EN LAS FUENTES")
+            "SIN VARIACION REAL EN LAS FUENTES")
         val media = vars.average()
         val dispersion = vars.map { abs(it - media) }.average()
-        // Subida horaria empuja a codicia; dispersion alta
-        // (movimiento brusco) empuja a miedo.
         val valor = lim(50 + media * 9 - dispersion * 4)
         return Componente("VOLATILIDAD", valor,
-            "${vars.size} ACTIVOS · MEDIA 1H " +
+            "${vars.size} ACTIVOS · MEDIA " +
+                temporalidad.uppercase() + " " +
                 String.format("%+.2f", media) + "%")
     }
 
     /** Volumen real ultima hora frente a su media previa. */
-    fun volumen(state: UiState): Componente {
+    fun volumen(state: UiState,
+                temporalidad: String = "1H"): Componente {
         val conVol = state.quotes.values
             .filter { it.volumenRatio != null }
         if (conVol.isEmpty()) return Componente("VOLUMEN", null,
             "SIN VOLUMEN REAL EN LAS FUENTES")
         val ratio = conVol.mapNotNull { it.volumenRatio }.average()
-        val direccion = conVol.mapNotNull { it.variacion1h }
-            .averageOrNull() ?: conVol.map { it.variacion24h }
-            .averageOrNull() ?: 0.0
+        val ventana = CalculoPropio145.intervaloMs(temporalidad)
+        val direccion = conVol.mapNotNull {
+            variacionVentana147(it, ventana) }
+            .averageOrNull()
+            ?: conVol.mapNotNull { it.variacion1h }
+                .averageOrNull()
+            ?: conVol.map { it.variacion24h }
+                .averageOrNull() ?: 0.0
         val fuerza = ((ratio - 1.0) * 22).coerceIn(-28.0, 28.0)
         val valor = lim(50 + if (direccion >= 0) fuerza else -fuerza)
         return Componente("VOLUMEN", valor,
@@ -126,17 +159,33 @@ object MiedoPropio120 {
                 String.format("%.2f", ratio) + "X SU MEDIA")
     }
 
-    /** Dominancia BTC real (CoinGecko global, sin clave). */
-    fun dominancia(dominanciaBtc: Double?): Componente {
-        if (dominanciaBtc == null || dominanciaBtc !in 1.0..99.0)
-            return Componente("DOMINANCIA BTC", null,
-                "SIN DATO DE DOMINANCIA (COINGECKO GLOBAL)")
-        // Dominancia alta = refugio en BTC = miedo; baja =
-        // codicia hacia monedas mas riesgosas.
-        val valor = lim(50 - (dominanciaBtc - 52.0) * 2.2)
-        return Componente("DOMINANCIA BTC", valor,
-            "BTC " + String.format("%.1f", dominanciaBtc) +
-                "% DEL MERCADO · COINGECKO GLOBAL")
+    /** Fase 147: DOMINANCIA de todo el mercado, no solo
+     *  BTC. Se mide la concentración de todo el mercado
+     *  con los porcentajes reales de capitalización de
+     *  CoinGecko global (todas las monedas que da la
+     *  fuente): concentración alta = refugio en los
+     *  grandes = miedo; repartida = codicia. */
+    fun dominancia(dominanciaBtc: Double?): Componente =
+        dominanciaTodo147(
+            dominanciaBtc?.let { mapOf("btc" to it) })
+
+    fun dominanciaTodo147(porcentajes: Map<String, Double>?):
+            Componente {
+        val validos = porcentajes?.values
+            ?.filter { it in 0.0..99.0 }.orEmpty()
+        if (validos.isEmpty()) return Componente("DOMINANCIA",
+            null, "SIN DATO DE DOMINANCIA (COINGECKO GLOBAL)")
+        // Concentración de todo el mercado: suma de
+        // cuadrados de cada porcentaje (índice de
+        // concentración), normalizada a 0..100.
+        val concentracion = validos.sumOf { it * it } / 100.0
+        val mayor = validos.max()
+        val valor = lim(50 - (concentracion - 30.0) * 1.6)
+        return Componente("DOMINANCIA", valor,
+            "${validos.size} MONEDAS · CONCENTRACIÓN " +
+                String.format("%.1f", concentracion) +
+                " · MAYOR " + String.format("%.1f", mayor) +
+                "% · COINGECKO GLOBAL")
     }
 
     /** Tendencias reales (CoinGecko trending, sin clave). */
@@ -175,48 +224,60 @@ object MiedoPropio120 {
 
     /** Algoritmos implementados sobre la serie real de BTC. */
     fun algoritmos(state: UiState): Componente {
-        val btc = state.quotes["btc"]
-            ?: state.quotes.values.firstOrNull()
-        if (btc == null || btc.serie.size < 15)
+        // Fase 147: todo el mercado, no solo BTC: votan
+        // los algoritmos de cada activo con serie real.
+        val conSerie = state.quotes.values
+            .filter { it.serie.size >= 15 }
+        if (conSerie.isEmpty())
             return Componente("ALGORITMOS", null,
                 "SIN SERIE REAL SUFICIENTE PARA ALGORITMOS")
         val impacto = state.expedientes.maxOfOrNull {
             NoticiasImpacto92.impacto10(it) }
-        val resultados = Algoritmos31.calcular(
-            btc.serie, btc.velas, state.miedoCodicia?.valor,
-            state.quotes.values.filter { it.assetId != btc.assetId }
-                .map { it.serie }.filter { it.size >= 15 }.take(6),
-            impacto, impacto)
-        val conDato = resultados.mapNotNull { it.puntuacion }
-        if (conDato.isEmpty()) return Componente("ALGORITMOS", null,
-            "ALGORITMOS SIN DATO REAL ESTA HORA")
+        var suma = 0.0; var votos = 0; var total = 0
+        conSerie.take(12).forEach { q ->
+            val resultados = Algoritmos31.calcular(
+                q.serie, q.velas, state.miedoCodicia?.valor,
+                conSerie.filter { it.assetId != q.assetId }
+                    .map { it.serie }.take(6),
+                impacto, impacto)
+            total += resultados.size
+            resultados.mapNotNull { it.puntuacion }
+                .forEach { suma += it; votos++ }
+        }
+        if (votos == 0) return Componente("ALGORITMOS", null,
+            "ALGORITMOS SIN DATO REAL")
         return Componente("ALGORITMOS",
-            lim(50 + conDato.average() / 2),
-            "${conDato.size}/${resultados.size} ALGORITMOS " +
-                "CON DATO REAL (31 DE MERCADO + INTERNOS Y " +
-                "DE NOTICIAS HASTA 50)")
+            lim(50 + (suma / votos) / 2),
+            "$votos/$total ALGORITMOS CON DATO REAL EN " +
+                "${conSerie.size} MERCADOS (31 DE MERCADO + " +
+                "INTERNOS Y DE NOTICIAS HASTA 50)")
     }
 
     /** Fase 121: indicadores del grafico votando por dentro
      *  en miedo/codicia propio junto con los 31 algoritmos,
      *  con las velas reales de BTC; sin dato no vota. */
     fun indicadores121(state: UiState): Componente {
-        val btc = state.quotes["btc"]
-            ?: state.quotes.values.firstOrNull()
-        if (btc == null || btc.velas.size < 15)
+        // Fase 147: todo el mercado con velas reales.
+        val conVelas = state.quotes.values
+            .filter { it.velas.size >= 15 }
+        if (conVelas.isEmpty())
             return Componente("INDICADORES 121", null,
                 "SIN VELAS REALES PARA INDICADORES 121")
-        val voto = Indicadores121.voto(
-            btc.velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
-                it.maximo, it.minimo, it.cierre,
-                if (it.volumen > 0) it.volumen else null) })
-        val puntuacion = voto.puntuacion
-            ?: return Componente("INDICADORES 121", null,
-                "INDICADORES 121 SIN DATO REAL ESTA HORA")
+        var suma = 0.0; var votos = 0; var conDato = 0
+        conVelas.take(12).forEach { q ->
+            val voto = Indicadores121.voto(
+                q.velas.map { VelaOHLCV(it.tiempoEn, it.apertura,
+                    it.maximo, it.minimo, it.cierre,
+                    if (it.volumen > 0) it.volumen else null) })
+            voto.puntuacion?.let { suma += it; votos++ }
+            conDato += voto.conDato
+        }
+        if (votos == 0) return Componente("INDICADORES 121",
+            null, "INDICADORES 121 SIN DATO REAL")
         return Componente("INDICADORES 121",
-            lim(50 + puntuacion * 50),
-            voto.conDato.toString() +
-                "/8 INDICADORES CON DATO REAL (MAPA DE CALOR, " +
+            lim(50 + (suma / votos) * 50),
+            "$conDato INDICADORES CON DATO REAL EN " +
+                "${conVelas.size} MERCADOS (MAPA DE CALOR, " +
                 "BOLLINGER, VWAP, ICHIMOKU, FIBONACCI, " +
                 "VOLUMEN, RSI, MACD)")
     }
@@ -225,45 +286,69 @@ object MiedoPropio120 {
      *  indicadores, algoritmos, noticias e IA en el calculo
      *  propio, con la serie real; sin serie no vota. */
     fun aprendizaje(state: UiState): Componente {
-        val btc = state.quotes["btc"]
-            ?: state.quotes.values.firstOrNull()
-        if (btc == null || btc.serie.size < 30)
+        // Fase 147: todo el mercado; antes solo BTC y con
+        // 30 puntos, por eso salia SIN DATO aunque otros
+        // mercados tuvieran serie real suficiente.
+        val conSerie = state.quotes.values
+            .filter { it.serie.size >= 15 }
+        if (conSerie.isEmpty())
             return Componente("APRENDIZAJE", null,
                 "SIN SERIE REAL SUFICIENTE PARA APRENDIZAJE")
-        val valores = listOf(
-            AprendizajeAvanzado91.transformerProfundo(btc.serie),
-            AprendizajeAvanzado91.refuerzoProfundo(btc.serie),
-            AprendizajeAvanzado91.autosupervisado(btc.serie))
-            .filterNotNull()
+        val valores = ArrayList<Double>()
+        conSerie.take(12).forEach { q ->
+            valores += listOf(
+                AprendizajeAvanzado91.transformerProfundo(q.serie),
+                AprendizajeAvanzado91.refuerzoProfundo(q.serie),
+                AprendizajeAvanzado91.autosupervisado(q.serie))
+                .filterNotNull()
+        }
         if (valores.isEmpty()) return Componente(
             "APRENDIZAJE", null,
-            "APRENDIZAJE SIN DATO REAL ESTA HORA")
+            "APRENDIZAJE SIN DATO REAL")
         return Componente("APRENDIZAJE",
             lim(50 + valores.average() / 2),
-            valores.size.toString() +
-                "/3 MODELOS DE APRENDIZAJE CON DATO REAL")
+            "${valores.size} VOTOS DE APRENDIZAJE CON DATO " +
+                "REAL EN ${conSerie.size} MERCADOS")
     }
 
     /** IA disponible: analisis reciente ya generado en la app. */
     fun ia(state: UiState, ahora: Long): Componente {
         val analisis = state.iaAnalisis
-        if (analisis == null ||
-            ahora - analisis.generadoEn > 2L * 3600_000)
-            return Componente("IA DISPONIBLE", null,
-                "SIN ANALISIS IA RECIENTE (FREELLMAPI/LOCAL)")
-        return Componente("IA DISPONIBLE",
-            lim(50 + analisis.puntuacion / 2.0),
-            "${analisis.proveedor} · ${analisis.modelo} · " +
-                analisis.sesgo)
+        if (analisis != null &&
+            ahora - analisis.generadoEn <= 2L * 3600_000)
+            return Componente("IA DISPONIBLE",
+                lim(50 + analisis.puntuacion / 2.0),
+                "${analisis.proveedor} · ${analisis.modelo} · " +
+                    analisis.sesgo)
+        // Fase 147: sin analisis reciente no se queda sin
+        // dato: la IA local de la app analiza todo el
+        // mercado con datos reales en este momento.
+        val senales = ACTIVOS.mapNotNull { def ->
+            senalIA39(def, state.quotes[def.id]) }
+        if (senales.isEmpty()) return Componente(
+            "IA DISPONIBLE", null,
+            "SIN COTIZACIONES REALES PARA IA LOCAL")
+        val voto = senales.map {
+            if (it.alcista) 50.0 + it.fuerza / 2.0
+            else 50.0 - it.fuerza / 2.0 }.average()
+        return Componente("IA DISPONIBLE", lim(voto),
+            "IA LOCAL · ${senales.size} MERCADOS ANALIZADOS " +
+                "CON DATOS REALES")
     }
 
     fun calcular(state: UiState, dominanciaBtc: Double?,
                  tendencias: Int?, pesos: Map<String, Double>,
-                 ahora: Long = System.currentTimeMillis()):
+                 ahora: Long = System.currentTimeMillis(),
+                 temporalidad: String = "1H",
+                 dominanciaTodo: Map<String, Double>? = null):
             Resultado {
         val base = listOf(
-            volatilidad(state), volumen(state),
-            dominancia(dominanciaBtc), tendencias(tendencias),
+            volatilidad(state, temporalidad),
+            volumen(state, temporalidad),
+            if (dominanciaTodo != null)
+                dominanciaTodo147(dominanciaTodo)
+            else dominancia(dominanciaBtc),
+            tendencias(tendencias),
             noticias(state), algoritmos(state),
             indicadores121(state), aprendizaje(state),
             ia(state, ahora))
@@ -316,6 +401,22 @@ object MiedoPropio120 {
             .optDouble("btc").takeIf { it in 1.0..99.0 }
     }.getOrNull()
 
+    /** Fase 147: todos los porcentajes de dominancia que
+     *  da CoinGecko global, todo el mercado. */
+    fun parseDominanciaTodo147(json: String):
+            Map<String, Double>? = runCatching {
+        val o = JSONObject(json).getJSONObject("data")
+            .getJSONObject("market_cap_percentage")
+        val mapa = HashMap<String, Double>()
+        val claves = o.keys()
+        while (claves.hasNext()) {
+            val k = claves.next()
+            val v = o.optDouble(k)
+            if (v in 0.0..99.0) mapa[k] = v
+        }
+        mapa.ifEmpty { null }
+    }.getOrNull()
+
     fun parseTendencias(json: String): Int? = runCatching {
         JSONObject(json).getJSONArray("coins").length()
     }.getOrNull()
@@ -323,6 +424,10 @@ object MiedoPropio120 {
     fun descargarDominancia(): Double? =
         descargar("https://api.coingecko.com/api/v3/global")
             ?.let { parseDominancia(it) }
+
+    fun descargarDominanciaTodo147(): Map<String, Double>? =
+        descargar("https://api.coingecko.com/api/v3/global")
+            ?.let { parseDominanciaTodo147(it) }
 
     fun descargarTendencias(): Int? =
         descargar("https://api.coingecko.com/api/v3/search/trending")

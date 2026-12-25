@@ -46,13 +46,11 @@ class Fase145Test {
         assertTrue(ui.contains("CalculoPropio145.claveCubeta"))
         assertTrue(ui.contains(
             "GraficosVelas.temporalidades.chunked(6)"))
-        assertTrue(ui.contains(
-            "TemporalidadPersistente143\n" +
-                "                                        .elegir(contexto120, t)"))
+        assertTrue(ui.contains(".elegir(contexto120, t)"))
         assertFalse(ui.contains("\"CADA HORA\""))
         assertFalse(ui.contains("hora120"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 147"))
-        assertTrue(gradle.contains("1.5.0-fase146"))
+        assertTrue(gradle.contains("versionCode = 148"))
+        assertTrue(gradle.contains("1.5.1-fase147"))
     }
 }

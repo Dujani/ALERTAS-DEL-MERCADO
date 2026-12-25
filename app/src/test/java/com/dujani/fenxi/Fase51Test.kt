@@ -49,7 +49,7 @@ class Fase51Test {
         assertEquals("BETA", RadarSinContornoCore.canal51("v1.2.0", "Beta publica"))
         assertEquals("ESTABLE", RadarSinContornoCore.canal51("v1.2.0-estable"))
         assertEquals("RELEASE", RadarSinContornoCore.canal51("v1.2.0-fase51"))
-        assertEquals("137.3 MB", RadarSinContornoCore.tamano51(144_000_000L))
+        assertEquals("144.0 MB", RadarSinContornoCore.tamano51(144_000_000L))
         assertEquals("SIN DATO", RadarSinContornoCore.tamano51(0L))
     }
 

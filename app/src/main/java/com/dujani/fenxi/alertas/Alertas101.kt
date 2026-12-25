@@ -93,6 +93,28 @@ object Alertas101 {
     fun guardarOpcion(ctx: Context, clave: String, valor: String) =
         prefs(ctx).edit().putString(clave, valor).apply()
 
+    /** Fase 147: al arrancar la vigilancia el reloj del
+     *  atraso empieza de cero; el tiempo con la app
+     *  cerrada o el teléfono apagado no es tardanza. */
+    fun reiniciarReloj147(ctx: Context) {
+        prefs(ctx).edit()
+            .putLong("ultimo-ciclo", System.currentTimeMillis())
+            .apply()
+    }
+
+    /** Fase 147: el aviso persistente de atraso sale una
+     *  sola vez en la vida de la instalación; al quitarlo
+     *  no vuelve a aparecer, solo queda registrado dentro
+     *  de Alertas. Devuelve true solo esa primera vez. */
+    fun avisoPersistenteUnaVez147(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        if (p.getBoolean("persistente147_mostrada", false))
+            return false
+        p.edit().putBoolean("persistente147_mostrada", true)
+            .apply()
+        return true
+    }
+
     /** Símbolo de cualquier mercado, también fuera del
      *  catálogo fijo: todo el mercado, sin excepción. */
     fun simboloDe(q: Quote): String =
@@ -493,12 +515,21 @@ object Alertas101 {
                     debil?.variacion24h ?: 0.0))
             enviados++
         }
-        // Registro y aviso de atraso del ciclo.
+        // Registro y aviso de atraso del ciclo. Fase 147:
+        // la causa de los 459 minutos fue contar el tiempo
+        // con la app cerrada / teléfono dormido como si la
+        // vigilancia hubiera estado corriendo; ahora el
+        // reloj se reinicia al arrancar el servicio y este
+        // aviso persistente sale una sola vez y no vuelve.
         val anterior = p.getLong("ultimo-ciclo", 0)
         if (anterior > 0 && ahora - anterior > 20 * 60_000L &&
-            !enSilencio) notificar(ctx, "FĒNXĪ · AVISO DE ATRASO",
-            "LA VIGILANCIA TARDÓ " +
-            ((ahora - anterior) / 60_000) + " MINUTOS")
+            !enSilencio && avisoPersistenteUnaVez147(ctx))
+            notificar(ctx, "FĒNXĪ · AVISO DE ATRASO",
+            "LA VIGILANCIA ESTUVO DETENIDA " +
+            ((ahora - anterior) / 60_000) +
+            " MINUTOS (TELÉFONO DORMIDO O APP CERRADA); " +
+            "YA SIGUE AL INSTANTE CADA MINUTO. ESTE AVISO " +
+            "NO VUELVE A APARECER")
         p.edit().putLong("ultimo-ciclo", ahora).apply()
         guardarOpcion(ctx, "registro", "ÚLTIMO CICLO " +
             java.util.Date(ahora).toString() + " · " +

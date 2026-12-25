@@ -69,7 +69,7 @@ object RadarSinContornoCore {
         bytes <= 0 -> "SIN DATO"
         bytes < 1024 -> "$bytes B"
         bytes < 1024 * 1024 -> String.format(java.util.Locale.US, "%.1f KB", bytes / 1024.0)
-        else -> String.format(java.util.Locale.US, "%.1f MB", bytes / 1048576.0)
+        else -> String.format(java.util.Locale.US, "%.1f MB", bytes / 1000000.0) // Fase 147: MB real de descarga (antes MiB disfrazado: 129,8 MB se veia 123,8)
     }
 
     /** Avisarme desactivado: no avisa hasta comprobar a mano. */

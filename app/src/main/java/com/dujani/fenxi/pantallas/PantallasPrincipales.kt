@@ -126,12 +126,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         val pesos = MiedoPropio120.decodificarPesos(
             prefs120.getString("pesos", "") ?: "")
         val dominancia = withContext(Dispatchers.IO) {
-            MiedoPropio120.descargarDominancia() }
+            MiedoPropio120.descargarDominanciaTodo147() }
         val tendencias = withContext(Dispatchers.IO) {
             MiedoPropio120.descargarTendencias() }
         val resultado = withContext(Dispatchers.Default) {
-            MiedoPropio120.calcular(state, dominancia,
-                tendencias, pesos) }
+            MiedoPropio120.calcular(state, null,
+                tendencias, pesos,
+                temporalidad = temporalidad145,
+                dominanciaTodo = dominancia) }
         resultadoPropio120 = resultado
         val valor = resultado.valor
         if (valor != null) {
@@ -217,6 +219,30 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     elegido = miedoPropio120,
                     modifier = Modifier.weight(1f),
                     tamanoSp = 10) { miedoPropio120 = true }
+            }
+            // Fase 147: temporalidad arriba, justo abajo
+            // de ALTERNATIVE.ME / CALCULO PROPIO, botones
+            // pequenos ajustados al tamano de su texto
+            // (15S, 30S...) con la letra legible, no
+            // botones grandes con numeros chiquitos.
+            if (miedoPropio120) {
+                GraficosVelas.temporalidades.chunked(6)
+                    .forEach { fila ->
+                        Row(horizontalArrangement =
+                            Arrangement.spacedBy(4.dp,
+                                Alignment.CenterHorizontally),
+                            modifier = Modifier.fillMaxWidth()) {
+                            fila.forEach { t ->
+                                Chip43(t,
+                                    elegido =
+                                        temporalidad145 == t,
+                                    tamanoSp = 12,
+                                    altoDp147 = 28f) {
+                                    TemporalidadPersistente143
+                                        .elegir(contexto120, t) }
+                            }
+                        }
+                    }
             }
             // Fase 96: botones de temporalidad de la imagen
             // en dos filas de cinco, mismo diseno industrial.
@@ -311,28 +337,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             "ANTES ${it.second}" } ?: "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold) }
-                // Fase 145: elegir cada cuanto se analiza
-                // el calculo propio, con las mismas
-                // temporalidades de las graficas; es la
-                // misma eleccion persistente, asi que lo
-                // elegido aqui queda en las graficas y lo
-                // elegido en las graficas queda aqui.
-                GraficosVelas.temporalidades.chunked(6)
-                    .forEach { fila ->
-                        Row(horizontalArrangement =
-                            Arrangement.spacedBy(4.dp)) {
-                            fila.forEach { t ->
-                                Chip43(t,
-                                    elegido =
-                                        temporalidad145 == t,
-                                    modifier =
-                                        Modifier.weight(1f),
-                                    tamanoSp = 10) {
-                                    TemporalidadPersistente143
-                                        .elegir(contexto120, t) }
-                            }
-                        }
-                    }
+                // Fase 147: el selector de temporalidad
+                // vive arriba, abajo de ALTERNATIVE.ME /
+                // CALCULO PROPIO (ver arriba).
                 // Fase 144: en lugar de las letras de la
                 // derecha, barra de progreso con el mismo
                 // diseno segmentado y grosor unificado de
@@ -348,24 +355,21 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             fontSize = 11.sp,
                             modifier = Modifier.width(118.dp),
                             maxLines = 1)
+                        // Fase 147: sin numeros a la derecha
+                        // ni texto SIN DATO; la barra se
+                        // mueve a la derecha ocupando todo
+                        // el espacio y sin dato queda sin
+                        // color, solo su contorno.
                         Box(Modifier.weight(1f)) {
                             Barra43(
                                 ((c.valor ?: 0.0) / 100.0)
                                     .toFloat(),
-                                if (c.valor == null) Rojo43
+                                if (c.valor == null)
+                                    Color.Transparent
                                 else colorMiedo49(
                                     c.valor.toInt()),
                                 alto = GROSOR_BARRA103)
                         }
-                        Text(if (c.valor == null) "SIN DATO"
-                            else c.valor.toInt().toString(),
-                            color = if (c.valor == null) Rojo43
-                                else colorMiedo49(c.valor.toInt()),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(54.dp),
-                            textAlign = androidx.compose.ui.text
-                                .style.TextAlign.End)
                     }
                 }
             }

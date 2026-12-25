@@ -12,6 +12,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.Uri
@@ -36,7 +37,9 @@ import kotlinx.coroutines.*
 
 /** Fase 98/139: segundo plano sin detenerse mientras el
  *  teléfono esté encendido: servicio que revisa mercados
- *  y reglas cada 5 minutos y manda solo los avisos de
+ *  y reglas cada minuto (fase 147: al instante, sin
+ *  detenerse, con wakelock parcial y arranque al
+ *  encender el teléfono) y manda solo los avisos de
  *  importancia (mercados, noticias, movimientos y
  *  compras de ballenas, por ejemplo). La vigilancia en
  *  segundo plano queda oculta/minimizada y silenciosa,
@@ -164,14 +167,20 @@ class ServicioVigilancia98 : Service() {
                                 startId: Int): Int {
         SegundoPlano98.corriendo = true
         val notif = SegundoPlano98.notificacion(this,
-            "Revisando mercados y tus reglas cada 5 minutos")
+            "Revisando mercados y tus reglas cada minuto")
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(SegundoPlano98.NOTIF_ID, notif,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else startForeground(SegundoPlano98.NOTIF_ID, notif)
+        // Fase 147: al arrancar se reinicia el reloj del
+        // aviso de atraso: el tiempo con la app cerrada o
+        // el telefono apagado no cuenta como tardanza de
+        // la vigilancia (causa del aviso de 459 minutos).
+        Alertas101.reiniciarReloj147(this)
         if (trabajo?.isActive != true) {
             trabajo = alcance.launch {
                 while (isActive) {
+                    mantenerDespierto147()
                     val detalle = runCatching { ciclo() }
                         .getOrElse { "Sin datos frescos en este ciclo: " +
                             (it.message ?: it.javaClass.simpleName) }
@@ -181,11 +190,25 @@ class ServicioVigilancia98 : Service() {
                     // vigilancia en cada ciclo; solo los
                     // avisos de importancia salen como
                     // notificación.
-                    delay(5 * 60_000L)
+                    delay(60_000L) // Fase 147: al instante, cada minuto
                 }
             }
         }
         return START_STICKY
+    }
+
+    private var bloqueo147: PowerManager.WakeLock? = null
+    /** Wakelock parcial renovado cada ciclo: Android no
+     *  duerme la vigilancia entre revisiones. */
+    private fun mantenerDespierto147() {
+        runCatching {
+            val pm = getSystemService(PowerManager::class.java)
+            if (bloqueo147 == null) bloqueo147 = pm?.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "fenxi:vigilancia147")?.apply {
+                setReferenceCounted(false) }
+            bloqueo147?.acquire(2 * 60_000L)
+        }
     }
 
     private suspend fun ciclo(): String {
@@ -219,6 +242,8 @@ class ServicioVigilancia98 : Service() {
         if (SegundoPlano98.deseado(this))
             SegundoPlano98.registrarDetencion(this,
                 "sistema detuvo el servicio estando encendido")
+        runCatching { if (bloqueo147?.isHeld == true)
+            bloqueo147?.release() }
         trabajo?.cancel(); alcance.cancel()
         super.onDestroy()
     }
@@ -246,7 +271,8 @@ fun PanelSegundoPlano98() {
                 Text("VIGILANCIA SIN DETENERSE", color = Crema42,
                     fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("SERVICIO CON NOTIFICACIÓN VISIBLE QUE REVISA " +
-                    "MERCADOS Y REGLAS CADA 5 MINUTOS Y MANDA LOS " +
+                    "MERCADOS Y REGLAS CADA MINUTO, AL INSTANTE Y SIN " +
+                    "DETENERSE, Y MANDA LOS " +
                     "AVISOS AUNQUE SALGAS DE LA APLICACIÓN",
                     color = Suave43, fontSize = 12.sp)
             }
@@ -296,4 +322,13 @@ fun PanelSegundoPlano98() {
             refresco++ }
         @Suppress("UNUSED_EXPRESSION") refresco
     } }
+}
+
+/** Fase 147: al encender el teléfono, si la vigilancia
+ *  quedó encendida, vuelve sola sin abrir la app. */
+class ArranqueVigilancia147 : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent?) {
+        if (intent?.action == Intent.ACTION_BOOT_COMPLETED)
+            SegundoPlano98.reanudarSiDeseado(ctx)
+    }
 }

@@ -24,6 +24,15 @@ timeout 15 adb shell settings put global animator_duration_scale 0
 timeout 15 adb shell settings put secure immersive_mode_confirmations confirmed
 timeout 15 adb shell settings put global hide_error_dialogs 1
 timeout 15 adb shell settings put global anr_show_background 0
+# Fase 151: causas medidas de los fallos visual/scroll
+# (artefactos de captura de ~1,5 KB sin PNG y scroll de
+# ~0,5 KB: screencap colgado agotaba 60 s x 5 intentos
+# por pantalla y el paso moria a los 15 min). Pantalla
+# despierta, sin bloqueo y captura por exec-out con
+# timeout corto: mismo PNG validado, sin bajar exigencia.
+timeout 15 adb shell settings put global stay_on_while_plugged_in 3
+timeout 15 adb shell wm dismiss-keyguard || true
+timeout 15 adb shell input keyevent 224 || true
 mkdir -p capturas
 timeout 15 adb logcat -c || true
 lanzar() {
@@ -55,16 +64,16 @@ for s in "$@"; do
   # referencia), no la vista previa de diseno.
   if [ "$s" = "ESTADOS" ]; then seccion="CONSOLIDACION"; pestana="Consolidación"; fi
   ok=0
-  for intento in 1 2 3 4 5; do
+  for intento in 1 2 3; do
     lanzar "$seccion" "$pestana"
-    sleep 6
+    sleep 5
     if ! foco_app; then echo "foco fuera de la app en $s (intento $intento)"; timeout 20 adb shell logcat -d -t 800 > "capturas/logcat-$s.txt"; echo "pidof: $(timeout 10 adb shell pidof com.dujani.fenxi || echo ninguno)" || true; timeout 15 adb shell am force-stop com.dujani.fenxi || true; sleep 3; continue; fi
     # Fase 29: el dialogo ANR de Pixel Launcher tapo RIESGOS en
     # la fase 28 (PSNR 7,25); se detiene el launcher del emulador
     # antes de capturar, la app sigue en primer plano.
     timeout 15 adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
     sleep 1
-    if timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "capturas/$s.png.tmp" >/dev/null && png_valido "capturas/$s.png.tmp"; then
+    if timeout 25 adb exec-out screencap -p > "capturas/$s.png.tmp" && png_valido "capturas/$s.png.tmp"; then
       mv "capturas/$s.png.tmp" "capturas/$s.png"; ok=1; break
     fi
     echo "screencap invalido en $s (intento $intento)"

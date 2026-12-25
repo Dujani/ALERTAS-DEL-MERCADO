@@ -57,11 +57,15 @@ object BotonesFlotantes130 {
 
     /** Senal que solo puede dar una fuente externa real. */
     data class SenalExterna130(
-        val tipo: Tipo, val indiceVela: Int, val fuente: String)
+        val tipo: Tipo, val indiceVela: Int, val fuente: String,
+        // Fase 151: segunda linea visible en la mini
+        // ventana (fuente, dato real y antiguedad).
+        val segundaLinea151: String = "")
 
     data class Boton130(
         val indiceVela: Int, val tipo: Tipo,
-        val evidencia: String)
+        val evidencia: String,
+        val segundaLinea151: String = "")
 
     /** Tipos que sin fuente externa quedan sin dato. */
     val requierenFuenteExterna = listOf(
@@ -101,7 +105,8 @@ object BotonesFlotantes130 {
                 if (it.indiceVela in velas.indices &&
                     it.fuente.isNotBlank())
                     Boton130(it.indiceVela, it.tipo,
-                        "fuente ${it.fuente}") else null
+                        "fuente ${it.fuente}",
+                        it.segundaLinea151) else null
             }).distinctBy { it.indiceVela to it.tipo }
         }
         val botones = mutableListOf<Boton130>()
@@ -303,7 +308,8 @@ object BotonesFlotantes130 {
             if (it.indiceVela in velas.indices && it.fuente
                     .isNotBlank())
                 Boton130(it.indiceVela, it.tipo,
-                    "fuente ${it.fuente}") else null
+                    "fuente ${it.fuente}",
+                    it.segundaLinea151) else null
         }
         // Sin duplicar el mismo boton en la misma vela.
         // Fase 136: hasta ocho por vela (compra/venta,

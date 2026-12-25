@@ -60,7 +60,10 @@ object CatalogoApis {
     data class Api55(
         val id: String, val nombre: String, val categoria: String,
         val urlVerificacion: String, val pideClave: Boolean,
-        val docs: String, val aporta: String
+        val docs: String, val aporta: String,
+        // Fase 151: acceso real separado (publico sin
+        // clave contra clave de cuenta/ordenes bloqueadas).
+        val detalleAcceso151: String = ""
     ) {
         val host: String get() = runCatching { URL(urlVerificacion).host }
             .getOrDefault(urlVerificacion)
@@ -72,9 +75,9 @@ object CatalogoApis {
         Api55("yahoo", "Yahoo Finance", "Mercados", "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=1d&interval=1d", false, "https://finance.yahoo.com/", "Indices, oro, forex, acciones"),
         Api55("alternative", "Alternative.me", "Sentimiento", "https://api.alternative.me/fng/?limit=1", false, "https://alternative.me/crypto/fear-and-greed-index/", "Miedo / codicia 0-100"),
         Api55("coingecko", "CoinGecko", "Precios", "https://api.coingecko.com/api/v3/ping", false, "https://docs.coingecko.com/", "Precios y mercado global"),
-        Api55("binance", "Binance", "Exchanges", "https://api.binance.com/api/v3/ping", true, "https://developers.binance.com/docs", "Auto Trading y mercado"),
+        Api55("binance", "Binance", "Exchanges", "https://api.binance.com/api/v3/ping", false, "https://developers.binance.com/docs", "Datos publicos sin clave; clave solo para cuenta u ordenes, bloqueadas sin ejecutor real"),
         Api55("bitget", "Bitget", "Exchanges", "https://api.bitget.com/api/v2/public/time", true, "https://www.bitget.com/api-doc/common/intro", "Auto Trading y mercado"),
-        Api55("bybit", "Bybit", "Exchanges", "https://api.bybit.com/v5/market/time", true, "https://bybit-exchange.github.io/docs/v5/intro", "Auto Trading y mercado"),
+        Api55("bybit", "Bybit", "Exchanges", "https://api.bybit.com/v5/market/time", false, "https://bybit-exchange.github.io/docs/v5/intro", "Datos publicos sin clave; clave solo para cuenta u ordenes, bloqueadas sin ejecutor real"),
         Api55("bitso", "Bitso", "Exchanges", "https://api.bitso.com/v3/ticker/?book=btc_usd", true, "https://bitso.com/api_info", "Auto Trading Mexico"),
         Api55("arkham", "Arkham Intelligence", "Ballenas", "https://arkhamintelligence.com/", true, "https://arkhamintelligence.com/", "Entidades y billeteras"),
         Api55("nansen", "Nansen", "Ballenas", "https://nansen.ai/", true, "https://docs.nansen.ai/", "Smart money"),
@@ -95,8 +98,8 @@ object CatalogoApis {
         Api55("basescan", "Basescan", "Exploradores", "https://basescan.org/", true, "https://docs.basescan.org/", "Base"),
         Api55("arbiscan", "Arbiscan", "Exploradores", "https://arbiscan.io/", true, "https://docs.arbiscan.io/", "Arbitrum"),
         Api55("hypurrscan", "Hypurrscan", "Exploradores", "https://hypurrscan.io/", true, "https://hypurrscan.io/", "Hyperliquid"),
-        Api55("sosovalue", "SoSoValue", "Flujo ETF", "https://www.sosovalue.com/", true, "https://www.sosovalue.com/", "Flujo ETF"),
-        Api55("farside", "Farside Investors", "Flujo ETF", "https://farside.co.uk/btc/", false, "https://farside.co.uk/btc/", "ETF BTC y ETH"),
+        Api55("sosovalue", "SoSoValue", "Flujo ETF", "https://openapi.sosovalue.com/openapi/v1/etfs/summary-history?symbol=BTC&country_code=US&limit=1", true, "https://sosovalue.com/developer/docs", "Flujo ETF neto diario; clave gratuita oficial plan Free 10.000 llamadas/mes sin tarjeta"),
+        Api55("farside", "Farside Investors", "Flujo ETF", "https://farside.co.uk/btc/", false, "https://farside.co.uk/btc/", "ETF BTC y ETH; puede bloquear por Cloudflare (403 verificado 2026-12-25)"),
         // Fase 148: resto de la lista unificada de Dujani que
         // aun no estaba; sin repetir las ya implementadas.
         // Acceso real declarado: publica sin clave o con
@@ -117,7 +120,7 @@ object CatalogoApis {
         Api55("grayscale", "Grayscale", "Flujo ETF", "https://grayscale.com/", false, "https://grayscale.com/crypto-products/", "ETF GBTC tenencias"),
         Api55("fidelity", "Fidelity", "Flujo ETF", "https://www.fidelity.com/", false, "https://www.fidelity.com/etfs/overview", "ETF FBTC tenencias"),
         Api55("blackrock", "BlackRock", "Flujo ETF", "https://www.blackrock.com/", false, "https://www.blackrock.com/tools/hackathon/performance", "ETF IBIT tenencias"),
-        Api55("sec-edgar", "SEC EDGAR", "Institucional", "https://data.sec.gov/submissions/CIK0000320193.json", false, "https://www.sec.gov/edgar/search/", "13F NPORT filings"),
+        Api55("sec-edgar", "SEC EDGAR", "Institucional", "https://data.sec.gov/submissions/CIK0000320193.json", false, "https://www.sec.gov/edgar/search/", "13F NPORT filings; solo catalogo, aun no conectada a mini ventanas"),
         Api55("finra", "FINRA", "Institucional", "https://www.finra.org/", true, "https://www.finra.org/finra-data", "Volumen OTC y cortos"),
         Api55("cboe", "Cboe", "Derivados", "https://www.cboe.com/", true, "https://www.cboe.com/market_data_services/", "Opciones y VIX"),
         Api55("nasdaq-trader", "Nasdaq Trader", "Mercados", "https://www.nasdaqtrader.com/", true, "https://www.nasdaqtrader.com/Trader.aspx?id=DailyMarketSummary", "Resumen diario mercado"),
@@ -126,7 +129,7 @@ object CatalogoApis {
         Api55("polygon", "Polygon", "Precios", "https://api.polygon.io/", true, "https://polygon.io/docs", "Acciones opciones cripto"),
         Api55("alphavantage", "Alpha Vantage", "Precios", "https://www.alphavantage.co/", true, "https://www.alphavantage.co/documentation/", "Precios e indicadores"),
         Api55("okx", "OKX", "Derivados", "https://www.okx.com/api/v5/public/time", false, "https://www.okx.com/docs-v5/en/", "Perpetuos funding OI"),
-        Api55("hyperliquid", "Hyperliquid", "Derivados", "https://api.hyperliquid.xyz/info", false, "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint", "Perpetuos funding OI"),
+        Api55("hyperliquid", "Hyperliquid", "Derivados", "https://api.hyperliquid.xyz/info", false, "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint", "Perpetuos funding OI; verificacion por POST metaAndAssetCtxs, con GET responde 405"),
         Api55("laevitas", "Laevitas", "Derivados", "https://laevitas.ch/", true, "https://laevitas.ch/", "Opciones cripto"),
         Api55("velo", "Velo Data", "Derivados", "https://velo.xyz/", true, "https://velo.xyz/", "Derivados y flujos"),
         Api55("blockchaincom", "Blockchain.com", "Exploradores", "https://api.blockchain.info/stats", false, "https://www.blockchain.com/explorer/api", "Bitcoin bloques y stats"),
@@ -195,31 +198,77 @@ object CatalogoApis {
             p.getString("$id.detalle", "") ?: "")
     }
 
-    /** Verificacion real de alcance HTTP. No afirma que la clave
-     *  sea valida: eso solo lo confirma el proveedor al usarla. */
+    /** Fase 151: verificacion con la clase de peticion
+     *  que cada fuente exige de verdad (Hyperliquid POST
+     *  metaAndAssetCtxs; con GET daba 405 y falso no
+     *  alcanzable), clasificacion uniforme (respondio,
+     *  bloqueo, limite, tiempo agotado, pide clave o
+     *  caida), reintento corto antes de declarar no
+     *  alcanzable una fuente publica y resultado desde la
+     *  red del telefono en ese momento. No afirma que la
+     *  clave sea valida. */
     fun verificar(ctx: Context, api: Api55): Estado55 {
         val inicio = System.currentTimeMillis()
-        val estado = try {
-            val con = URL(api.urlVerificacion).openConnection() as HttpURLConnection
-            con.connectTimeout = 8000; con.readTimeout = 8000
-            con.requestMethod = "GET"
-            con.setRequestProperty("User-Agent", "FENXI")
-            val codigo = con.responseCode
-            runCatching { con.inputStream?.close() }
-            con.disconnect()
-            Estado55(codigo in 200..399, codigo,
-                System.currentTimeMillis() - inicio, System.currentTimeMillis(),
-                if (codigo in 200..399) "ALCANZABLE" else "RESPONDE HTTP $codigo")
-        } catch (e: Exception) {
-            Estado55(false, 0, System.currentTimeMillis() - inicio,
-                System.currentTimeMillis(), "SIN ALCANCE: ${e.javaClass.simpleName}")
-        }
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val clave = BovedaProveedores.leer(ctx, api.id)
+        val (resultado, codigo, intentos) =
+            FuentesExternas148.reintentar151 { _ ->
+                try {
+                    val con = URL(api.urlVerificacion)
+                        .openConnection() as HttpURLConnection
+                    con.connectTimeout = 8000
+                    con.readTimeout = 8000
+                    con.setRequestProperty("User-Agent",
+                        "FENXI/1.5.5 (Android)")
+                    if (api.id == "hyperliquid") {
+                        con.requestMethod = "POST"
+                        con.doOutput = true
+                        con.setRequestProperty("Content-Type",
+                            "application/json")
+                        con.outputStream.use { it.write(
+                            "{\"type\":\"metaAndAssetCtxs\"}"
+                                .toByteArray()) }
+                    } else con.requestMethod = "GET"
+                    if (api.id == "sosovalue" &&
+                        !clave.isNullOrBlank())
+                        con.setRequestProperty(
+                            "x-soso-api-key", clave)
+                    if (api.id == "sec-edgar")
+                        con.setRequestProperty("User-Agent",
+                            "FENXI contacto en repositorio " +
+                            "Dujani/FENXI")
+                    val cod = con.responseCode
+                    val cuerpo = runCatching {
+                        (if (cod in 200..399) con.inputStream
+                         else con.errorStream)
+                            ?.bufferedReader()
+                            ?.use { it.readText() } }
+                        .getOrNull()
+                    con.disconnect()
+                    FuentesExternas148.clasificarHttp151(
+                        cod, cuerpo) to cod
+                } catch (e: Exception) {
+                    FuentesExternas148
+                        .clasificarExcepcion151(e) to 0
+                }
+            }
+        val ok = resultado ==
+            FuentesExternas148.Resultado151.RESPONDIO
+        val detalle = resultado.etiqueta +
+            " · $intentos intento(s) · desde la red del " +
+            "telefono en ese momento" +
+            if (api.id == "hyperliquid")
+                " · POST metaAndAssetCtxs" else ""
+        val estado = Estado55(ok, codigo ?: 0,
+            System.currentTimeMillis() - inicio,
+            System.currentTimeMillis(), detalle)
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
             .putBoolean("${api.id}.ok", estado.ok)
             .putInt("${api.id}.codigo", estado.codigo)
             .putLong("${api.id}.ms", estado.ms)
             .putLong("${api.id}.en", estado.en)
-            .putString("${api.id}.detalle", estado.detalle).apply()
+            .putString("${api.id}.detalle", estado.detalle)
+            .apply()
         return estado
     }
 
@@ -324,7 +373,7 @@ fun PanelApis55() {
         }
         Text("CIFRADO INDIVIDUAL POR API: AES-256-GCM CON LLAVE PROPIA EN KEYSTORE, " +
             "ENMASCARADAS. LA VERIFICACIÓN MIDE ALCANCE HTTP, LATENCIA Y CÓDIGO; " +
-            "NO AFIRMA QUE UNA CLAVE SEA VÁLIDA.",
+            "NO AFIRMA QUE UNA CLAVE SEA VÁLIDA. CADA FUENTE SE VERIFICA CON SU PETICION REAL (HYPERLIQUID POST) Y EL RESULTADO ES DESDE LA RED DE TU TELEFONO EN ESE MOMENTO: RESPONDIO, BLOQUEO, LIMITE, TIEMPO AGOTADO, PIDE CLAVE O CAIDA.",
             color = Suave43, fontSize = 11.sp)
         Boton43(if (verificando == "TODAS") "VERIFICANDO…" else "VERIFICAR TODAS") {
             if (verificando == null) {

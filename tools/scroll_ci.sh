@@ -21,6 +21,15 @@ timeout 15 adb shell settings put global animator_duration_scale 0
 timeout 15 adb shell settings put secure immersive_mode_confirmations confirmed
 timeout 15 adb shell settings put global hide_error_dialogs 1
 timeout 15 adb shell settings put global anr_show_background 0
+# Fase 151: causas medidas de los fallos visual/scroll
+# (artefactos de captura de ~1,5 KB sin PNG y scroll de
+# ~0,5 KB: screencap colgado agotaba 60 s x 5 intentos
+# por pantalla y el paso moria a los 15 min). Pantalla
+# despierta, sin bloqueo y captura por exec-out con
+# timeout corto: mismo PNG validado, sin bajar exigencia.
+timeout 15 adb shell settings put global stay_on_while_plugged_in 3
+timeout 15 adb shell wm dismiss-keyguard || true
+timeout 15 adb shell input keyevent 224 || true
 mkdir -p capturas-scroll
 timeout 15 adb devices > capturas-scroll/adb-dispositivos.txt || true
 INDICE=capturas-scroll/indice-scroll.txt
@@ -38,7 +47,7 @@ foco_app() {
 }
 lanzar() { timeout 20 adb shell am start -S -W -n com.dujani.fenxi/.MainActivity --es seccion "$1" --ez ejemplo true >/dev/null 2>&1; }
 capturar() {
-  for intento in 1 2 3 4 5; do
+  for intento in 1 2 3; do
     if foco_app && timeout 60 adb shell screencap -p /sdcard/cap.png && timeout 60 adb pull /sdcard/cap.png "$1.tmp" >/dev/null && png_valido "$1.tmp"; then
       mv "$1.tmp" "$1"; return 0
     fi

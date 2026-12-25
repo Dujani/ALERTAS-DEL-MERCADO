@@ -58,10 +58,10 @@ class Fase148Test {
     @Test fun conectadoGrafica148() {
         val ui = File("src/main/java/com/dujani/fenxi/" +
             "diseno/PrimitivasPantallasUi.kt").readText()
-        assertTrue(ui.contains("FuentesExternas148.senales148"))
+        assertTrue(ui.contains("FuentesExternas148.informe151"))
         assertTrue(ui.contains("externas148.map"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 151"))
-        assertTrue(gradle.contains("1.5.4-fase150"))
+        assertTrue(gradle.contains("versionCode = 152"))
+        assertTrue(gradle.contains("1.5.5-fase151"))
     }
 }

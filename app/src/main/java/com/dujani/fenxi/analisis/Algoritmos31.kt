@@ -4,6 +4,7 @@ package com.dujani.fenxi.analisis
 import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.graficas.FuentesExternas148
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.graficas.VelaOHLCV
@@ -1356,4 +1357,29 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
     }
     PanelAlgoritmos31(state, def, cierres43(state, def.id),
         completo95 = false)
+    // Fase 151: evidencia completa FONDOS/ETF y DERIVADOS
+    // tambien en Analisis IA, la misma de la grafica.
+    Placa43(Modifier.fillMaxWidth()) { Column {
+        Etiqueta43("EVIDENCIA FONDOS/ETF Y DERIVADOS")
+        val informe = FuentesExternas148.ultimoInforme151
+            ?.takeIf { it.simbolo == def.simbolo
+                .uppercase().substringBefore("/")
+                .substringBefore("-") }
+        if (informe == null) Text(
+            "PRÓXIMAMENTE · ABRE LA GRAFICA CON VELAS DE " +
+            def.simbolo.uppercase() + " PARA DESCARGAR LAS " +
+            "FUENTES EXTERNAS; SOLO SE DESCARGA DONDE LAS " +
+            "MINI VENTANAS SE DIBUJAN, SIN INVENTAR DATO",
+            color = Rojo43, fontSize = 11.sp,
+            fontWeight = FontWeight.Bold)
+        else {
+            Text(informe.textoCompleto151().uppercase(),
+                color = Crema42, fontSize = 11.sp)
+            informe.fondosProximamente?.let {
+                Text("FONDOS/ETF PRÓXIMAMENTE EN ROJO: " +
+                    it.uppercase(), color = Rojo43,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold) }
+        }
+    } }
 }

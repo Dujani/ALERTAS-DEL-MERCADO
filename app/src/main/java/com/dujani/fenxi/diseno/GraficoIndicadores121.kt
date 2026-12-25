@@ -468,7 +468,13 @@ fun GraficoIndicadores121(
             // vela a la que pertenece, con punto en su
             // mecha, y las lineas van detras de todas las
             // ventanas para no cruzar encima de ninguna.
-            val altoB = paint130.textSize + 10.8f
+            // Fase 151: con segunda linea de evidencia
+            // la mini ventana crece en alto, sin amontonar
+            // (organizar136 reparte con ese alto).
+            val altoB = if (botones130.any {
+                    it.segundaLinea151.isNotBlank() })
+                paint130.textSize * 2f + 14f
+                else paint130.textSize + 10.8f
             val colocaciones136 = BotonesFlotantes130
                 .organizar136(
                     botones = botones130,
@@ -482,8 +488,13 @@ fun GraficoIndicadores121(
                         if (boton.tipo.compra) yDe(v.maximo)
                         else yDe(v.minimo) },
                     anchoDe = { boton ->
-                        paint130.measureText(
-                            boton.tipo.etiqueta) + 15.6f },
+                        // Fase 151: la segunda linea de
+                        // evidencia manda en el ancho.
+                        maxOf(paint130.measureText(
+                            boton.tipo.etiqueta),
+                            paint130.measureText(
+                                boton.segundaLinea151)) +
+                            15.6f },
                     alto = altoB, anchoGrafico = size.width,
                     arriba = mainTop, abajo = mainBottom,
                     indiceSiempre = velas.lastIndex)
@@ -538,10 +549,25 @@ fun GraficoIndicadores121(
                         if (colocacion.activa139) 2.8f
                         else 1.6f))
                 paint130.alpha = (255 * alfa130).toInt()
-                drawContext.canvas.nativeCanvas.drawText(
-                    texto, xB + 7.8f,
-                    yB + altoB / 2f + paint130.textSize * .35f,
-                    paint130)
+                if (boton.segundaLinea151.isBlank()) {
+                    drawContext.canvas.nativeCanvas.drawText(
+                        texto, xB + 7.8f,
+                        yB + altoB / 2f +
+                            paint130.textSize * .35f,
+                        paint130)
+                } else {
+                    // Fase 151: etiqueta + segunda linea
+                    // con fuente, dato real y antiguedad,
+                    // misma fuente y tamano elegidos.
+                    drawContext.canvas.nativeCanvas.drawText(
+                        texto, xB + 7.8f,
+                        yB + paint130.textSize + 4f,
+                        paint130)
+                    drawContext.canvas.nativeCanvas.drawText(
+                        boton.segundaLinea151, xB + 7.8f,
+                        yB + paint130.textSize * 2f + 8f,
+                        paint130)
+                }
             }
         }
 

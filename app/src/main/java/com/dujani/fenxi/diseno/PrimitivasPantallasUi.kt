@@ -366,11 +366,26 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var externas148 by remember(def?.id) {
         mutableStateOf<List<BotonesFlotantes130
             .SenalExterna130>>(emptyList()) }
-    LaunchedEffect(def?.id) {
-        if (def != null) while (true) {
-            externas148 = withContext(Dispatchers.IO) {
-                FuentesExternas148.senales148(
-                    def.simbolo, 0) }
+    // Fase 151: informe con evidencia completa, descarga
+    // solo donde las mini ventanas se dibujan (grafica con
+    // velas visibles), compartida por simbolo y en
+    // paralelo dentro de FuentesExternas148; sin velas no
+    // se descarga nada, cuidando datos y bateria.
+    var informe151 by remember(def?.id) {
+        mutableStateOf<FuentesExternas148.Informe151?>(null) }
+    var evidenciaAbierta151 by remember(def?.id) {
+        mutableStateOf(false) }
+    val hayVelas151 = serie.size >= 2 ||
+        velasReales.isNotEmpty()
+    LaunchedEffect(def?.id, hayVelas151) {
+        if (def != null && hayVelas151) while (true) {
+            val claveSoSo151 = BovedaProveedores
+                .leer(contexto143, "sosovalue")
+            val informe = withContext(Dispatchers.IO) {
+                FuentesExternas148.informe151(
+                    def.simbolo, 0, claveSoSo151) }
+            informe151 = informe
+            externas148 = informe.senales
             delay(5 * 60_000L)
         }
     }
@@ -678,6 +693,41 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                         it.copy(indiceVela =
                             velasTF.lastIndex) },
                 libroAnterior146)
+            // Fase 151: evidencia completa tocable bajo la
+            // grafica (fuentes combinadas, hora, edad,
+            // umbral, ausentes con motivo y diagnostico de
+            // peticiones/tiempos) y FONDOS/ETF
+            // PRÓXIMAMENTE en rojo si no hay flujo real
+            // completo, sin amontonar la grafica.
+            informe151?.let { informe ->
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    (if (evidenciaAbierta151) "▾ " else "▸ ") +
+                    "EVIDENCIA FONDOS/ETF Y DERIVADOS · " +
+                    informe.peticiones + " PETICIONES · " +
+                    informe.msTotal + " MS",
+                    color = Ambar41, fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable {
+                            evidenciaAbierta151 =
+                                !evidenciaAbierta151 })
+                informe.fondosProximamente?.let { motivo ->
+                    Text("FONDOS/ETF PRÓXIMAMENTE · " +
+                        motivo.uppercase() + " · " +
+                        FuentesExternas148
+                            .OPCION_CLAVE_ETF151.uppercase(),
+                        color = Rojo43, fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable {
+                                evidenciaAbierta151 = true })
+                }
+                if (evidenciaAbierta151) Text(
+                    informe.textoCompleto151().uppercase(),
+                    color = Crema42, fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth())
+            }
             // Fase 149: maquina del tiempo tambien en la
             // grafica, con las velas reales de ESTA
             // temporalidad y el plan real del activo; al

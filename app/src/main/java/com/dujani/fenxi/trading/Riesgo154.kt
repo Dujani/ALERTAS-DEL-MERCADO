@@ -163,8 +163,7 @@ object Riesgo154 {
      */
     fun estadoCalendario154(categoria: Categoria?,
                             ahoraMs: Long): String {
-        if (categoria != Categoria.ACCIONES) return
-            "SIN CALENDARIO VERIFICADO PROPIO PARA ESTA " +
+        if (categoria != Categoria.ACCIONES) return "SIN CALENDARIO VERIFICADO PROPIO PARA ESTA " +
                 "CATEGORIA EN LA APLICACION (INDICES, " +
                 "FUTUROS Y DEMAS BOLSAS TIENEN HORARIOS " +
                 "DISTINTOS): EL CALENDARIO NYSE NO " +
@@ -178,8 +177,7 @@ object Riesgo154 {
             diaSemana == Calendar.SUNDAY)
             return "BOLSA DE NUEVA YORK CERRADA: FIN " +
                 "DE SEMANA (" + fecha + ")"
-        feriadosNyse154[fecha]?.let { return
-            "BOLSA DE NUEVA YORK CERRADA: FERIADO " +
+        feriadosNyse154[fecha]?.let { return "BOLSA DE NUEVA YORK CERRADA: FERIADO " +
                 it + " (" + fecha + ") · " +
                 FUENTE_CALENDARIO154 }
         val minutos = minutosDelDia154(c)
@@ -432,8 +430,8 @@ object Riesgo154 {
                 estadoCalendario154(categoria, ahoraMs) +
                 if (e.riesgo.calendarioActiva154) ""
                 else " (CALENDARIO APAGADO POR TI)") to
-                pasa("BOLSA DE NUEVA YORK CERRADA") &&
-                pasa("AUN SIN ABRIR"),
+                (pasa("BOLSA DE NUEVA YORK CERRADA") &&
+                pasa("AUN SIN ABRIR")),
             ("ACTIVOS BLOQUEADOS POR TI: " +
                 bloqueados154(e).ifEmpty {
                     listOf("NINGUNO") }

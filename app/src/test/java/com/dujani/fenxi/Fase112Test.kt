@@ -91,8 +91,8 @@ class Fase112Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 148"))
-        assertTrue(gradle.contains("1.5.1-fase147"))
+        assertTrue(gradle.contains("versionCode = 149"))
+        assertTrue(gradle.contains("1.5.2-fase148"))
         // Una por una: sin grupo ni resumen de grupo.
         val motores = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/MotoresVigilancia.kt").readText()

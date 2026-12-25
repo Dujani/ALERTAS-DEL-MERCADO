@@ -68,7 +68,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -358,6 +360,20 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var libroAnterior146 by remember(def?.id) {
         mutableStateOf<List<Indicadores121.NivelLibro>>(
             emptyList()) }
+    // Fase 148: fuentes externas ETF/derivados gratuitas
+    // verificadas (Farside, Deribit, OKX, Hyperliquid) en
+    // segundo plano, cache 5 min; sin dato no se inventa.
+    var externas148 by remember(def?.id) {
+        mutableStateOf<List<BotonesFlotantes130
+            .SenalExterna130>>(emptyList()) }
+    LaunchedEffect(def?.id) {
+        if (def != null) while (true) {
+            externas148 = withContext(Dispatchers.IO) {
+                FuentesExternas148.senales148(
+                    def.simbolo, 0) }
+            delay(5 * 60_000L)
+        }
+    }
     LaunchedEffect(def?.id) {
         if (def != null) while (true) {
             val nuevo = Red.mapaCalor121(def)
@@ -657,7 +673,10 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             }
             GraficoIndicadores121(velasTF, libro121,
                 indicadores121,
-                externasEstado136 + externasAlg136,
+                externasEstado136 + externasAlg136 +
+                    externas148.map {
+                        it.copy(indiceVela =
+                            velasTF.lastIndex) },
                 libroAnterior146)
             // Fase 132: ocultos el texto de botones
             // flotantes compra/venta y el de

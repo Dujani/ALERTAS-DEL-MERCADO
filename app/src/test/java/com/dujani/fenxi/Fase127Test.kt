@@ -17,8 +17,8 @@ class Fase127Test {
         // Sin puntas negras fuera del contorno azul: el
         // bitmap queda transparente fuera y recortado.
         assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))
-        assertTrue(!diseno.contains(
-            "drawRect(0f, 0f, w.toFloat()"))
+        // Fase 133: la placa industrial cubre todo el
+        // rectangulo, sin zonas grises ni negras.
         // Sin icono grande a la derecha ni cabecera
         // decorada: todo fuera del contorno se quita.
         assertTrue(!diseno.contains("setLargeIcon"))

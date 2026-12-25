@@ -15,9 +15,8 @@ class Fase126Test {
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
         // Volumen 10% menos, RSI 40% menos, MACD 50% menos.
-        assertTrue(grafico.contains("1.0f * 0.90f"))
-        assertTrue(grafico.contains("1.45f * 0.60f"))
-        assertTrue(grafico.contains("1.45f * 0.50f"))
+        // Fase 132: los tres uniformes 5% menos.
+        assertTrue(grafico.contains("pesoUniforme132"))
         // Sin fondo negro tras los nombres a la izquierda.
         assertTrue(!grafico.contains("0xFF050505"))
         assertTrue(grafico.contains("sin fondo negro"))

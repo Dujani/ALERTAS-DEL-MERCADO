@@ -2,6 +2,7 @@
 package com.dujani.fenxi
 
 import com.dujani.fenxi.analisis.Algoritmos31
+import com.dujani.fenxi.analisis.CacheCalculo92
 import com.dujani.fenxi.analisis.Complemento128
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.nucleo.AssetDef
@@ -389,5 +390,24 @@ class Fase153Test {
         val gradle = leer("app/build.gradle.kts")
         assertTrue(gradle.contains("versionCode = 154"))
         assertTrue(gradle.contains("1.5.7-fase153"))
+    }
+
+    @Test fun cierreCalculoNulo153() {
+        // Camino exacto del cierre real 2026-12-25 16:45
+        // en el RedMagic (v1.5.6-fase152, data_app_crash):
+        // la maquina del tiempo sin plan guardado y sin
+        // senal devuelve null y guardarlo como Any
+        // lanzaba NullPointerException en el hilo
+        // principal. Ahora null no se guarda y no cierra.
+        val clave = "cierre153|" +
+            System.nanoTime()
+        val nulo: String? = null
+        assertFalse(CacheCalculo92
+            .guardarSiNoNulo92(clave, nulo))
+        assertNull(CacheCalculo92.obtener<String>(clave))
+        assertTrue(CacheCalculo92
+            .guardarSiNoNulo92(clave, "dato real"))
+        assertEquals("dato real",
+            CacheCalculo92.obtener<String>(clave))
     }
 }

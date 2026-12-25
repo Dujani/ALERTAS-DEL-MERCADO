@@ -33,6 +33,25 @@ object CacheCalculo92 {
         cache[clave] = valor
     }
 
+    /**
+     * Correccion del cierre real del 2026-12-25 16:45
+     * (v1.5.6-fase152 instalada, registro del sistema
+     * data_app_crash): un calculo legitimo puede devolver
+     * null (la maquina del tiempo sin plan guardado y sin
+     * senal al arrancar) y guardarlo con `nuevo as Any`
+     * lanzaba NullPointerException "null cannot be cast
+     * to non-null type kotlin.Any" en el hilo principal,
+     * cerrando la app en primer plano. Un resultado null
+     * no se guarda en cache y no cierra nada: la pantalla
+     * sigue mostrando su estado sin dato declarado.
+     */
+    fun <T> guardarSiNoNulo92(clave: String,
+                              valor: T?): Boolean {
+        if (valor == null) return false
+        guardar(clave, valor as Any)
+        return true
+    }
+
     fun tamano(): Int = cache.size
 }
 
@@ -53,7 +72,7 @@ fun <T> calculoSegundoPlano92(clave: String, inicial: T,
             valor = guardado
         } else {
             val nuevo = withContext(Dispatchers.Default) { calculo() }
-            CacheCalculo92.guardar(clave, nuevo as Any)
+            CacheCalculo92.guardarSiNoNulo92(clave, nuevo)
             valor = nuevo
         }
     }

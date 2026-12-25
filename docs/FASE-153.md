@@ -230,3 +230,50 @@ editados, máquina del tiempo por candidato o su motivo,
 acceso a la gráfica con mini ventanas y detección de la
 actualización) y su captura manda. Sin ejecutor de
 órdenes reales.
+
+Corrección del cierre real leído del registro del
+sistema (autorizado por Dujani el 2026-12-25 16:45,
+«Sí, lee el registro y corrige el cierre»), incluida en
+esta misma fase antes de publicar v1.5.7, sin quitar
+funciones ni información:
+
+- Lo que decía el registro: instalada
+  `1.5.6-fase152`, versionCode 153, actualizada
+  2026-12-25 16:42:06; `dumpsys activity exit-info`
+  reason=4 (APP CRASH(EXCEPTION)) a las 16:42:08
+  (pid 13134) y 16:45:55/16:45:57 (pid 13385), y
+  `dumpsys dropbox --print data_app_crash` con el
+  error exacto `java.lang.NullPointerException: null
+  cannot be cast to non-null type kotlin.Any` en
+  `CacheCalculo92Kt$calculoSegundoPlano92$1$1
+  .invokeSuspend`, Foreground: Yes, hilo principal
+  (Handler/Looper/ActivityThread.main), Process-Runtime
+  657 ms en el primer cierre y 223231 ms en el
+  segundo. No fue memoria agotada (rss 105–145 MB,
+  reason de excepción, no de sistema matando el
+  proceso), ni servicio en primer plano: fue error de
+  código. Shizuku/rish dio timeout de conexión, así
+  que la lectura se hizo con dumpsys directo desde
+  Termux, sin adb emulator-5554, sin capturas y sin
+  instalar nada.
+- Causa real: un cálculo legítimo puede devolver null
+  —la máquina del tiempo (`MaquinaTiempo149.kt`) sin
+  plan guardado de la fase 152 y sin señal al arrancar
+  sin cotización— y `calculoSegundoPlano92`
+  (`analisis/CacheCalculo92.kt`) guardaba el resultado
+  con `nuevo as Any`, que con null lanza exactamente
+  ese NullPointerException en el hilo principal y
+  cierra la app en primer plano, también desde Inicio.
+- Corrección: `CacheCalculo92.guardarSiNoNulo92` no
+  guarda un resultado null en caché y devuelve false
+  sin lanzar nada; la pantalla sigue mostrando su
+  estado sin dato declarado como ya hacía. Ninguna
+  función ni información retirada: los resultados no
+  nulos se guardan y reutilizan igual que antes.
+- Prueba del camino que causaba el cierre:
+  `Fase153Test.cierreCalculoNulo153` guarda un null
+  (no se guarda, no lanza, la caché sigue sin dato) y
+  un dato real (se guarda y se recupera tal cual).
+- Pendiente su comprobación en el RedMagic: abrir la
+  app actualizada a v1.5.7 sin plan guardado ni señal
+  y confirmar que ya no se cierra; su captura manda.

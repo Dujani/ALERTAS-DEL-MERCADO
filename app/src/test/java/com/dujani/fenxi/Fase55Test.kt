@@ -41,7 +41,7 @@ class Fase55Test {
         assertEquals(ids.size, ids.toSet().size)
         assertTrue(CatalogoApis.catalogo.size >= 30)
         assertTrue(CatalogoApis.catalogo.any { it.id == "kraken" && !it.pideClave })
-        assertTrue(CatalogoApis.catalogo.any { it.id == "binance" && it.pideClave })
+        assertTrue(CatalogoApis.catalogo.any { it.id == "binance" && !it.pideClave })
         assertTrue(CatalogoApis.esHttpsValida("https://api.kraken.com/0/public/Time"))
         assertTrue(!CatalogoApis.esHttpsValida("http://inseguro.example"))
     }

@@ -96,7 +96,13 @@ object Notificaciones111 {
         val stop: String = "SIN DATO",
         val tonoLinea: String = "",
         val mercados: List<Mercado112> = emptyList(),
-        val detalle: String = ""
+        val detalle: String = "",
+        // Fase 149: linea de la maquina del tiempo con
+        // el ultimo resultado ya calculado (objetivo,
+        // stop y abierta en porcentaje, R promedio,
+        // sesiones reales y repeticiones) o su
+        // PROXIMAMENTE sin dato; nunca bloquea el envio.
+        val maquinaTiempo149: String = ""
     )
 
     private val TURQUESA = 0xFF19C8D8.toInt()
@@ -247,7 +253,18 @@ object Notificaciones111 {
             stop = niveles?.groupValues?.get(3) ?: "SIN DATO",
             tonoLinea = lineas.firstOrNull() ?: titulo,
             mercados = mercados,
-            detalle = texto
+            detalle = texto,
+            maquinaTiempo149 = lineas.firstOrNull {
+                it.uppercase().contains(
+                    "MÁQUINA DEL TIEMPO") ||
+                    it.uppercase().contains(
+                        "MAQUINA DEL TIEMPO") }
+                ?: if (niveles != null &&
+                    simbolo.isNotBlank())
+                    com.dujani.fenxi.analisis
+                        .MaquinaTiempo149
+                        .ultimoTexto149(simbolo)
+                else ""
         )
     }
 
@@ -648,6 +665,15 @@ object Notificaciones111 {
         p.alpha = 255
         niveles(c, p, w, nivelY, d.entrada, d.objetivo,
             d.stop)
+        // Fase 149: maquina del tiempo bajo los niveles,
+        // con el ultimo resultado calculado o su sin dato.
+        if (d.maquinaTiempo149.isNotBlank())
+            textoAjustado(c, p,
+                d.maquinaTiempo149.uppercase(), w / 2f,
+                h - 104f, w - 120f,
+                if (d.maquinaTiempo149.uppercase()
+                        .contains("PRÓXIMAMENTE")) ROJO
+                    else AMBAR, 30f, Paint.Align.CENTER)
         val pieY = h - 56f
         p.color = acento
         c.drawCircle(72f, pieY - 15f, 15f, p)
@@ -742,12 +768,15 @@ object Notificaciones111 {
                 else "",
             48f, y, w - 96f, AMBAR, 46f)
         y += 18f
+        // Fase 149: si hay linea de maquina del tiempo se
+        // reserva su franja sobre el pie sin pisar nada.
         // Alto real por mercado segun el espacio que
         // queda hasta el pie reservado: nombre, etiqueta
         // y valor caben dentro de su bloque sin pisar el
         // mercado siguiente ni el pie (causa de la
         // captura encimada de la fase 135).
-        val pieY = h - 104f
+        val pieY = if (d.maquinaTiempo149.isBlank())
+            h - 104f else h - 168f
         val disponible = (pieY - 24f) - y
         val altoMercado = disponible / mercados.size
         val tamNombre = min(44f, altoMercado * 0.27f)
@@ -787,6 +816,13 @@ object Notificaciones111 {
             Paint.Align.RIGHT)
         barras(c, 48f, pieY + 24f, w - 96f, 0.45f, AMBAR,
             alto = 24f)
+        if (d.maquinaTiempo149.isNotBlank())
+            textoAjustado(c, p,
+                d.maquinaTiempo149.uppercase(), w / 2f,
+                h - 56f, w - 120f,
+                if (d.maquinaTiempo149.uppercase()
+                        .contains("PRÓXIMAMENTE")) ROJO
+                    else AMBAR, 30f, Paint.Align.CENTER)
         return bmp
     }
 

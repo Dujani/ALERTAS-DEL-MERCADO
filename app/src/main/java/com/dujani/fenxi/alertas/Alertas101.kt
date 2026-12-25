@@ -5,6 +5,7 @@ import com.dujani.fenxi.*
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.diseno.*
 import com.dujani.fenxi.ia.Mlc87
+import com.dujani.fenxi.analisis.MaquinaTiempo149
 import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.nucleo.*
 import com.dujani.fenxi.pantallas.MiedoGrafico90
@@ -249,7 +250,12 @@ object Alertas101 {
                     entrada = m.entrada,
                     objetivo = m.objetivo,
                     stop = m.stop,
-                    detalle = texto)
+                    detalle = texto,
+                    // Fase 149: ultimo resultado de la
+                    // maquina del tiempo o su sin dato.
+                    maquinaTiempo149 =
+                        MaquinaTiempo149.ultimoTexto149(
+                            m.simbolo))
             }
             else -> null
         }
@@ -355,7 +361,11 @@ object Alertas101 {
                     it + " / 10" } ?: "") + "\n" + titular,
             mercados = listOf(Notificaciones111.Mercado112(
                 simbolo, simbolo, "", true,
-                entrada, objetivo, stop))
+                entrada, objetivo, stop)),
+            // Fase 149: ultimo resultado de la maquina
+            // del tiempo o su sin dato, sin bloquear.
+            maquinaTiempo149 =
+                MaquinaTiempo149.ultimoTexto149(simbolo)
         )
         val id = notificar(ctx,
             "FĒNXĪ · IMPACTO ALTO · $simbolo", texto, datos)

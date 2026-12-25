@@ -1590,7 +1590,8 @@ object Red {
      * Yahoo chart rango/intervalo, CoinGecko puntos reales.
      * Sin resolucion en la fuente devuelve vacio, nunca inventa.
      */
-    suspend fun velasTemporalidad(def: AssetDef, tiempo: String): List<Vela> =
+    suspend fun velasTemporalidad(def: AssetDef, tiempo: String,
+        limite: Int = 240): List<Vela> =
         withContext(Dispatchers.IO) {
             // Fase 119: grafica del detalle para todos los
             // activos (ETH, XRP, CSCO...): cadena de fuentes
@@ -1649,9 +1650,50 @@ object Red {
                     .getOrDefault(emptyList())
                 if (velas.size >= 2)
                     return@withContext velas
-                        .sortedBy { it.tiempoEn }.takeLast(240)
+                        .sortedBy { it.tiempoEn }
+                        .takeLast(limite)
             }
             emptyList()
+        }
+
+    /**
+     * Fase 149: historico real largo de la temporalidad
+     * elegida para la maquina del tiempo. La grafica se
+     * queda con 240 velas; aqui hacen falta sesiones
+     * anteriores completas a la misma hora, asi que se
+     * pide el rango largo real de Yahoo (15M un mes, 1H
+     * tres meses y asi, el mismo rango ya probado de la
+     * fase 77) sin truncar a 240, y si Yahoo no trae
+     * suficiente se usa la cadena normal de fuentes con
+     * limite amplio. Sin historico real devuelve lo que
+     * haya o vacio; nunca se inventan velas.
+     */
+    suspend fun velasMaquina149(def: AssetDef,
+        tiempo: String): List<Vela> =
+        withContext(Dispatchers.IO) {
+            val ri = TemporalidadVelasCore.yahoo77(tiempo)
+            if (ri != null) {
+                for (simboloY in TemporalidadVelasCore
+                    .simbolosYahoo119(def.simbolo,
+                        def.claveFuente)) {
+                    val velas = runCatching {
+                        val simbolo = URLEncoder.encode(
+                            simboloY, "UTF-8")
+                        val (json, _) = getYahoo(
+                            "/v8/finance/chart/$simbolo" +
+                                "?range=${ri.first}" +
+                                "&interval=${ri.second}")
+                        TemporalidadVelasCore
+                            .ajustarResolucion77(
+                                parseYahooVelas(json), tiempo)
+                    }.getOrDefault(emptyList())
+                    if (velas.size >= 100)
+                        return@withContext velas
+                            .sortedBy { it.tiempoEn }
+                            .takeLast(4000)
+                }
+            }
+            velasTemporalidad(def, tiempo, 4000)
         }
 
     /** Fase 121: mapa de calor con el libro de ordenes real

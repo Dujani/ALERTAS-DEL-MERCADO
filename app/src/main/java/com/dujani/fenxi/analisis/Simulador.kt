@@ -122,6 +122,10 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
                 Moneda56.formatoDinero(it.stopLoss, MayusculasCore.decimales63(it.stopLoss))
             } ?: "SIN DATO", Rojo43, Modifier.weight(1f))
         }
+        // Fase 149: maquina del tiempo con la entrada, el
+        // objetivo y el stop reales de arriba, sincronizada
+        // con la temporalidad elegida en la grafica.
+        PanelMaquinaTiempo149(state, def)
         Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Text("CAPITAL", color = Ambar41, fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,

@@ -512,6 +512,9 @@ object MotorNoticias {
             if (impacto112 >= 7.0) " \u00b7 IMPACTO ALTO" else ""
         val texto112 = expediente.titulo + "\n" +
             expediente.motivoEstado +
+            (if (senal112 != null) "\n" +
+                MaquinaTiempo149.ultimoTexto149(simbolo112)
+             else "") +
             "\nToca para ver el expediente con evidencias."
         val datos112 = Notificaciones111.Datos112(
             formato = if (impacto112 >= 7.0)
@@ -552,7 +555,13 @@ object MotorNoticias {
             objetivo = senal112?.let {
                 formatoPrecio(it.objetivo, 4) } ?: "SIN DATO",
             stop = senal112?.let {
-                formatoPrecio(it.stopLoss, 4) } ?: "SIN DATO"
+                formatoPrecio(it.stopLoss, 4) } ?: "SIN DATO",
+            // Fase 149: ultimo resultado de la maquina
+            // del tiempo ya calculado o su sin dato, sin
+            // bloquear el envio de la notificacion.
+            maquinaTiempo149 = if (senal112 != null)
+                MaquinaTiempo149.ultimoTexto149(simbolo112)
+                else ""
         )
         val notificacion = Notificaciones111.aplicarDatos(
             context, NotificationCompat.Builder(context, idCanal)

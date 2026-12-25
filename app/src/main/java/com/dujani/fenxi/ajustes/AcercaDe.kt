@@ -82,6 +82,15 @@ object AcercaDe56 {
             "mlc-ai (Apache 2.0), cada uno bajo su licencia. Los " +
             "modelos descargados (Phi, Qwen, Gemma, Llama, Mistral) " +
             "conservan la licencia de su creador.",
+        "DAY-TRADER-SKILL (MIT)" to
+            "La idea de la maquina del tiempo (simular la " +
+            "entrada, el objetivo y el stop ya calculados " +
+            "contra las sesiones anteriores del propio " +
+            "activo) se inspira en " +
+            "Jakeschincariol/day-trader-skill, licencia MIT, " +
+            "copyright 2026 Jake Schincariol. El codigo de " +
+            "FENXI es propio; se cita la atribucion MIT " +
+            "como pide su licencia.",
         "FĒNXĪ" to
             "© 2026 Dujani. Todos los derechos reservados. Sin " +
             "permiso escrito de Dujani no se puede copiar, " +

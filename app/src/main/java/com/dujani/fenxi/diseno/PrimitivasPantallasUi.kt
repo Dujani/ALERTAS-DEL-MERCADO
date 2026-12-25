@@ -678,6 +678,18 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                         it.copy(indiceVela =
                             velasTF.lastIndex) },
                 libroAnterior146)
+            // Fase 149: maquina del tiempo tambien en la
+            // grafica, con las velas reales de ESTA
+            // temporalidad y el plan real del activo; al
+            // cambiar la temporalidad se recalcula y se
+            // declara la elegida.
+            if (def != null && estado != null) {
+                Spacer(Modifier.height(7.dp))
+                PanelMaquinaTiempo149(estado, def,
+                    velas = velasTF.map { it.aVela() },
+                    resolucionReal = tiempo,
+                    completo = false, compacto = true)
+            }
             // Fase 132: ocultos el texto de botones
             // flotantes compra/venta y el de
             // PRÓXIMAMENTE mapa de calor sin dato; el

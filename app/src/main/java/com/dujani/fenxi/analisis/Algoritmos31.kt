@@ -1206,6 +1206,17 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     .toFloat(),
                 grupo.puntuacion?.let { it >= 0 })
         }
+        // Fase 149: maquina del tiempo en Analisis IA,
+        // complementada con este mismo complemento
+        // conjunto (IA disponible segun modo elegido, 31
+        // algoritmos de mercado, internos y de noticias
+        // hasta 50, indicadores con voto interno,
+        // aprendizaje y noticias relevantes) sin contar
+        // dos veces la misma evidencia; la probabilidad
+        // sale solo de las sesiones reales.
+        PanelMaquinaTiempo149(state, def,
+            complemento = complemento128,
+            velasCrudas = velas)
         // Los 10 apartados unificados
         @Composable fun filaApartado(numero: Int, nombre: String,
                          valor: String, fraccion: Float,

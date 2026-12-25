@@ -73,6 +73,21 @@ object Alertas101 {
         Tipo("desbloqueo", "DESBLOQUEO DE TOKENS",
             "Desbloqueo grande de tokens próximo",
             "SIN FUENTE GRATUITA VERIFICADA DE DESBLOQUEOS"),
+        // Fase 154: alertas del plan completas, cada
+        // tipo con su interruptor como los demas.
+        Tipo("plan-stop-154", "ALERTA DEL PLAN · STOP",
+            "Precio real toca el stop del plan creado desde la señal"),
+        Tipo("plan-objetivo-154", "ALERTA DEL PLAN · OBJETIVO",
+            "Precio real toca el objetivo del plan creado desde la señal"),
+        Tipo("plan-cierre-plano-154", "ALERTA DEL PLAN · CIERRE PLANO",
+            "Hora elegida de cierre plano, automatico solo en papel"),
+        Tipo("hora-del-dia-154", "ALERTA POR HORA DEL DIA",
+            "Suena a la hora del dia elegida en CDMX"),
+        Tipo("campana-apertura-154", "CAMPANA DE APERTURA DE BOLSA",
+            "09:30 Nueva York en dia habil, solo bolsas con apertura real"),
+        Tipo("porcentaje-cierre-anterior-154",
+            "PORCENTAJE DESDE EL CIERRE ANTERIOR",
+            "Porcentaje real desde el cierre anterior de velas diarias"),
         Tipo("hackeo-exchange", "HACKEO O PAUSA DE EXCHANGE",
             "Hackeo o pausa de retiros en un exchange",
             "SIN FUENTE OFICIAL EN VIVO VERIFICADA DE EXCHANGES")
@@ -408,6 +423,36 @@ object Alertas101 {
             maquinaTiempo149 =
                 MaquinaTiempo149.ultimoTexto149(
                     plan.simbolo))
+        return notificar(ctx, titulo, texto, datos)
+    }
+
+    /** Fase 154: aviso de una alerta del plan que sono
+     *  con datos reales, con la tarjeta completa ya
+     *  existente y el complemento IA/algoritmos en el
+     *  detalle. */
+    fun notificarAlerta154(ctx: Context, titulo: String,
+            texto: String,
+            alerta: AlertaPlan154): Int {
+        fun precio(v: Double?) = v?.let { "$ " +
+            String.format(java.util.Locale.US,
+                "%,.4f", it).trimEnd('0').trimEnd('.') +
+            " USD" } ?: "SIN DATO"
+        val datos = Notificaciones111.Datos112(
+            formato = Notificaciones111.Formato.NOTICIA,
+            simbolo = alerta.simbolo,
+            hora = Notificaciones111.horaCdmx(),
+            titular = titulo,
+            tono = if (alerta.alcista) "POSITIVO"
+                else "NEGATIVO",
+            fuentes = 1,
+            estado = alerta.tipo.nombre,
+            entrada = precio(alerta.entrada),
+            objetivo = precio(alerta.objetivo),
+            stop = precio(alerta.stop),
+            detalle = texto,
+            maquinaTiempo149 =
+                MaquinaTiempo149.ultimoTexto149(
+                    alerta.simbolo))
         return notificar(ctx, titulo, texto, datos)
     }
 

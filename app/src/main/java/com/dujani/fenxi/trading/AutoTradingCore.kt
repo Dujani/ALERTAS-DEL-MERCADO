@@ -76,7 +76,17 @@ data class Riesgo52(
     var topePosicionPct: Double = 25.0,
     var ordenMaximaPct: Double = 20.0,
     var colchonCajaPct: Double = 10.0,
-    var montoMinimoUtilUsd: Double = 25.0
+    var montoMinimoUtilUsd: Double = 25.0,
+    // Fase 154: reglas de riesgo que faltan, editables
+    // con defectos declarados (Riesgo154).
+    var maxOperacionesDia154: Int = 5,
+    var ventanaActiva154: Boolean = false,
+    var ventanaInicio154: String = "09:35",
+    var ventanaFin154: String = "15:30",
+    var calendarioActiva154: Boolean = true,
+    var bloqueados154: String = "",
+    var recompensaRiesgoMin154: Double = 1.0,
+    var guardaPdtActiva154: Boolean = true
 )
 
 data class Estrategia52(
@@ -168,6 +178,9 @@ class EstadoTrading52 {
     // cada orden en papel confirmada.
     var tickets150: MutableList<TicketGuardado150> =
         mutableListOf()
+    // Fase 154: cierres paper para la guarda day trader.
+    var cierres154: MutableList<CierrePaper154> =
+        mutableListOf()
     var perdidaHoy: Double = 0.0
 
     fun registrar(tipo: String, detalle: String) {
@@ -215,7 +228,13 @@ object Motor52 {
 
     fun motivosRiesgo(e: EstadoTrading52, montoUsd: Double, precio: Double,
                       stopLoss: Double?, edadDatoMs: Long,
-                      liquidezUsd: Double?): List<String> {
+                      liquidezUsd: Double?,
+                      objetivo154: Double? = null,
+                      simbolo154: String = e.simbolo,
+                      categoria154: Categoria? = null,
+                      ahora154: Long =
+                          System.currentTimeMillis()):
+            List<String> {
         val m = mutableListOf<String>()
         if (e.killSwitch) m += "Kill Switch activo"
         if (!e.corriendo || e.pausado) m += "Trading detenido o pausado"
@@ -247,6 +266,16 @@ object Motor52 {
             m += "${e.exchange.titulo} no declara futuros en este conector"
         if (e.mercado == Mercado52.MARGEN && !e.exchange.margen)
             m += "${e.exchange.titulo} no declara margen en este conector"
+        // Fase 154: reglas concretas que faltan, con el
+        // motivo escrito; la IA y los algoritmos solo
+        // explican, nunca convierten BLOQUEA en PASA.
+        val categoria = categoria154 ?: ACTIVOS
+            .firstOrNull {
+                it.simbolo.equals(simbolo154, true) }
+            ?.categoria
+        m += Riesgo154.motivos154(e, simbolo154,
+            categoria, precio, stopLoss, objetivo154,
+            ahora154)
         return m
     }
 
@@ -290,7 +319,7 @@ object Motor52 {
                 precioReal, montoUsd, "Spot no admite SHORT sin margen")
         }
         val motivos = motivosRiesgo(e, montoUsd, precioReal, stopLoss,
-            edadDatoMs, liquidezUsd)
+            edadDatoMs, liquidezUsd, objetivo154 = takeProfit)
         if (motivos.isNotEmpty()) {
             return registrarRechazo(e, id, clientOrderId, lado, tipo,
                 precioReal, montoUsd, motivos.joinToString("; "))
@@ -369,7 +398,20 @@ object Motor52 {
         e.comisiones += comision
         if (pnl - comision < 0) e.perdidaHoy += abs(pnl - comision)
         e.resultados.add(pnl - comision)
-        if (f >= 0.999) e.posiciones.remove(p) else {
+        if (f >= 0.999) {
+            e.posiciones.remove(p)
+            // Fase 154: cierre paper registrado para la
+            // guarda day trader (solo acciones EE.UU.).
+            val categoria = ACTIVOS.firstOrNull {
+                it.simbolo.equals(p.simbolo, true) }
+                ?.categoria?.name ?: "DESCONOCIDA"
+            e.cierres154.add(0, CierrePaper154(p.simbolo,
+                categoria, p.abiertaEn,
+                System.currentTimeMillis()))
+            while (e.cierres154.size > 500)
+                e.cierres154.removeAt(
+                    e.cierres154.lastIndex)
+        } else {
             p.cantidad *= (1 - f); p.montoUsd *= (1 - f)
         }
         e.registrar("PAPER CIERRE",

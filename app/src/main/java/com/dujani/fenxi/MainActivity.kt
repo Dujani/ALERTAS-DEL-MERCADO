@@ -640,6 +640,12 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
                             runCatching {
                                 Alertas101.ciclo(appRef, r.quotes)
                             }
+                            // Fase 154: alertas del plan
+                            // tambien con la app abierta.
+                            runCatching {
+                                AlertasPlan154.ciclo154(
+                                    appRef, r.quotes)
+                            }
                         }
                         recargarAlertas()
                         evaluarFase5()

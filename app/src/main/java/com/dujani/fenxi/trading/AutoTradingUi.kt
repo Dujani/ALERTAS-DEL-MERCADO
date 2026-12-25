@@ -534,6 +534,12 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                 datosTicket150(ladoTicket150),
                 resultadoTicket150(ladoTicket150)) {
                 actualizar { } }
+            // Fase 154: reglas de riesgo que faltan,
+            // con PASA/BLOQUEA por regla y complemento
+            // IA/algoritmos que solo explica.
+            PanelRiesgo154(state, defActual, e,
+                datosTicket150(ladoTicket150)) {
+                actualizar { } }
             Botones52(listOf(
                 "COMPRAR / LONG" to { ordenar(Lado52.LONG) },
                 "VENDER / SHORT" to {

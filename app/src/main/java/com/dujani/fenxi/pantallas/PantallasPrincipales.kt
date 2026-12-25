@@ -1042,6 +1042,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // Fase 152: planes y temporizadores guardados,
         // el mismo objeto que en Senales.
         PanelPlanesAlertas152(state)
+        // Fase 154: alertas del plan completas.
+        PanelAlertasPlan154(state)
         PanelAlertas101(state, vm)
         PanelRedes102()
             Submenu46("006", nav)

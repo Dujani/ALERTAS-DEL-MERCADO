@@ -438,9 +438,21 @@ object TamanoTicket150 {
         val limites = limitesDesde150(e)
         val primero = calcular150(datos, limites)
         if (primero.montoUsd <= 0) return primero
+        // Fase 154: el ticket tambien pasa por las
+        // reglas nuevas (dia, ventana, calendario,
+        // bloqueados, recompensa minima, day trader)
+        // con el simbolo y la categoria del plan.
+        val categoria154 = Categoria.entries
+            .firstOrNull {
+                it.name == datos.categoriaTexto ||
+                    it.etiqueta.uppercase() ==
+                        datos.categoriaTexto }
         val extra = Motor52.motivosRiesgo(e,
             primero.montoUsd, datos.entrada ?: 0.0,
-            datos.stop, edadDatoMs, liquidezUsd)
+            datos.stop, edadDatoMs, liquidezUsd,
+            objetivo154 = datos.objetivo,
+            simbolo154 = datos.simbolo,
+            categoria154 = categoria154)
         return if (extra.isEmpty()) primero
             else calcular150(datos, limites, extra)
     }

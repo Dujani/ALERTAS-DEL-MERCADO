@@ -345,6 +345,13 @@ class AlertasWorker(
             }
             if (modo == MODO_EVALUAR && resultado.quotes.isNotEmpty()) {
                 MotorAlertas.evaluar(applicationContext, resultado.quotes, "segundo plano")
+                // Fase 154: alertas del plan en el
+                // worker tambien, sin duplicar sonido
+                // por enfriamiento y una sola vez.
+                runCatching {
+                    AlertasPlan154.ciclo154(
+                        applicationContext, resultado.quotes)
+                }
             }
             if (modo == MODO_EVALUAR &&
                 AjustesRepo(applicationContext).leer().rupturaActiva

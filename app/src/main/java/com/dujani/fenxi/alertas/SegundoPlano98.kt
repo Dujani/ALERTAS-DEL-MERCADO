@@ -217,8 +217,16 @@ class ServicioVigilancia98 : Service() {
             CryptoDb.get(this).dao().reglasNoticias().any { it.activa }
         }.getOrDefault(false)
         val resultado = Red.actualizar(incluirNoticias = hayNoticias)
-        if (resultado.quotes.isEmpty())
-            return "Sin datos frescos: no se disparó nada con datos viejos"
+        if (resultado.quotes.isEmpty()) {
+            // Fase 154: hora del dia y campana no
+            // necesitan precio; stop/objetivo/cierre
+            // plano sin precio real no suenan ni cierran.
+            val plan154 = runCatching {
+                AlertasPlan154.ciclo154(this, emptyList())
+            }.getOrDefault(0)
+            return "Sin datos frescos: no se disparó nada con datos viejos" +
+                " · $plan154 alertas del plan por hora/campana"
+        }
         val dao = CryptoDb.get(this).dao()
         dao.guardarQuotes(resultado.quotes.map { QuoteEntity.de(it) })
         MotorAlertas.registrarSeguimientosVencidos(this, resultado.quotes)
@@ -233,9 +241,16 @@ class ServicioVigilancia98 : Service() {
         val planes152 = runCatching {
             PlanSalida152.cicloSegundoPlano152(
                 this, resultado.quotes) }.getOrDefault(0)
+        // Fase 154: alertas del plan completas en el
+        // mismo ciclo cada minuto; cierre plano solo
+        // papel con precio real.
+        val plan154 = runCatching {
+            AlertasPlan154.ciclo154(
+                this, resultado.quotes) }.getOrDefault(0)
         return "Última revisión: ${resultado.quotes.size} mercados, " +
             "${disparadas.size} alertas disparadas, " +
-            "$planes152 temporizadores de entrada avisados"
+            "$planes152 temporizadores de entrada avisados, " +
+            "$plan154 alertas del plan sonaron"
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {

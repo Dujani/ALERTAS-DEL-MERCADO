@@ -74,6 +74,23 @@ object AlmacenTrading {
             put("colchonCajaPct", e.riesgo.colchonCajaPct)
             put("montoMinimoUtilUsd",
                 e.riesgo.montoMinimoUtilUsd)
+            // Fase 154: reglas de riesgo que faltan.
+            put("maxOperacionesDia154",
+                e.riesgo.maxOperacionesDia154)
+            put("ventanaActiva154",
+                e.riesgo.ventanaActiva154)
+            put("ventanaInicio154",
+                e.riesgo.ventanaInicio154)
+            put("ventanaFin154",
+                e.riesgo.ventanaFin154)
+            put("calendarioActiva154",
+                e.riesgo.calendarioActiva154)
+            put("bloqueados154",
+                e.riesgo.bloqueados154)
+            put("recompensaRiesgoMin154",
+                e.riesgo.recompensaRiesgoMin154)
+            put("guardaPdtActiva154",
+                e.riesgo.guardaPdtActiva154)
         })
         put("estrategias", JSONArray(e.estrategias.map { s -> JSONObject().apply {
             put("id", s.id); put("nombre", s.nombre)
@@ -126,6 +143,15 @@ object AlmacenTrading {
                     put("pasa", t.pasa)
                     put("siExpreso", t.siExpreso)
                 } }))
+        // Fase 154: cierres paper day trader.
+        put("cierres154", JSONArray(
+            e.cierres154.take(500).map { c ->
+                JSONObject().apply {
+                    put("simbolo", c.simbolo)
+                    put("categoria", c.categoria)
+                    put("abierta", c.abiertaEn)
+                    put("cerrada", c.cerradaEn)
+                } }))
         put("auditoria", JSONArray(e.auditoria.take(200).map { a ->
             JSONObject().apply { put("hora", a.hora); put("tipo", a.tipo)
                 put("detalle", a.detalle) } }))
@@ -168,6 +194,24 @@ object AlmacenTrading {
                 r.optDouble("colchonCajaPct", 10.0)
             e.riesgo.montoMinimoUtilUsd =
                 r.optDouble("montoMinimoUtilUsd", 25.0)
+            // Fase 154: si el guardado es anterior
+            // quedan los defectos declarados.
+            e.riesgo.maxOperacionesDia154 =
+                r.optInt("maxOperacionesDia154", 5)
+            e.riesgo.ventanaActiva154 =
+                r.optBoolean("ventanaActiva154", false)
+            e.riesgo.ventanaInicio154 =
+                r.optString("ventanaInicio154", "09:35")
+            e.riesgo.ventanaFin154 =
+                r.optString("ventanaFin154", "15:30")
+            e.riesgo.calendarioActiva154 =
+                r.optBoolean("calendarioActiva154", true)
+            e.riesgo.bloqueados154 =
+                r.optString("bloqueados154", "")
+            e.riesgo.recompensaRiesgoMin154 =
+                r.optDouble("recompensaRiesgoMin154", 1.0)
+            e.riesgo.guardaPdtActiva154 =
+                r.optBoolean("guardaPdtActiva154", true)
         }
         j.optJSONArray("estrategias")?.let { arr ->
             if (arr.length() > 0) e.estrategias = MutableList(arr.length()) { i ->
@@ -235,6 +279,14 @@ object AlmacenTrading {
                     t.optString("limiteDecisivo"),
                     t.optBoolean("pasa"),
                     t.optBoolean("siExpreso"))
+            } }
+        j.optJSONArray("cierres154")?.let { arr ->
+            e.cierres154 = MutableList(arr.length()) { i ->
+                val c = arr.getJSONObject(i)
+                CierrePaper154(c.optString("simbolo"),
+                    c.optString("categoria"),
+                    c.optLong("abierta"),
+                    c.optLong("cerrada"))
             } }
         j.optJSONArray("auditoria")?.let { arr ->
             e.auditoria = MutableList(arr.length()) { i ->

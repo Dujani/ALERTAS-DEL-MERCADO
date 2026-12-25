@@ -255,7 +255,8 @@ fun GraficoIndicadores121(
         // abajo. Verde donde domina la compra, rojo
         // donde domina la venta y amarillo neutro donde
         // estan equilibradas, con resplandor difuminado
-        // sin tapar las velas. Donde no hay liquidez del
+        // sin tapar las velas, para que se distingan
+        // claramente encima. Donde no hay liquidez del
         // libro no se pinta: el vacio no es neutro. Sin
         // libro real no hay mapa y el nombre va en rojo.
         if ("MAPA DE CALOR" in activos && libro.isNotEmpty()) {

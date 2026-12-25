@@ -272,7 +272,15 @@ object BotonesFlotantes130 {
         // maximo dos por vela para no tapar indicadores.
         return botones.distinctBy { it.indiceVela to it.tipo }
             .groupBy { it.indiceVela }
-            .values.flatMap { it.take(2) }
+            .values.flatMap { grupo ->
+                // Fase 134: ballena, institucional y fuente
+                // externa mandan sobre el cuadrito minorista
+                // de direccion, que no los tape en el maximo
+                // de dos por vela.
+                grupo.sortedBy {
+                    if (it.tipo == Tipo.COMPRA_MINORISTA ||
+                        it.tipo == Tipo.VENTA_MINORISTA) 1
+                    else 0 }.take(2) }
             .sortedBy { it.indiceVela }
     }
 }

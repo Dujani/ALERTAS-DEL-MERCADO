@@ -248,11 +248,25 @@ fun GraficoIndicadores121(
             // (compra verde, venta roja) donde este el nivel.
             drawRect(
                 Brush.verticalGradient(
-                    0f to Color(0xFF16C784).copy(alpha = .10f),
+                    0f to Color(0xFF16C784).copy(alpha = .07f),
                     .45f to Color.Transparent,
                     .55f to Color.Transparent,
-                    1f to Color(0xFFEA3943).copy(alpha = .10f),
+                    1f to Color(0xFFEA3943).copy(alpha = .07f),
                     startY = mainTop, endY = mainBottom),
+                Offset(0f, mainTop), Size(size.width, mainH))
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0xFF16C784).copy(alpha = .07f),
+                        Color.Transparent),
+                    center = Offset(size.width * .5f, mainTop),
+                    radius = size.width * .55f),
+                Offset(0f, mainTop), Size(size.width, mainH))
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0xFFEA3943).copy(alpha = .07f),
+                        Color.Transparent),
+                    center = Offset(size.width * .5f, mainBottom),
+                    radius = size.width * .55f),
                 Offset(0f, mainTop), Size(size.width, mainH))
             val filas = 36
             val altoFila = mainH / filas
@@ -557,7 +571,7 @@ fun GraficoIndicadores121(
             etiqueta("RSI", top + paint.textSize * 1.2f,
                 Sincronia129.formatoValor(
                     rsi.lastOrNull { it != null }))
-            drawRect(Color(0xFFB04DF0).copy(alpha = .10f),
+            drawRect(Color(0xFFB04DF0).copy(alpha = .07f),
                 Offset(0f, top), Size(size.width, bottom - top))
             fun yRsi(v: Double) = bottom -
                 (v / 100f).toFloat() * (bottom - top)

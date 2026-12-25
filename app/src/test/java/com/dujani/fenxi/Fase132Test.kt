@@ -56,7 +56,7 @@ class Fase132Test {
         // mientras la detección siga; detección nueva
         // reinicia el ciclo al momento.
         assertTrue(indicadores.contains(
-            "edad130 = (edad130 + 250L) % 10_000L"))
+            "edad130 >= 10_000L"))
         assertTrue(indicadores.contains(
             "while (botones130.isNotEmpty())"))
         assertTrue(indicadores.contains("edad130 < 6_000L"))

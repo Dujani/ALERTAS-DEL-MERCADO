@@ -270,6 +270,39 @@ object Notificaciones111 {
     // cerrada 1440x256 (360x64dp). Clase E, no 1:1;
     // la captura de Dujani manda.
 
+    private fun envolver(texto: String, paint: Paint,
+        ancho: Float): List<String> {
+        val salida = ArrayList<String>()
+        for (parrafo in texto.split("\n")) {
+            var linea = ""
+            for (palabra in parrafo.split(" ")) {
+                if (palabra.isBlank()) continue
+                val prueba = if (linea.isEmpty()) palabra
+                    else "$linea $palabra"
+                if (paint.measureText(prueba) > ancho &&
+                    linea.isNotEmpty()) {
+                    salida += linea; linea = palabra
+                } else linea = prueba
+            }
+            if (linea.isNotEmpty()) salida += linea
+        }
+        return salida
+    }
+
+    private fun octogono(cx: Float, cy: Float, r: Float): Path {
+        val p = Path()
+        val corte = r * 0.42f
+        val pts = listOf(
+            cx - r + corte to cy - r, cx + r - corte to cy - r,
+            cx + r to cy - r + corte, cx + r to cy + r - corte,
+            cx + r - corte to cy + r, cx - r + corte to cy + r,
+            cx - r to cy + r - corte, cx - r to cy - r + corte)
+        p.moveTo(pts[0].first, pts[0].second)
+        pts.drop(1).forEach { p.lineTo(it.first, it.second) }
+        p.close()
+        return p
+    }
+
     private fun fuente(p: Paint) {
         p.typeface = com.dujani.fenxi.ajustes.Fuentes54
             .typefaceActual?.let {

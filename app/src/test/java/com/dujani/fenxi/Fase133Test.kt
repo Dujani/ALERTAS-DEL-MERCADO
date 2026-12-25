@@ -20,7 +20,8 @@ class Fase133Test {
         assertTrue(d.contains("LinearGradient"))
         assertTrue(d.contains(
             "drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))
-        assertTrue(d.contains("marcoDe(16f"))
+        // Fase 137: sin contorno exterior.
+        assertTrue(!d.contains("marcoDe"))
         assertTrue(!d.contains("setLargeIcon"))
     }
 

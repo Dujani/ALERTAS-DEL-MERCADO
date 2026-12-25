@@ -30,8 +30,10 @@ class Fase126Test {
         assertTrue(primitivas.contains("Fase 126: sin fondo negro"))
         val notif = leer(
             "src/main/res/layout/notificacion_tarjeta114.xml")
-        assertTrue(!notif.contains("#05080A"))
-        assertTrue(notif.contains("transparent"))
+        // Fase 137: fondo industrial de borde a borde
+        // sin zonas grises fuera, ya no transparente.
+        assertTrue(notif.contains("#05080A"))
+        assertTrue(!notif.contains("transparent"))
     }
 
     @Test fun version126() {

@@ -119,7 +119,7 @@ object ApisGratuitasCore {
         "kaiko" to (Gratuidad.PAGO to "Datos institucionales de pago"),
         "finra" to (Gratuidad.FREEMIUM to "Datos publicos con registro, API con clave"),
         "cboe" to (Gratuidad.PAGO to "Datos de opciones de pago"),
-        "nasdaq-trader" to (Gratuidad.FREEMIUM to "Archivos diarios publicos, tiempo real de pago"),
+        "nasdaq-trader" to (Gratuidad.SIN_CLAVE to "Directorios publicos de simbolos sin clave verificados 200 el 2026-12-25; tiempo real de pago no usado"),
         "nyse-taq" to (Gratuidad.PAGO to "TAQ de pago"),
         "tiingo" to (Gratuidad.FREEMIUM to "Clave gratuita con limites; planes de pago"),
         "polygon" to (Gratuidad.FREEMIUM to "Clave gratuita con limites; planes de pago"),

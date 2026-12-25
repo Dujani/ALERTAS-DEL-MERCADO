@@ -822,6 +822,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 ")" },
             color = Rojo43, fontSize = 11.sp,
             fontWeight = FontWeight.Bold)
+        // Fase 153: escaner de los tres setups con
+        // nombre propio sobre todo el mercado por lotes,
+        // lista de candidatos del dia en Mercado con el
+        // mismo estado compartido que en Senales.
+        PanelEscaner153(state, nav)
         Submenu46("003", nav)
     }
 }
@@ -917,6 +922,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             // como un solo objeto y temporizador de
             // entrada esperando/disparado/expirado.
             PanelPlan152(state, def)
+            // Fase 153: el mismo escaner de setups que
+            // en Mercado, mismo estado y cache
+            // compartida, tambien en Senales.
+            PanelEscaner153(state, nav, enSenales = true)
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Placa43(Modifier.weight(1f)) { Column {
                     Etiqueta43("CONFIANZA IA", Suave43, 10)

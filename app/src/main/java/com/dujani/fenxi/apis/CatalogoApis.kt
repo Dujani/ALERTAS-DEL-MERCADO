@@ -123,7 +123,7 @@ object CatalogoApis {
         Api55("sec-edgar", "SEC EDGAR", "Institucional", "https://data.sec.gov/submissions/CIK0000320193.json", false, "https://www.sec.gov/edgar/search/", "13F NPORT filings; solo catalogo, aun no conectada a mini ventanas"),
         Api55("finra", "FINRA", "Institucional", "https://www.finra.org/", true, "https://www.finra.org/finra-data", "Volumen OTC y cortos"),
         Api55("cboe", "Cboe", "Derivados", "https://www.cboe.com/", true, "https://www.cboe.com/market_data_services/", "Opciones y VIX"),
-        Api55("nasdaq-trader", "Nasdaq Trader", "Mercados", "https://www.nasdaqtrader.com/", true, "https://www.nasdaqtrader.com/Trader.aspx?id=DailyMarketSummary", "Resumen diario mercado"),
+        Api55("nasdaq-trader", "Nasdaq Trader", "Mercados", "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt", false, "https://www.nasdaqtrader.com/Trader.aspx?id=DailyMarketSummary", "Directorios publicos de simbolos nasdaqlisted.txt y otherlisted.txt sin clave verificados respondiendo 200 el 2026-12-25; universo de acciones del escaner de setups fase 153, cotizacion de las fuentes reales existentes; tiempo real de pago no usado", "Directorios publicos sin clave; el tiempo real de Nasdaq Trader es de pago y no se usa ni se promete"),
         Api55("nyse-taq", "NYSE TAQ", "Mercados", "https://www.nyse.com/market-data", true, "https://www.nyse.com/market-data", "Trades y quotes"),
         Api55("tiingo", "Tiingo", "Precios", "https://api.tiingo.com/", true, "https://www.tiingo.com/documentation/general/overview", "Precios y noticias"),
         Api55("polygon", "Polygon", "Precios", "https://api.polygon.io/", true, "https://polygon.io/docs", "Acciones opciones cripto"),

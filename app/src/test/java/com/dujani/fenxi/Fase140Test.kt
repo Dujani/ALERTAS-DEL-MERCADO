@@ -47,7 +47,7 @@ class Fase140Test {
             assertFalse(texto.contains("isFakeBoldText"))
         }
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 153"))
-        assertTrue(gradle.contains("1.5.6-fase152"))
+        assertTrue(gradle.contains("versionCode = 154"))
+        assertTrue(gradle.contains("1.5.7-fase153"))
     }
 }

@@ -312,26 +312,31 @@ object Notificaciones111 {
         p.letterSpacing = 0.02f
     }
 
+    // Fase 137: completa como YouTube y sin contorno.
+    // Captura 1000517650: la tarjeta quedaba insetada
+    // con zonas grises del marco Android alrededor y el
+    // contorno octogonal turquesa exterior ocupaba
+    // borde; ademas los mercados de sentimiento se
+    // encimaban (alto por mercado 150 con niveles que
+    // necesitaban 184) y el pie caia encima del ultimo
+    // mercado. Correccion de raiz: fondo industrial de
+    // borde a borde sin marco ni contorno exterior, y
+    // alto real calculado por mercado para que letra,
+    // numeros, entrada, objetivo y stop entren dentro
+    // sin encimarse ni cortarse. Android sigue poniendo
+    // su marco, su icono pequeno de la izquierda y la
+    // hora: eso no lo quita la aplicacion.
     private fun placaBase(c: Canvas, w: Int, h: Int,
         acento: Int) {
-        val corte = 40f
-        fun marcoDe(inset: Float, corteI: Float) = Path().apply {
-            moveTo(inset + corteI, inset)
-            lineTo(w - inset - corteI, inset)
-            lineTo(w - inset, inset + corteI)
-            lineTo(w - inset, h - inset - corteI)
-            lineTo(w - inset - corteI, h - inset)
-            lineTo(inset + corteI, h - inset)
-            lineTo(inset, h - inset - corteI)
-            lineTo(inset, inset + corteI); close()
-        }
-        val marco = marcoDe(5f, corte)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = LinearGradient(0f, 0f, w.toFloat(),
             h.toFloat(),
             intArrayOf(0xFF0C1418.toInt(), 0xFF05080A.toInt(),
                 0xFF02040A.toInt()), null,
             Shader.TileMode.CLAMP)
+        // Todo el rectangulo de la notificacion, de
+        // borde a borde, sin zonas grises ni negras
+        // fuera y sin contorno exterior.
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
         p.shader = null
         p.color = TURQUESA; p.alpha = 12
@@ -344,20 +349,14 @@ object Notificaciones111 {
         while (gy < h) {
             c.drawLine(0f, gy, w.toFloat(), gy, p); gy += 120f
         }
-        // Brillo interior turquesa como en los ejemplos.
-        p.alpha = 70; p.color = TURQUESA; p.strokeWidth = 16f
-        c.drawPath(marcoDe(18f, corte - 12f), p)
-        p.alpha = 255; p.strokeWidth = 6f
-        c.drawPath(marco, p)
-        p.strokeWidth = 2.5f; p.alpha = 180
-        c.drawPath(marcoDe(16f, corte - 10f), p)
-        p.alpha = 90; p.color = acento; p.strokeWidth = 2f
-        c.drawPath(marcoDe(26f, corte - 17f), p)
-        p.alpha = 255; p.style = Paint.Style.FILL
-        p.color = 0xFF2A3944.toInt()
-        listOf(40f to 40f, w - 40f to 40f,
-            40f to h - 40f, w - 40f to h - 40f)
-            .forEach { (x, y) -> c.drawCircle(x, y, 8f, p) }
+        // Relieve industrial interior: franja de acento
+        // pegada al borde superior, sin marco alrededor.
+        p.style = Paint.Style.FILL; p.alpha = 255
+        p.color = acento
+        c.drawRect(0f, 0f, w.toFloat(), 8f, p)
+        p.alpha = 60
+        c.drawRect(0f, 8f, w.toFloat(), 14f, p)
+        p.alpha = 255
     }
 
     /** Letra y numeros adaptados al ancho real dentro
@@ -469,7 +468,9 @@ object Notificaciones111 {
      *  separadores verticales entre columnas. */
     private fun niveles(c: Canvas, p: Paint, w: Int,
         y: Float, entrada: String, objetivo: String,
-        stop: String): Float {
+        stop: String, tamEtiqueta: Float = 40f,
+        tamValor: Float = 52f,
+        saltoValor: Float = 66f): Float {
         val cols = listOf(
             Triple("ENTRADA", entrada, CREMA),
             Triple("OBJETIVO", objetivo, VERDE),
@@ -478,24 +479,28 @@ object Notificaciones111 {
         p.strokeWidth = 2f
         for (i in 1..2) {
             val sx = w * i / 3f
-            c.drawLine(sx, y - 46f, sx, y + 66f, p)
+            c.drawLine(sx, y - tamEtiqueta - 6f, sx,
+                y + saltoValor, p)
         }
         p.alpha = 255
         cols.forEachIndexed { i, (etiqueta, valor, color) ->
             val cx = w * (i + 0.5f) / 3f
             textoAjustado(c, p, etiqueta, cx, y,
-                w / 3f - 40f, GRIS, 40f,
+                w / 3f - 64f, GRIS, tamEtiqueta,
                 Paint.Align.CENTER)
             fuente(p)
-            p.textSize = 52f; p.isFakeBoldText = true
+            p.textSize = tamValor; p.isFakeBoldText = true
             val anchoValor = p.measureText(valor)
-            val maxColumna = w / 3f - 40f
-            val tamValor = if (anchoValor > maxColumna)
-                52f * maxColumna / anchoValor else 52f
-            texto(c, p, valor, cx, y + 66f, color, tamValor,
-                alineacion = Paint.Align.CENTER)
+            // Margen de seguridad: el valor entra dentro
+            // de su columna sin salirse por los lados.
+            val maxColumna = (w / 3f - 64f) * 0.94f
+            val tamFinal = if (anchoValor > maxColumna)
+                tamValor * maxColumna / anchoValor
+                else tamValor
+            texto(c, p, valor, cx, y + saltoValor, color,
+                tamFinal, alineacion = Paint.Align.CENTER)
         }
-        return y + 66f
+        return y + saltoValor
     }
 
     private fun spark(c: Canvas, serie: List<Double>,
@@ -582,7 +587,7 @@ object Notificaciones111 {
                 maxLineas = 1)
         // Fila media en tres columnas como el ejemplo
         // impacto: variacion+grafica, impacto, correlacion.
-        val filaY = max(430f, ty + 30f)
+        val filaY = min(max(430f, ty + 30f), 486f)
         val colorVar = if (d.variacionPositiva) VERDE else ROJO
         textoAjustado(c, p,
             d.variacion.ifBlank { "SIN DATO" }, 60f,
@@ -635,7 +640,8 @@ object Notificaciones111 {
                 d.correlacionFraccion, AMBAR)
             yy += 58f
         }
-        if (d.tono.isNotBlank() || d.fuentes > 0)
+        if ((d.tono.isNotBlank() || d.fuentes > 0) &&
+            yy < h - 300f)
             textoAjustado(c, p, "TONO " + d.tono.uppercase() +
                 " · " + d.fuentes + " FUENTE(S)" +
                 if (d.primaria) " · PRIMARIA OFICIAL" else "",
@@ -671,36 +677,38 @@ object Notificaciones111 {
     private fun placaSentimiento(d: Datos112): Bitmap {
         val w = 1440
         val h = 1024
-        val mercados = d.mercados.take(3)
+        val todos = d.mercados
             .ifEmpty { listOf(Mercado112(
                 d.simbolo.ifBlank { "FĒNXĪ" },
                 d.titular)) }
+        val mercados = todos.take(3)
+        val restantes137 = todos.size - mercados.size
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         placaBase(c, w, h, TURQUESA)
-        var y = 86f
-        texto(c, p, "⚙", 64f, y, AMBAR, 60f)
+        var y = 78f
+        texto(c, p, "⚙", 48f, y, AMBAR, 54f)
         textoAjustado(c, p, "ANÁLISIS IA · SENTIMIENTO",
-            150f, y, 900f, 0xFF3FA9D8.toInt(), 52f)
+            132f, y, 880f, 0xFF3FA9D8.toInt(), 50f)
         p.color = 0xFF0A1116.toInt()
-        c.drawRoundRect(RectF(w - 380f, y - 52f, w - 52f,
-            y + 16f), 34f, 34f, p)
+        c.drawRoundRect(RectF(w - 372f, y - 50f, w - 44f,
+            y + 14f), 32f, 32f, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = 3f
         p.color = TURQUESA
-        c.drawRoundRect(RectF(w - 380f, y - 52f, w - 52f,
-            y + 16f), 34f, 34f, p)
+        c.drawRoundRect(RectF(w - 372f, y - 50f, w - 44f,
+            y + 14f), 32f, 32f, p)
         p.style = Paint.Style.FILL
-        texto(c, p, "IA UNIVERSAL", w - 236f, y - 4f,
-            AMBAR, 36f, alineacion = Paint.Align.CENTER)
+        texto(c, p, "IA UNIVERSAL", w - 228f, y - 4f,
+            AMBAR, 35f, alineacion = Paint.Align.CENTER)
         p.color = TURQUESA
-        c.drawCircle(w - 84f, y - 18f, 11f, p)
-        y += 62f
+        c.drawCircle(w - 78f, y - 18f, 11f, p)
+        y += 54f
         y = bloque(c, p,
             d.tonoLinea.ifBlank { d.titular }.uppercase(),
-            60f, y, w - 120f, CREMA, 46f,
-            maxLineas = 2, salto = 58f) + 16f
+            48f, y, w - 96f, CREMA, 42f,
+            maxLineas = 2, salto = 52f) + 12f
         // Barra NEGATIVO / NEUTRAL / POSITIVO segmentada.
         val tonoUp = (d.tono + " " + d.tonoLinea).uppercase()
         val posicion = when {
@@ -708,68 +716,83 @@ object Notificaciones111 {
             tonoUp.contains("NEGATIVO") -> 0.18f
             else -> 0.5f
         }
-        p.shader = LinearGradient(60f, 0f, w - 60f, 0f,
+        p.shader = LinearGradient(48f, 0f, w - 48f, 0f,
             intArrayOf(ROJO, AMBAR, VERDE), null,
             Shader.TileMode.CLAMP)
-        c.drawRoundRect(RectF(60f, y, w - 60f, y + 32f),
-            16f, 16f, p)
+        c.drawRoundRect(RectF(48f, y, w - 48f, y + 30f),
+            15f, 15f, p)
         p.shader = null
-        p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+        p.style = Paint.Style.STROKE; p.strokeWidth = 3f
         p.color = TURQUESA
-        c.drawRoundRect(RectF(60f, y, w - 60f, y + 32f),
-            16f, 16f, p)
+        c.drawRoundRect(RectF(48f, y, w - 48f, y + 30f),
+            15f, 15f, p)
         p.strokeWidth = 2f; p.alpha = 90
         for (i in 1..19) {
-            val sx = 60f + (w - 120f) * i / 20f
-            c.drawLine(sx, y + 3f, sx, y + 29f, p)
+            val sx = 48f + (w - 96f) * i / 20f
+            c.drawLine(sx, y + 3f, sx, y + 27f, p)
         }
         p.alpha = 255; p.style = Paint.Style.FILL
         p.color = CREMA
-        c.drawCircle(60f + (w - 120f) * posicion,
-            y + 16f, 18f, p)
-        y += 74f
-        texto(c, p, "NEGATIVO", 60f, y, ROJO, 36f)
-        texto(c, p, "NEUTRAL", w / 2f, y, GRIS, 36f,
-            alineacion = Paint.Align.CENTER)
-        texto(c, p, "POSITIVO", w - 60f, y, VERDE, 36f,
-            alineacion = Paint.Align.RIGHT)
+        c.drawCircle(48f + (w - 96f) * posicion,
+            y + 15f, 17f, p)
         y += 66f
-        textoAjustado(c, p, "MERCADOS AFECTADOS",
-            60f, y, w - 120f, AMBAR, 48f)
-        y += 24f
-        // Cada mercado como el ejemplo: icono, nombre y
-        // variacion, niveles en tres columnas debajo.
-        val altoMercado = if (mercados.size > 2) 150f
-            else 176f
+        texto(c, p, "NEGATIVO", 48f, y, ROJO, 34f)
+        texto(c, p, "NEUTRAL", w / 2f, y, GRIS, 34f,
+            alineacion = Paint.Align.CENTER)
+        texto(c, p, "POSITIVO", w - 48f, y, VERDE, 34f,
+            alineacion = Paint.Align.RIGHT)
+        y += 58f
+        textoAjustado(c, p, "MERCADOS AFECTADOS" +
+            if (restantes137 > 0)
+                " · +" + restantes137 + " MERCADOS MÁS"
+                else "",
+            48f, y, w - 96f, AMBAR, 46f)
+        y += 18f
+        // Alto real por mercado segun el espacio que
+        // queda hasta el pie reservado: nombre, etiqueta
+        // y valor caben dentro de su bloque sin pisar el
+        // mercado siguiente ni el pie (causa de la
+        // captura encimada de la fase 135).
+        val pieY = h - 104f
+        val disponible = (pieY - 24f) - y
+        val altoMercado = disponible / mercados.size
+        val tamNombre = min(44f, altoMercado * 0.27f)
+        val tamEtiqueta = min(34f, altoMercado * 0.21f)
+        val tamValor = min(46f, altoMercado * 0.29f)
         for (m in mercados) {
-            iconoActivo(c, m.simbolo, 124f, y + 58f, 58f)
+            val rIcono = min(52f, altoMercado * 0.30f)
+            iconoActivo(c, m.simbolo, 48f + rIcono,
+                y + altoMercado * 0.30f, rIcono)
             bloque(c, p, (m.simbolo + if (m.nombre
                     .isNotBlank() &&
                     !m.nombre.equals(m.simbolo, true))
                 " · " + m.nombre else "").uppercase(),
-                216f, y + 56f, w - 216f - 300f, CREMA, 44f,
-                maxLineas = 1)
+                48f + rIcono * 2 + 24f,
+                y + altoMercado * 0.34f,
+                w - (48f + rIcono * 2 + 24f) - 300f,
+                CREMA, tamNombre, maxLineas = 1)
             if (m.variacion.isNotBlank())
-                textoAjustado(c, p, m.variacion, w - 60f,
-                    y + 56f, 270f,
+                textoAjustado(c, p, m.variacion, w - 48f,
+                    y + altoMercado * 0.34f, 272f,
                     if (m.variacionPositiva) VERDE else ROJO,
-                    44f, Paint.Align.RIGHT)
-            niveles(c, p, w, y + 118f, m.entrada,
-                m.objetivo, m.stop)
+                    tamNombre, Paint.Align.RIGHT)
+            niveles(c, p, w, y + altoMercado * 0.62f,
+                m.entrada, m.objetivo, m.stop,
+                tamEtiqueta = tamEtiqueta,
+                tamValor = tamValor,
+                saltoValor = altoMercado * 0.30f)
             y += altoMercado
         }
-        // Pie: IA UNIVERSAL y calculando en la misma
-        // linea, barra segmentada ambar debajo.
-        val pieY = h - 118f
+        // Pie reservado: nunca encima del ultimo mercado.
         textoAjustado(c, p, "IA UNIVERSAL · " +
-            "50 ALGORITMOS · TODO EL MERCADO", 60f, pieY,
-            820f, AMBAR, 42f)
+            "50 ALGORITMOS · TODO EL MERCADO", 48f, pieY,
+            800f, AMBAR, 40f)
         textoAjustado(c, p,
             "CALCULANDO EN SEGUNDO PLANO CON DATOS REALES...",
-            w - 60f, pieY, 520f, GRIS, 30f,
+            w - 48f, pieY, 520f, GRIS, 29f,
             Paint.Align.RIGHT)
-        barras(c, 60f, pieY + 28f, w - 120f, 0.45f, AMBAR,
-            alto = 26f)
+        barras(c, 48f, pieY + 24f, w - 96f, 0.45f, AMBAR,
+            alto = 24f)
         return bmp
     }
 
@@ -797,14 +820,9 @@ object Notificaciones111 {
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         placaBase(c, w, h, TURQUESA)
-        runCatching {
-            val zorro = zorro116(ctx)
-            if (zorro != null) c.drawBitmap(zorro, null,
-                RectF(w - 380f, 70f, w - 80f, 370f), p)
-        }
         texto(c, p, "FĒNXĪ", 64f, 150f, AMBAR, 72f)
         bloque(c, p, "NOTIFICACIÓN PERSISTENTE", 64f, 246f,
-            w - 520f, CREMA, 60f, maxLineas = 2, salto = 74f)
+            w - 128f, CREMA, 60f, maxLineas = 2, salto = 74f)
         var y = bloque(c, p,
             d.detalle.ifBlank { d.titular }, 64f, 440f,
             w - 128f, GRIS, 48f, negrita = false,
@@ -837,9 +855,10 @@ object Notificaciones111 {
             textoAjustado(c, p, d.variacion, w - 60f, 92f,
                 300f, if (d.variacionPositiva) VERDE
                 else ROJO, 48f, Paint.Align.RIGHT)
-        textoAjustado(c, p,
+        bloque(c, p,
             d.titular.ifBlank { d.tonoLinea }.uppercase(),
-            64f, 178f, w - 128f, CREMA, 46f)
+            64f, 168f, w - 128f, CREMA, 44f,
+            maxLineas = 2, salto = 54f)
         return bmp
     }
 
@@ -879,7 +898,13 @@ object Notificaciones111 {
         vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
             resumen)
         b.setSmallIcon(R.drawable.icono_zorro85)
-            .setColor(d.formato.color)
+            // Fase 137: fondo industrial oscuro en toda
+            // el area que Android permite colorear, sin
+            // zonas grises fuera de la tarjeta; donde el
+            // sistema no honre el coloreado queda su
+            // marco, declarado sin fingir.
+            .setColorized(true)
+            .setColor(FONDO)
             .setContentTitle(titulo)
             .setContentText(texto)
             .setGroup("fenxi114-" + System.nanoTime())

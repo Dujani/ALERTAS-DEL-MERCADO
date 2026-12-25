@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- © 2026 Dujani. Todos los derechos reservados.
-     Fase 131: vista abierta con altura fija de 256dp
-     y fitXY para verse completa sin recorte cuadrado.
-     Fase 127: la tarjeta abarca todo el largo de la
-     notificacion, abierta y cerrada, sin puntas negras
-     ni nada fuera del contorno; solo el contorno y lo
-     de dentro. Fase 126: sin fondo negro. Fase 114:
-     tarjeta exacta tambien colapsada. -->
+     Fase 137: notificacion completa como YouTube,
+     todo ancho y todo largo sin zonas grises ni
+     negras fuera y sin contorno exterior: la imagen
+     industrial ocupa todo el rectangulo que Android
+     entrega a la vista personalizada, con fondo
+     industrial oscuro detras por si el sistema deja
+     algun borde. Android pone su marco, su icono
+     pequeno de la izquierda y la hora; eso no lo
+     quita la aplicacion. -->
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tarjeta114"
     android:layout_width="match_parent"
     android:layout_height="256dp"
     android:adjustViewBounds="false"
-    android:background="@android:color/transparent"
+    android:background="#05080A"
     android:contentDescription="FĒNXĪ"
+    android:cropToPadding="false"
     android:padding="0dp"
     android:scaleType="fitXY" />

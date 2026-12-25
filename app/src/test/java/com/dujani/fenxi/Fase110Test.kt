@@ -28,8 +28,8 @@ class Fase110Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 132"))
-        assertTrue(gradle.contains("1.3.5-fase131"))
+        assertTrue(gradle.contains("versionCode = 133"))
+        assertTrue(gradle.contains("1.3.6-fase132"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         assertTrue(panel.contains("memoDentro"))

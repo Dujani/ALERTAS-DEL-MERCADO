@@ -125,6 +125,7 @@ fun Etiqueta43(texto: String, color: Color = Cobre41, tam: Int = 11) {
 fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
            modifier: Modifier = Modifier, tamanoSp: Int = 13,
            familiaFuente: FontFamily? = null,
+           colorTexto: Color? = null,
            alTocar: (() -> Unit)? = null) {
     var m = modifier.clip(forma42Chica)
         .background(if (elegido) Brush.verticalGradient(listOf(IndustrialRetrofuturistaCore.metalOscuro, IndustrialRetrofuturistaCore.fondoSecundario))
@@ -138,7 +139,7 @@ fun Chip43(texto: String, elegido: Boolean = false, color: Color = Ambar41,
         TexturaMetal44()
         FondoShaderOmega(forma42Chica, color)
         MarcoMetal44(forma42Chica)
-        Text(Idioma57.t(texto).uppercase(), color = if (elegido) Ambar41 else color,
+        Text(Idioma57.t(texto).uppercase(), color = colorTexto ?: if (elegido) Ambar41 else color,
             fontSize = tamanoSp.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             softWrap = false,
             autoSize = androidx.compose.foundation.text.TextAutoSize
@@ -412,6 +413,12 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     Chip43(nombre,
                         elegido = nombre in indicadores121,
                         color = colorIndicador121(nombre),
+                        // Fase 132: MAPA DE CALOR en rojo
+                        // unicamente si no esta disponible
+                        // (sin libro real en este mercado).
+                        colorTexto = if (nombre ==
+                            "MAPA DE CALOR" && libro121.isEmpty())
+                            Rojo43 else null,
                         tamanoSp = 10) {
                         indicadores121 = if (nombre in indicadores121)
                             indicadores121 - nombre
@@ -437,27 +444,11 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 else -> emptyList()
             }
             GraficoIndicadores121(velasTF, libro121, indicadores121)
-            // Fase 121: lo que no tiene dato real en este
-            // mercado se declara, no se dibuja inventado.
-            val faltantes121 = if (velasTF.isEmpty()) emptyList()
-                else Indicadores121.faltantes(velasTF, libro121)
-                    .filter { it in indicadores121 }
-            // Fase 130: botones flotantes solo con deteccion
-            // real; fondos/ETF, derivados, noticia del
-            // momento y ballena a exchange sin fuente en la
-            // grafica se declaran sin dato, no inventados.
-            Text("BOTONES FLOTANTES COMPRA/VENTA SOBRE LA " +
-                "VELA DETECTADA · FONDOS/ETF, DERIVADOS, " +
-                "NOTICIA Y BALLENA A EXCHANGE SIN DATO SIN " +
-                "FUENTE", color = Suave43, fontSize = 9.sp,
-                fontWeight = FontWeight.Bold, maxLines = 2)
-            if (faltantes121.isNotEmpty())
-                Text("PRÓXIMAMENTE · " +
-                    faltantes121.joinToString(" · ") +
-                    " SIN DATO REAL EN ESTE MERCADO",
-                    color = Rojo43, fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold, maxLines = 2)
-
+            // Fase 132: ocultos el texto de botones
+            // flotantes compra/venta y el de
+            // PRÓXIMAMENTE mapa de calor sin dato; el
+            // nombre MAPA DE CALOR en rojo arriba ya
+            // declara cuando no esta disponible.
         }
     }
 }

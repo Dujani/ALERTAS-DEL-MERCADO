@@ -76,10 +76,18 @@ fun GraficoIndicadores121(
         "${velas.getOrNull(it.indiceVela)?.tiempoEn}-${it.tipo}"
     }
     var edad130 by remember(firma130) { mutableLongStateOf(0L) }
+    // Fase 132: botones continuamente intermitentes, no
+    // una vez y desaparecer. Cada deteccion real nueva
+    // (firma130 cambia) reinicia el ciclo al momento:
+    // visibles 6 segundos, ocultos 4 segundos, y repiten
+    // cada 10 segundos mientras la deteccion siga en las
+    // velas/libro sincronizados; sin deteccion no hay
+    // boton inventado.
     LaunchedEffect(firma130) {
         edad130 = 0L
-        while (edad130 < 6_000L) {
-            delay(250L); edad130 += 250L
+        while (botones130.isNotEmpty()) {
+            delay(250L)
+            edad130 = (edad130 + 250L) % 10_000L
         }
     }
     Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
@@ -128,15 +136,17 @@ fun GraficoIndicadores121(
 
         // Zonas: velas arriba y subpaneles abajo, todo dentro
         // del mismo contorno industrial.
-        // Fase 131: VOLUMEN, RSI y MACD un 30 por ciento
-        // menos anchos que en la fase 130 (cada peso de
-        // la fase 126 multiplicado por 0.70); el espacio
-        // que liberan lo ganan las velas, completos
-        // dentro del contorno sin cortar informacion.
+        // Fase 132: VOLUMEN y RSI con el mismo ancho/alto,
+        // un 5 por ciento menos que el mayor de la fase
+        // 131 (0.63 x 0.95), y MACD ajustado a ese mismo
+        // ancho para que los tres sean uniformes,
+        // completos dentro del contorno sin cortar
+        // informacion; el espacio liberado lo ganan velas.
+        val pesoUniforme132 = 0.63f * 0.95f
         val pesos = mutableListOf("VELAS" to 5.2f)
-        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to 1.0f * 0.90f * 0.70f
-        if ("RSI" in activos) pesos += "RSI" to 1.45f * 0.60f * 0.70f
-        if ("MACD" in activos) pesos += "MACD" to 1.45f * 0.50f * 0.70f
+        if ("VOLUMEN" in activos) pesos += "VOLUMEN" to pesoUniforme132
+        if ("RSI" in activos) pesos += "RSI" to pesoUniforme132
+        if ("MACD" in activos) pesos += "MACD" to pesoUniforme132
         val pesoTotal = pesos.sumOf { it.second.toDouble() }
             .toFloat()
         val zonas = mutableMapOf<String, Pair<Float, Float>>()
@@ -200,7 +210,13 @@ fun GraficoIndicadores121(
                 else -> drawRect(colorIndicador121(nombre),
                     Offset(8f, yM - 2f), Size(26f, 4f))
             }
-            paint.color = android.graphics.Color.rgb(225, 232, 238)
+            // Fase 132: si el mapa de calor no esta
+            // disponible (sin libro real), unicamente su
+            // nombre va en rojo; disponible va normal.
+            paint.color = if (nombre == "MAPA DE CALOR" &&
+                libro.isEmpty())
+                android.graphics.Color.rgb(230, 59, 59)
+            else android.graphics.Color.rgb(225, 232, 238)
             // Fase 129: junto al nombre, su valor real de
             // ahora, para verlo moverse sincronizado con
             // la vela activa en cada refresco.

@@ -23,13 +23,8 @@ class Fase131Test {
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
-        // Volumen, RSI y MACD 30 por ciento menos anchos.
-        assertTrue(indicadores.contains(
-            "\"VOLUMEN\" to 1.0f * 0.90f * 0.70f"))
-        assertTrue(indicadores.contains(
-            "\"RSI\" to 1.45f * 0.60f * 0.70f"))
-        assertTrue(indicadores.contains(
-            "\"MACD\" to 1.45f * 0.50f * 0.70f"))
+        // Fase 132 supersede: los tres uniformes.
+        assertTrue(indicadores.contains("pesoUniforme132"))
     }
 
     @Test fun notificacionCompletaSinZorroDerecha() {
@@ -58,7 +53,7 @@ class Fase131Test {
 
     @Test fun version131() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 132"))
-        assertTrue(gradle.contains("1.3.5-fase131"))
+        assertTrue(gradle.contains("versionCode = 133"))
+        assertTrue(gradle.contains("1.3.6-fase132"))
     }
 }

@@ -151,7 +151,7 @@ fun Simulador69(state: UiState, vm: CryptoViewModel, nav: Nav43,
         // Fase 93: grafica en su contorno separado debajo
         // del boton del activo.
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
+            Grafico43(cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         if (aviso.isNotBlank()) SinDato43(aviso)
         resultado?.let { r ->

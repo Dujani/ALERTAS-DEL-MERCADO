@@ -58,7 +58,11 @@ fun colorIndicador121(nombre: String): Color = when (nombre) {
 fun GraficoIndicadores121(
     velas: List<VelaOHLCV>,
     libro: List<Indicadores121.NivelLibro>,
-    activos: Set<String>) {
+    activos: Set<String>,
+    // Fase 136: noticias, ballenas, IA, algoritmos y
+    // aprendizaje sincronizados con su vela.
+    externas136: List<BotonesFlotantes130.SenalExterna130> =
+        emptyList()) {
     val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
         .count { it in activos }
     val alto = when (subpaneles) {
@@ -72,8 +76,8 @@ fun GraficoIndicadores121(
     // temporalidad elegida (15M, 30M, 1H y todas, porque
     // se calculan de las velas de esa temporalidad). Ya no
     // se recorta a los ultimos 6 botones.
-    val botones130 = remember(velas, libro) {
-        BotonesFlotantes130.detectar(velas, libro)
+    val botones130 = remember(velas, libro, externas136) {
+        BotonesFlotantes130.detectar(velas, libro, externas136)
             .filter { it.indiceVela >= velas.size - 36 }
     }
     val firma130 = botones130.joinToString("|") {
@@ -437,38 +441,61 @@ fun GraficoIndicadores121(
                 textSize = (size.width * .018f).coerceIn(15f, 23f)
                 color = android.graphics.Color.WHITE
             }
-            // Fase 134: todas las velas por tandas
-            // intermitentes de 6 velas para que los mini
-            // cuadritos no se tapen entre si; la primera
-            // vela de la derecha siempre se muestra con
-            // quien compra o vende, aunque sea bajista.
-            val velasConBoton = botones130
-                .map { it.indiceVela }.distinct().sorted()
-            val grupos134 = velasConBoton.chunked(6)
-            val grupo134 = if (grupos134.isEmpty()) emptyList()
-                else grupos134[(ciclo134 % grupos134.size)
-                    .toInt()]
-            val visibles134 = botones130.filter {
-                it.indiceVela in grupo134 ||
-                    it.indiceVela == velas.lastIndex }
-            visibles134.forEachIndexed { orden, boton ->
-                val i = boton.indiceVela - desde
-                if (i !in visibles.indices) return@forEachIndexed
-                val v = visibles[i]
+            // Fase 136: TODAS las velas, pasadas y
+            // principal, con su informacion organizada sin
+            // amontonar ni encimar: organizar136 reparte
+            // las mini ventanas en tandas intermitentes
+            // sin solapar ninguna, la vela de la derecha
+            // siempre visible, y cada mini ventana lleva
+            // una linea senalando la vela a la que
+            // pertenece, con punto en su mecha.
+            val altoB = paint130.textSize + 18f
+            val colocaciones136 = BotonesFlotantes130
+                .organizar136(
+                    botones = botones130,
+                    centroX = { indice ->
+                        xDe((indice - desde).coerceIn(
+                            0, visibles.lastIndex)) },
+                    anclaY = { boton ->
+                        val v = visibles[(boton.indiceVela -
+                            desde).coerceIn(
+                            0, visibles.lastIndex)]
+                        if (boton.tipo.compra) yDe(v.maximo)
+                        else yDe(v.minimo) },
+                    anchoDe = { boton ->
+                        paint130.measureText(
+                            boton.tipo.etiqueta) + 26f },
+                    alto = altoB, anchoGrafico = size.width,
+                    arriba = mainTop, abajo = mainBottom,
+                    indiceSiempre = velas.lastIndex)
+            val totalTandas136 = (colocaciones136
+                .maxOfOrNull { it.tanda } ?: 0) + 1
+            val tanda136 = (ciclo134 % totalTandas136).toInt()
+            val visibles136 = colocaciones136.filter {
+                it.tanda == tanda136 ||
+                    it.boton.indiceVela == velas.lastIndex }
+            visibles136.forEach { colocacion ->
+                val boton = colocacion.boton
                 val texto = boton.tipo.etiqueta
-                val anchoB = paint130.measureText(texto) + 26f
-                val altoB = paint130.textSize + 18f
-                val xB = (xDe(i) - anchoB / 2f).coerceIn(
-                    4f, maxOf(4f, size.width - anchoB - 4f))
-                val yBase = if (boton.tipo.compra)
-                    yDe(v.maximo) - altoB - 14f
-                else yDe(v.minimo) + 14f
-                val yB = (yBase - (orden % 2) * (altoB + 6f) *
-                    if (boton.tipo.compra) 1f else -1f)
-                    .coerceIn(mainTop + 4f,
-                        maxOf(mainTop + 4f, mainBottom - altoB - 4f))
+                val anchoB = colocacion.ancho
+                val xB = colocacion.x
+                val yB = colocacion.y
                 val fondo = if (boton.tipo.compra)
                     Color(0xFF0E7A3E) else Color(0xFFB01E28)
+                // Linea senalando su vela, del borde de la
+                // mini ventana al punto de la mecha.
+                val bordeX = colocacion.anclaX.coerceIn(
+                    xB + 10f, xB + anchoB - 10f)
+                val bordeY = if (colocacion.anclaY >=
+                    yB + altoB) yB + altoB else yB
+                drawLine(fondo.copy(alpha = .95f * alfa130),
+                    Offset(bordeX, bordeY),
+                    Offset(colocacion.anclaX,
+                        colocacion.anclaY), 2.4f)
+                drawCircle(Color(0xFFD98A4A)
+                    .copy(alpha = alfa130), 4.5f,
+                    Offset(colocacion.anclaX,
+                        colocacion.anclaY))
                 drawRoundRect(fondo.copy(alpha = .92f * alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
                     CornerRadius(10f, 10f))
@@ -476,22 +503,6 @@ fun GraficoIndicadores121(
                     .copy(alpha = alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
                     CornerRadius(10f, 10f), style = Stroke(2f))
-                // Punta hacia la vela detectada.
-                val punta = Path().apply {
-                    val cx = xDe(i).coerceIn(xB + 10f,
-                        xB + anchoB - 10f)
-                    if (boton.tipo.compra) {
-                        moveTo(cx - 8f, yB + altoB)
-                        lineTo(cx + 8f, yB + altoB)
-                        lineTo(cx, yB + altoB + 10f)
-                    } else {
-                        moveTo(cx - 8f, yB)
-                        lineTo(cx + 8f, yB)
-                        lineTo(cx, yB - 10f)
-                    }
-                    close()
-                }
-                drawPath(punta, fondo.copy(alpha = .92f * alfa130))
                 paint130.alpha = (255 * alfa130).toInt()
                 drawContext.canvas.nativeCanvas.drawText(
                     texto, xB + 13f,

@@ -759,7 +759,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // contorno solamente el grafico.
         Placa43(Modifier.fillMaxWidth()) { Column {
             Grafico43(q?.serie?.takeIf { it.size >= 2 } ?: serie,
-                velas = true, def = def, precioActual = q?.precio)
+                velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         // Fase 82: Analisis IA debajo del grafico pero fuera
         // de su contorno, encima de Max/Min 24H.
@@ -817,7 +817,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // alcista/bajista queda fuera de la grafica.
         Chip43(senal?.let { if (it.alcista) "ALCISTA" else "BAJISTA" } ?: "SIN DATOS", elegido = senal != null)
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
+            Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
         } }
         if (senal == null) SinDato43("Sin cotización real de ${def.simbolo}: no se calcula entrada, objetivo ni stop.")
         else {
@@ -1093,7 +1093,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         } }
         // Fase 93: grafica en contorno separado debajo.
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true, def = def, precioActual = q?.precio)
+            Grafico43(q?.serie ?: cierres43(state, a.assetId), velas = true, def = def, precioActual = q?.precio, estado = state)
             Text("Umbral de la regla marcado por la descripción; fuente ${a.fuente}",
                 color = Suave43, fontSize = 11.sp)
         } }
@@ -1416,7 +1416,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // informacion; fuera el boton Abrir repetido.
         if (def != null) {
             Placa43(Modifier.fillMaxWidth()) { Column {
-                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio)
+                Grafico43(q?.serie ?: cierres43(state, def.id), velas = true, def = def, precioActual = q?.precio, estado = state)
             } }
         }
         if (afectados65.size > 1) {
@@ -1599,7 +1599,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("MOVIMIENTOS GRANDES · PÚBLICO SIN CLAVE")
-            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
+            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
             Text(when {
                 cargando -> "CARGANDO MOVIMIENTOS GRANDES REALES DE BLOCKCHAIN.COM, BLOCKSTREAM Y DEMÁS FUENTES PÚBLICAS SIN CLAVE…"
                 movimientos.isEmpty() -> "SIN MOVIMIENTOS SOBRE EL UMBRAL EN ESTA CONSULTA A LAS FUENTES PÚBLICAS; NO SE INVENTAN MOVIMIENTOS."
@@ -1746,7 +1746,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
             Etiqueta43("BTC · ORO · DÓLAR · NASDAQ · 30 DÍAS")
-            Grafico43(cierres43(state, "btc"), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
+            Grafico43(cierres43(state, "btc"), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
             Text("SERIE REAL DE BTC; LAS CORRELACIONES DE ABAJO SE CALCULAN CON LAS SERIES DESCARGADAS.",
                 color = Suave43, fontSize = 12.sp)
         } }
@@ -1851,7 +1851,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         } }
         // Fase 93: grafica en contorno separado debajo.
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio)
+            Grafico43(serie, velas = true, def = def, precioActual = state.quotes[def.id]?.precio, estado = state)
             Text("PRECIO CONTRA INDICADORES CALCULADOS DE LA SERIE REAL.",
                 color = Suave43, fontSize = 11.sp)
         } }
@@ -2017,7 +2017,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Text("DEFILLAMA · TOTAL EN CIRCULACIÓN " +
                 (stable?.let { Moneda56.formatoAbreviado(it.totalUsd / 1_000_000_000, 1, "mil M") }
                     ?: "SIN DATO"), color = Suave43, fontSize = 12.sp)
-            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio)
+            Grafico43(state.quotes["btc"]?.serie ?: emptyList(), def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
         } }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Dato43("SEMANA", stable?.let { formatoVariacion(it.cambioSemanaUsd / 1_000_000) + " M" }

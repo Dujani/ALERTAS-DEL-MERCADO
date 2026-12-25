@@ -40,7 +40,19 @@ object BotonesFlotantes130 {
         PANICO("PANICO MINORISTA", false),
         EUFORIA("EUFORIA MINORISTA", true),
         DEFIENDE_SOPORTE("DEFIENDE SOPORTE", true),
-        DEFIENDE_RESISTENCIA("DEFIENDE RESISTENCIA", false)
+        DEFIENDE_RESISTENCIA("DEFIENDE RESISTENCIA", false),
+        // Fase 136: cartera fria solo si la fuente real lo
+        // declara; algoritmos, IA y aprendizaje sincronizados
+        // con la vela activa, sin inventar direccion.
+        BALLENA_A_CARTERA_FRIA("BALLENA A CARTERA FRIA", true),
+        BALLENA_SALE_CARTERA_FRIA(
+            "BALLENA SALE CARTERA FRIA", false),
+        ALGORITMOS_COMPRA("ALGORITMOS COMPRA", true),
+        ALGORITMOS_VENTA("ALGORITMOS VENTA", false),
+        IA_COMPRA("IA COMPRA", true),
+        IA_VENTA("IA VENTA", false),
+        APRENDIZAJE_COMPRA("APRENDIZAJE COMPRA", true),
+        APRENDIZAJE_VENTA("APRENDIZAJE VENTA", false)
     }
 
     /** Senal que solo puede dar una fuente externa real. */
@@ -56,7 +68,9 @@ object BotonesFlotantes130 {
         Tipo.FONDOS_ETF_COMPRA, Tipo.FONDOS_ETF_VENTA,
         Tipo.DERIVADOS_COMPRA, Tipo.DERIVADOS_VENTA,
         Tipo.NOTICIA_COMPRA, Tipo.NOTICIA_VENTA,
-        Tipo.BALLENA_A_EXCHANGE, Tipo.BALLENA_SALE_EXCHANGE)
+        Tipo.BALLENA_A_EXCHANGE, Tipo.BALLENA_SALE_EXCHANGE,
+        Tipo.BALLENA_A_CARTERA_FRIA,
+        Tipo.BALLENA_SALE_CARTERA_FRIA)
 
     private fun mediana(valores: List<Double>): Double {
         if (valores.isEmpty()) return 0.0
@@ -71,10 +85,24 @@ object BotonesFlotantes130 {
         libro: List<Indicadores121.NivelLibro> = emptyList(),
         externas: List<SenalExterna130> = emptyList()
     ): List<Boton130> {
-        if (velas.size < 12) return externas.mapNotNull {
-            if (it.indiceVela in velas.indices)
-                Boton130(it.indiceVela, it.tipo,
-                    "fuente ${it.fuente}") else null
+        if (velas.size < 12) {
+            // Fase 136: tambien con pocas velas, compra o
+            // venta en TODAS, pasadas y principal.
+            val pocas = velas.mapIndexed { i, v ->
+                val compraDir = if (v.cierre != v.apertura)
+                    v.cierre > v.apertura
+                else v.cierre >= (v.maximo + v.minimo) / 2
+                Boton130(i, if (compraDir)
+                    Tipo.COMPRA_MINORISTA
+                    else Tipo.VENTA_MINORISTA,
+                    "direccion vela, serie corta")
+            }
+            return (pocas + externas.mapNotNull {
+                if (it.indiceVela in velas.indices &&
+                    it.fuente.isNotBlank())
+                    Boton130(it.indiceVela, it.tipo,
+                        "fuente ${it.fuente}") else null
+            }).distinctBy { it.indiceVela to it.tipo }
         }
         val botones = mutableListOf<Boton130>()
         val fib = Indicadores121.fibonacci(velas.takeLast(36))
@@ -268,19 +296,133 @@ object BotonesFlotantes130 {
                 Boton130(it.indiceVela, it.tipo,
                     "fuente ${it.fuente}") else null
         }
-        // Sin duplicar el mismo boton en la misma vela y
-        // maximo dos por vela para no tapar indicadores.
+        // Sin duplicar el mismo boton en la misma vela.
+        // Fase 136: hasta ocho por vela (compra/venta,
+        // noticia, ballena, algoritmos, IA y aprendizaje
+        // sincronizados); la organizacion por tandas sin
+        // amontonar ni encimar la hace organizar136.
         return botones.distinctBy { it.indiceVela to it.tipo }
             .groupBy { it.indiceVela }
             .values.flatMap { grupo ->
-                // Fase 134: ballena, institucional y fuente
-                // externa mandan sobre el cuadrito minorista
-                // de direccion, que no los tape en el maximo
-                // de dos por vela.
+                // Fase 134/136: ballena, institucional y
+                // fuente externa/sincronizada mandan sobre
+                // el cuadrito minorista de direccion.
                 grupo.sortedBy {
                     if (it.tipo == Tipo.COMPRA_MINORISTA ||
                         it.tipo == Tipo.VENTA_MINORISTA) 1
-                    else 0 }.take(2) }
+                    else 0 }.take(8) }
             .sortedBy { it.indiceVela }
+    }
+
+    /** Fase 136: colocacion organizada de una mini ventana. */
+    data class Colocacion136(
+        val boton: Boton130, val x: Float, val y: Float,
+        val ancho: Float, val alto: Float, val tanda: Int,
+        val anclaX: Float, val anclaY: Float)
+
+    /**
+     * Fase 136: organiza TODAS las mini ventanas sin
+     * amontonarlas ni encimarlas. Cada una lleva su linea
+     * hasta la vela a la que pertenece (anclaX/anclaY).
+     * Si en una tanda no cabe sin solapar otra, pasa a la
+     * siguiente tanda intermitente; las de la vela de la
+     * derecha (siempre visibles) bloquean su hueco en
+     * todas las tandas para que nada se les encime.
+     */
+    fun organizar136(
+        botones: List<Boton130>,
+        centroX: (Int) -> Float,
+        anclaY: (Boton130) -> Float,
+        anchoDe: (Boton130) -> Float,
+        alto: Float, anchoGrafico: Float,
+        arriba: Float, abajo: Float,
+        indiceSiempre: Int
+    ): List<Colocacion136> {
+        if (botones.isEmpty() || anchoGrafico <= 0 ||
+            abajo - arriba < alto) return emptyList()
+        fun prioridad(b: Boton130): Int = when {
+            b.indiceVela == indiceSiempre -> 0
+            b.tipo in requierenFuenteExterna -> 1
+            b.tipo == Tipo.ALGORITMOS_COMPRA ||
+                b.tipo == Tipo.ALGORITMOS_VENTA ||
+                b.tipo == Tipo.IA_COMPRA ||
+                b.tipo == Tipo.IA_VENTA ||
+                b.tipo == Tipo.APRENDIZAJE_COMPRA ||
+                b.tipo == Tipo.APRENDIZAJE_VENTA -> 1
+            b.tipo == Tipo.COMPRA_BALLENA ||
+                b.tipo == Tipo.VENTA_BALLENA ||
+                b.tipo == Tipo.COMPRA_INSTITUCIONAL ||
+                b.tipo == Tipo.VENTA_INSTITUCIONAL -> 2
+            b.tipo == Tipo.COMPRA_MINORISTA ||
+                b.tipo == Tipo.VENTA_MINORISTA -> 4
+            else -> 3
+        }
+        val ordenados = botones.sortedWith(
+            compareBy<Boton130> { prioridad(it) }
+                .thenByDescending { it.indiceVela })
+        val colocadas = mutableListOf<Colocacion136>()
+        val siempre = mutableListOf<Colocacion136>()
+        fun solapa(x: Float, y: Float, ancho: Float,
+                   otra: Colocacion136): Boolean {
+            val margen = 6f
+            return x < otra.x + otra.ancho + margen &&
+                x + ancho + margen > otra.x &&
+                y < otra.y + otra.alto + margen &&
+                y + alto + margen > otra.y
+        }
+        for (boton in ordenados) {
+            val ancho = anchoDe(boton).coerceAtMost(
+                anchoGrafico - 8f)
+            val cx = centroX(boton.indiceVela)
+            val ay = anclaY(boton)
+            val xBase = (cx - ancho / 2f).coerceIn(4f,
+                maxOf(4f, anchoGrafico - ancho - 4f))
+            // Posicion preferida: compra arriba de la mecha,
+            // venta abajo; luego carriles alejandose y, si
+            // no cabe, el lado contrario. La linea a la
+            // vela hace inequivoca la pertenencia.
+            val yPreferida = if (boton.tipo.compra)
+                ay - alto - 16f else ay + 16f
+            val carriles = listOf(0, -1, 1, -2, 2, -3, 3,
+                -4, 4, -5, 5, -6, 6, -7, 7, -8, 8)
+            val desplazamientosX = listOf(0f, -ancho * .35f,
+                ancho * .35f, -ancho * .7f, ancho * .7f)
+            var puesta: Colocacion136? = null
+            var tanda = 0
+            while (puesta == null && tanda < 40) {
+                for (carril in carriles) {
+                    if (puesta != null) break
+                    val y = (yPreferida +
+                        carril * (alto + 8f) *
+                        if (boton.tipo.compra) 1f else 1f)
+                        .coerceIn(arriba + 4f,
+                            maxOf(arriba + 4f,
+                                abajo - alto - 4f))
+                    for (dx in desplazamientosX) {
+                        val x = (xBase + dx).coerceIn(4f,
+                            maxOf(4f,
+                                anchoGrafico - ancho - 4f))
+                        val choca = colocadas.any {
+                            (it.tanda == tanda ||
+                                it in siempre) &&
+                                solapa(x, y, ancho, it) }
+                        if (!choca) {
+                            puesta = Colocacion136(boton, x, y,
+                                ancho, alto, tanda, cx, ay)
+                            break
+                        }
+                    }
+                }
+                if (puesta == null) tanda++
+            }
+            val definitiva = puesta ?: Colocacion136(boton,
+                xBase, yPreferida.coerceIn(arriba + 4f,
+                    maxOf(arriba + 4f, abajo - alto - 4f)),
+                ancho, alto, tanda, cx, ay)
+            colocadas += definitiva
+            if (boton.indiceVela == indiceSiempre)
+                siempre += definitiva
+        }
+        return colocadas
     }
 }

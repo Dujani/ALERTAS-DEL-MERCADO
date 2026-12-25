@@ -276,7 +276,11 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               color: Color = Ambar41, velas: Boolean = false,
               tiempoInicial: String = "15M",
               conTiempos: Boolean = true,
-              def: AssetDef? = null, precioActual: Double? = null) {
+              def: AssetDef? = null, precioActual: Double? = null,
+              // Fase 136: estado real para sincronizar
+              // noticias, ballenas, IA, algoritmos y
+              // aprendizaje con cada vela.
+              estado: UiState? = null) {
     var tiempo by remember { mutableStateOf(tiempoInicial) }
     var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Fase 77: velas OHLC reales de la temporalidad elegida.
@@ -443,7 +447,158 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                 is ChartDataState.Insuficiente -> estadoTF.velas
                 else -> emptyList()
             }
-            GraficoIndicadores121(velasTF, libro121, indicadores121)
+            // Fase 136: sincronizado con todo. Noticias y
+            // ballenas reales en la vela de su hora, IA
+            // reciente en la activa, y algoritmos (31+50)
+            // y aprendizaje calculados en segundo plano
+            // con la vela activa, noticias e IA, sin
+            // congelar la pantalla ni inventar direccion.
+            val externasEstado136 = remember(estado, def,
+                velasTF) {
+                SincroniaVelas136.externasDesdeEstado(
+                    estado, def, velasTF) }
+            val clave136 = "velas136|" + (def?.id ?: "") +
+                "|" + tiempo + "|" + velasTF.size + "|" +
+                (velasTF.lastOrNull()?.tiempoEn ?: 0L) + "|" +
+                (velasTF.lastOrNull()?.cierre?.times(1000)
+                    ?.toLong() ?: 0L) + "|" +
+                (estado?.ultimaActualizacion ?: 0L) + "|" +
+                (estado?.expedientes?.maxOfOrNull {
+                    it.ultimaPublicacionEn } ?: 0L) + "|" +
+                (estado?.iaAnalisis?.generadoEn ?: 0L) + "|" +
+                (estado?.miedoCodicia?.valor ?: -1)
+            val externasAlg136 = calculoSegundoPlano92(
+                clave136,
+                emptyList<BotonesFlotantes130
+                    .SenalExterna130>()) {
+                if (estado == null || def == null ||
+                    velasTF.isEmpty())
+                    emptyList()
+                else {
+                    val serie136 = velasTF.map { it.cierre }
+                    val velas136 = if (velasReales.isNotEmpty())
+                        velasReales
+                    else velasTF.map { it.aVela() }
+                    val noticias136 = estado.expedientes
+                        .filter { e -> def.id in e.activos ||
+                            e.titulo.contains(def.simbolo, true) ||
+                            e.titulo.contains(def.nombre, true) }
+                    fun impacto136(soloVerificadas: Boolean):
+                        Double? {
+                        val lista = if (soloVerificadas)
+                            noticias136.filter {
+                                it.estado.name == "CONFIRMADA" ||
+                                it.estado.name == "PARCIAL" ||
+                                it.estado.name == "DESMENTIDA" }
+                        else noticias136
+                        if (lista.isEmpty()) return null
+                        var suma = 0.0; var peso = 0.0
+                        lista.forEach { e ->
+                            val tono = when (e.tono) {
+                                "Positivo" -> 1.0
+                                "Negativo" -> -1.0
+                                else -> 0.0 }
+                            val w = when (e.estado.name) {
+                                "CONFIRMADA" -> 2.0
+                                "PARCIAL" -> 1.0
+                                "DESMENTIDA" -> -1.0
+                                else -> 0.5 }
+                            suma += tono * w
+                            peso += kotlin.math.abs(w)
+                        }
+                        return if (peso == 0.0) null
+                        else suma / peso * 100
+                    }
+                    val algoritmos136 = Algoritmos31.calcular(
+                        serie136, velas136,
+                        estado.miedoCodicia?.valor,
+                        estado.quotes.values
+                            .filter { it.assetId != def.id }
+                            .map { it.serie }
+                            .filter { it.size >= 30 },
+                        impacto136(false), impacto136(true))
+                    val aprendizaje136 = listOf(
+                        AprendizajeAvanzado91
+                            .transformerProfundo(serie136),
+                        AprendizajeAvanzado91
+                            .refuerzoProfundo(serie136),
+                        AprendizajeAvanzado91
+                            .autosupervisado(serie136),
+                        AprendizajeAvanzado91.federadoLocal(
+                            algoritmos136.mapNotNull {
+                                it.puntuacion }))
+                    val ia136 = estado.iaAnalisis?.takeIf {
+                        it.assetId == def.id &&
+                            System.currentTimeMillis() -
+                                it.generadoEn < 2L * 3600_000 }
+                    val complemento136 = Complemento128
+                        .calcular(
+                            indicadores = Indicadores121
+                                .voto(velasTF).componentes,
+                            algoritmos = algoritmos136,
+                            noticiasImpacto = impacto136(false),
+                            noticiasDetalle =
+                                noticias136.size.toString() +
+                                    " NOTICIA(S) DEL ACTIVO",
+                            iaPuntuacion = ia136?.puntuacion
+                                ?.toDouble(),
+                            iaDetalle = ia136?.let {
+                                it.proveedor + " " + it.modelo }
+                                ?: "",
+                            aprendizaje = aprendizaje136,
+                            miedoCodicia =
+                                estado.miedoCodicia?.valor)
+                    fun grupo136(nombre: String): Double? =
+                        complemento136.grupos
+                            .firstOrNull { it.nombre == nombre }
+                            ?.puntuacion
+                    val alg136 = listOfNotNull(
+                        grupo136("31 ALGORITMOS DE MERCADO"),
+                        grupo136(
+                            "ALGORITMOS INTERNOS Y DE NOTICIAS"))
+                        .takeIf { it.isNotEmpty() }
+                        ?.average()
+                    val apr136 = grupo136("APRENDIZAJE")
+                    val senales136 = mutableListOf<
+                        BotonesFlotantes130.SenalExterna130>()
+                    when {
+                        alg136 != null && alg136 >= 18 ->
+                            senales136 += BotonesFlotantes130
+                                .SenalExterna130(
+                                BotonesFlotantes130.Tipo
+                                    .ALGORITMOS_COMPRA,
+                                velasTF.lastIndex,
+                                "31+50 algoritmos sincronizados")
+                        alg136 != null && alg136 <= -18 ->
+                            senales136 += BotonesFlotantes130
+                                .SenalExterna130(
+                                BotonesFlotantes130.Tipo
+                                    .ALGORITMOS_VENTA,
+                                velasTF.lastIndex,
+                                "31+50 algoritmos sincronizados")
+                    }
+                    when {
+                        apr136 != null && apr136 >= 18 ->
+                            senales136 += BotonesFlotantes130
+                                .SenalExterna130(
+                                BotonesFlotantes130.Tipo
+                                    .APRENDIZAJE_COMPRA,
+                                velasTF.lastIndex,
+                                "aprendizaje sincronizado")
+                        apr136 != null && apr136 <= -18 ->
+                            senales136 += BotonesFlotantes130
+                                .SenalExterna130(
+                                BotonesFlotantes130.Tipo
+                                    .APRENDIZAJE_VENTA,
+                                velasTF.lastIndex,
+                                "aprendizaje sincronizado")
+                    }
+                    senales136
+                }
+            }
+            GraficoIndicadores121(velasTF, libro121,
+                indicadores121,
+                externasEstado136 + externasAlg136)
             // Fase 132: ocultos el texto de botones
             // flotantes compra/venta y el de
             // PRÓXIMAMENTE mapa de calor sin dato; el

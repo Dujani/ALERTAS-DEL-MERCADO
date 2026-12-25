@@ -49,7 +49,7 @@ class Fase104Test {
             "ajustes/Carinosa104.kt")
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
             "Tu apoyo alimenta al zorro", "MONTO RÁPIDO",
-            "MONTO LIBRE", "MONEDA", "CONVERSIÓN", "Tasa actual",
+            "MONTO LIBRE", "MONEDA", "CONVERSIÓN", "Tasa MXN",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
             "Dirección ", "DONAR CON", "PAYPAL",
             "Pago seguro vía PayPal", "PRÓXIMAMENTE",

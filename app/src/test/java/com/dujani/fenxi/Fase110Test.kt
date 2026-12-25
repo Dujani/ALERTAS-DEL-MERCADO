@@ -21,7 +21,11 @@ class Fase110Test {
             assertTrue(memo.all { it.isDigit() })
             val dir = Carinosa104.direccionDentro(red(s))!!
             val qr = Carinosa104.qrDonacion(red(s), dir, 1.0, memo)
-            assertTrue(qr.contains(memo))
+            // Fase 141: XRP/XLM llevan la etiqueta en el
+            // QR estandar; HBAR lleva solo la direccion y
+            // la etiqueta se muestra/copia en el panel.
+            if (s == "HBAR") assertEquals(dir, qr)
+            else assertTrue(qr.contains(memo))
         }
         assertNull(Carinosa104.memoDentro(red("TON")))
         assertEquals(setOf("TON"), Carinosa104.memoFaltante)

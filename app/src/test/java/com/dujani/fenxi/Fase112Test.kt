@@ -77,9 +77,11 @@ class Fase112Test {
             val dir = com.dujani.fenxi.ajustes.Carinosa104
                 .direccionDentro(redReal)
             assertNotNull(dir)
-            assertTrue(com.dujani.fenxi.ajustes.Carinosa104
+            val qr112 = com.dujani.fenxi.ajustes.Carinosa104
                 .qrDonacion(redReal, dir!!, 6.37, memo)
-                .contains(memo))
+            // Fase 141: HBAR solo direccion en el QR.
+            if (simbolo == "HBAR") assertEquals(dir, qr112)
+            else assertTrue(qr112.contains(memo))
         }
         // XRP en otra cadena no lleva el memo nativo.
         assertNull(com.dujani.fenxi.ajustes.Carinosa104

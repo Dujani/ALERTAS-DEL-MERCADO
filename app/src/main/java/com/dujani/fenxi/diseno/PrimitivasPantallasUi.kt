@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -271,6 +272,49 @@ fun cierres43(state: UiState, id: String): List<Double> =
  *  tiempo elegido en curso segun la hora real del mercado:
  *  crece con la fraccion transcurrida y cambia a la
  *  siguiente al completarse ese tiempo. */
+
+/**
+ * Fase 143: temporalidad de la grafica persistente.
+ * Causa de la captura/reporte de Dujani: Grafico43
+ * guardaba el tiempo solo en remember, asi que al salir
+ * de la grafica y volver a entrar regresaba a 15M
+ * aunque hubiera elegido 5M o 4H. Ahora la eleccion
+ * vive en un estado unico de la aplicacion (todas las
+ * graficas muestran la misma) y se guarda en el
+ * telefono, asi persiste al salir y volver a la
+ * grafica, al cambiar de pantalla y al cerrar y abrir
+ * la aplicacion, hasta que elija otra.
+ */
+object TemporalidadPersistente143 {
+    private const val PREFS143 = "fenxi143"
+    private const val CLAVE143 = "temporalidad_grafica"
+    var actual by mutableStateOf("15M")
+        private set
+    private var cargada143 = false
+
+    fun valida143(t: String): String =
+        t.uppercase().takeIf {
+            it in GraficosVelasCore.tiempos } ?: "15M"
+
+    fun cargar(ctx: android.content.Context,
+               inicial: String = "15M") {
+        if (cargada143) return
+        cargada143 = true
+        val guardada = ctx.getSharedPreferences(
+            PREFS143, android.content.Context.MODE_PRIVATE)
+            .getString(CLAVE143, null)
+        actual = valida143(guardada ?: inicial)
+    }
+
+    fun elegir(ctx: android.content.Context, t: String) {
+        actual = valida143(t)
+        cargada143 = true
+        ctx.getSharedPreferences(PREFS143,
+            android.content.Context.MODE_PRIVATE)
+            .edit().putString(CLAVE143, actual).apply()
+    }
+}
+
 @Composable
 fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               color: Color = Ambar41, velas: Boolean = false,
@@ -281,7 +325,13 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
               // noticias, ballenas, IA, algoritmos y
               // aprendizaje con cada vela.
               estado: UiState? = null) {
-    var tiempo by remember { mutableStateOf(tiempoInicial) }
+    val contexto143 = LocalContext.current
+    LaunchedEffect(Unit) {
+        TemporalidadPersistente143.cargar(contexto143,
+            tiempoInicial) }
+    // Fase 143: temporalidad persistente, no se quita
+    // al salir de la grafica ni al volver a entrar.
+    val tiempo = TemporalidadPersistente143.actual
     var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // Fase 77: velas OHLC reales de la temporalidad elegida.
     // Al cambiarla se descarga y reconstruye TODA la grafica;
@@ -386,7 +436,9 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                     modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     GraficosVelasCore.tiempos.forEach { t ->
                         Chip43(t, elegido = t == tiempo, tamanoSp = 11,
-                            modifier = Modifier.width(52.dp)) { tiempo = t }
+                            modifier = Modifier.width(52.dp)) {
+                            TemporalidadPersistente143
+                                .elegir(contexto143, t) }
                     }
                 }
                 // Fase 138: ocultas las palabras de

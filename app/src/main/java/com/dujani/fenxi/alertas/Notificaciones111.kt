@@ -830,9 +830,13 @@ object Notificaciones111 {
     }
 
     /** Vista cerrada y flotante con el mismo diseno
-     *  industrial en su alto real (64dp). */
+     *  industrial en su alto real. Fase 143: Android 12
+     *  o superior recorta el contenido personalizado
+     *  cerrado a 48dp; con 64dp la parte de abajo se
+     *  cortaba y quedaban zonas grises. Lienzo
+     *  1440x192 (360x48dp), misma proporcion real. */
     fun placaResumen133(d: Datos112): Bitmap {
-        val w = 1440; val h = 256
+        val w = 1440; val h = 192
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -840,19 +844,19 @@ object Notificaciones111 {
         placaBase(c, w, h, d.formato.color)
         val acento = d.formato.color
         p.color = acento
-        c.drawCircle(70f, 76f, 16f, p)
+        c.drawCircle(70f, 56f, 15f, p)
         textoAjustado(c, p, d.formato.cabecera +
             if (d.simbolo.isNotBlank())
                 " · " + d.simbolo.uppercase() else "",
-            104f, 92f, w - 104f - 330f, acento, 48f)
+            104f, 70f, w - 104f - 330f, acento, 44f)
         if (d.variacion.isNotBlank())
-            textoAjustado(c, p, d.variacion, w - 60f, 92f,
+            textoAjustado(c, p, d.variacion, w - 60f, 70f,
                 300f, if (d.variacionPositiva) VERDE
-                else ROJO, 48f, Paint.Align.RIGHT)
+                else ROJO, 44f, Paint.Align.RIGHT)
         bloque(c, p,
             d.titular.ifBlank { d.tonoLinea }.uppercase(),
-            64f, 168f, w - 128f, CREMA, 44f,
-            maxLineas = 2, salto = 54f)
+            64f, 128f, w - 128f, CREMA, 40f,
+            maxLineas = 1, salto = 46f)
         return bmp
     }
 
@@ -883,10 +887,6 @@ object Notificaciones111 {
         val vista = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta131)
         vista.setImageViewBitmap(R.id.tarjeta114, resumen)
-        val vistaGrande = RemoteViews(ctx.packageName,
-            R.layout.notificacion_tarjeta114)
-        vistaGrande.setImageViewBitmap(R.id.tarjeta114,
-            tarjeta)
         val vistaFlotante = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta131)
         vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
@@ -904,12 +904,30 @@ object Notificaciones111 {
             .setGroup("fenxi114-" + System.nanoTime())
             .setGroupSummary(false)
             .setCustomContentView(vista)
-            .setCustomBigContentView(vistaGrande)
             .setCustomHeadsUpContentView(vistaFlotante)
-        // Sin icono grande a la derecha ni cabecera
-        // decorada: solo el contorno y lo de dentro,
-        // todo el ancho y todo el largo. Queda el icono
-        // pequeno de la izquierda que pone el sistema.
+            // Fase 143: la expandida ya no va como vista
+            // personalizada. Desde Android 12 el sistema
+            // mete esa vista en su plantilla estandar con
+            // margenes grises a los lados y abajo y menos
+            // largo del pedido (captura de Dujani: la
+            // informacion estaba bien pero la tarjeta no
+            // ocupaba todo el ancho ni todo el largo).
+            // Como imagen grande de la plantilla del
+            // sistema, igual que la miniatura de YouTube,
+            // la tarjeta va de borde a borde a todo el
+            // ancho y con todo su largo (256dp), sin
+            // zonas grises a los lados. Titulo y resumen
+            // expandidos vacios para que no ocupen largo
+            // encima de la tarjeta; el texto completo
+            // sigue en titulo/cuerpo para accesibilidad.
+            // Queda solo la cabecera del sistema con
+            // icono pequeno, nombre y hora, que ninguna
+            // aplicacion puede quitar.
+            .setStyle(NotificationCompat.BigPictureStyle()
+                .bigPicture(tarjeta)
+                .bigLargeIcon(null as Bitmap?)
+                .setBigContentTitle("")
+                .setSummaryText(""))
         return b
     }
 

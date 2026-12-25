@@ -76,17 +76,17 @@ class Fase114Test {
         val notif = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/Notificaciones111.kt").readText()
         for (pieza in listOf("setCustomContentView",
-            "setCustomBigContentView",
+            "BigPictureStyle()",
             "setCustomHeadsUpContentView", "fenxi114-",
-            "notificacion_tarjeta114"))
+            "notificacion_tarjeta131"))
             assertTrue(pieza, notif.contains(pieza))
-        assertFalse(notif.contains("BigPictureStyle()"))
+        assertFalse(notif.contains("setCustomBigContentView"))
         assertTrue(File(raiz, "src/main/res/layout/" +
             "notificacion_tarjeta114.xml").exists())
         val gradle = File(raiz, "build.gradle.kts")
             .readText()
-        assertTrue(gradle.contains("versionCode = 143"))
-        assertTrue(gradle.contains("1.4.6-fase142"))
+        assertTrue(gradle.contains("versionCode = 144"))
+        assertTrue(gradle.contains("1.4.7-fase143"))
     }
 
     @Test fun noticiasSoloMercadoYtamanosSinExcepcion() {

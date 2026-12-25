@@ -44,7 +44,7 @@ class Fase131Test {
             "src/main/res/layout/notificacion_tarjeta131.xml")
         // Completa todo el ancho y largo, sin recorte.
         assertTrue(abierta.contains("256dp"))
-        assertTrue(cerrada.contains("64dp"))
+        assertTrue(cerrada.contains("48dp"))
         assertTrue(abierta.contains("fitXY"))
         assertTrue(cerrada.contains("fitXY"))
         assertTrue(abierta.contains("#17202A"))
@@ -53,7 +53,7 @@ class Fase131Test {
 
     @Test fun version131() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 143"))
-        assertTrue(gradle.contains("1.4.6-fase142"))
+        assertTrue(gradle.contains("versionCode = 144"))
+        assertTrue(gradle.contains("1.4.7-fase143"))
     }
 }

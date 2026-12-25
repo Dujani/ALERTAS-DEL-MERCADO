@@ -1887,6 +1887,12 @@ class MainActivity : ComponentActivity() {
         pestanaInicial = intent?.getStringExtra("pestana")
         ejemploInicial = intent?.getBooleanExtra("ejemplo", false) == true
         ModoCaptura.activo = ejemploInicial
+        // Fase 143: temporalidad de la grafica persistente
+        // cargada antes de dibujar, para que al volver a
+        // la grafica o reabrir la aplicacion siga la
+        // elegida (5M, 4H o la que sea) y no 15M.
+        com.dujani.fenxi.diseno.TemporalidadPersistente143
+            .cargar(this)
         // Fase 119: copia clonada (paquete cambiado o firma
         // distinta) se detecta AL ABRIR: no arranca la
         // vigilancia ni la app, solo el cuadro COPIA

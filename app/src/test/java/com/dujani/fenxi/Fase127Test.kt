@@ -27,7 +27,7 @@ class Fase127Test {
         // Abierta, cerrada y flotante con la misma tarjeta.
         assertTrue(diseno.contains("setCustomContentView"))
         assertTrue(diseno.contains(
-            "setCustomBigContentView"))
+            "BigPictureStyle()"))
         assertTrue(diseno.contains(
             "setCustomHeadsUpContentView"))
         val layout = leer(
@@ -40,7 +40,7 @@ class Fase127Test {
 
     @Test fun version127() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 143"))
-        assertTrue(gradle.contains("1.4.6-fase142"))
+        assertTrue(gradle.contains("versionCode = 144"))
+        assertTrue(gradle.contains("1.4.7-fase143"))
     }
 }

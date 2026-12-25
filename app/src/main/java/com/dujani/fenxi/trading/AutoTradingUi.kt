@@ -23,6 +23,8 @@ import com.dujani.fenxi.seguridad.*
 import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
@@ -65,6 +67,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
     var backtest by remember { mutableStateOf<Backtest52?>(null) }
     var capitalTexto by remember { mutableStateOf(e.capitalVirtual.toInt().toString()) }
     var apartado52 by remember { mutableIntStateOf(0) }
+    // Fase 150: lado del ticket en palabras claras.
+    var ladoTicket150 by remember {
+        mutableStateOf(Lado52.LONG) }
     var verSimbolos88 by remember { mutableStateOf(false) }
 
     fun actualizar(bloque: () -> Unit) {
@@ -101,29 +106,111 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         }
     }
 
+    // Fase 150: datos del plan para el ticket. La
+    // entrada, el objetivo y el stop salen de los campos
+    // que Dujani escribio o, si estan vacios y el lado
+    // coincide con la senal, del plan ya implementado de
+    // senalIA39 (el mismo de tarjetas, notificaciones y
+    // simulador), declarandose la fuente. Si falta
+    // entrada, stop u objetivo no se inventa nada: el
+    // ticket dice SIN DATO / PROXIMAMENTE en rojo y
+    // BLOQUEA.
+    fun datosTicket150(lado: Lado52):
+            TamanoTicket150.Datos150 {
+        val senalPlan = senalIA39(defActual,
+            state.quotes[defActual.id])
+        val ladoSenal = senalPlan?.let {
+            if (it.alcista) Lado52.LONG else Lado52.SHORT }
+        val entradaCampo = precioOrden.toDoubleOrNull()
+        val stopCampo = stopTexto.toDoubleOrNull()
+        val objetivoCampo = takeTexto.toDoubleOrNull()
+        val usaSenal = ladoSenal == lado
+        val entrada = entradaCampo
+            ?: if (usaSenal) senalPlan?.entrada
+               else precioActual
+        val stop = stopCampo
+            ?: if (usaSenal) senalPlan?.stopLoss else null
+        val objetivo = objetivoCampo
+            ?: if (usaSenal) senalPlan?.objetivo else null
+        val fuente = when {
+            stopCampo != null || objetivoCampo != null ||
+                entradaCampo != null ->
+                "LOS CAMPOS QUE TÚ ESCRIBISTE EN " +
+                    "OPERACIONES PAPER"
+            usaSenal && senalPlan != null ->
+                "LA SEÑAL IA YA IMPLEMENTADA " +
+                    "(senalIA39), LA MISMA DE LAS " +
+                    "TARJETAS, LAS NOTIFICACIONES Y " +
+                    "EL SIMULADOR"
+            else -> "SIN PLAN COMPLETO TODAVÍA"
+        }
+        return TamanoTicket150.Datos150(
+            simbolo = e.simbolo, lado = lado,
+            precioReal = precioActual,
+            entrada = entrada, stop = stop,
+            objetivo = objetivo,
+            fraccionable = TamanoTicket150
+                .fraccionable150(defActual),
+            categoriaTexto = defActual.categoria.etiqueta
+                .uppercase(),
+            fuentePlan = fuente)
+    }
+
+    fun resultadoTicket150(lado: Lado52):
+            TamanoTicket150.Resultado150 {
+        val edad = state.quotes[defActual.id]?.let {
+            System.currentTimeMillis() - it.actualizadoEn }
+            ?: 0L
+        return TamanoTicket150.evaluar150(e,
+            datosTicket150(lado), edad)
+    }
+
     fun ordenar(lado: Lado52) {
+        ladoTicket150 = lado
         val precio = precioActual
         if (precio == null) {
-            mensaje = "SIN DATO: espera el precio real de ${e.simbolo}"; return
+            mensaje = "SIN DATO · PRÓXIMAMENTE: espera " +
+                "el precio real de ${e.simbolo}"; return
         }
-        val montoUsd = monto.toDoubleOrNull() ?: 0.0
-        val referencia = if (tipoOrden == TipoOrden52.MARKET) precio
-            else precioOrden.toDoubleOrNull() ?: precio
-        val stop = stopTexto.toDoubleOrNull()
-            ?: if (Motor52.apalEfectivo(e) > 1)
-                precio * if (lado == Lado52.LONG) 0.98 else 1.02 else null
-        val take = takeTexto.toDoubleOrNull()
-        confirmacion = ("PAPER ${lado.name} ${e.simbolo} por " +
-            "${"%.2f".format(montoUsd)} USD en ${e.exchange.titulo} " +
-            "(${e.mercado.name}). Sin dinero real.") to {
+        // Fase 150: antes de confirmar cualquier
+        // operacion en papel se calcula la cantidad
+        // exacta que cabe con los cuatro limites y se
+        // muestra el ticket completo en palabras; un
+        // BLOQUEA no se confirma y la IA ni ningun
+        // algoritmo puede convertirlo en PASA.
+        val datos = datosTicket150(lado)
+        val r = resultadoTicket150(lado)
+        if (!r.pasa) {
+            mensaje = "BLOQUEA: " +
+                r.motivosBloqueo.joinToString(" · ")
+            return
+        }
+        val referencia = if (tipoOrden ==
+            TipoOrden52.MARKET) precio
+            else datos.entrada ?: precio
+        val textoTicket = r.lineasTicket
+            .joinToString("\n") +
+            "\nPROBABILIDAD CALCULADA DEL PLAN: " +
+            MaquinaTiempo149.ultimoTexto149(e.simbolo) +
+            "\nAL CONFIRMAR, TU SÍ EXPRESO QUEDA " +
+            "GUARDADO CON ESTE TICKET (FECHA, " +
+            "ACTIVO, CANTIDAD, ENTRADA, STOP, " +
+            "OBJETIVO Y PÉRDIDA MÁXIMA) EN EL " +
+            "REGISTRO PAPER."
+        confirmacion = textoTicket to {
             var orden: Orden52? = null
             actualizar {
-                orden = Motor52.ejecutarPaper(e, lado, tipoOrden, referencia,
-                    montoUsd, stop, take,
-                    "ui-${System.currentTimeMillis()}-${lado.name}")
+                TamanoTicket150.guardarSiExpreso150(
+                    e, datos, r)
+                orden = Motor52.ejecutarPaper(e, lado,
+                    tipoOrden, referencia, r.montoUsd,
+                    datos.stop, datos.objetivo,
+                    "ui-${System.currentTimeMillis()}-" +
+                        lado.name)
             }
             mensaje = orden?.let {
-                "${it.estado.name}: ${it.motivo}" } ?: "Sin resultado"
+                "${it.estado.name}: ${it.motivo}" }
+                ?: "Sin resultado"
         }
     }
 
@@ -289,11 +376,11 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                         takeTexto = it.takeProfit.toString() } },
                 "SEMI: PREPARAR ORDEN" to {
                     senal?.let {
-                        monto = (e.riesgo.capitalTotal *
-                            e.riesgo.riesgoOperacionPct / 100 * 10).toInt().toString()
                         stopTexto = it.stopLoss.toString()
                         takeTexto = it.takeProfit.toString()
-                        mensaje = "Orden preparada; falta tu confirmación"
+                        mensaje = "Orden preparada con el " +
+                            "ticket de tamaño exacto; " +
+                            "falta tu sí expreso"
                     } },
                 "AUTO PAPER: EVALUAR" to {
                     if (e.modo != Modo52.AUTOMATICO)
@@ -386,7 +473,9 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
         // Operaciones Paper
         Etiqueta43("OPERACIONES PAPER", Ambar41, 13)
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Campo52(monto, { monto = it }, "MONTO USD")
+            Campo52(monto, { monto = it },
+                "MONTO USD MANUAL (SOLO REFERENCIA: " +
+                    "EL TICKET CALCULA EL EXACTO)")
             Campo52(precioOrden, { precioOrden = it },
                 "PRECIO LÍMITE / ACTIVACIÓN (SI APLICA)")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -403,6 +492,22 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     }
                 }
             }
+            // Fase 150: tamano exacto y ticket en
+            // palabras claras antes de confirmar
+            // cualquier operacion en papel.
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(7.dp)) {
+                Lado52.entries.forEach { lado ->
+                    Chip43("TICKET " + lado.name,
+                        elegido = ladoTicket150 == lado,
+                        modifier = Modifier.weight(1f)) {
+                        ladoTicket150 = lado }
+                }
+            }
+            PanelTicket150(state, defActual, e,
+                datosTicket150(ladoTicket150),
+                resultadoTicket150(ladoTicket150)) {
+                actualizar { } }
             Botones52(listOf(
                 "COMPRAR / LONG" to { ordenar(Lado52.LONG) },
                 "VENDER / SHORT" to {
@@ -580,6 +685,7 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
                     "Reiniciar Paper: borra posiciones, órdenes e historial local." to {
                         actualizar {
                             e.posiciones.clear(); e.ordenes.clear()
+                            e.tickets150.clear()
                             e.resultados.clear(); e.realizado = 0.0
                             e.comisiones = 0.0; e.perdidaHoy = 0.0
                             e.disponible = e.capitalVirtual
@@ -674,7 +780,15 @@ fun PantallaAutoTrading52(state: UiState, nav: Nav43) {
             Placa43(Modifier.fillMaxWidth()) { Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Etiqueta43("CONFIRMAR", Ambar41, 15)
-                Text(texto, color = Crema42, fontSize = 15.sp)
+                // Fase 150: el ticket completo en
+                // palabras se lee desplazando, sin
+                // recortar ninguna linea.
+                Column(Modifier.heightIn(max = 420.dp)
+                    .verticalScroll(
+                        rememberScrollState())) {
+                    Text(texto, color = Crema42,
+                        fontSize = 12.sp)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Chip43("CANCELAR", modifier = Modifier.weight(1f)) {
                         confirmacion = null }

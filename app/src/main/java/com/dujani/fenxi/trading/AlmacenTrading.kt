@@ -68,6 +68,12 @@ object AlmacenTrading {
             put("maxPerd", e.riesgo.maxPerdedorasSeguidas)
             put("exposicion", e.riesgo.exposicionMaxPct)
             put("perfil", e.riesgo.perfil)
+            // Fase 150: limites del ticket editables.
+            put("topePosicionPct", e.riesgo.topePosicionPct)
+            put("ordenMaximaPct", e.riesgo.ordenMaximaPct)
+            put("colchonCajaPct", e.riesgo.colchonCajaPct)
+            put("montoMinimoUtilUsd",
+                e.riesgo.montoMinimoUtilUsd)
         })
         put("estrategias", JSONArray(e.estrategias.map { s -> JSONObject().apply {
             put("id", s.id); put("nombre", s.nombre)
@@ -101,6 +107,25 @@ object AlmacenTrading {
             put("motivo", o.motivo); put("creada", o.creadaEn)
         } }))
         put("resultados", JSONArray(e.resultados))
+        // Fase 150: tickets con el si expreso guardado.
+        put("tickets150", JSONArray(
+            e.tickets150.take(200).map { t ->
+                JSONObject().apply {
+                    put("fecha", t.fechaEn)
+                    put("simbolo", t.simbolo)
+                    put("lado", t.lado)
+                    put("cantidad", t.cantidad)
+                    put("entrada", t.entrada)
+                    put("stop", t.stop)
+                    put("objetivo", t.objetivo)
+                    put("perdidaMaxima",
+                        t.perdidaMaximaUsd)
+                    put("monto", t.montoUsd)
+                    put("limiteDecisivo",
+                        t.limiteDecisivo)
+                    put("pasa", t.pasa)
+                    put("siExpreso", t.siExpreso)
+                } }))
         put("auditoria", JSONArray(e.auditoria.take(200).map { a ->
             JSONObject().apply { put("hora", a.hora); put("tipo", a.tipo)
                 put("detalle", a.detalle) } }))
@@ -132,6 +157,17 @@ object AlmacenTrading {
                 r.optDouble("drawdown", 15.0), r.optInt("maxSim", 5),
                 r.optInt("maxPerd", 3), r.optDouble("exposicion", 50.0),
                 r.optString("perfil", "CONSERVADOR"))
+            // Fase 150: limites del ticket; si el
+            // guardado es anterior quedan los valores
+            // por defecto declarados.
+            e.riesgo.topePosicionPct =
+                r.optDouble("topePosicionPct", 25.0)
+            e.riesgo.ordenMaximaPct =
+                r.optDouble("ordenMaximaPct", 20.0)
+            e.riesgo.colchonCajaPct =
+                r.optDouble("colchonCajaPct", 10.0)
+            e.riesgo.montoMinimoUtilUsd =
+                r.optDouble("montoMinimoUtilUsd", 25.0)
         }
         j.optJSONArray("estrategias")?.let { arr ->
             if (arr.length() > 0) e.estrategias = MutableList(arr.length()) { i ->
@@ -183,6 +219,23 @@ object AlmacenTrading {
         }
         j.optJSONArray("resultados")?.let { arr ->
             e.resultados = MutableList(arr.length()) { arr.optDouble(it) } }
+        j.optJSONArray("tickets150")?.let { arr ->
+            e.tickets150 = MutableList(arr.length()) { i ->
+                val t = arr.getJSONObject(i)
+                TicketGuardado150(
+                    t.optLong("fecha"),
+                    t.optString("simbolo"),
+                    t.optString("lado"),
+                    t.optDouble("cantidad"),
+                    t.optDouble("entrada"),
+                    t.optDouble("stop"),
+                    t.optDouble("objetivo"),
+                    t.optDouble("perdidaMaxima"),
+                    t.optDouble("monto"),
+                    t.optString("limiteDecisivo"),
+                    t.optBoolean("pasa"),
+                    t.optBoolean("siExpreso"))
+            } }
         j.optJSONArray("auditoria")?.let { arr ->
             e.auditoria = MutableList(arr.length()) { i ->
                 val a = arr.getJSONObject(i)

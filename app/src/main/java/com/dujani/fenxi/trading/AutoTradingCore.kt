@@ -68,7 +68,15 @@ data class Riesgo52(
     var maxSimultaneas: Int = 5,
     var maxPerdedorasSeguidas: Int = 3,
     var exposicionMaxPct: Double = 50.0,
-    var perfil: String = "CONSERVADOR"
+    var perfil: String = "CONSERVADOR",
+    // Fase 150: limites del ticket editables por Dujani
+    // con valores por defecto declarados; el presupuesto
+    // reusa capitalTotal y la perdida maxima reusa
+    // riesgoOperacionPct, sin duplicar ajustes.
+    var topePosicionPct: Double = 25.0,
+    var ordenMaximaPct: Double = 20.0,
+    var colchonCajaPct: Double = 10.0,
+    var montoMinimoUtilUsd: Double = 25.0
 )
 
 data class Estrategia52(
@@ -156,6 +164,10 @@ class EstadoTrading52 {
     var ordenes: MutableList<Orden52> = mutableListOf()
     var resultados: MutableList<Double> = mutableListOf()
     var auditoria: MutableList<Evento52> = mutableListOf()
+    // Fase 150: tickets con el si expreso guardado por
+    // cada orden en papel confirmada.
+    var tickets150: MutableList<TicketGuardado150> =
+        mutableListOf()
     var perdidaHoy: Double = 0.0
 
     fun registrar(tipo: String, detalle: String) {

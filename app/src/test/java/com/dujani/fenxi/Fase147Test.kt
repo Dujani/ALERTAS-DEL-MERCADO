@@ -64,7 +64,7 @@ class Fase147Test {
             "actualizacion/ActualizacionUi.kt")
         assertTrue(act.contains("tamanoInstalado147"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 150"))
-        assertTrue(gradle.contains("1.5.3-fase149"))
+        assertTrue(gradle.contains("versionCode = 151"))
+        assertTrue(gradle.contains("1.5.4-fase150"))
     }
 }

@@ -1,6 +1,8 @@
 // © 2026 Dujani. Todos los derechos reservados.
 package com.dujani.fenxi.diseno
 
+import com.dujani.fenxi.ajustes.Fuentes54
+import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Sincronia129
@@ -97,6 +99,12 @@ fun GraficoIndicadores121(
         }
     }
     val edad130 = ahora139 % 10_000L
+    // Fase 140: letras, numeros y porcentajes dentro de
+    // la grafica con la fuente actual elegida; al cambiar
+    // el tipo de fuente se redibuja con la nueva.
+    val tema140 = LocalTema48.current
+    val typeface140 = Fuentes54.typefaceCanvas140(
+        tema140.fuente, tema140.estiloFuente)
     val ciclo134 = ahora139 / 10_000L
     Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
         if (velas.isEmpty()) {
@@ -182,7 +190,7 @@ fun GraficoIndicadores121(
 
         val paint = android.graphics.Paint().apply {
             isAntiAlias = true
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = typeface140
             textSize = (size.width * .021f).coerceIn(17f, 27f)
         }
         fun etiqueta(nombre: String, y: Float,
@@ -433,7 +441,7 @@ fun GraficoIndicadores121(
                 else 1f - (edad130 - 4_500L) / 1_500f
             val paint130 = android.graphics.Paint().apply {
                 isAntiAlias = true
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                typeface = typeface140
                 // Fase 138: letra 40% mas pequena para
                 // ventanas aun mas pequenas y distinguir
                 // a que vela pertenece cada una.

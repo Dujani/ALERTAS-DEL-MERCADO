@@ -64,6 +64,41 @@ import kotlinx.coroutines.withContext
 object Fuentes54 {
     /** Typeface vigente para el texto dibujado en Canvas. */
     @Volatile var typefaceActual: Typeface? = null
+
+    /** Fase 140: familia Canvas que corresponde a la
+     *  fuente elegida en Ajustes, para que las letras,
+     *  numeros y porcentajes dibujados dentro de la
+     *  grafica cambien al cambiar el tipo de fuente. */
+    fun familiaCanvas140(nombre: String): String =
+        when (nombre.uppercase()) {
+            "PERSONALIZADA" -> "PERSONALIZADA"
+            "SERIF" -> "SERIF"
+            "MONO" -> "MONO"
+            "REDONDA" -> "REDONDA"
+            else -> "SISTEMA"
+        }
+
+    /** Typeface de la fuente actual para Canvas (grafica,
+     *  radar, velocimetro, meses): personalizada descargada
+     *  o subida, o la familia elegida; nunca queda fija en
+     *  la del sistema si el usuario eligio otra. */
+    fun typefaceCanvas140(nombre: String,
+                          estilo: String = "NORMAL"): Typeface {
+        val base = when (familiaCanvas140(nombre)) {
+            "PERSONALIZADA" -> typefaceActual
+                ?: Typeface.DEFAULT
+            "SERIF" -> Typeface.SERIF
+            "MONO" -> Typeface.MONOSPACE
+            "REDONDA" -> Typeface.create(
+                "sans-serif-rounded", Typeface.NORMAL)
+            else -> Typeface.DEFAULT
+        }
+        val flags = when (estilo.uppercase()) {
+            "ITÁLICA", "ITALICA" -> Typeface.BOLD_ITALIC
+            else -> Typeface.BOLD
+        }
+        return Typeface.create(base, flags)
+    }
     private var cacheClave = ""
     private var cacheFamilia: FontFamily? = null
 

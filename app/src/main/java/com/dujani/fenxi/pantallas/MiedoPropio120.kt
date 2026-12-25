@@ -2,6 +2,8 @@
 package com.dujani.fenxi.pantallas
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.Fuentes54
+import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.analisis.Algoritmos31
 import com.dujani.fenxi.analisis.AprendizajeAvanzado91
@@ -320,6 +322,7 @@ private fun List<Double>.averageOrNull(): Double? =
 @Composable
 fun GraficoMiedoPropio120(historial: List<Pair<Long, Int>>,
                           temporalidad: String, alto: Int = 158) {
+    val tema140m = LocalTema48.current
     val dias = MiedoGrafico90.dias(temporalidad)
     val desde = System.currentTimeMillis() -
         dias.toLong() * 24L * 3600_000
@@ -377,7 +380,8 @@ fun GraficoMiedoPropio120(historial: List<Pair<Long, Int>>,
                 val pintura = android.graphics.Paint().apply {
                     color = android.graphics.Color.rgb(214, 196, 168)
                     textSize = 26f
-                    isFakeBoldText = true
+                    typeface = Fuentes54.typefaceCanvas140(
+                        tema140m.fuente, tema140m.estiloFuente)
                     textAlign = android.graphics.Paint.Align.CENTER
                 }
                 var mesAnterior = ""

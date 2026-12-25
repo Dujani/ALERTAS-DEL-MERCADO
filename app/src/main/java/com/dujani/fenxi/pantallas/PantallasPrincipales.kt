@@ -873,6 +873,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 ?: "SIN DATO", Modifier.weight(1f))
         }
         PanelIndicadores56(state, def, serie)
+        // Fase 155: resultados oficiales SEC XBRL en
+        // la ficha del activo (o sin esa fuente
+        // declarado si no reporta a la SEC).
+        PanelSecFicha155(state, def)
         Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
     } }
 }
@@ -1377,6 +1381,11 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
         Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
+        // Fase 155: 8-K oficiales SEC por empresa
+        // seguida y rastreador del Congreso en
+        // Noticias, complementados con IA y algoritmos.
+        PanelSecNoticias155(state)
+        PanelCongreso155(state)
         val principal56 = lista.firstOrNull()
         principal56?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
@@ -1748,6 +1757,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. ENTRADAS Y SALIDAS SON COMPRAS Y VENTAS GRANDES PÚBLICAS Y FLUJO HACIA O DESDE EXCHANGE SOLO CUANDO LA DIRECCIÓN CONSTA CON FUENTE; LO DEMÁS SE DECLARA DESTINO NO IDENTIFICADO. EL ETIQUETADO COMPLETO DE BALLENAS Y EXCHANGES QUEDA PRÓXIMAMENTE SOLO DONDE FALTA TU CLAVE API.",
                 color = Crema42, fontSize = 14.sp)
         } }
+        // Fase 155: el mismo rastreador del Congreso
+        // en Ballenas, con aviso una vez por informe
+        // nuevo que toca un activo seguido.
+        PanelCongreso155(state)
         Boton43("CONECTAR PROVEEDOR") { nav.ir("014") }
             Submenu46("013", nav)
     }

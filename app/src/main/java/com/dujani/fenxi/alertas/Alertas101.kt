@@ -456,6 +456,27 @@ object Alertas101 {
         return notificar(ctx, titulo, texto, datos)
     }
 
+    /** Fase 155: aviso una vez por informe PTR nuevo
+     *  de la House Clerk que toca un activo seguido,
+     *  con la tarjeta completa ya existente y el
+     *  atraso declarado; contexto, nunca senal. */
+    fun notificarSecCongreso155(ctx: Context,
+            titulo: String, texto: String,
+            simbolo: String): Int {
+        val datos = Notificaciones111.Datos112(
+            formato = Notificaciones111.Formato.NOTICIA,
+            simbolo = simbolo,
+            hora = Notificaciones111.horaCdmx(),
+            titular = titulo,
+            tono = "NEUTRAL",
+            fuentes = 1,
+            estado = "CONGRESO · HOUSE CLERK PTR",
+            detalle = texto,
+            maquinaTiempo149 =
+                MaquinaTiempo149.ultimoTexto149(simbolo))
+        return notificar(ctx, titulo, texto, datos)
+    }
+
     /** Aviso de prueba verificable: manda la notificación y
      *  comprueba que quedó visible en la barra; si Android
      *  las tiene apagadas o el canal bloqueado, lo declara. */

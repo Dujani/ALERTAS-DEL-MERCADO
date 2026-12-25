@@ -71,8 +71,8 @@ class Fase94Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 155") || gradle.contains("versionCode = 97"))
-        assertTrue(gradle.contains("1.5.8-fase154") || gradle.contains("1.1.80-fase95"))
+        assertTrue(gradle.contains("versionCode = 156") || gradle.contains("versionCode = 97"))
+        assertTrue(gradle.contains("1.5.9-fase155") || gradle.contains("1.1.80-fase95"))
         val impacto = leer(
             "src/main/java/com/dujani/fenxi/noticias/" +
                 "NoticiasImpacto92.kt")

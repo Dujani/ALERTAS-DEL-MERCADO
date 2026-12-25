@@ -27,8 +27,8 @@ class Fase111Test {
         var raiz = File(System.getProperty("user.dir"))
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 155"))
-        assertTrue(gradle.contains("1.5.8-fase154"))
+        assertTrue(gradle.contains("versionCode = 156"))
+        assertTrue(gradle.contains("1.5.9-fase155"))
         val alertas = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/alertas/Alertas101.kt").readText()
         assertTrue(alertas.contains("Notificaciones111.aplicar"))

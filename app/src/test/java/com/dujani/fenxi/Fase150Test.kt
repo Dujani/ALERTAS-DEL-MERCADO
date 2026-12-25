@@ -156,7 +156,8 @@ class Fase150Test {
         val frac = TamanoTicket150.calcular150(
             datos(entrada = 300.0, precio = 300.0,
                 stop = 297.0, objetivo = 306.0),
-            limites(tope = 9000.0, orden = 9000.0))
+            limites(tope = 20000.0, orden = 20000.0,
+                efectivo = 30000.0))
         assertTrue(frac.pasa)
         assertEquals(100.0 / 3.0, frac.cantidad, 0.001)
         // Enteras: redondea hacia abajo, nunca arriba.
@@ -164,7 +165,8 @@ class Fase150Test {
             datos(entrada = 300.0, precio = 300.0,
                 stop = 297.0, objetivo = 306.0,
                 fraccionable = false),
-            limites(tope = 9000.0, orden = 9000.0))
+            limites(tope = 20000.0, orden = 20000.0,
+                efectivo = 30000.0))
         assertTrue(entera.pasa)
         assertEquals(33.0, entera.cantidad, 0.0)
         assertTrue(entera.perdidaSiStopUsd <= 100.0)

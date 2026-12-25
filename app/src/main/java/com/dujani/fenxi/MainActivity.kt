@@ -190,7 +190,11 @@ data class UiState(
     // Fase 8: memoria histórica (escenarios/informes/simulaciones/investigación)
     val memoriaFase8: List<MemoriaFase8Entity> = emptyList(),
     // Fase 9: ajustes de aprendizaje medido
-    val ajustesAprendizaje: List<AjusteAprendizajeEntity> = emptyList()
+    val ajustesAprendizaje: List<AjusteAprendizajeEntity> = emptyList(),
+    // Fase 136: movimientos grandes reales ya cargados,
+    // para sincronizar ballenas/exchange/cartera fria con
+    // la vela de su hora en la grafica.
+    val movimientosBallenas: List<MovimientoGrande> = emptyList()
 )
 
 /** Solo captura CI con datos de ejemplo: sin red ni WebSocket. */
@@ -1049,7 +1053,8 @@ class CryptoViewModel(app: Application) : AndroidViewModel(app) {
             st.copy(
                 estados = st.estados.filter { e ->
                     resultado.estados.none { it.nombre == e.nombre }
-                } + resultado.estados
+                } + resultado.estados,
+                movimientosBallenas = resultado.movimientos
             )
         }
         // Alerta opcional con enfriamiento de 1 hora, apagada por defecto.

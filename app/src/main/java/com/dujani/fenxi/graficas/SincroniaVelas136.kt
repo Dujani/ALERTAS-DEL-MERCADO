@@ -71,7 +71,7 @@ object SincroniaVelas136 {
         // Ballenas reales ya cargadas por la aplicacion:
         // compra/venta grande, hacia/desde exchange y
         // cartera fria solo declarada por la fuente.
-        estado.flujos?.movimientos.orEmpty()
+        estado.movimientosBallenas
             .filter { it.assetId == def.id }
             .forEach { m ->
                 val texto = listOfNotNull(m.origen, m.destino,

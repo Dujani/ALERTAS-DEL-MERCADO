@@ -8,6 +8,7 @@ import com.dujani.fenxi.ajustes.Text
 import com.dujani.fenxi.analisis.Algoritmos31
 import com.dujani.fenxi.analisis.AprendizajeAvanzado91
 import com.dujani.fenxi.diseno.*
+import com.dujani.fenxi.graficas.GraficosVelas
 import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.graficas.clasificacionMiedoCodicia
@@ -39,6 +40,45 @@ import kotlin.math.abs
  * vota inventado. Los pesos aprenden cada hora comparando el
  * voto anterior con el movimiento real posterior de BTC.
  */
+/**
+ * Fase 145: temporalidad del calculo propio FENXI.
+ * Dujani pidio poder elegir cada cuanto tiempo lo
+ * analiza y que sea la misma temporalidad que se le
+ * puso a las graficas. La eleccion es una sola y
+ * compartida (TemporalidadPersistente143, fase 143):
+ * la que se elige en la grafica manda aqui y la que
+ * se elige aqui manda en la grafica. El analisis se
+ * repite al entrar en cada cubeta de esa temporalidad
+ * (15S, 30S, 1M, 5M, 15M, 30M, 1H, 4H, 12H, 1D, 1S o
+ * 1MES), ya no fijo cada hora. El historial y el
+ * aprendizaje siguen la misma cadencia elegida.
+ */
+object CalculoPropio145 {
+    fun intervaloMs(temporalidad: String): Long =
+        GraficosVelas.duracionMs(temporalidad)
+
+    fun cubeta(ahoraMs: Long, temporalidad: String): Long =
+        ahoraMs / intervaloMs(temporalidad)
+
+    fun claveCubeta(ahoraMs: Long,
+                    temporalidad: String): String =
+        temporalidad.uppercase() + ":" +
+            cubeta(ahoraMs, temporalidad)
+
+    fun etiqueta(temporalidad: String): String =
+        "CADA " + temporalidad.uppercase()
+
+    /** Espera hasta la siguiente cubeta, revisando como
+     *  mucho cada minuto en temporalidades largas. */
+    fun esperaMs(ahoraMs: Long,
+                 temporalidad: String): Long {
+        val intervalo = intervaloMs(temporalidad)
+        val restante = intervalo -
+            Math.floorMod(ahoraMs, intervalo)
+        return restante.coerceIn(1_000L, 60_000L)
+    }
+}
+
 object MiedoPropio120 {
     data class Componente(
         val nombre: String, val valor: Double?,

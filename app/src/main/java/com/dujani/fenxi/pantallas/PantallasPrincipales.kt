@@ -86,8 +86,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // enero a diciembre bajo la grafica de miedo/codicia.
     var temporalidadMiedo by remember { mutableStateOf("12MESES") }
     // Fase 120: deslizar izquierda/derecha alterna entre
-    // alternative.me tal cual y el calculo propio FENXI cada
-    // hora, mismo formato, declarado y sin mezclarlos.
+    // alternative.me tal cual y el calculo propio FENXI,
+    // mismo formato, declarado y sin mezclarlos. Fase 145:
+    // su cadencia es la temporalidad de las graficas.
     var miedoPropio120 by remember { mutableStateOf(false) }
     val contexto120 = LocalContext.current
     val prefs120 = remember { contexto120.getSharedPreferences(
@@ -97,9 +98,30 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             prefs120.getString("historial", "") ?: "")) }
     var resultadoPropio120 by remember {
         mutableStateOf<MiedoPropio120.Resultado?>(null) }
-    val hora120 = System.currentTimeMillis() / 3600_000L
-    LaunchedEffect(hora120, state.quotes.size,
-        state.expedientes.size) {
+    // Fase 145: el calculo propio se analiza con la
+    // misma temporalidad que se le puso a las graficas
+    // (eleccion unica y persistente de la fase 143, se
+    // elige aqui o en la grafica y manda en los dos),
+    // ya no fijo cada hora. Se recalcula al entrar en
+    // cada cubeta de esa temporalidad; la primera vez
+    // tambien al llegar las primeras cotizaciones y
+    // expedientes reales, sin inventar.
+    val temporalidad145 =
+        TemporalidadPersistente143.actual
+    var ahora145 by remember {
+        mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(temporalidad145) {
+        while (true) {
+            ahora145 = System.currentTimeMillis()
+            delay(CalculoPropio145.esperaMs(
+                ahora145, temporalidad145))
+        }
+    }
+    val cubeta145 = CalculoPropio145.claveCubeta(
+        ahora145, temporalidad145)
+    LaunchedEffect(cubeta145, temporalidad145,
+        state.quotes.isNotEmpty(),
+        state.expedientes.isNotEmpty()) {
         if (state.quotes.isEmpty()) return@LaunchedEffect
         val pesos = MiedoPropio120.decodificarPesos(
             prefs120.getString("pesos", "") ?: "")
@@ -113,8 +135,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         resultadoPropio120 = resultado
         val valor = resultado.valor
         if (valor != null) {
-            val anteriorHora = prefs120.getLong("hora", -1L)
-            if (anteriorHora != hora120) {
+            val anteriorCubeta = prefs120.getString(
+                "cubeta145", "") ?: ""
+            if (anteriorCubeta != cubeta145) {
                 // Aprendizaje: peso segun acierto del voto
                 // anterior frente al movimiento real de BTC.
                 val precioAntes = prefs120.getFloat(
@@ -144,7 +167,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     .takeLast(24 * 366)
                 historialPropio120 = nuevoHistorial
                 prefs120.edit()
-                    .putLong("hora", hora120)
+                    .putString("cubeta145", cubeta145)
                     .putFloat("btc_antes", precioAhora.toFloat())
                     .putString("componentes",
                         resultado.componentes
@@ -280,13 +303,36 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                      else "CÁLCULO PROPIO FĒNXĪ · CALCULANDO…",
                     color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("CADA HORA", color = Suave43, fontSize = 11.sp)
+                    Text(CalculoPropio145.etiqueta(temporalidad145),
+                        color = Suave43, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
                     Text(historialPropio120.getOrNull(
                         historialPropio120.size - 2)?.let {
                             "ANTES ${it.second}" } ?: "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold) }
+                // Fase 145: elegir cada cuanto se analiza
+                // el calculo propio, con las mismas
+                // temporalidades de las graficas; es la
+                // misma eleccion persistente, asi que lo
+                // elegido aqui queda en las graficas y lo
+                // elegido en las graficas queda aqui.
+                GraficosVelas.temporalidades.chunked(6)
+                    .forEach { fila ->
+                        Row(horizontalArrangement =
+                            Arrangement.spacedBy(4.dp)) {
+                            fila.forEach { t ->
+                                Chip43(t,
+                                    elegido =
+                                        temporalidad145 == t,
+                                    modifier =
+                                        Modifier.weight(1f),
+                                    tamanoSp = 10) {
+                                    TemporalidadPersistente143
+                                        .elegir(contexto120, t) }
+                            }
+                        }
+                    }
                 // Fase 144: en lugar de las letras de la
                 // derecha, barra de progreso con el mismo
                 // diseno segmentado y grosor unificado de

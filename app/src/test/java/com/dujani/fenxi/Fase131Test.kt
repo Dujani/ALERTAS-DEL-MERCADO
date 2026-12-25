@@ -36,7 +36,7 @@ class Fase131Test {
         assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))
         // Altura real de sentimiento y niveles ajustados.
         assertTrue(diseno.contains(
-            "val h = 640 + mercados.size * 204"))
+            "val h = 1024"))
         assertTrue(diseno.contains("maxColumna"))
         val abierta = leer(
             "src/main/res/layout/notificacion_tarjeta114.xml")
@@ -53,7 +53,7 @@ class Fase131Test {
 
     @Test fun version131() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 135"))
-        assertTrue(gradle.contains("1.3.8-fase134"))
+        assertTrue(gradle.contains("versionCode = 136"))
+        assertTrue(gradle.contains("1.3.9-fase135"))
     }
 }

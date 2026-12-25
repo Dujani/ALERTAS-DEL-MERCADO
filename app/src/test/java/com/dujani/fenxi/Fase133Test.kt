@@ -33,7 +33,7 @@ class Fase133Test {
         assertTrue(d.contains("tam * anchoMax / ancho"))
         assertTrue(d.contains("maxColumna"))
         assertTrue(d.contains(
-            "val h = 640 + mercados.size * 204"))
+            "val h = 1024"))
     }
 
     @Test fun todoAnchoYLargo() {
@@ -55,7 +55,7 @@ class Fase133Test {
 
     @Test fun version133() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 135"))
-        assertTrue(gradle.contains("1.3.8-fase134"))
+        assertTrue(gradle.contains("versionCode = 136"))
+        assertTrue(gradle.contains("1.3.9-fase135"))
     }
 }

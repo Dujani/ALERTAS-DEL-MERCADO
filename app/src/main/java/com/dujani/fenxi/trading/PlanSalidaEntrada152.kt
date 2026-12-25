@@ -1103,8 +1103,7 @@ object PlanSalida152 {
             def.id in ex.activos ||
                 ex.titulo.contains(def.simbolo, true) ||
                 ex.titulo.contains(def.nombre, true) }
-        if (noticias.isEmpty()) return
-            "SIN NOTICIA RELEVANTE DE " + def.simbolo +
+        if (noticias.isEmpty()) return "SIN NOTICIA RELEVANTE DE " + def.simbolo +
                 " EN LOS EXPEDIENTES REALES CARGADOS " +
                 "AHORA; NINGUNA NOTICIA MUEVE ESTE PLAN " +
                 "SEGUN LO QUE HAY, Y NO SE INVENTA UNA"

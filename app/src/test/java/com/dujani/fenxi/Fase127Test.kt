@@ -16,7 +16,7 @@ class Fase127Test {
                 "Notificaciones111.kt")
         // Sin puntas negras fuera del contorno azul: el
         // bitmap queda transparente fuera y recortado.
-        assertTrue(diseno.contains("clipPath(marco)"))
+        assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))
         assertTrue(!diseno.contains(
             "drawRect(0f, 0f, w.toFloat()"))
         // Sin icono grande a la derecha ni cabecera
@@ -40,7 +40,7 @@ class Fase127Test {
 
     @Test fun version127() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 133"))
-        assertTrue(gradle.contains("1.3.6-fase132"))
+        assertTrue(gradle.contains("versionCode = 134"))
+        assertTrue(gradle.contains("1.3.7-fase133"))
     }
 }

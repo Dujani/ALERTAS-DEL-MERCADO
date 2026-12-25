@@ -288,41 +288,69 @@ object Notificaciones111 {
 
     private fun placaBase(c: Canvas, w: Int, h: Int,
         acento: Int) {
-        // Fase 127 (captura de Dujani): fuera del contorno
-        // azul salian las puntas negras del rectangulo.
-        // Todo lo que este fuera del contorno se quita: el
-        // bitmap queda transparente fuera, el contorno va
-        // al borde y el recorte se mantiene para que solo
-        // se dibuje el contorno y lo de dentro.
-        val corte = 46f
-        val marco = Path().apply {
-            moveTo(5f + corte, 5f); lineTo(w - 5f - corte, 5f)
-            lineTo(w - 5f, 5f + corte)
-            lineTo(w - 5f, h - 5f - corte)
-            lineTo(w - 5f - corte, h - 5f)
-            lineTo(5f + corte, h - 5f)
-            lineTo(5f, h - 5f - corte)
-            lineTo(5f, 5f + corte); close()
+        // Fase 133 (capturas de Dujani): fiel a sus
+        // imagenes ejemplo, diseno industrial mismo
+        // grosor y altura: placa oscura azulada con
+        // degradado y rejilla tenue cubriendo todo el
+        // rectangulo de la notificacion, contorno
+        // octogonal turquesa doble al borde, sin zonas
+        // grises ni negras fuera del contorno.
+        val corte = 44f
+        fun marcoDe(inset: Float, corteI: Float) = Path().apply {
+            moveTo(inset + corteI, inset)
+            lineTo(w - inset - corteI, inset)
+            lineTo(w - inset, inset + corteI)
+            lineTo(w - inset, h - inset - corteI)
+            lineTo(w - inset - corteI, h - inset)
+            lineTo(inset + corteI, h - inset)
+            lineTo(inset, h - inset - corteI)
+            lineTo(inset, inset + corteI); close()
         }
-        c.clipPath(marco)
+        val marco = marcoDe(4f, corte)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = FONDO
+        p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(0xFF0B1620.toInt(), FONDO,
+                0xFF020507.toInt()), null,
+            Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
+        p.color = TURQUESA; p.alpha = 14
+        p.strokeWidth = 1.5f; p.style = Paint.Style.STROKE
+        var gx = 90f
+        while (gx < w) {
+            c.drawLine(gx, 0f, gx, h.toFloat(), p); gx += 90f
+        }
+        var gy = 90f
+        while (gy < h) {
+            c.drawLine(0f, gy, w.toFloat(), gy, p); gy += 90f
+        }
+        p.alpha = 255; p.color = TURQUESA; p.strokeWidth = 7f
         c.drawPath(marco, p)
-        // Contorno turquesa doble de la placa industrial,
-        // al borde para abarcar todo el largo.
-        p.style = Paint.Style.STROKE
-        p.color = TURQUESA; p.strokeWidth = 8f
-        c.drawPath(marco, p)
-        p.strokeWidth = 2.5f; p.color = acento
-        p.alpha = 130
-        c.drawRoundRect(RectF(18f, 18f, w - 18f, h - 18f),
-            26f, 26f, p)
+        p.strokeWidth = 2.5f; p.alpha = 170
+        c.drawPath(marcoDe(16f, corte - 10f), p)
+        p.alpha = 90; p.color = acento; p.strokeWidth = 2f
+        c.drawPath(marcoDe(24f, corte - 16f), p)
         p.alpha = 255; p.style = Paint.Style.FILL
-        // Tornillos de las esquinas, dentro del contorno.
         p.color = 0xFF2A3944.toInt()
-        listOf(40f to 40f, w - 40f to 40f,
-            40f to h - 40f, w - 40f to h - 40f)
+        listOf(42f to 42f, w - 42f to 42f,
+            42f to h - 42f, w - 42f to h - 42f)
             .forEach { (x, y) -> c.drawCircle(x, y, 9f, p) }
+    }
+
+    /** Fase 133: letra y numeros adaptados al ancho
+     *  real de la notificacion; si no cabe a su
+     *  tamano se reduce hasta caber dentro del
+     *  contorno, sin salirse ni encimarse. */
+    private fun textoAjustado(c: Canvas, p: Paint,
+        s: String, x: Float, y: Float, anchoMax: Float,
+        color: Int, tam: Float,
+        alineacion: Paint.Align = Paint.Align.LEFT) {
+        p.textSize = tam; p.isFakeBoldText = true
+        val ancho = p.measureText(s)
+        val tamFinal = if (ancho > anchoMax && ancho > 0f)
+            tam * anchoMax / ancho else tam
+        texto(c, p, s, x, y, color, tamFinal,
+            alineacion = alineacion)
     }
 
     private fun barras(c: Canvas, x: Float, y: Float,
@@ -403,8 +431,9 @@ object Notificaciones111 {
             Triple("STOP", stop, ROJO))
         cols.forEachIndexed { i, (etiqueta, valor, color) ->
             val cx = w * (i + 0.5f) / 3f
-            texto(c, p, etiqueta, cx, y, GRIS, 40f,
-                alineacion = Paint.Align.CENTER)
+            textoAjustado(c, p, etiqueta, cx, y,
+                w / 3f - 28f, GRIS, 40f,
+                Paint.Align.CENTER)
             // Fase 131: el valor se ajusta a su columna;
             // antes valores largos como
             // $ 25,376.0929 USD se salian del contorno y
@@ -448,7 +477,10 @@ object Notificaciones111 {
     /** Tarjeta noticia/impacto, imágenes 1 y 2. */
     private fun placaNoticia(d: Datos112): Bitmap {
         val w = 1080
-        val h = if (d.formato == Formato.IMPACTO) 1120 else 940
+        // Fase 133: alto adaptado al area real de la
+        // notificacion abierta para abarcar todo el
+        // ancho y todo el largo sin aplastarse.
+        val h = if (d.formato == Formato.IMPACTO) 1040 else 960
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -456,7 +488,7 @@ object Notificaciones111 {
         val acento = if ((d.impacto ?: 0.0) >= 7.0 ||
             d.formato == Formato.IMPACTO) ROJO else AMBAR
         placaBase(c, w, h, acento)
-        var y = 96f
+        var y = 84f
         // Arriba: punto, activo y hora; derecha impacto.
         p.color = acento
         c.drawCircle(76f, y - 14f, 17f, p)
@@ -496,7 +528,7 @@ object Notificaciones111 {
             ty = bloque(c, p, d.oficial.uppercase(), 258f,
                 ty + 4f, w - 258f - 56f, VERDE, 34f,
                 maxLineas = 2)
-        y = max(y + 190f, ty + 10f)
+        y = max(y + 176f, ty + 8f)
         // Variación y mini gráfica; PUBLICÓ/DECLARA derecha.
         val colorVar = if (d.variacionPositiva) VERDE else ROJO
         texto(c, p, d.variacion.ifBlank { "SIN DATO" }, 64f,
@@ -518,18 +550,20 @@ object Notificaciones111 {
                 "DECLARA: " + d.declara.uppercase(),
                 w - 64f, y + 150f, 430f,
                 0xFF5B8DEF.toInt(), 36f)
-        y += 272f
+        y += 244f
         // Impacto y correlación con barras de semáforo.
         if (d.formato == Formato.IMPACTO) {
             texto(c, p, "IMPACTO", 64f, y, GRIS, 34f)
-            texto(c, p, "CORRELACIÓN NOTICIA-PRECIO",
-                w / 2f + 24f, y, GRIS, 34f)
+            textoAjustado(c, p,
+                "CORRELACIÓN NOTICIA-PRECIO",
+                w / 2f + 24f, y, w / 2f - 88f, GRIS, 34f)
             texto(c, p, d.impacto?.let {
                 String.format(Locale.US, "%.1f / 10", it)
             } ?: "SIN DATO", 64f, y + 64f, acento, 54f)
-            texto(c, p, d.correlacion.ifBlank {
+            textoAjustado(c, p, d.correlacion.ifBlank {
                 "SIN DATO REAL DE PRECIO" }, w / 2f + 24f,
-                y + 64f, if (d.correlacion.isBlank()) ROJO
+                y + 64f, w / 2f - 88f,
+                if (d.correlacion.isBlank()) ROJO
                 else VERDE, 50f)
             barras(c, 64f, y + 88f, w / 2f - 110f,
                 ((d.impacto ?: 0.0) / 10).toFloat(), acento)
@@ -592,7 +626,7 @@ object Notificaciones111 {
         // de cada mercado; antes 560 + 210 por mercado
         // recortaba el ultimo mercado y la barra de
         // calculo se encimaba sobre sus niveles.
-        val h = 700 + mercados.size * 220
+        val h = 640 + mercados.size * 204
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -600,7 +634,8 @@ object Notificaciones111 {
         placaBase(c, w, h, TURQUESA)
         var y = 92f
         texto(c, p, "⚙", 70f, y, AMBAR, 58f)
-        texto(c, p, "ANÁLISIS IA · SENTIMIENTO", 148f, y,
+        textoAjustado(c, p, "ANÁLISIS IA · SENTIMIENTO",
+            148f, y, w - 148f - 56f,
             0xFF3FA9D8.toInt(), 48f)
         y += 58f
         y = bloque(c, p,
@@ -634,7 +669,8 @@ object Notificaciones111 {
         texto(c, p, "POSITIVO", w - 64f, y, VERDE, 34f,
             alineacion = Paint.Align.RIGHT)
         y += 64f
-        texto(c, p, "MERCADOS AFECTADOS", 64f, y, AMBAR, 46f)
+        textoAjustado(c, p, "MERCADOS AFECTADOS",
+            64f, y, w - 128f, AMBAR, 46f)
         y += 26f
         for (m in mercados) {
             iconoActivo(c, m.simbolo, 128f, y + 62f, 62f)
@@ -648,11 +684,12 @@ object Notificaciones111 {
                 texto(c, p, m.variacion, w - 64f, y + 58f,
                     if (m.variacionPositiva) VERDE else ROJO,
                     40f, alineacion = Paint.Align.RIGHT)
-            y = niveles(c, p, w, y + 132f, m.entrada,
-                m.objetivo, m.stop) + 30f
+            y = niveles(c, p, w, y + 122f, m.entrada,
+                m.objetivo, m.stop) + 24f
         }
-        texto(c, p, "IA UNIVERSAL · 50 ALGORITMOS · " +
-            "TODO EL MERCADO", 64f, y + 34f, AMBAR, 42f)
+        textoAjustado(c, p, "IA UNIVERSAL · " +
+            "50 ALGORITMOS · TODO EL MERCADO", 64f,
+            y + 34f, w - 128f, AMBAR, 42f)
         y += 88f
         y = bloque(c, p, "CALCULANDO EN SEGUNDO PLANO " +
             "CON DATOS REALES.. LA PANTALLA SIGUE " +
@@ -685,7 +722,7 @@ object Notificaciones111 {
      *  fingir que es una tarjeta de sentimiento. */
     private fun placaPersistente(ctx: Context,
         d: Datos112): Bitmap {
-        val w = 1080; val h = 640
+        val w = 1080; val h = 600
         val bmp = Bitmap.createBitmap(w, h,
             Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -707,6 +744,34 @@ object Notificaciones111 {
             64f, y + 36f, VERDE, 38f)
         texto(c, p, "FĒNXĪ · SEÑALES INTELIGENTES", 64f,
             h - 64f, AMBAR, 38f)
+        return bmp
+    }
+
+    /** Fase 133: vista cerrada y flotante con su
+     *  propio diseno industrial adaptado a su alto
+     *  real (64dp), todo el ancho y todo el largo
+     *  sin aplastar la tarjeta completa. */
+    fun placaResumen133(d: Datos112): Bitmap {
+        val w = 1080; val h = 192
+        val bmp = Bitmap.createBitmap(w, h,
+            Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        placaBase(c, w, h, d.formato.color)
+        val acento = d.formato.color
+        p.color = acento
+        c.drawCircle(64f, 62f, 15f, p)
+        textoAjustado(c, p, d.formato.cabecera +
+            if (d.simbolo.isNotBlank())
+                " · " + d.simbolo.uppercase() else "",
+            96f, 78f, w - 96f - 250f, acento, 42f)
+        if (d.variacion.isNotBlank())
+            textoAjustado(c, p, d.variacion, w - 56f, 78f,
+                230f, if (d.variacionPositiva) VERDE
+                else ROJO, 42f, Paint.Align.RIGHT)
+        textoAjustado(c, p,
+            d.titular.ifBlank { d.tonoLinea }.uppercase(),
+            64f, 142f, w - 128f, CREMA, 40f)
         return bmp
     }
 
@@ -747,9 +812,10 @@ object Notificaciones111 {
         // el ancho y todo el largo de la notificacion,
         // sin zorro a la derecha ni negro fuera del
         // contorno azul.
+        val resumen = placaResumen133(d)
         val vista = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta131)
-        vista.setImageViewBitmap(R.id.tarjeta114, tarjeta)
+        vista.setImageViewBitmap(R.id.tarjeta114, resumen)
         val vistaGrande = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta114)
         vistaGrande.setImageViewBitmap(R.id.tarjeta114,
@@ -757,7 +823,7 @@ object Notificaciones111 {
         val vistaFlotante = RemoteViews(ctx.packageName,
             R.layout.notificacion_tarjeta131)
         vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
-            tarjeta)
+            resumen)
         b.setSmallIcon(R.drawable.icono_zorro85)
             .setColor(d.formato.color)
             .setContentTitle(titulo)

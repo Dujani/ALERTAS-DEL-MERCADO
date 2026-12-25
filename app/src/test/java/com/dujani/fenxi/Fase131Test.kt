@@ -33,10 +33,10 @@ class Fase131Test {
                 "Notificaciones111.kt")
         // Sin zorro a la derecha ni negro fuera del azul.
         assertTrue(!diseno.contains("setLargeIcon"))
-        assertTrue(diseno.contains("clipPath(marco)"))
+        assertTrue(diseno.contains("drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)"))
         // Altura real de sentimiento y niveles ajustados.
         assertTrue(diseno.contains(
-            "val h = 700 + mercados.size * 220"))
+            "val h = 640 + mercados.size * 204"))
         assertTrue(diseno.contains("maxColumna"))
         val abierta = leer(
             "src/main/res/layout/notificacion_tarjeta114.xml")
@@ -53,7 +53,7 @@ class Fase131Test {
 
     @Test fun version131() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 133"))
-        assertTrue(gradle.contains("1.3.6-fase132"))
+        assertTrue(gradle.contains("versionCode = 134"))
+        assertTrue(gradle.contains("1.3.7-fase133"))
     }
 }

@@ -438,7 +438,11 @@ fun GraficoIndicadores121(
             val paint130 = android.graphics.Paint().apply {
                 isAntiAlias = true
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
-                textSize = (size.width * .018f).coerceIn(15f, 23f)
+                // Fase 138: letra 40% mas pequena para
+                // ventanas aun mas pequenas y distinguir
+                // a que vela pertenece cada una.
+                textSize = (size.width * .018f * .60f)
+                    .coerceIn(9f, 13.8f)
                 color = android.graphics.Color.WHITE
             }
             // Fase 136: TODAS las velas, pasadas y
@@ -449,7 +453,7 @@ fun GraficoIndicadores121(
             // siempre visible, y cada mini ventana lleva
             // una linea senalando la vela a la que
             // pertenece, con punto en su mecha.
-            val altoB = paint130.textSize + 18f
+            val altoB = paint130.textSize + 10.8f
             val colocaciones136 = BotonesFlotantes130
                 .organizar136(
                     botones = botones130,
@@ -464,7 +468,7 @@ fun GraficoIndicadores121(
                         else yDe(v.minimo) },
                     anchoDe = { boton ->
                         paint130.measureText(
-                            boton.tipo.etiqueta) + 26f },
+                            boton.tipo.etiqueta) + 15.6f },
                     alto = altoB, anchoGrafico = size.width,
                     arriba = mainTop, abajo = mainBottom,
                     indiceSiempre = velas.lastIndex)
@@ -498,14 +502,14 @@ fun GraficoIndicadores121(
                         colocacion.anclaY))
                 drawRoundRect(fondo.copy(alpha = .92f * alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
-                    CornerRadius(10f, 10f))
+                    CornerRadius(6f, 6f))
                 drawRoundRect(Color(0xFFD98A4A)
                     .copy(alpha = alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
-                    CornerRadius(10f, 10f), style = Stroke(2f))
+                    CornerRadius(6f, 6f), style = Stroke(1.6f))
                 paint130.alpha = (255 * alfa130).toInt()
                 drawContext.canvas.nativeCanvas.drawText(
-                    texto, xB + 13f,
+                    texto, xB + 7.8f,
                     yB + altoB / 2f + paint130.textSize * .35f,
                     paint130)
             }

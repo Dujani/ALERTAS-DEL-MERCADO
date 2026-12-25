@@ -377,14 +377,30 @@ object BotonesFlotantes130 {
             val ay = anclaY(boton)
             val xBase = (cx - ancho / 2f).coerceIn(4f,
                 maxOf(4f, anchoGrafico - ancho - 4f))
+            // Fase 138: todas las verdes (compra) arriba,
+            // en la mitad superior de la grafica, y todas
+            // las rojas (venta) abajo, en la mitad
+            // inferior, organizadas sin amontonar ni
+            // encimar; la linea senala su vela.
+            val mitad138 = (arriba + abajo) / 2f
+            val zonaArriba138 = arriba + 4f
+            val zonaAbajo138 = maxOf(zonaArriba138,
+                abajo - alto - 4f)
+            val yMin138 = if (boton.tipo.compra) zonaArriba138
+                else maxOf(zonaArriba138, mitad138)
+            val yMax138 = if (boton.tipo.compra)
+                maxOf(yMin138, mitad138 - alto)
+                else zonaAbajo138
             // Posicion preferida: compra arriba de la mecha,
-            // venta abajo; luego carriles alejandose y, si
-            // no cabe, el lado contrario. La linea a la
-            // vela hace inequivoca la pertenencia.
-            val yPreferida = if (boton.tipo.compra)
-                ay - alto - 16f else ay + 16f
+            // venta abajo, dentro de su mitad; luego
+            // carriles alejandose dentro de la misma
+            // mitad, sin cruzar al lado contrario.
+            val yPreferida = (if (boton.tipo.compra)
+                ay - alto - 16f else ay + 16f)
+                .coerceIn(yMin138, yMax138)
             val carriles = listOf(0, -1, 1, -2, 2, -3, 3,
-                -4, 4, -5, 5, -6, 6, -7, 7, -8, 8)
+                -4, 4, -5, 5, -6, 6, -7, 7, -8, 8,
+                -9, 9, -10, 10, -11, 11, -12, 12)
             val desplazamientosX = listOf(0f, -ancho * .35f,
                 ancho * .35f, -ancho * .7f, ancho * .7f)
             var puesta: Colocacion136? = null
@@ -393,11 +409,8 @@ object BotonesFlotantes130 {
                 for (carril in carriles) {
                     if (puesta != null) break
                     val y = (yPreferida +
-                        carril * (alto + 8f) *
-                        if (boton.tipo.compra) 1f else 1f)
-                        .coerceIn(arriba + 4f,
-                            maxOf(arriba + 4f,
-                                abajo - alto - 4f))
+                        carril * (alto + 6f))
+                        .coerceIn(yMin138, yMax138)
                     for (dx in desplazamientosX) {
                         val x = (xBase + dx).coerceIn(4f,
                             maxOf(4f,
@@ -416,9 +429,7 @@ object BotonesFlotantes130 {
                 if (puesta == null) tanda++
             }
             val definitiva = puesta ?: Colocacion136(boton,
-                xBase, yPreferida.coerceIn(arriba + 4f,
-                    maxOf(arriba + 4f, abajo - alto - 4f)),
-                ancho, alto, tanda, cx, ay)
+                xBase, yPreferida, ancho, alto, tanda, cx, ay)
             colocadas += definitiva
             if (boton.indiceVela == indiceSiempre)
                 siempre += definitiva

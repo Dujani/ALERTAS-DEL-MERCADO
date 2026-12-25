@@ -5,6 +5,7 @@ import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.Vela
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,7 +60,10 @@ class Fase129Test {
         assertTrue(primitivas.contains(
             "remember(def?.id, tiempo)"))
         assertTrue(primitivas.contains("fusionarVelas"))
-        assertTrue(primitivas.contains("SINCRONIZADO"))
+        // Fase 138: el texto SINCRONIZADO ya no se
+        // muestra; la sincronizacion sigue por dentro.
+        assertFalse(primitivas.contains(
+            "\"SINCRONIZADO \${horaSegundos129"))
         val grafico = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
@@ -74,7 +78,7 @@ class Fase129Test {
 
     @Test fun version129() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 138"))
-        assertTrue(gradle.contains("1.4.1-fase137"))
+        assertTrue(gradle.contains("versionCode = 139"))
+        assertTrue(gradle.contains("1.4.2-fase138"))
     }
 }

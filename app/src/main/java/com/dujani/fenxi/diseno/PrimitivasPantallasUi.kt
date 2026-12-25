@@ -389,16 +389,13 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
                             modifier = Modifier.width(52.dp)) { tiempo = t }
                     }
                 }
+                // Fase 138: ocultas las palabras de
+                // temporalidad, numero de velas y
+                // sincronizado/indicadores/algoritmos/
+                // noticias con la vela activa; no son
+                // necesarias para mostrar. La sincronizacion
+                // sigue corriendo por dentro igual.
                 Spacer(Modifier.height(7.dp))
-                if (def != null) Text(
-                    if (cargandoTF) "$tiempo · CARGANDO VELAS REALES…"
-                    else "$tiempo · ${velasReales.size} VELAS REALES · " +
-                        "SINCRONIZADO ${horaSegundos129(ahora)} · " +
-                        "INDICADORES, ALGORITMOS Y NOTICIAS CON " +
-                        "LA VELA ACTIVA",
-                    color = Suave43, fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
             }
             // Fase 89: grafica visible en Detalle, mas alta y
             // con aviso horizontal si aun no llegan velas.

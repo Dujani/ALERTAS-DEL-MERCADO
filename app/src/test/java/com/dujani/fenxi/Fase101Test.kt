@@ -22,8 +22,8 @@ class Fase101Test {
         val gradle = File("app/build.gradle.kts").let {
             if (it.exists()) it.readText()
             else File("../app/build.gradle.kts").readText() }
-        assertTrue(gradle.contains("1.4.1-fase137"))
-        assertTrue(gradle.contains("versionCode = 138"))
+        assertTrue(gradle.contains("1.4.2-fase138"))
+        assertTrue(gradle.contains("versionCode = 139"))
     }
 
     @Test fun alertas101CatalogoYRojoHonesto() {

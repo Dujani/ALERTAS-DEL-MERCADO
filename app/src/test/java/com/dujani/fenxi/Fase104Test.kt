@@ -51,7 +51,7 @@ class Fase104Test {
             "Tu apoyo alimenta al zorro", "MONTO RÁPIDO",
             "MONTO LIBRE", "MONEDA", "CONVERSIÓN", "Tasa MXN",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
-            "Dirección ", "DONAR CON", "PAYPAL",
+            "Dirección", "DONAR CON", "PAYPAL",
             "Pago seguro vía PayPal", "PRÓXIMAMENTE",
             "buscarCriptos", "Carinosa104.qr").forEach {
             assertTrue(it, panel.contains(it)) }

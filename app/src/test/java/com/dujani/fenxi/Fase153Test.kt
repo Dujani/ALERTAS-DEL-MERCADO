@@ -39,7 +39,7 @@ class Fase153Test {
         val base = msUtc(2026, 12, 1, 0, 0)
         return cierres.mapIndexed { i, c ->
             Vela(base + i * 86_400_000L, c, c + 1.0,
-                c - 1.0, c, volumen) }
+                maxOf(0.01, c - 1.0), c, volumen) }
     }
 
     @Test fun rupturaRangoApertura153() {

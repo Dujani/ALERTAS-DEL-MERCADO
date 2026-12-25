@@ -195,14 +195,14 @@ object Indicadores121 {
         val precio = ultimo?.cierre
         fun signo(v: Double?) = v?.let {
             (it).coerceIn(-1.0, 1.0) }
-        val calor = if (libro.isEmpty()) null else {
-            val compras = libro.filter { it.compra }
-                .sumOf { it.valorUsd }
-            val ventas = libro.filter { !it.compra }
-                .sumOf { it.valorUsd }
-            if (compras + ventas <= 0) null
-            else (compras - ventas) / (compras + ventas)
-        }
+        // Fase 146: desequilibrio ponderado por
+        // cercania al precio actual; la liquidez lejana
+        // ya no manda sobre la que el precio toca ya.
+        val calor = MapaCalor146.desequilibrioPonderado(
+            libro, precio,
+            if (velas.isEmpty()) 0.0 else
+                velas.maxOf { it.maximo } -
+                    velas.minOf { it.minimo })
         val banda = bollinger(velas).lastOrNull()
         val votoBollinger = if (banda == null || precio == null ||
             banda.first <= banda.second) null else {

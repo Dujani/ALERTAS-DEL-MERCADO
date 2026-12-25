@@ -66,16 +66,13 @@ object Sincronia129 {
             .takeLast(240)
     }
 
-    /** Porcentaje de compra del libro real, o null sin libro. */
+    /** Porcentaje de compra del libro real ponderado
+     *  por cercania al precio (fase 146), o null sin
+     *  libro. */
     fun porcentajeCompraLibro(
-        libro: List<Indicadores121.NivelLibro>): Double? {
-        val compra = libro.filter { it.compra }
-            .sumOf { it.valorUsd }
-        val venta = libro.filter { !it.compra }
-            .sumOf { it.valorUsd }
-        val total = compra + venta
-        return if (total <= 0) null else compra / total * 100
-    }
+        libro: List<Indicadores121.NivelLibro>): Double? =
+        MapaCalor146.desequilibrioPonderado(libro)
+            ?.let { (it + 1) / 2 * 100 }
 
     /** Valor corto y legible junto al nombre del indicador. */
     fun formatoValor(v: Double?): String = when {

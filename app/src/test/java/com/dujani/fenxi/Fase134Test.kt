@@ -43,10 +43,11 @@ class Fase134Test {
             "diseno/GraficoIndicadores121.kt")
         assertFalse(grafico.contains(".takeLast(6)"))
         assertTrue(grafico.contains("ciclo134"))
-        assertTrue(grafico.contains("arriba verde"))
-        assertTrue(grafico.contains("abajo rojo"))
+        // Fase 146: ya no resplandor fijo verde arriba y
+        // rojo abajo; manda la liquidez de cada precio.
+        assertTrue(grafico.contains("MapaCalor146"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 146"))
-        assertTrue(gradle.contains("1.4.9-fase145"))
+        assertTrue(gradle.contains("versionCode = 147"))
+        assertTrue(gradle.contains("1.5.0-fase146"))
     }
 }

@@ -5,6 +5,7 @@ import com.dujani.fenxi.ajustes.Fuentes54
 import com.dujani.fenxi.ajustes.LocalTema48
 import com.dujani.fenxi.graficas.BotonesFlotantes130
 import com.dujani.fenxi.graficas.Indicadores121
+import com.dujani.fenxi.graficas.MapaCalor146
 import com.dujani.fenxi.graficas.Sincronia129
 import com.dujani.fenxi.graficas.VelaOHLCV
 import androidx.compose.foundation.Canvas
@@ -64,6 +65,10 @@ fun GraficoIndicadores121(
     // Fase 136: noticias, ballenas, IA, algoritmos y
     // aprendizaje sincronizados con su vela.
     externas136: List<BotonesFlotantes130.SenalExterna130> =
+        emptyList(),
+    // Fase 146: foto anterior del mismo libro real para
+    // el cambio de niveles y la absorcion probable.
+    libroAnterior146: List<Indicadores121.NivelLibro> =
         emptyList()) {
     val subpaneles = listOf("VOLUMEN", "RSI", "MACD")
         .count { it in activos }
@@ -205,7 +210,9 @@ fun GraficoIndicadores121(
             val yM = y - paint.textSize * .34f
             when (nombre) {
                 "MAPA DE CALOR", "VOLUMEN" -> {
-                    listOf(Color(0xFF2ED573), Color(0xFF0B0B0B),
+                    // Fase 146: verde compra, amarillo
+                    // neutro y rojo venta, como el mapa.
+                    listOf(Color(0xFF2ED573), Color(0xFFF5C542),
                         Color(0xFFE63B3B)).forEachIndexed { i, c ->
                         drawRect(c, Offset(8f + i * 9f, yM - 7f),
                             Size(9f, 14f))
@@ -242,81 +249,82 @@ fun GraficoIndicadores121(
             paint.clearShadowLayer()
         }
 
-        // 1. Mapa de calor real detras de las velas: verde
-        // compra acumulada, rojo venta acumulada, oscuro
-        // neutro donde hay poco. Sin libro no se pinta.
+        // 1. Mapa de calor preciso detras de las velas
+        // (fase 146): el color depende de la liquidez
+        // real de cada precio, no de estar arriba o
+        // abajo. Verde donde domina la compra, rojo
+        // donde domina la venta y amarillo neutro donde
+        // estan equilibradas, con resplandor difuminado
+        // sin tapar las velas. Donde no hay liquidez del
+        // libro no se pinta: el vacio no es neutro. Sin
+        // libro real no hay mapa y el nombre va en rojo.
         if ("MAPA DE CALOR" in activos && libro.isNotEmpty()) {
-            // Fase 122: difuminado como la primera imagen, no
-            // solido. Se agrupa el libro por filas de precio y
-            // cada fila se pinta con degradado vertical que se
-            // apaga arriba y abajo, alfa baja, mas un resplandor
-            // Fase 134: arriba verde (compras) y abajo rojo
-            // (ventas), difuminado sin tapar las velas; las
-            // filas del libro real conservan su color real
-            // (compra verde, venta roja) donde este el nivel.
-            drawRect(
-                Brush.verticalGradient(
-                    0f to Color(0xFF16C784).copy(alpha = .07f),
-                    .45f to Color.Transparent,
-                    .55f to Color.Transparent,
-                    1f to Color(0xFFEA3943).copy(alpha = .07f),
-                    startY = mainTop, endY = mainBottom),
-                Offset(0f, mainTop), Size(size.width, mainH))
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF16C784).copy(alpha = .07f),
-                        Color.Transparent),
-                    center = Offset(size.width * .5f, mainTop),
-                    radius = size.width * .55f),
-                Offset(0f, mainTop), Size(size.width, mainH))
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFFEA3943).copy(alpha = .07f),
-                        Color.Transparent),
-                    center = Offset(size.width * .5f, mainBottom),
-                    radius = size.width * .55f),
-                Offset(0f, mainTop), Size(size.width, mainH))
             val filas = 36
             val altoFila = mainH / filas
-            val compraFila = DoubleArray(filas)
-            val ventaFila = DoubleArray(filas)
-            libro.forEach { nivel ->
-                if (nivel.precio < min || nivel.precio > max)
-                    return@forEach
-                val fila = (((max - nivel.precio) / rango) *
-                    filas).toInt().coerceIn(0, filas - 1)
-                if (nivel.compra) compraFila[fila] += nivel.valorUsd
-                else ventaFila[fila] += nivel.valorUsd
-            }
-            val maxValor = maxOf(compraFila.maxOrNull() ?: 0.0,
-                ventaFila.maxOrNull() ?: 0.0)
-            if (maxValor > 0) for (fila in 0 until filas) {
-                listOf(true to compraFila[fila],
-                    false to ventaFila[fila]).forEach { (compra, valor) ->
-                    if (valor <= 0) return@forEach
-                    val intensidad = (ln(1 + valor) /
-                        ln(1 + maxValor)).toFloat()
-                    val base = if (compra) Color(0xFF16C784)
-                        else Color(0xFFEA3943)
-                    val yCentro = mainTop + altoFila * (fila + .5f)
-                    // Fase 125: color tenue difuminado, no tan
-                    // intenso, para que las velas se distingan
-                    // claramente encima como en la imagen de
-                    // ejemplo. Degradado ancho de cinco filas
-                    // con pico bajo y caida suave a transparente.
-                    val altoDifuso = altoFila * 5.0f
-                    val alfaPico = .02f + .13f * intensidad
-                    drawRect(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            .30f to base.copy(alpha = alfaPico * .35f),
-                            .50f to base.copy(alpha = alfaPico),
-                            .70f to base.copy(alpha = alfaPico * .35f),
-                            1f to Color.Transparent,
-                            startY = yCentro - altoDifuso / 2f,
-                            endY = yCentro + altoDifuso / 2f),
-                        Offset(0f, yCentro - altoDifuso / 2f),
-                        Size(size.width, altoDifuso))
+            val analisis146 = MapaCalor146.analizar(
+                libro, min, max, filas, libroAnterior146,
+                visibles.lastOrNull()?.cierre)
+            analisis146.filas.forEach { fila ->
+                val base = when (fila.tipo) {
+                    MapaCalor146.Tipo.COMPRA ->
+                        Color(0xFF16C784)
+                    MapaCalor146.Tipo.VENTA ->
+                        Color(0xFFEA3943)
+                    MapaCalor146.Tipo.NEUTRO ->
+                        Color(0xFFF5C542)
+                }
+                val yCentro = mainTop +
+                    altoFila * (fila.indice + .5f)
+                val intensidad = fila.intensidad.toFloat()
+                // Resplandor: halo radial ancho y tenue mas
+                // degradado vertical de cinco filas con
+                // pico segun la liquidez de ese precio.
+                val altoDifuso = altoFila * 5.0f
+                val alfaPico = .02f + .13f * intensidad
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(base.copy(
+                            alpha = alfaPico * .55f),
+                            Color.Transparent),
+                        center = Offset(size.width * .5f,
+                            yCentro),
+                        radius = size.width * .55f),
+                    Offset(0f, yCentro - altoDifuso / 2f),
+                    Size(size.width, altoDifuso))
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        .30f to base.copy(
+                            alpha = alfaPico * .35f),
+                        .50f to base.copy(alpha = alfaPico),
+                        .70f to base.copy(
+                            alpha = alfaPico * .35f),
+                        1f to Color.Transparent,
+                        startY = yCentro - altoDifuso / 2f,
+                        endY = yCentro + altoDifuso / 2f),
+                    Offset(0f, yCentro - altoDifuso / 2f),
+                    Size(size.width, altoDifuso))
+                // Muro de liquidez: nucleo brillante en su
+                // precio exacto, para distinguirlo del
+                // resplandor comun.
+                if (fila.muro) drawLine(
+                    base.copy(alpha = .55f),
+                    Offset(0f, yCentro),
+                    Offset(size.width, yCentro), 3.2f)
+                // Absorcion probable: nivel cercano que se
+                // consumio entre fotos; rombo amarillo a la
+                // derecha, declarado probable.
+                if (fila.absorcionProbable) {
+                    val cx = size.width - 18f
+                    val rombo = Path().apply {
+                        moveTo(cx, yCentro - 8f)
+                        lineTo(cx + 8f, yCentro)
+                        lineTo(cx, yCentro + 8f)
+                        lineTo(cx - 8f, yCentro)
+                        close()
+                    }
+                    drawPath(rombo, Color(0xFFF5C542)
+                        .copy(alpha = .9f))
                 }
             }
         }
@@ -542,8 +550,11 @@ fun GraficoIndicadores121(
             .filter { it in activos }
         val precioAhora129 = visibles.lastOrNull()?.cierre
         fun valor129(nombre: String): String = when (nombre) {
-            "MAPA DE CALOR" -> Sincronia129
-                .porcentajeCompraLibro(libro)?.let {
+            // Fase 146: porcentaje ponderado por
+            // cercania al precio, no el total lejano.
+            "MAPA DE CALOR" -> MapaCalor146.analizar(
+                libro, min, max, 36, libroAnterior146,
+                precioAhora129).compraPctPonderado?.let {
                     "COMPRA %.0f%%".format(it) } ?: ""
             "BOLLINGER" -> bollinger.lastOrNull { it != null }
                 ?.let { banda ->

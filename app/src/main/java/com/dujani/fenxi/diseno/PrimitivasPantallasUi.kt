@@ -351,10 +351,19 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
     var libro121 by remember(def?.id) {
         mutableStateOf<List<Indicadores121.NivelLibro>>(
             emptyList()) }
+    // Fase 146: foto anterior del mismo libro para el
+    // cambio de niveles y la absorcion probable del
+    // mapa de calor preciso.
+    var libroAnterior146 by remember(def?.id) {
+        mutableStateOf<List<Indicadores121.NivelLibro>>(
+            emptyList()) }
     LaunchedEffect(def?.id) {
         if (def != null) while (true) {
             val nuevo = Red.mapaCalor121(def)
-            if (nuevo.isNotEmpty()) libro121 = nuevo
+            if (nuevo.isNotEmpty() && nuevo != libro121) {
+                libroAnterior146 = libro121
+                libro121 = nuevo
+            }
             // Fase 129: libro real cada 5 s, sincronizado
             // con las velas (antes 20 s, parecia quieto).
             delay(Sincronia129.refrescoLibroMs)
@@ -647,7 +656,8 @@ fun Grafico43(serie: List<Double>, modifier: Modifier = Modifier,
             }
             GraficoIndicadores121(velasTF, libro121,
                 indicadores121,
-                externasEstado136 + externasAlg136)
+                externasEstado136 + externasAlg136,
+                libroAnterior146)
             // Fase 132: ocultos el texto de botones
             // flotantes compra/venta y el de
             // PRÓXIMAMENTE mapa de calor sin dato; el

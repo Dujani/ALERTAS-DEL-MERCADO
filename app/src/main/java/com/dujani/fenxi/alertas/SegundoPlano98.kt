@@ -34,15 +34,22 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
 
-/** Fase 98: segundo plano sin detenerse mientras el teléfono
- *  esté encendido: servicio en primer plano con notificación
- *  visible que revisa mercados y reglas cada 5 minutos y
- *  manda los avisos (teléfono y externos). Sin servidor no
- *  vigila con el teléfono apagado ni si Android mata el
- *  proceso; la excepción de batería reduce ese riesgo. */
+/** Fase 98/139: segundo plano sin detenerse mientras el
+ *  teléfono esté encendido: servicio que revisa mercados
+ *  y reglas cada 5 minutos y manda solo los avisos de
+ *  importancia (mercados, noticias, movimientos y
+ *  compras de ballenas, por ejemplo). La vigilancia en
+ *  segundo plano queda oculta/minimizada y silenciosa,
+ *  sin tarjeta de notificación persistente apareciendo
+ *  a cada rato; Android exige un aviso mínimo para un
+ *  servicio en primer plano y ese aviso va en el canal
+ *  de importancia mínima, sin actualizarse en cada
+ *  ciclo. Sin servidor no vigila con el teléfono
+ *  apagado ni si Android mata el proceso; la excepción
+ *  de batería reduce ese riesgo. */
 object SegundoPlano98 {
     private const val PREFS = "segundo_plano_98"
-    const val CANAL = "vigilancia_segundo_plano"
+    const val CANAL = "vigilancia_oculta139"
     const val NOTIF_ID = 9801
     @Volatile var corriendo = false
 
@@ -104,12 +111,21 @@ object SegundoPlano98 {
     fun notificacion(ctx: Context, detalle: String): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = ctx.getSystemService(NotificationManager::class.java)
+            // Canal viejo de la tarjeta persistente fuera.
+            runCatching {
+                manager?.deleteNotificationChannel(
+                    "vigilancia_segundo_plano") }
             if (manager?.getNotificationChannel(CANAL) == null) {
                 manager?.createNotificationChannel(NotificationChannel(
                     CANAL, "Vigilancia en segundo plano",
-                    NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "FĒNXĪ vigilando mercados y alertas"
+                    NotificationManager.IMPORTANCE_MIN).apply {
+                    description = "Vigilancia oculta de FĒNXĪ; " +
+                        "solo avisan mercados, noticias y ballenas"
                     setShowBadge(false)
+                    setSound(null, null)
+                    enableVibration(false)
+                    lockscreenVisibility =
+                        Notification.VISIBILITY_SECRET
                 })
             }
         }
@@ -121,18 +137,21 @@ object SegundoPlano98 {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or
                 PendingIntent.FLAG_IMMUTABLE)
-        return Notificaciones111.aplicar(ctx,
-            NotificationCompat.Builder(ctx, CANAL)
+        // Sin tarjeta persistente ni aviso expandido: el
+        // detalle de cada ciclo se guarda y se ve dentro
+        // de Alertas, no como notificación a cada rato.
+        return NotificationCompat.Builder(ctx, CANAL)
             .setSmallIcon(com.dujani.fenxi.R.drawable.icono_zorro85)
-            .setContentTitle("FĒNXĪ · NOTIFICACIÓN PERSISTENTE")
-            .setContentText(detalle)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(
-                "$detalle\nToca para abrir Alertas. Se detiene " +
-                    "desde Ajustes → Segundo plano."))
+            .setContentTitle("FĒNXĪ")
+            .setContentText("Vigilancia en segundo plano")
             .setOngoing(true).setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(abrir),
-            "FĒNXĪ · NOTIFICACIÓN PERSISTENTE", detalle).build()
+            .setSilent(true).setShowWhen(false)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setForegroundServiceBehavior(
+                NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+            .setContentIntent(abrir).build()
     }
 }
 
@@ -158,11 +177,10 @@ class ServicioVigilancia98 : Service() {
                             (it.message ?: it.javaClass.simpleName) }
                     SegundoPlano98.registrarCiclo(
                         this@ServicioVigilancia98, detalle)
-                    val manager = getSystemService(
-                        NotificationManager::class.java)
-                    manager?.notify(SegundoPlano98.NOTIF_ID,
-                        SegundoPlano98.notificacion(
-                            this@ServicioVigilancia98, detalle))
+                    // Fase 139: no se renotifica la
+                    // vigilancia en cada ciclo; solo los
+                    // avisos de importancia salen como
+                    // notificación.
                     delay(5 * 60_000L)
                 }
             }

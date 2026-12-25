@@ -80,28 +80,24 @@ fun GraficoIndicadores121(
         BotonesFlotantes130.detectar(velas, libro, externas136)
             .filter { it.indiceVela >= velas.size - 36 }
     }
-    val firma130 = botones130.joinToString("|") {
-        "${velas.getOrNull(it.indiceVela)?.tiempoEn}-${it.tipo}"
-    }
-    var edad130 by remember(firma130) { mutableLongStateOf(0L) }
-    var ciclo134 by remember(firma130) { mutableLongStateOf(0L) }
-    // Fase 132: botones continuamente intermitentes, no
-    // una vez y desaparecer. Cada deteccion real nueva
-    // (firma130 cambia) reinicia el ciclo al momento:
-    // visibles 6 segundos, ocultos 4 segundos, y repiten
-    // cada 10 segundos mientras la deteccion siga en las
-    // velas/libro sincronizados; sin deteccion no hay
-    // boton inventado.
-    LaunchedEffect(firma130) {
-        edad130 = 0L; ciclo134 = 0L
-        while (botones130.isNotEmpty()) {
+    // Fase 139: ciclo por reloj, no reiniciado por cada
+    // deteccion, para que los tercios roten de verdad:
+    // primero el tercio derecho, luego el de en medio y
+    // luego el izquierdo, visibles 6 segundos y ocultos
+    // 4 en cada vuelta de 10. La vela activa es la unica
+    // intermitente sin regla de tercios y aparece en
+    // cada ciclo con su compra o venta detectada de la
+    // temporalidad elegida.
+    var ahora139 by remember {
+        mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
             delay(250L)
-            edad130 += 250L
-            if (edad130 >= 10_000L) {
-                edad130 = 0L; ciclo134++
-            }
+            ahora139 = System.currentTimeMillis()
         }
     }
+    val edad130 = ahora139 % 10_000L
+    val ciclo134 = ahora139 / 10_000L
     Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
         if (velas.isEmpty()) {
             drawCircle(Cobre41.copy(alpha = .5f), 4f, center)
@@ -445,14 +441,16 @@ fun GraficoIndicadores121(
                     .coerceIn(9f, 13.8f)
                 color = android.graphics.Color.WHITE
             }
-            // Fase 136: TODAS las velas, pasadas y
-            // principal, con su informacion organizada sin
-            // amontonar ni encimar: organizar136 reparte
-            // las mini ventanas en tandas intermitentes
-            // sin solapar ninguna, la vela de la derecha
-            // siempre visible, y cada mini ventana lleva
-            // una linea senalando la vela a la que
-            // pertenece, con punto en su mecha.
+            // Fase 139: TODAS las velas, pasadas y
+            // principal, dispersas uniformemente sin
+            // amontonar ni encimar, verdes arriba y rojas
+            // abajo, por tercios derecho, medio e
+            // izquierdo intercalando; la vela activa de
+            // la derecha intermitente sin tercios. Cada
+            // mini ventana lleva una linea senalando la
+            // vela a la que pertenece, con punto en su
+            // mecha, y las lineas van detras de todas las
+            // ventanas para no cruzar encima de ninguna.
             val altoB = paint130.textSize + 10.8f
             val colocaciones136 = BotonesFlotantes130
                 .organizar136(
@@ -472,15 +470,17 @@ fun GraficoIndicadores121(
                     alto = altoB, anchoGrafico = size.width,
                     arriba = mainTop, abajo = mainBottom,
                     indiceSiempre = velas.lastIndex)
-            val totalTandas136 = (colocaciones136
-                .maxOfOrNull { it.tanda } ?: 0) + 1
+            val totalTandas136 = ((colocaciones136
+                .maxOfOrNull { it.tanda } ?: 0) + 1)
+                .coerceAtLeast(1)
             val tanda136 = (ciclo134 % totalTandas136).toInt()
             val visibles136 = colocaciones136.filter {
-                it.tanda == tanda136 ||
-                    it.boton.indiceVela == velas.lastIndex }
+                it.tanda == tanda136 || it.activa139 }
+            // Primero todas las lineas, detras: ninguna
+            // linea roja cruza encima de una ventana
+            // verde ni una verde encima de una roja.
             visibles136.forEach { colocacion ->
                 val boton = colocacion.boton
-                val texto = boton.tipo.etiqueta
                 val anchoB = colocacion.ancho
                 val xB = colocacion.x
                 val yB = colocacion.y
@@ -495,18 +495,31 @@ fun GraficoIndicadores121(
                 drawLine(fondo.copy(alpha = .95f * alfa130),
                     Offset(bordeX, bordeY),
                     Offset(colocacion.anclaX,
-                        colocacion.anclaY), 2.4f)
+                        colocacion.anclaY),
+                    if (colocacion.activa139) 3.2f else 2.4f)
                 drawCircle(Color(0xFFD98A4A)
                     .copy(alpha = alfa130), 4.5f,
                     Offset(colocacion.anclaX,
                         colocacion.anclaY))
+            }
+            visibles136.forEach { colocacion ->
+                val boton = colocacion.boton
+                val texto = boton.tipo.etiqueta
+                val anchoB = colocacion.ancho
+                val xB = colocacion.x
+                val yB = colocacion.y
+                val fondo = if (boton.tipo.compra)
+                    Color(0xFF0E7A3E) else Color(0xFFB01E28)
                 drawRoundRect(fondo.copy(alpha = .92f * alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
                     CornerRadius(6f, 6f))
                 drawRoundRect(Color(0xFFD98A4A)
                     .copy(alpha = alfa130),
                     Offset(xB, yB), Size(anchoB, altoB),
-                    CornerRadius(6f, 6f), style = Stroke(1.6f))
+                    CornerRadius(6f, 6f),
+                    style = Stroke(
+                        if (colocacion.activa139) 2.8f
+                        else 1.6f))
                 paint130.alpha = (255 * alfa130).toInt()
                 drawContext.canvas.nativeCanvas.drawText(
                     texto, xB + 7.8f,

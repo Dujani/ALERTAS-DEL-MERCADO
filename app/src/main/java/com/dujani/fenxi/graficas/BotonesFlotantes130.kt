@@ -110,7 +110,16 @@ object BotonesFlotantes130 {
         for (i in velas.indices) {
             val v = velas[i]
             val rango = v.maximo - v.minimo
-            if (rango <= 0) continue
+            if (rango <= 0) {
+                // Fase 139: ni la vela activa plana se
+                // queda sin su aviso de compra o venta.
+                botones += Boton130(i,
+                    if (v.cierre >= v.apertura)
+                        Tipo.COMPRA_MINORISTA
+                    else Tipo.VENTA_MINORISTA,
+                    "direccion vela activa")
+                continue
+            }
             val cuerpo = v.cierre - v.apertura
             val fuerzaCuerpo = abs(cuerpo) / rango
             val cierreEnRango = (v.cierre - v.minimo) / rango
@@ -308,26 +317,50 @@ object BotonesFlotantes130 {
                 // fuente externa/sincronizada mandan sobre
                 // el cuadrito minorista de direccion.
                 grupo.sortedBy {
-                    if (it.tipo == Tipo.COMPRA_MINORISTA ||
-                        it.tipo == Tipo.VENTA_MINORISTA) 1
-                    else 0 }.take(8) }
+                    // Fase 139: el aviso principal de
+                    // compra o venta de la vela nunca se
+                    // pierde entre senales sincronizadas.
+                    when (it.tipo) {
+                        Tipo.COMPRA_MINORISTA,
+                        Tipo.VENTA_MINORISTA,
+                        Tipo.COMPRA_INSTITUCIONAL,
+                        Tipo.VENTA_INSTITUCIONAL,
+                        Tipo.COMPRA_BALLENA,
+                        Tipo.VENTA_BALLENA -> 0
+                        else -> 1
+                    } }.take(8) }
             .sortedBy { it.indiceVela }
     }
 
-    /** Fase 136: colocacion organizada de una mini ventana. */
+    /** Fase 136/139: colocacion organizada de una mini
+     * ventana. tanda -1 es la vela activa, intermitente
+     * sin regla de tercios; las demas tandas rotan
+     * derecha, medio, izquierda y luego la siguiente
+     * subtanda en el mismo orden. */
     data class Colocacion136(
         val boton: Boton130, val x: Float, val y: Float,
         val ancho: Float, val alto: Float, val tanda: Int,
-        val anclaX: Float, val anclaY: Float)
+        val anclaX: Float, val anclaY: Float,
+        val tercio139: Int = 0, val activa139: Boolean = false)
 
     /**
-     * Fase 136: organiza TODAS las mini ventanas sin
-     * amontonarlas ni encimarlas. Cada una lleva su linea
-     * hasta la vela a la que pertenece (anclaX/anclaY).
-     * Si en una tanda no cabe sin solapar otra, pasa a la
-     * siguiente tanda intermitente; las de la vela de la
-     * derecha (siempre visibles) bloquean su hueco en
-     * todas las tandas para que nada se les encime.
+     * Fase 139: organiza TODAS las mini ventanas sin
+     * amontonarlas ni encimarlas, dispersas uniformemente
+     * por todo el espacio disponible. Las verdes van
+     * arriba y las rojas abajo. Las velas pasadas aparecen
+     * por tercios intercalando primero el tercio derecho,
+     * luego el de en medio y luego el izquierdo; si un
+     * tercio trae mas ventanas de las que caben sin
+     * encimar, las restantes pasan a la siguiente vuelta
+     * de ese mismo tercio. La vela activa de la derecha
+     * no lleva la regla de tercios: su aviso de compra o
+     * venta queda intermitente en cada ciclo, detectado
+     * automaticamente de la vela actual de la temporalidad
+     * elegida. Cada ventana lleva su linea hasta la vela
+     * a la que pertenece (anclaX/anclaY) y el dibujo pone
+     * las lineas detras de las ventanas para que ninguna
+     * linea roja cruce encima de una ventana verde ni al
+     * reves.
      */
     fun organizar136(
         botones: List<Boton130>,
@@ -341,27 +374,27 @@ object BotonesFlotantes130 {
         if (botones.isEmpty() || anchoGrafico <= 0 ||
             abajo - arriba < alto) return emptyList()
         fun prioridad(b: Boton130): Int = when {
-            b.indiceVela == indiceSiempre -> 0
-            b.tipo in requierenFuenteExterna -> 1
+            b.tipo in requierenFuenteExterna -> 0
             b.tipo == Tipo.ALGORITMOS_COMPRA ||
                 b.tipo == Tipo.ALGORITMOS_VENTA ||
                 b.tipo == Tipo.IA_COMPRA ||
                 b.tipo == Tipo.IA_VENTA ||
                 b.tipo == Tipo.APRENDIZAJE_COMPRA ||
-                b.tipo == Tipo.APRENDIZAJE_VENTA -> 1
+                b.tipo == Tipo.APRENDIZAJE_VENTA -> 0
             b.tipo == Tipo.COMPRA_BALLENA ||
                 b.tipo == Tipo.VENTA_BALLENA ||
                 b.tipo == Tipo.COMPRA_INSTITUCIONAL ||
-                b.tipo == Tipo.VENTA_INSTITUCIONAL -> 2
+                b.tipo == Tipo.VENTA_INSTITUCIONAL -> 1
             b.tipo == Tipo.COMPRA_MINORISTA ||
-                b.tipo == Tipo.VENTA_MINORISTA -> 4
-            else -> 3
+                b.tipo == Tipo.VENTA_MINORISTA -> 3
+            else -> 2
         }
-        val ordenados = botones.sortedWith(
-            compareBy<Boton130> { prioridad(it) }
-                .thenByDescending { it.indiceVela })
-        val colocadas = mutableListOf<Colocacion136>()
-        val siempre = mutableListOf<Colocacion136>()
+        val mitad = (arriba + abajo) / 2f
+        fun yMin(compra: Boolean) =
+            if (compra) arriba + 4f else maxOf(arriba + 4f, mitad + 3f)
+        fun yMax(compra: Boolean) =
+            if (compra) maxOf(yMin(true), mitad - alto - 3f)
+            else maxOf(yMin(false), abajo - alto - 4f)
         fun solapa(x: Float, y: Float, ancho: Float,
                    otra: Colocacion136): Boolean {
             val margen = 6f
@@ -370,69 +403,151 @@ object BotonesFlotantes130 {
                 y < otra.y + otra.alto + margen &&
                 y + alto + margen > otra.y
         }
-        for (boton in ordenados) {
+        fun lineaCruza(x: Float, y: Float, ancho: Float,
+                       cx: Float, ay: Float,
+                       otra: Colocacion136): Boolean {
+            val bordeX = cx.coerceIn(x + 8f, x + ancho - 8f)
+            val bordeY = if (ay >= y + alto) y + alto else y
+            // Muestreo del segmento: si pasa por dentro de
+            // otra ventana visible, ese hueco se castiga.
+            for (i in 1 until 28) {
+                val t = i / 28f
+                val px = bordeX + (cx - bordeX) * t
+                val py = bordeY + (ay - bordeY) * t
+                if (px > otra.x + 2f &&
+                    px < otra.x + otra.ancho - 2f &&
+                    py > otra.y + 2f &&
+                    py < otra.y + otra.alto - 2f) return true
+            }
+            return false
+        }
+        val colocadas = mutableListOf<Colocacion136>()
+        val activas = mutableListOf<Colocacion136>()
+
+        // Vela activa: unica intermitente sin tercios,
+        // pegada a la derecha, verdes arriba y rojas
+        // abajo, repartidas en filas sin encimarse.
+        val botonesActivos = botones
+            .filter { it.indiceVela == indiceSiempre }
+            .sortedWith(compareBy<Boton130> { prioridad(it) }
+                .thenBy { it.tipo.ordinal })
+        var filaVerde = 0
+        var filaRoja = 0
+        for (boton in botonesActivos) {
             val ancho = anchoDe(boton).coerceAtMost(
                 anchoGrafico - 8f)
             val cx = centroX(boton.indiceVela)
             val ay = anclaY(boton)
-            val xBase = (cx - ancho / 2f).coerceIn(4f,
-                maxOf(4f, anchoGrafico - ancho - 4f))
-            // Fase 138: todas las verdes (compra) arriba,
-            // en la mitad superior de la grafica, y todas
-            // las rojas (venta) abajo, en la mitad
-            // inferior, organizadas sin amontonar ni
-            // encimar; la linea senala su vela.
-            val mitad138 = (arriba + abajo) / 2f
-            val zonaArriba138 = arriba + 4f
-            val zonaAbajo138 = maxOf(zonaArriba138,
-                abajo - alto - 4f)
-            val yMin138 = if (boton.tipo.compra) zonaArriba138
-                else maxOf(zonaArriba138, mitad138)
-            val yMax138 = if (boton.tipo.compra)
-                maxOf(yMin138, mitad138 - alto)
-                else zonaAbajo138
-            // Posicion preferida: compra arriba de la mecha,
-            // venta abajo, dentro de su mitad; luego
-            // carriles alejandose dentro de la misma
-            // mitad, sin cruzar al lado contrario.
-            val yPreferida = (if (boton.tipo.compra)
-                ay - alto - 16f else ay + 16f)
-                .coerceIn(yMin138, yMax138)
-            val carriles = listOf(0, -1, 1, -2, 2, -3, 3,
-                -4, 4, -5, 5, -6, 6, -7, 7, -8, 8,
-                -9, 9, -10, 10, -11, 11, -12, 12)
-            val desplazamientosX = listOf(0f, -ancho * .35f,
-                ancho * .35f, -ancho * .7f, ancho * .7f)
+            val compra = boton.tipo.compra
+            val filas = maxOf(1, ((yMax(compra) - yMin(compra)) /
+                (alto + 6f)).toInt() + 1)
+            val fila = if (compra) filaVerde++ else filaRoja++
+            val columna = fila / filas
+            val filaEnColumna = fila % filas
+            val x = (anchoGrafico - ancho - 4f -
+                columna * (ancho + 8f)).coerceAtLeast(4f)
+            val y = if (compra)
+                yMin(true) + filaEnColumna * (alto + 6f)
+            else yMax(false) - filaEnColumna * (alto + 6f)
+            val puesta = Colocacion136(boton, x,
+                y.coerceIn(yMin(compra), yMax(compra)),
+                ancho, alto, -1, cx, ay,
+                tercio139 = 0, activa139 = true)
+            colocadas += puesta
+            activas += puesta
+        }
+
+        fun ordenTercio(cx: Float): Int = when {
+            cx >= anchoGrafico * 2f / 3f -> 0 // derecho
+            cx >= anchoGrafico / 3f -> 1 // medio
+            else -> 2 // izquierdo
+        }
+        val pasadas = botones
+            .filter { it.indiceVela != indiceSiempre }
+            .sortedWith(
+                compareBy<Boton130> {
+                    ordenTercio(centroX(it.indiceVela)) }
+                    .thenBy { prioridad(it) }
+                    .thenByDescending { it.indiceVela }
+                    .thenBy { it.tipo.ordinal })
+        for (boton in pasadas) {
+            val cx = centroX(boton.indiceVela)
+            val ay = anclaY(boton)
+            val orden = ordenTercio(cx)
+            val fisico = 2 - orden
+            val tercioX0 = anchoGrafico * fisico / 3f
+            val tercioX1 = anchoGrafico * (fisico + 1) / 3f
+            val ancho = anchoDe(boton).coerceAtMost(
+                maxOf(40f, tercioX1 - tercioX0 - 8f))
+            val compra = boton.tipo.compra
+            val minimoY = yMin(compra)
+            val maximoY = yMax(compra)
+            val filas = maxOf(1, ((maximoY - minimoY) /
+                (alto + 6f)).toInt() + 1).coerceAtMost(9)
+            val ys = if (filas == 1)
+                listOf((minimoY + maximoY) / 2f)
+            else (0 until filas).map { fila ->
+                minimoY + (maximoY - minimoY) *
+                    fila / (filas - 1) }
+            val xIzquierda = tercioX0 + 4f
+            val xDerecha = maxOf(xIzquierda,
+                tercioX1 - ancho - 4f)
+            val xs = (listOf(
+                (cx - ancho / 2f).coerceIn(xIzquierda, xDerecha),
+                xIzquierda, xDerecha,
+                (tercioX0 + (tercioX1 - tercioX0) / 3f -
+                    ancho / 2f).coerceIn(xIzquierda, xDerecha),
+                (tercioX0 + (tercioX1 - tercioX0) * 2f / 3f -
+                    ancho / 2f).coerceIn(xIzquierda, xDerecha),
+                (tercioX0 + (tercioX1 - tercioX0) / 2f -
+                    ancho / 2f).coerceIn(xIzquierda, xDerecha)
+            )).distinct()
             var puesta: Colocacion136? = null
-            var tanda = 0
-            while (puesta == null && tanda < 40) {
-                for (carril in carriles) {
-                    if (puesta != null) break
-                    val y = (yPreferida +
-                        carril * (alto + 6f))
-                        .coerceIn(yMin138, yMax138)
-                    for (dx in desplazamientosX) {
-                        val x = (xBase + dx).coerceIn(4f,
-                            maxOf(4f,
-                                anchoGrafico - ancho - 4f))
-                        val choca = colocadas.any {
-                            (it.tanda == tanda ||
-                                it in siempre) &&
-                                solapa(x, y, ancho, it) }
-                        if (!choca) {
-                            puesta = Colocacion136(boton, x, y,
-                                ancho, alto, tanda, cx, ay)
-                            break
-                        }
+            var subtanda = 0
+            while (puesta == null && subtanda < 60) {
+                val tanda = subtanda * 3 + orden
+                val visibles = colocadas.filter {
+                    it.tanda == tanda || it.activa139 }
+                var mejorX = 0f
+                var mejorY = 0f
+                var mejorPuntos = Double.MAX_VALUE
+                for (y in ys) for (x in xs) {
+                    if (visibles.any { solapa(x, y, ancho, it) })
+                        continue
+                    val cruces = visibles.count {
+                        lineaCruza(x, y, ancho, cx, ay, it) }
+                    val centroVentanaX = x + ancho / 2f
+                    val centroVentanaY = y + alto / 2f
+                    val distancia =
+                        (centroVentanaX - cx) *
+                            (centroVentanaX - cx) +
+                        (centroVentanaY - ay) *
+                            (centroVentanaY - ay)
+                    // Reparto uniforme: castiga amontonar
+                    // en la misma fila o columna del tercio.
+                    val mismaFila = visibles.count {
+                        abs(it.y - y) < alto * 1.4f }
+                    val mismaColumna = visibles.count {
+                        abs((it.x + it.ancho / 2f) -
+                            centroVentanaX) < ancho * .7f }
+                    val puntos = cruces * 1_000_000.0 +
+                        mismaFila * 18_000.0 +
+                        mismaColumna * 9_000.0 + distancia
+                    if (puntos < mejorPuntos) {
+                        mejorPuntos = puntos
+                        mejorX = x; mejorY = y
                     }
                 }
-                if (puesta == null) tanda++
+                if (mejorPuntos != Double.MAX_VALUE) {
+                    puesta = Colocacion136(boton, mejorX,
+                        mejorY, ancho, alto, tanda, cx, ay,
+                        tercio139 = orden, activa139 = false)
+                } else subtanda++
             }
-            val definitiva = puesta ?: Colocacion136(boton,
-                xBase, yPreferida, ancho, alto, tanda, cx, ay)
-            colocadas += definitiva
-            if (boton.indiceVela == indiceSiempre)
-                siempre += definitiva
+            colocadas += puesta ?: Colocacion136(boton,
+                xIzquierda, minimoY, ancho, alto,
+                subtanda * 3 + orden, cx, ay,
+                tercio139 = orden, activa139 = false)
         }
         return colocadas
     }

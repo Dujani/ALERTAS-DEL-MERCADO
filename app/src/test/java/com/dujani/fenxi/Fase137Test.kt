@@ -19,7 +19,7 @@ class Fase137Test {
         // Fase 137: fondo industrial de borde a borde,
         // sin marco ni contorno octogonal exterior y
         // coloreado de toda el area que Android permite.
-        assertTrue(d.contains("Fase 137: completa como YouTube"))
+        assertTrue(d.contains("Fase 139: informacion en toda la notificacion"))
         assertTrue(d.contains("setColorized(true)"))
         assertTrue(!d.contains("marcoDe"))
         assertTrue(!d.contains("setLargeIcon"))
@@ -29,8 +29,8 @@ class Fase137Test {
             "src/main/res/layout/notificacion_tarjeta131.xml")
         assertTrue(abierta.contains("256dp"))
         assertTrue(cerrada.contains("64dp"))
-        assertTrue(abierta.contains("#05080A"))
-        assertTrue(cerrada.contains("#05080A"))
+        assertTrue(abierta.contains("#17202A"))
+        assertTrue(cerrada.contains("#17202A"))
         assertTrue(abierta.contains("fitXY"))
     }
 
@@ -48,7 +48,7 @@ class Fase137Test {
 
     @Test fun version137() {
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 139"))
-        assertTrue(gradle.contains("1.4.2-fase138"))
+        assertTrue(gradle.contains("versionCode = 140"))
+        assertTrue(gradle.contains("1.4.3-fase139"))
     }
 }

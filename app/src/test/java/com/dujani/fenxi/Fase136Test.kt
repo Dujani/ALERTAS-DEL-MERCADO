@@ -87,7 +87,7 @@ class Fase136Test {
         }
         assertTrue(colocaciones.filter {
             it.boton.indiceVela == 35 }
-            .all { it.tanda == 0 })
+            .all { it.tanda == -1 && it.activa139 })
     }
 
     @Test fun horaRealCaeEnSuVela() {
@@ -116,7 +116,7 @@ class Fase136Test {
         assertTrue(primitivas.contains("AprendizajeAvanzado91"))
         assertTrue(primitivas.contains("Complemento128"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 139"))
-        assertTrue(gradle.contains("1.4.2-fase138"))
+        assertTrue(gradle.contains("versionCode = 140"))
+        assertTrue(gradle.contains("1.4.3-fase139"))
     }
 }

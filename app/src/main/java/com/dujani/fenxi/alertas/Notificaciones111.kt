@@ -105,7 +105,7 @@ object Notificaciones111 {
     private val AMBAR = 0xFFF5A623.toInt()
     private val CREMA = 0xFFF5F7FA.toInt()
     private val GRIS = 0xFF9AA7B4.toInt()
-    private val FONDO = 0xFF05080A.toInt()
+    private val FONDO = 0xFF17202A.toInt()
 
     fun horaCdmx(ms: Long = System.currentTimeMillis()): String {
         val f = SimpleDateFormat("HH:mm", Locale("es", "MX"))
@@ -312,34 +312,29 @@ object Notificaciones111 {
         p.letterSpacing = 0.02f
     }
 
-    // Fase 137: completa como YouTube y sin contorno.
-    // Captura 1000517650: la tarjeta quedaba insetada
-    // con zonas grises del marco Android alrededor y el
-    // contorno octogonal turquesa exterior ocupaba
-    // borde; ademas los mercados de sentimiento se
-    // encimaban (alto por mercado 150 con niveles que
-    // necesitaban 184) y el pie caia encima del ultimo
-    // mercado. Correccion de raiz: fondo industrial de
-    // borde a borde sin marco ni contorno exterior, y
-    // alto real calculado por mercado para que letra,
-    // numeros, entrada, objetivo y stop entren dentro
-    // sin encimarse ni cortarse. Android sigue poniendo
-    // su marco, su icono pequeno de la izquierda y la
-    // hora: eso no lo quita la aplicacion.
+    // Fase 139: informacion en toda la notificacion,
+    // sin fondo negro y sin contorno azul arriba.
+    // Captura 1000517662: el fondo negro ocupaba casi
+    // toda la tarjeta y la franja azul superior se veia
+    // como un contorno en medio. Correccion: placa
+    // industrial grafito/cobre de borde a borde, sin
+    // franja superior ni contorno negro, con un unico
+    // contorno alrededor de la notificacion y la
+    // informacion adaptada dentro ocupando todo el
+    // ancho y todo el largo que Android entrega. El
+    // marco, el icono pequeno y la hora los pone el
+    // sistema; eso no lo quita la aplicacion.
     private fun placaBase(c: Canvas, w: Int, h: Int,
         acento: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = LinearGradient(0f, 0f, w.toFloat(),
             h.toFloat(),
-            intArrayOf(0xFF0C1418.toInt(), 0xFF05080A.toInt(),
-                0xFF02040A.toInt()), null,
+            intArrayOf(0xFF26313D.toInt(), 0xFF17202A.toInt(),
+                0xFF1E2A33.toInt()), null,
             Shader.TileMode.CLAMP)
-        // Todo el rectangulo de la notificacion, de
-        // borde a borde, sin zonas grises ni negras
-        // fuera y sin contorno exterior.
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
         p.shader = null
-        p.color = TURQUESA; p.alpha = 12
+        p.color = TURQUESA; p.alpha = 14
         p.strokeWidth = 1.5f; p.style = Paint.Style.STROKE
         var gx = 120f
         while (gx < w) {
@@ -349,14 +344,13 @@ object Notificaciones111 {
         while (gy < h) {
             c.drawLine(0f, gy, w.toFloat(), gy, p); gy += 120f
         }
-        // Relieve industrial interior: franja de acento
-        // pegada al borde superior, sin marco alrededor.
-        p.style = Paint.Style.FILL; p.alpha = 255
-        p.color = acento
-        c.drawRect(0f, 0f, w.toFloat(), 8f, p)
-        p.alpha = 60
-        c.drawRect(0f, 8f, w.toFloat(), 14f, p)
-        p.alpha = 255
+        // Unico contorno: alrededor de la notificacion.
+        p.alpha = 255; p.color = acento; p.strokeWidth = 5f
+        c.drawRect(3f, 3f, w - 3f, h - 3f, p)
+        p.color = 0xFFD98A4A.toInt(); p.alpha = 150
+        p.strokeWidth = 2f
+        c.drawRect(10f, 10f, w - 10f, h - 10f, p)
+        p.alpha = 255; p.style = Paint.Style.FILL
     }
 
     /** Letra y numeros adaptados al ancho real dentro
@@ -898,11 +892,11 @@ object Notificaciones111 {
         vistaFlotante.setImageViewBitmap(R.id.tarjeta114,
             resumen)
         b.setSmallIcon(R.drawable.icono_zorro85)
-            // Fase 137: fondo industrial oscuro en toda
+            // Fase 139: fondo industrial grafito en toda
             // el area que Android permite colorear, sin
-            // zonas grises fuera de la tarjeta; donde el
-            // sistema no honre el coloreado queda su
-            // marco, declarado sin fingir.
+            // fondo negro ni zonas grises fuera de la
+            // tarjeta; donde el sistema no honre el
+            // coloreado queda su marco, declarado.
             .setColorized(true)
             .setColor(FONDO)
             .setContentTitle(titulo)

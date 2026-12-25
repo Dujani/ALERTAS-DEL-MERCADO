@@ -34,7 +34,7 @@ class Fase135Test {
         // (360x64dp): fitXY ya no estira la tarjeta.
         assertTrue(d.contains("val w = 1440"))
         assertTrue(d.contains("val h = 1024"))
-        assertTrue(d.contains("val h = 256"))
+        assertTrue(d.contains("val h = 192"))
         assertTrue(!d.contains("val w = 1080"))
     }
 

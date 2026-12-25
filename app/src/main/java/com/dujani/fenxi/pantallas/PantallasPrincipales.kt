@@ -287,18 +287,40 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                             "ANTES ${it.second}" } ?: "",
                         color = Ambar41, fontSize = 11.sp,
                         fontWeight = FontWeight.Bold) }
+                // Fase 144: en lugar de las letras de la
+                // derecha, barra de progreso con el mismo
+                // diseno segmentado y grosor unificado de
+                // las barras de colores bajo las graficas.
                 propio?.componentes?.forEach { c ->
-                    Row { Text(c.nombre, color = Suave43,
-                            fontSize = 11.sp)
-                        Spacer(Modifier.weight(1f))
-                        Text(if (c.valor == null)
-                                "SIN DATO · " + c.detalle
-                            else c.valor.toInt().toString() +
-                                " · " + c.detalle,
+                    Row(verticalAlignment =
+                            Alignment.CenterVertically,
+                        horizontalArrangement =
+                            Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(vertical = 2.dp)) {
+                        Text(c.nombre, color = Suave43,
+                            fontSize = 11.sp,
+                            modifier = Modifier.width(118.dp),
+                            maxLines = 1)
+                        Box(Modifier.weight(1f)) {
+                            Barra43(
+                                ((c.valor ?: 0.0) / 100.0)
+                                    .toFloat(),
+                                if (c.valor == null) Rojo43
+                                else colorMiedo49(
+                                    c.valor.toInt()),
+                                alto = GROSOR_BARRA103)
+                        }
+                        Text(if (c.valor == null) "SIN DATO"
+                            else c.valor.toInt().toString(),
                             color = if (c.valor == null) Rojo43
                                 else colorMiedo49(c.valor.toInt()),
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold) }
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.width(54.dp),
+                            textAlign = androidx.compose.ui.text
+                                .style.TextAlign.End)
+                    }
                 }
             }
         } }

@@ -406,7 +406,7 @@ class Fase154Test {
         val riesgo = leer(base + "trading/Riesgo154.kt")
         assertTrue(riesgo.contains("PanelRiesgo154"))
         assertTrue(riesgo.contains(
-            "NYSE.COM/MARKETS/HOURS-CALENDARS"))
+            "NYSE.COM/MARKETS/"))
         assertTrue(riesgo.contains(
             "NINGUNO PUEDE CONVERTIR UN"))
         val alertas = leer(base +

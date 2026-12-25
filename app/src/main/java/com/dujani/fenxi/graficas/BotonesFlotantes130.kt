@@ -120,6 +120,24 @@ object BotonesFlotantes130 {
                 if (tipo != null) botones +=
                     Boton130(i, tipo, ev)
             }
+            // Fase 134: todas las velas, tambien las
+            // pasadas y la primera de la derecha aunque sea
+            // bajista, muestran quien compra o vende. Si el
+            // volumen no alcanza minorista (x1.3) o el cuerpo
+            // es debil, la direccion real de la vela se
+            // clasifica en el cajon menor (minorista) y la
+            // evidencia declara el volumen real; sin volumen
+            // se declara sin volumen, no se inventa tamano
+            // institucional ni ballena.
+            if (botones.none { it.indiceVela == i }) {
+                val compraDir = if (cuerpo != 0.0) cuerpo > 0
+                    else cierreEnRango >= .5
+                botones += Boton130(i,
+                    if (compraDir) Tipo.COMPRA_MINORISTA
+                    else Tipo.VENTA_MINORISTA,
+                    if (ratioVol != null) ev
+                    else "direccion vela, sin volumen")
+            }
             // Panico / euforia: volumen y rango extremos con
             // cierre pegado al extremo de la vela.
             if (ratioVol != null && ratioVol >= 2.5 &&
@@ -172,7 +190,10 @@ object BotonesFlotantes130 {
         // Acumulacion / distribucion: 10 velas de rango
         // estrecho, volumen creciente y cierres cargados a
         // un lado (compra silenciosa o venta distribuyendo).
-        val ultimas = velas.takeLast(10)
+        // Fase 134: acumulacion/distribucion en cada vela
+        // pasada, no solo en la ultima ventana.
+        for (fin in 9 until velas.size) {
+        val ultimas = velas.subList(fin - 9, fin + 1)
         val vols = ultimas.mapNotNull { it.volumen }
         if (ultimas.size == 10 && vols.size == 10) {
             val rangoTotal = ultimas.maxOf { it.maximo } -
@@ -185,7 +206,7 @@ object BotonesFlotantes130 {
             val cierresArriba = ultimas.count {
                 it.cierre >= it.apertura }
             if (estrecho && volumenCrece) {
-                val indice = velas.lastIndex
+                val indice = fin
                 if (cierresArriba >= 7) botones += Boton130(
                     indice, Tipo.ACUMULACION,
                     "volumen crece, precio estrecho")
@@ -194,9 +215,13 @@ object BotonesFlotantes130 {
                     "volumen crece, precio estrecho")
             }
         }
+        }
         // Orden grande oculta (iceberg): volumenes casi
         // iguales repetidos en precio parecido sin avance.
-        val ventana = velas.takeLast(12)
+        // Fase 134: iceberg en cada vela pasada, no solo
+        // en la ultima ventana.
+        for (fin in 11 until velas.size) {
+        val ventana = velas.subList(fin - 11, fin + 1)
         val conVol = ventana.withIndex()
             .filter { (it.value.volumen ?: 0.0) > 0 }
         if (conVol.size >= 6) {
@@ -210,7 +235,7 @@ object BotonesFlotantes130 {
                 val dispersion = (precios.max() - precios.min()) /
                     precios.average()
                 if (dispersion <= .01) {
-                    val indice = velas.size - 12 +
+                    val indice = fin - 11 +
                         repetidos.last().index
                     val tipo = if (repetidos.last().value.alcista)
                         Tipo.ORDEN_OCULTA_COMPRA
@@ -219,6 +244,7 @@ object BotonesFlotantes130 {
                         "volumen repetido x${repetidos.size}")
                 }
             }
+        }
         }
         // Ballena en el libro real: un solo nivel concentra
         // gran parte del valor total cerca del precio.

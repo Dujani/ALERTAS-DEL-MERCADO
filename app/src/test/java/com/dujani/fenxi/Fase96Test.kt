@@ -100,8 +100,8 @@ class Fase96Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 134"))
-        assertTrue(gradle.contains("1.3.7-fase133"))
+        assertTrue(gradle.contains("versionCode = 135"))
+        assertTrue(gradle.contains("1.3.8-fase134"))
         val base = leer("src/main/java/com/dujani/fenxi/" +
             "datos/BaseDatosLocal.kt")
         assertTrue(base.contains("Anthropic oficial"))

@@ -67,15 +67,20 @@ fun GraficoIndicadores121(
     // Fase 130: mini botones flotantes compra/venta sobre
     // la vela detectada; aparecen con la deteccion nueva y
     // desaparecen solos en unos segundos.
+    // Fase 134: detecciones en TODAS las velas visibles,
+    // tambien las pasadas, sincronizadas con la
+    // temporalidad elegida (15M, 30M, 1H y todas, porque
+    // se calculan de las velas de esa temporalidad). Ya no
+    // se recorta a los ultimos 6 botones.
     val botones130 = remember(velas, libro) {
         BotonesFlotantes130.detectar(velas, libro)
             .filter { it.indiceVela >= velas.size - 36 }
-            .takeLast(6)
     }
     val firma130 = botones130.joinToString("|") {
         "${velas.getOrNull(it.indiceVela)?.tiempoEn}-${it.tipo}"
     }
     var edad130 by remember(firma130) { mutableLongStateOf(0L) }
+    var ciclo134 by remember(firma130) { mutableLongStateOf(0L) }
     // Fase 132: botones continuamente intermitentes, no
     // una vez y desaparecer. Cada deteccion real nueva
     // (firma130 cambia) reinicia el ciclo al momento:
@@ -84,10 +89,13 @@ fun GraficoIndicadores121(
     // velas/libro sincronizados; sin deteccion no hay
     // boton inventado.
     LaunchedEffect(firma130) {
-        edad130 = 0L
+        edad130 = 0L; ciclo134 = 0L
         while (botones130.isNotEmpty()) {
             delay(250L)
-            edad130 = (edad130 + 250L) % 10_000L
+            edad130 += 250L
+            if (edad130 >= 10_000L) {
+                edad130 = 0L; ciclo134++
+            }
         }
     }
     Canvas(Modifier.fillMaxWidth().height(alto.dp)) {
@@ -234,22 +242,17 @@ fun GraficoIndicadores121(
             // solido. Se agrupa el libro por filas de precio y
             // cada fila se pinta con degradado vertical que se
             // apaga arriba y abajo, alfa baja, mas un resplandor
-            // ambiental verde a la izquierda y rojo a la derecha.
+            // Fase 134: arriba verde (compras) y abajo rojo
+            // (ventas), difuminado sin tapar las velas; las
+            // filas del libro real conservan su color real
+            // (compra verde, venta roja) donde este el nivel.
             drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF16C784).copy(alpha = .07f),
-                        Color.Transparent),
-                    center = Offset(size.width * .22f,
-                        mainTop + mainH * .55f),
-                    radius = size.width * .55f),
-                Offset(0f, mainTop), Size(size.width, mainH))
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFFEA3943).copy(alpha = .07f),
-                        Color.Transparent),
-                    center = Offset(size.width * .78f,
-                        mainTop + mainH * .45f),
-                    radius = size.width * .55f),
+                Brush.verticalGradient(
+                    0f to Color(0xFF16C784).copy(alpha = .10f),
+                    .45f to Color.Transparent,
+                    .55f to Color.Transparent,
+                    1f to Color(0xFFEA3943).copy(alpha = .10f),
+                    startY = mainTop, endY = mainBottom),
                 Offset(0f, mainTop), Size(size.width, mainH))
             val filas = 36
             val altoFila = mainH / filas
@@ -420,7 +423,21 @@ fun GraficoIndicadores121(
                 textSize = (size.width * .018f).coerceIn(15f, 23f)
                 color = android.graphics.Color.WHITE
             }
-            botones130.forEachIndexed { orden, boton ->
+            // Fase 134: todas las velas por tandas
+            // intermitentes de 6 velas para que los mini
+            // cuadritos no se tapen entre si; la primera
+            // vela de la derecha siempre se muestra con
+            // quien compra o vende, aunque sea bajista.
+            val velasConBoton = botones130
+                .map { it.indiceVela }.distinct().sorted()
+            val grupos134 = velasConBoton.chunked(6)
+            val grupo134 = if (grupos134.isEmpty()) emptyList()
+                else grupos134[(ciclo134 % grupos134.size)
+                    .toInt()]
+            val visibles134 = botones130.filter {
+                it.indiceVela in grupo134 ||
+                    it.indiceVela == velas.lastIndex }
+            visibles134.forEachIndexed { orden, boton ->
                 val i = boton.indiceVela - desde
                 if (i !in visibles.indices) return@forEachIndexed
                 val v = visibles[i]

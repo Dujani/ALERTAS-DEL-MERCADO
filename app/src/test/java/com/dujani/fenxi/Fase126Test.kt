@@ -32,7 +32,7 @@ class Fase126Test {
             "src/main/res/layout/notificacion_tarjeta114.xml")
         // Fase 137: fondo industrial de borde a borde
         // sin zonas grises fuera, ya no transparente.
-        assertTrue(notif.contains("#05080A"))
+        assertTrue(notif.contains("#17202A"))
         assertTrue(!notif.contains("transparent"))
     }
 

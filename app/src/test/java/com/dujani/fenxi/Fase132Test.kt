@@ -52,13 +52,13 @@ class Fase132Test {
         val indicadores = leer(
             "src/main/java/com/dujani/fenxi/diseno/" +
                 "GraficoIndicadores121.kt")
-        // Visibles 6 s, ocultos 4 s, repiten cada 10 s
-        // mientras la detección siga; detección nueva
-        // reinicia el ciclo al momento.
+        // Visibles 6 s, ocultos 4 s, repiten cada 10 s.
+        // Fase 139: ciclo por reloj para que los tercios
+        // roten derecha, medio e izquierdo sin reiniciar.
         assertTrue(indicadores.contains(
-            "edad130 >= 10_000L"))
+            "ahora139 % 10_000L"))
         assertTrue(indicadores.contains(
-            "while (botones130.isNotEmpty())"))
+            "ahora139 / 10_000L"))
         assertTrue(indicadores.contains("edad130 < 6_000L"))
     }
 

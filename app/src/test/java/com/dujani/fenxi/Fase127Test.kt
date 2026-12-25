@@ -34,7 +34,7 @@ class Fase127Test {
             "src/main/res/layout/notificacion_tarjeta114.xml")
         // Todo el largo, sin fondo ni margenes.
         assertTrue(layout.contains("fitXY"))
-        assertTrue(layout.contains("#05080A"))
+        assertTrue(layout.contains("#17202A"))
         assertTrue(!layout.contains("fitCenter"))
     }
 

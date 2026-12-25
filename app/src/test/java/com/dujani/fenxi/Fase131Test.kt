@@ -47,8 +47,8 @@ class Fase131Test {
         assertTrue(cerrada.contains("64dp"))
         assertTrue(abierta.contains("fitXY"))
         assertTrue(cerrada.contains("fitXY"))
-        assertTrue(abierta.contains("#05080A"))
-        assertTrue(cerrada.contains("#05080A"))
+        assertTrue(abierta.contains("#17202A"))
+        assertTrue(cerrada.contains("#17202A"))
     }
 
     @Test fun version131() {

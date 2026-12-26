@@ -12,7 +12,7 @@ class Fase97Test {
         assertTrue(wf.contains("fase101-modelos-recientes"))
         assertTrue(wf.contains("tvm-ffi"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 163"))
-        assertTrue(gradle.contains("1.6.6-fase162"))
+        assertTrue(gradle.contains("versionCode = 164"))
+        assertTrue(gradle.contains("1.6.7-fase163"))
     }
 }

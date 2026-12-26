@@ -748,6 +748,26 @@ object Carinosa104 {
             coincide)
     }
 
+    /** Fase 163: QR valido verificado decodificando el
+     *  QR generado y comparando con el destino, sin
+     *  mostrar valores: Binance Pay escanea para pagar,
+     *  en cadena retiro/billetera, formato estandar de
+     *  cada red con moneda, red, memo obligatorio y
+     *  monto de precio real. */
+    fun qrVerificado163(texto: String): Boolean {
+        val bmp = qr(texto, 512) ?: return false
+        val px = IntArray(bmp.width * bmp.height)
+        bmp.getPixels(px, 0, bmp.width, 0, 0,
+            bmp.width, bmp.height)
+        val fuente = com.google.zxing.RGBLuminanceSource(
+            bmp.width, bmp.height, px)
+        val bin = com.google.zxing.BinaryBitmap(
+            com.google.zxing.common.HybridBinarizer(fuente))
+        return runCatching {
+            com.google.zxing.MultiFormatReader()
+                .decode(bin).text == texto }.getOrDefault(false)
+    }
+
     fun esEnlace(texto: String): Boolean =
         texto.startsWith("http://") || texto.startsWith("https://")
 
@@ -936,6 +956,24 @@ fun PanelCarinosa104(state: UiState) {
                 redActual.nombre) }?.let { cripto = it
                 horaPrecio141 = System.currentTimeMillis() }
     }
+    // Fase 163: conversion con precio real y reintento
+    // cada 15 s si la fuente falla, declarando sin
+    // precio, sin PRÓXIMAMENTE pegado.
+    LaunchedEffect(redClave, cripto.simbolo) {
+        while (cripto.precioUsd <= 0 ||
+            cripto.simbolo != Carinosa104.red(redClave).simbolo) {
+            kotlinx.coroutines.delay(15_000L)
+            val r = Carinosa104.red(redClave)
+            withContext(Dispatchers.IO) {
+                Carinosa104.precioReal(r.simbolo, r.nombre) }
+                ?.let { cripto = it
+                    horaPrecio141 = System.currentTimeMillis() }
+            if (Moneda56.tasas["MXN"] == null)
+                withContext(Dispatchers.IO) {
+                    Moneda56.descargar(ctx,
+                        state.ajustes.moneda) }
+        }
+    }
     val monto = montoTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
     val red = catalogoRedes.firstOrNull { it.clave == redClave }
         ?: Carinosa104.red(redClave)
@@ -1041,7 +1079,7 @@ fun PanelCarinosa104(state: UiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconoOficial50("MXN", 34)
                 Spacer(Modifier.width(8.dp))
-                Text(tr("MONTO RÁPIDO"), color = Color.White,
+                Text(tr("MONTO SUGERIDO"), color = Color.White,
                     fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
                 Text("MXN", color = Suave43, fontSize = 12.sp)
@@ -1114,8 +1152,8 @@ fun PanelCarinosa104(state: UiState) {
                         IconoOficial50(red.simbolo, 48)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(tr("MONEDA"), color = Suave43,
-                                fontSize = 11.sp,
+                            Text(tr("MONEDA"), color = Color.White,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold, maxLines = 1)
                             Text(red.simbolo, color = Color.White,
                                 fontSize = 20.sp,
@@ -1160,7 +1198,7 @@ fun PanelCarinosa104(state: UiState) {
                                 antiguedad141(Moneda56.actualizadoEn),
                                 color = Suave43, fontSize = 11.sp)
                         } else Text(
-                            "PRÓXIMAMENTE · SIN TASA O PRECIO REAL DE ${red.simbolo}",
+                            "SIN PRECIO REAL DE ${red.simbolo} · REINTENTANDO",
                             color = Rojo43, fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold)
                     }
@@ -1448,6 +1486,14 @@ fun PanelCarinosa104(state: UiState) {
                             maxLines = 1)
                     }
                 }
+                if (qrTexto != null) Text(
+                    if (remember(qrTexto) {
+                            Carinosa104.qrVerificado163(qrTexto) })
+                        tr("QR VÁLIDO · VERIFICADO AL GENERARLO")
+                    else tr("QR NO VERIFICADO · NO ESCANEES"),
+                    color = Ambar41, fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center)
                 // Direccion completa + copiar; etiqueta con
                 // su propio copiar y copia conjunta.
                 Column(Modifier.fillMaxWidth().clip(forma42Chica)
@@ -1778,7 +1824,7 @@ fun AvisoCopiaAlterada109() {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).height(68.dp).clip(forma42Chica)
+            Box(Modifier.weight(1f).heightIn(min = 68.dp).clip(forma42Chica)
                 .background(turquesa)
                 .clickable { entendido = true },
                 contentAlignment = Alignment.Center) {
@@ -1786,7 +1832,7 @@ fun AvisoCopiaAlterada109() {
                     color = Color(0xFF04222A), fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold)
             }
-            Box(Modifier.weight(1f).height(68.dp).clip(forma42Chica)
+            Box(Modifier.weight(1f).heightIn(min = 68.dp).clip(forma42Chica)
                 .background(placa).border(2.dp, naranja, forma42Chica)
                 .clickable { verDetalle = !verDetalle },
                 contentAlignment = Alignment.Center) {

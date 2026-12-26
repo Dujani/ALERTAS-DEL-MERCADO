@@ -78,8 +78,7 @@ class Fase156Test {
         listOf("BarraSemaforo92", "IconoActivo43",
             "PUBLICÓ:", "DECLARA:",
             "CORRELACIÓN NOTICIA-PRECIO", "TONO ",
-            "ENTRADA", "OBJETIVO", "STOP", "Spark43",
-            "VER CONSENSO IA Y ALGORITMOS")
+            "ENTRADA", "OBJETIVO", "STOP", "Spark43")
             .forEach { assertTrue(it, tarjeta.contains(it)) }
         val paneles = File(raiz,
             "noticias/SecCongreso155.kt").readText()

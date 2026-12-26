@@ -16,7 +16,7 @@ class Fase158Test {
             "CONSENSO Y ALGORITMOS UNIFICADOS"))
         assertTrue(alg.contains("FUERA DE ANÁLISIS IA"))
         assertTrue(alg.contains("SESGO"))
-        assertTrue(alg.contains("INVALIDACIÓN"))
+        assertTrue(alg.contains("CON CONFIANZA"))
         assertTrue(alg.contains("ResumenSecBreve158"))
         assertTrue(alg.contains("EvidenciaVisual158"))
         // Detalle tecnico solo al tocar.

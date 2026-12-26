@@ -1306,10 +1306,13 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val senal = senalIA39(def, state.quotes[def.id])
         Text(if (senal == null)
+                // Fase 169: sesgo complementado con
+                // confianza y fuerza una sola vez, sin
+                // invalidación, stop, entrada, objetivo
+                // ni hipótesis no recomendación.
                 "SESGO: SIN COTIZACIÓN REAL DE " +
                     def.simbolo + " TODAVÍA, NO SE INVENTA " +
-                    "ANÁLISIS. FUERZA E INVALIDACIÓN SIN " +
-                    "DATO HASTA QUE LA FUENTE RESPONDA."
+                    "ANÁLISIS."
             else "SESGO " +
                 (if (senal.alcista) "ALCISTA" else "BAJISTA") +
                 " CON CONFIANZA " + senal.confianza +
@@ -1317,13 +1320,7 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
                 (when { senal.confianza >= 70 -> "ALTA"
                         senal.confianza >= 45 -> "MEDIA"
                         else -> "BAJA" }) +
-                " · INVALIDACIÓN SI EL PRECIO CRUZA EL " +
-                "STOP " + "%.4f".format(senal.stopLoss) +
-                " · ENTRADA " + "%.4f".format(senal.entrada) +
-                " · OBJETIVO " +
-                "%.4f".format(senal.objetivo) +
-                ". HIPÓTESIS CON DATOS REALES, NO " +
-                "RECOMENDACIÓN DE COMPRA NI VENTA.",
+                ".",
             color = Crema42, fontSize = 12.sp)
         val noticia = state.expedientes.firstOrNull { e ->
             def.id in e.activos ||

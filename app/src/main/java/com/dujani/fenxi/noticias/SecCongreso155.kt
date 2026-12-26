@@ -1606,21 +1606,14 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
             runCatching { cargarFichaSec155(ctx, def) }
                 .getOrNull() } }
     val r = resultado
+    // Fase 169: SEC/8-K oculto sin documento real;
+    // solo aparece el resumen real cuando existe.
+    if (r == null || r.sinIdentificacion || r.noReporta ||
+        r.error != null ||
+        r.resumen?.filas.isNullOrEmpty()) return
     Etiqueta43("RESUMEN SEC Y 8-K · LO MÁS IMPORTANTE",
         Ambar41, 12)
     when {
-        r == null -> Texto155("CONSULTANDO LA SEC DE " +
-            def.simbolo + "…", Ambar41)
-        r.sinIdentificacion -> Texto155(
-            "PRÓXIMAMENTE · SIN IDENTIFICACION DEDICADA " +
-                "DE CONTACTO PARA LA SEC EN ESTA COPIA; " +
-                "NO SE FINGEN DOCUMENTOS NI CIFRAS.",
-            Rojo43)
-        r.noReporta -> Texto155(def.simbolo + " (" +
-            def.nombre + "): SIN ESA FUENTE, NO REPORTA " +
-            "A LA SEC EN EL REGISTRO OFICIAL; NO SE " +
-            "INVENTA RESUMEN SEC NI 8-K.", Ambar41)
-        r.error != null -> Texto155(r.error, Rojo43)
         else -> {
             val fila = r.resumen?.filas?.firstOrNull()
             Texto155((r.empresa ?: def.nombre) + " · " +

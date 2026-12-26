@@ -20,7 +20,7 @@ class Fase158Test {
         assertTrue(alg.contains("ResumenSecBreve158"))
         assertTrue(alg.contains("EvidenciaVisual158"))
         // Detalle tecnico solo al tocar.
-        assertTrue(alg.contains("if (detalle) Text("))
+        assertTrue(alg.contains("if (detalle) {"))
         assertTrue(alg.contains("PRESIÓN COMPRADORA"))
     }
 

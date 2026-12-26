@@ -51,10 +51,13 @@ object Complemento128 {
 
     // Algoritmos equivalentes a un indicador de la grafica:
     // indice en Algoritmos31.nombres -> indicador que ya vota.
+    // Fase 157 auditoria: indices reales en
+    // Algoritmos31.nombres (antes corridos por uno:
+    // 35 es OBV, 39 es Parabolic SAR).
     private val duplicados = mapOf(
-        35 to "VWAP",       // VWAP desviacion
-        36 to "ICHIMOKU",   // Ichimoku
-        39 to "BOLLINGER")  // Bollinger %B
+        36 to "VWAP",       // VWAP desviacion
+        37 to "ICHIMOKU",   // Ichimoku
+        40 to "BOLLINGER")  // Bollinger %B
 
     private fun media(v: List<Double>): Double? =
         if (v.isEmpty()) null else v.average()

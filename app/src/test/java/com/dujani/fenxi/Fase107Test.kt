@@ -11,7 +11,7 @@ class Fase107Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         val gradle = File(raiz, "build.gradle.kts").readText()
         assertTrue(gradle.contains("versionCode = 157"))
-        assertTrue(gradle.contains("1.6.0-fase156"))
+        assertTrue(gradle.contains("1.6.1-fase157"))
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",

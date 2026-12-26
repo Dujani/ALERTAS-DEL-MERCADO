@@ -1171,170 +1171,109 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                     it.sesgo } ?: "",
             aprendizaje = calculado92.third.map { it.second },
             miedoCodicia = state.miedoCodicia?.valor)
-        Etiqueta43("COMPLEMENTO CONJUNTO · INDICADORES + " +
-            "ALGORITMOS + NOTICIAS + IA + APRENDIZAJE",
-            Ambar41, 13)
-        Text(Complemento128.resumen(complemento128),
-            color = when {
-                complemento128.consenso == null -> Rojo43
-                complemento128.consenso >= 18 -> Verde43
-                complemento128.consenso <= -18 -> Rojo43
-                else -> Crema42 },
-            fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        BarraUnificada101(
-            (((complemento128.consenso ?: 0.0) + 100) / 200)
-                .toFloat(),
-            complemento128.consenso?.let { it >= 0 })
-        complemento128.grupos.forEach { grupo ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(grupo.nombre + " " + grupo.conDato + "/" +
-                    grupo.total,
-                    color = Crema42, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Text(grupo.puntuacion?.let {
-                        "%+.0f".format(it) }
-                    ?: "PRÓXIMAMENTE · SIN DATO REAL",
-                    color = when {
-                        grupo.puntuacion == null -> Rojo43
-                        grupo.puntuacion >= 0 -> Verde43
-                        else -> Rojo43 },
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold)
-            }
+        // Fase 157: tarjeta unica de consenso final y
+        // nueve familias unificadas con una barra por
+        // familia y detalle desplegable. Antes salian
+        // decenas de barras: grupos del complemento, 10
+        // apartados con barra, aprendizajes con barra y
+        // los 50 uno por uno con barra. Ningun algoritmo
+        // se quita ni se esconde; los equivalentes no
+        // votan dos veces y el conteo unico auditado es
+        // 68 (50 + 18 extras; VWAP/Ichimoku/Bollinger de
+        // la grafica y miedo/codicia son el mismo dato
+        // que sus algoritmos y no se cuentan aparte).
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Etiqueta43("CONSENSO FINAL ÚNICO · " +
+                Familias157.catalogo().size +
+                " ALGORITMOS ÚNICOS AUDITADOS", Ambar41, 13)
+            Text(Complemento128.resumen(complemento128),
+                color = when {
+                    complemento128.consenso == null -> Rojo43
+                    complemento128.consenso >= 18 -> Verde43
+                    complemento128.consenso <= -18 -> Rojo43
+                    else -> Crema42 },
+                fontSize = 11.sp, fontWeight = FontWeight.Bold)
             BarraUnificada101(
-                (((grupo.puntuacion ?: 0.0) + 100) / 200)
+                (((complemento128.consenso ?: 0.0) + 100) / 200)
                     .toFloat(),
-                grupo.puntuacion?.let { it >= 0 })
-        }
-        // Fase 149: maquina del tiempo en Analisis IA,
-        // complementada con este mismo complemento
-        // conjunto (IA disponible segun modo elegido, 31
-        // algoritmos de mercado, internos y de noticias
-        // hasta 50, indicadores con voto interno,
-        // aprendizaje y noticias relevantes) sin contar
-        // dos veces la misma evidencia; la probabilidad
-        // sale solo de las sesiones reales.
+                complemento128.consenso?.let { it >= 0 })
+            @Composable fun renglon(nombre: String,
+                                   valor: String) {
+                Row(verticalAlignment =
+                    Alignment.CenterVertically) {
+                    Text(nombre, color = Suave43,
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f))
+                    Text(valor, color = when {
+                            valor.startsWith("PRÓXIMAMENTE") ->
+                                Rojo43
+                            else -> Crema42 },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                }
+            }
+            renglon("PROBABILIDAD FINAL",
+                ap.probabilidadFinal?.let {
+                    "%.0f %% SUBIDA · %.0f %% BAJADA"
+                        .format(it, 100 - it) }
+                    ?: "PRÓXIMAMENTE · FALTAN VELAS")
+            renglon("CONFIANZA AJUSTADA",
+                ap.confianza?.let { "%.0f %%".format(it) }
+                    ?: "PRÓXIMAMENTE · SIN ACIERTOS MEDIDOS")
+            renglon("RÉGIMEN", ap.regimen)
+            renglon("RIESGO",
+                ap.riesgo?.let { r ->
+                    (when { r < 33 -> "BAJO"; r < 66 -> "MEDIO"
+                            else -> "ALTO" }) +
+                        " %.0f/100 · KELLY ".format(r) +
+                        (ap.kelly?.let { "%.0f %%".format(
+                            it.coerceIn(0.0, 100.0)) }
+                            ?: "PRÓXIMAMENTE · FALTAN VELAS") }
+                    ?: "PRÓXIMAMENTE · FALTAN VELAS")
+            renglon("MOTIVO PRINCIPAL", ap.motivoPrincipal)
+            renglon("CASOS PARECIDOS", ap.casosParecidos)
+            renglon("RANGO PROBABLE CON SOPORTE",
+                ap.rangoProbable)
+            renglon("LIQUIDEZ",
+                ap.liquidez?.let { l ->
+                    (when { l >= 33 -> "ALTA"
+                            l >= -33 -> "MEDIA"
+                            else -> "BAJA" }) +
+                        " %+.0f".format(l) }
+                    ?: "PRÓXIMAMENTE · SIN VOLUMEN REAL")
+            renglon("CORRELACIÓN",
+                ap.correlacion?.let { "%+.0f %%".format(it) }
+                    ?: "PRÓXIMAMENTE · SIN OTROS ACTIVOS")
+            renglon("DECISIÓN HIPÓTESIS", ap.decision)
+            complemento128.grupos.forEach { grupo ->
+                renglon(grupo.nombre + " " + grupo.conDato +
+                    "/" + grupo.total,
+                    grupo.puntuacion?.let {
+                        "%+.0f".format(it) }
+                        ?: "PRÓXIMAMENTE · SIN DATO REAL")
+            }
+            if (complemento128.faltantes.isNotEmpty())
+                Text("FALTANTES: " +
+                    complemento128.faltantes
+                        .joinToString(" · ").uppercase(),
+                    color = Rojo43, fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold)
+        } }
+        PanelFamilias157(Familias157.votar(
+            resultados = resultados,
+            indicadores = votoInd128.componentes,
+            avanzados = calculado92.third,
+            ia = ia128?.puntuacion?.toDouble(),
+            noticias = impacto(false),
+            miedo = state.miedoCodicia?.valor))
+        // Fase 149: maquina del tiempo complementada con
+        // este mismo consenso, sin contar dos veces.
         PanelMaquinaTiempo149(state, def,
             complemento = complemento128,
             velasCrudas = velas)
-        // Los 10 apartados unificados
-        @Composable fun filaApartado(numero: Int, nombre: String,
-                         valor: String, fraccion: Float,
-                         positivo: Boolean?) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$numero · $nombre", color = Crema42,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Text(valor, color = when {
-                        valor.startsWith("PRÓXIMAMENTE") -> Rojo43
-                        positivo == true -> Verde43
-                        positivo == false -> Rojo43
-                        else -> Ambar41 },
-                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            BarraUnificada101(fraccion, positivo)
-        }
-        filaApartado(1, "PROBABILIDAD FINAL",
-            ap.probabilidadFinal?.let {
-                "%.0f %% SUBIDA · %.0f %% BAJADA".format(it, 100 - it) }
-                ?: "PRÓXIMAMENTE · FALTAN VELAS",
-            ((ap.probabilidadFinal ?: 50.0) / 100).toFloat(),
-            ap.probabilidadFinal?.let { it >= 50 })
-        filaApartado(2, "CONFIANZA AJUSTADA",
-            ap.confianza?.let { "%.0f %%".format(it) }
-                ?: "PRÓXIMAMENTE · SIN ACIERTOS MEDIDOS",
-            ((ap.confianza ?: 0.0) / 100).toFloat(),
-            ap.confianza?.let { it >= 50 })
-        filaApartado(3, "RÉGIMEN", ap.regimen, 0.5f,
-            when {
-                ap.regimen.contains("ALCISTA") -> true
-                ap.regimen.contains("BAJISTA") -> false
-                else -> null })
-        filaApartado(4, "RIESGO",
-            ap.riesgo?.let { r ->
-                (when { r < 33 -> "BAJO"; r < 66 -> "MEDIO"
-                        else -> "ALTO" }) +
-                    " %.0f/100 · KELLY ".format(r) +
-                    (ap.kelly?.let { "%.0f %%".format(
-                        it.coerceIn(0.0, 100.0)) }
-                        ?: "PRÓXIMAMENTE") }
-                ?: "PRÓXIMAMENTE · FALTAN VELAS",
-            ((ap.riesgo ?: 0.0) / 100).toFloat(),
-            ap.riesgo?.let { it < 50 })
-        filaApartado(5, "MOTIVO PRINCIPAL", ap.motivoPrincipal,
-            0.5f, null)
-        filaApartado(6, "CASOS PARECIDOS", ap.casosParecidos,
-            0.5f, null)
-        filaApartado(7, "RANGO PROBABLE", ap.rangoProbable,
-            0.5f, null)
-        filaApartado(8, "LIQUIDEZ",
-            ap.liquidez?.let { l ->
-                (when { l >= 33 -> "ALTA"; l >= -33 -> "MEDIA"
-                        else -> "BAJA" }) + " %+.0f".format(l) }
-                ?: "PRÓXIMAMENTE · SIN VOLUMEN REAL",
-            (((ap.liquidez ?: 0.0) + 100) / 200).toFloat(),
-            ap.liquidez?.let { it >= 0 })
-        filaApartado(9, "CORRELACIÓN",
-            ap.correlacion?.let { "%+.0f %%".format(it) }
-                ?: "PRÓXIMAMENTE · SIN OTROS ACTIVOS",
-            (((ap.correlacion ?: 0.0) + 100) / 200).toFloat(),
-            ap.correlacion?.let { it >= 0 })
-        filaApartado(10, "DECISIÓN", ap.decision, 0.5f,
-            when {
-                ap.decision.contains("ALCISTA") -> true
-                ap.decision.contains("BAJISTA") -> false
-                else -> null })
-        if (!completo95) {
-            Text("HIPÓTESIS UNIFICADA DE LOS ALGORITMOS CON " +
-                "DATOS REALES, NO RECOMENDACIÓN DE COMPRA NI VENTA",
-                color = Suave43, fontSize = 11.sp)
-            return@Column
-        }
-        Etiqueta43("APRENDIZAJES AVANZADOS INTERNOS", Ambar41, 13)
-        val avanzados = calculado92.third
-        avanzados.forEach { (nombre, valor) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(nombre, color = Crema42, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                Text(valor?.let { "%+.0f".format(it) }
-                    ?: "PRÓXIMAMENTE · SIN SERIE SUFICIENTE",
-                    color = if (valor == null) Rojo43
-                        else if (valor >= 0) Verde43 else Rojo43,
-                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            BarraUnificada101(
-                (((valor ?: 0.0) + 100) / 200.0).toFloat(),
-                if (valor == null) null else valor >= 0)
-        }
-        Text("Internos en Análisis, Noticias impacto y Señal: " +
-            "corren en el teléfono sobre datos reales; federado " +
-            "es local FedAvg sin servidor, declarado así.",
-            color = Suave43, fontSize = 11.sp)
-        // Los 50 algoritmos, uno por uno
-        Etiqueta43("LOS 50 ALGORITMOS", Ambar41, 11)
-        resultados.forEachIndexed { i, resultado ->
-            val p = resultado.puntuacion
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}. ${resultado.nombre}",
-                    color = Crema42, fontSize = 12.sp,
-                    modifier = Modifier.weight(1f))
-                Text(if (p == null)
-                        "PRÓXIMAMENTE · ${resultado.motivoSinDato}"
-                    else "%+.0f".format(p),
-                    color = when {
-                        p == null -> Rojo43
-                        p >= 0 -> Verde43
-                        else -> Rojo43 },
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-            BarraUnificada101(
-                (((p ?: 0.0) + 100) / 200).toFloat(),
-                if (p == null) null else p >= 0)
-        }
-        Text("HIPÓTESIS DE LOS 50 ALGORITMOS CON DATOS REALES, " +
-            "NO RECOMENDACIÓN DE COMPRA NI VENTA",
+        Text("HIPÓTESIS UNIFICADA DE LOS ALGORITMOS CON " +
+            "DATOS REALES, NO RECOMENDACIÓN DE COMPRA NI VENTA",
             color = Suave43, fontSize = 11.sp)
     }
 }

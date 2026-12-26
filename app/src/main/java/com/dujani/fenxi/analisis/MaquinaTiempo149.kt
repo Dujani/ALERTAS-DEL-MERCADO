@@ -780,10 +780,17 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 velasUsadas, temporalidad, resolucion)
         }?.also { MaquinaTiempo149.guardarUltimo149(it) }
     }
+    // Fase 159 ANACRONIA tal cual la imagen aprobada:
+    // debajo de la tarjeta de senal (Entrar, Cobrar
+    // ganancia y Cortar perdida una sola vez arriba),
+    // sin tarjeta Maquina del Tiempo separada
+    // repitiendo precios y sin apartado como sales.
+    var detalle159 by remember(def.id, temporalidad) {
+        mutableStateOf(false) }
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("MÁQUINA DEL TIEMPO", color = Ambar41,
+            Text("ANACRONÍA", color = Ambar41,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.weight(1f))
@@ -791,28 +798,8 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 color = Suave43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
         }
-        if (plan != null && !compacto) Row(
-            horizontalArrangement =
-                Arrangement.spacedBy(9.dp)) {
-            Dato43("ENTRADA", formatoPrecio(plan.entrada,
-                MayusculasCore.decimales63(plan.entrada)),
-                Modifier.weight(1f))
-            Dato43("OBJETIVO", formatoPrecio(plan.objetivo,
-                MayusculasCore.decimales63(plan.objetivo)),
-                Verde43, Modifier.weight(1f))
-            Dato43("STOP", formatoPrecio(plan.stop,
-                MayusculasCore.decimales63(plan.stop)),
-                Rojo43, Modifier.weight(1f))
-        }
-        if (planGuardado152 != null) Text(
-            PlanSalida152.difiereDeSenal152(
-                planGuardado152, senal),
-            color = Ambar41, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold)
         val r = resultado
-        if (r == null) {
-            // Rojo pulsable con el motivo, como todo lo
-            // que aun no tiene dato real suficiente.
+        if (plan == null || r == null) {
             Chip43("PRÓXIMAMENTE · SIN DATO SUFICIENTE",
                 color = Rojo43,
                 modifier = Modifier.fillMaxWidth()) {
@@ -822,165 +809,160 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     velasUsadas),
                 color = Rojo43, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold)
-            else Text("TOCA PARA VER EL MOTIVO · TEMPORALIDAD " +
-                temporalidad + " · " + velasUsadas.size +
-                " VELAS REALES",
+            else Text("TOCA PARA VER EL MOTIVO · " +
+                "TEMPORALIDAD " + temporalidad + " · " +
+                velasUsadas.size + " VELAS REALES",
                 color = Suave43, fontSize = 12.sp)
             return@Column
         }
-        Row(horizontalArrangement =
-            Arrangement.spacedBy(9.dp)) {
-            Dato43("OBJETIVO PRIMERO",
-                MaquinaTiempo149.pct149(r.pctObjetivo),
-                Verde43, Modifier.weight(1f))
-            Dato43("STOP PRIMERO",
-                MaquinaTiempo149.pct149(r.pctStop),
-                Rojo43, Modifier.weight(1f))
-            Dato43("ABIERTA AL CIERRE",
-                MaquinaTiempo149.pct149(r.pctAbierta),
-                Ambar41, Modifier.weight(1f))
+        val unidad = when (def.categoria.name) {
+            "ACCIONES" -> "POR CADA ACCIÓN"
+            "CRIPTOMONEDAS" -> "POR CADA MONEDA"
+            else -> "POR CADA CONTRATO" }
+        val ganancia = abs(plan.objetivo - plan.entrada)
+        val perdida = abs(plan.entrada - plan.stop)
+        @Composable fun fila159(nombre: String,
+                               valor: String, color: Color) {
+            Placa43(Modifier.fillMaxWidth(),
+                alTocar = { detalle159 = !detalle159 }) {
+                Row(verticalAlignment =
+                    Alignment.CenterVertically) {
+                    Text(nombre, color = Crema42,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f))
+                    Text(valor, color = color,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold)
+                } }
         }
-        if (!compacto) {
-            Barra43((r.pctObjetivo / 100).toFloat(), Verde43)
-            Barra43((r.pctStop / 100).toFloat(), Rojo43)
-            Barra43((r.pctAbierta / 100).toFloat(), Ambar41)
-        }
-        Text(r.veredicto, color = Crema42, fontSize = 12.sp,
-            fontWeight = FontWeight.Bold)
-        Text(
-            (if (r.porDiaReal)
-                r.sesionesReales.toString() +
-                    " SESIONES REALES ANTERIORES A LA " +
-                    "MISMA HORA"
-             else r.sesionesReales.toString() +
-                " VENTANAS REALES (EL HISTORICO REAL ES " +
-                "CORTO PARA AGRUPAR POR DIA)") +
-                " · " + r.repeticiones +
-                " REPETICIONES CON SEMILLA FIJA" +
-                " · TEMPORALIDAD " + r.temporalidad +
-                if (r.resolucionReal != r.temporalidad)
-                    " · RESOLUCION REAL DE LAS VELAS " +
-                        r.resolucionReal +
-                        " (LA FUENTE NO DA MAS FINA, NO " +
-                        "SE INVENTA)"
-                else "",
-            color = Suave43, fontSize = 12.sp)
-        Text("HISTORIAL REAL DE LA MISMA REGLA: DISPARO " +
-            r.disparos + " DE " + r.sesionesReales +
-            " · OBJETIVO " + r.tocaronObjetivo +
-            " · STOP " + r.tocaronStop + " · ABIERTAS " +
-            r.quedaronAbiertas + " · SIN DISPARO " +
-            r.noDispararon + " · R PROMEDIO " +
-            (r.rPromedio?.let { "%+.2fR".format(it) }
-                ?: "SIN DATO") + " · R SIMULADO " +
-            (r.rPromedioSimulado?.let {
-                "%+.2fR".format(it) } ?: "SIN DATO"),
+        fila159("ARRIESGAS: GANAS",
+            formatoPrecio(ganancia,
+                MayusculasCore.decimales63(ganancia)) +
+                " " + unidad, Verde43)
+        fila159("ARRIESGAS: PIERDES",
+            formatoPrecio(perdida,
+                MayusculasCore.decimales63(perdida)) +
+                " " + unidad, Rojo43)
+        fila159("HISTORIAL: " + r.disparos +
+            " VECES TOCÓ EL PRECIO PARA ENTRAR",
+            r.sesionesReales.toString() + " SESIONES",
+            Crema42)
+        fila159("HISTORIAL: " + r.noDispararon +
+            " VECES NO TOCÓ EL PRECIO PARA ENTRAR",
+            r.sesionesReales.toString() + " SESIONES",
+            Crema42)
+        fila159("ANÁLISIS: GANADORA",
+            MaquinaTiempo149.pct149(r.pctObjetivo),
+            Verde43)
+        fila159("ANÁLISIS: PERDEDORA",
+            MaquinaTiempo149.pct149(r.pctStop), Rojo43)
+        val minutos159 = when (temporalidad.uppercase()) {
+            "1M" -> 1L; "5M" -> 5L; "15M" -> 15L
+            "30M" -> 30L; "1H" -> 60L; "4H" -> 240L
+            "1D" -> 1440L; "1S", "1W" -> 10080L
+            else -> 60L }
+        val operacion159 = when {
+            minutos159 < 60 -> "MINUTOS"
+            minutos159 < 1440 -> "HORAS"
+            minutos159 < 10080 -> "DÍAS"
+            minutos159 < 43200 -> "SEMANAS"
+            else -> "MESES" }
+        fila159("OPERACIÓN RECOMENDADA:", operacion159,
+            Ambar41)
+        val cerrar159 = System.currentTimeMillis() +
+            minutos159 * 4 * 60_000L
+        val fecha159 = java.text.SimpleDateFormat(
+            "EEEE dd 'DE' MMMM HH:mm",
+            Locale("es", "MX")).format(
+            java.util.Date(cerrar159)).uppercase()
+        fila159("CERRAR OPERACIÓN:",
+            fecha159 + " TU HORA", Ambar41)
+        val ultimaVela159 = velasUsadas.lastOrNull()
+        val precio159 = q?.precio ?: 0.0
+        val falta159 = if (precio159 > 0)
+            (plan.entrada - precio159) / precio159 * 100
+            else 0.0
+        val confirmado159 = ultimaVela159 != null &&
+            ((plan.alcista &&
+                ultimaVela159.cierre >= plan.entrada) ||
+             (!plan.alcista &&
+                ultimaVela159.cierre <= plan.entrada))
+        Text(if (confirmado159)
+                "ENTRAR CONFIRMADO: LA VELA CERRÓ " +
+                    "COMPLETA " +
+                    (if (plan.alcista) "ENCIMA" else "DEBAJO") +
+                    " DE ENTRAR · " +
+                    java.text.SimpleDateFormat(
+                        "dd/MM HH:mm", Locale("es", "MX"))
+                        .format(java.util.Date(
+                            ultimaVela159!!.tiempoEn)) +
+                    " · CIERRE " +
+                    formatoPrecio(ultimaVela159.cierre,
+                        MayusculasCore.decimales63(
+                            ultimaVela159.cierre))
+            else "ENTRAR SE CONFIRMA CUANDO LA VELA " +
+                "CIERRE COMPLETA " +
+                (if (plan.alcista) "ENCIMA" else "DEBAJO") +
+                " · FALTA " +
+                (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
+                "%.1f %%".format(abs(falta159)),
             color = Crema42, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
-        Text("LOS PORCENTAJES DE OBJETIVO, STOP Y " +
-            "ABIERTA SUMAN 100 SOBRE LAS SESIONES DONDE " +
-            "LA ENTRADA SE TOCO; EN " +
-            MaquinaTiempo149.pct149(r.pctNoDisparo) +
-            " DE LAS REPETICIONES LA ENTRADA NI " +
-            "SIQUIERA SE TOCO Y LA REGLA NO DISPARO",
-            color = Suave43, fontSize = 12.sp)
-        if (!completo || compacto) {
-            Text("SIMULACION CON VELAS RECIENTES, NUNCA " +
-                "PREDICCION NI CERTEZA DE COMPRA O VENTA",
-                color = Suave43, fontSize = 12.sp)
-            return@Column
-        }
-        // Historial sesion por sesion, tal cual salio.
-        r.historial.takeLast(14).forEach { s ->
-            Row(verticalAlignment =
-                Alignment.CenterVertically) {
-                Text(s.etiqueta, color = Suave43,
-                    fontSize = 12.sp,
-                    modifier = Modifier.weight(1f))
-                Text(when (s.desenlace) {
-                    MaquinaTiempo149.Desenlace149.OBJETIVO ->
-                        "OBJETIVO"
-                    MaquinaTiempo149.Desenlace149.STOP ->
-                        "STOP"
-                    MaquinaTiempo149.Desenlace149.ABIERTA ->
-                        "ABIERTA"
-                    MaquinaTiempo149.Desenlace149.NO_DISPARO ->
-                        "SIN DISPARO"
-                } + (s.r?.let { " · %+.2fR".format(it) }
-                    ?: ""),
-                    color = when (s.desenlace) {
+        if (detalle159) {
+            Text("DE LAS ACTIVADAS: COBRÓ GANANCIA " +
+                r.tocaronObjetivo + " · CORTÓ PÉRDIDA " +
+                r.tocaronStop + " · QUEDÓ ABIERTA " +
+                r.quedaronAbiertas + " · NO LLEGÓ A " +
+                "NINGUNO " +
+                MaquinaTiempo149.pct149(r.pctAbierta) +
+                " · VENTAJA PROMEDIO POR UNIDAD " +
+                formatoPrecio(ganancia,
+                    MayusculasCore.decimales63(ganancia)) +
+                " CONTRA DESVENTAJA PROMEDIO " +
+                formatoPrecio(perdida,
+                    MayusculasCore.decimales63(perdida)) +
+                " · CONCLUSIÓN: " + r.veredicto,
+                color = Crema42, fontSize = 12.sp)
+            r.historial.takeLast(14).forEach { sesion ->
+                Row(verticalAlignment =
+                    Alignment.CenterVertically) {
+                    Text(sesion.etiqueta, color = Suave43,
+                        fontSize = 12.sp,
+                        modifier = Modifier.weight(1f))
+                    Text(when (sesion.desenlace) {
                         MaquinaTiempo149.Desenlace149
-                            .OBJETIVO -> Verde43
-                        MaquinaTiempo149.Desenlace149.STOP ->
-                            Rojo43
+                            .OBJETIVO -> "COBRÓ GANANCIA"
                         MaquinaTiempo149.Desenlace149
-                            .ABIERTA -> Ambar41
-                        else -> Suave43 },
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold)
-            }
-        }
-        if (r.historial.size > 14) Text(
-            "Y " + (r.historial.size - 14) +
-                " SESIONES O VENTANAS REALES MAS EN EL " +
-                "CALCULO COMPLETO",
-            color = Suave43, fontSize = 12.sp)
-        // Complemento IA + algoritmos sin doble conteo.
-        val ia = state.iaAnalisis?.takeIf {
-            it.assetId == def.id &&
-                System.currentTimeMillis() - it.generadoEn <
-                    2L * 3600_000 }
-        val comp = MaquinaTiempo149.complementar149(
-            plan!!, complemento, state.ajustes.modoIA,
-            ia?.let {
-                it.proveedor + " · " + it.modelo + " · " +
-                    it.modoUsado + " · " + it.sesgo +
-                    " · CONFIANZA IA " + it.confianza +
-                    " % (ESTIMACION DE LA IA, NO LA " +
-                    "PROBABILIDAD DE LA SIMULACION)"
-            } ?: "")
-        Text(comp.texto, color = when (comp.acompana) {
-            true -> Verde43; false -> Rojo43
-            null -> Ambar41 },
-            fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        comp.confianza?.let {
-            Text("CONFIANZA DEL COMPLEMENTO CONJUNTO " +
-                "%.0f %% (COBERTURA Y ACUERDO DE GRUPOS, "
-                    .format(it) +
-                "NO PROBABILIDAD DE GANAR)",
+                            .STOP -> "CORTÓ PÉRDIDA"
+                        MaquinaTiempo149.Desenlace149
+                            .ABIERTA -> "QUEDÓ ABIERTA"
+                        else -> "NO TOCÓ ENTRAR" },
+                        color = Crema42, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
+                } }
+            val ia = state.iaAnalisis?.takeIf {
+                it.assetId == def.id &&
+                    System.currentTimeMillis() -
+                        it.generadoEn < 2L * 3600_000 }
+            val comp = MaquinaTiempo149.complementar149(
+                plan, complemento, state.ajustes.modoIA,
+                ia?.let { it.proveedor + " · " + it.modelo +
+                    " · " + it.sesgo } ?: "")
+            Text(comp.texto, color = Crema42,
+                fontSize = 12.sp)
+            comp.evidencias.forEach {
+                Text("EVIDENCIA · $it", color = Suave43,
+                    fontSize = 12.sp) }
+            comp.faltantes.forEach {
+                Text("FALTA · $it", color = Rojo43,
+                    fontSize = 12.sp) }
+            Text("SIMULACIÓN CON SESIONES REALES " +
+                "ANTERIORES, NUNCA CERTEZA DE COMPRA O " +
+                "VENTA. TOCA CUALQUIER RENGLÓN PARA " +
+                "CERRAR EL DETALLE.",
                 color = Suave43, fontSize = 12.sp)
-            Barra43((it / 100).toFloat(), Ambar41)
         }
-        comp.evidencias.forEach {
-            Text("EVIDENCIA · $it", color = Suave43,
-                fontSize = 12.sp) }
-        comp.riesgos.forEach {
-            Text("RIESGO · $it", color = Rojo43,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold) }
-        comp.faltantes.forEach {
-            Text("FALTA · $it", color = Rojo43,
-                fontSize = 12.sp) }
-        Text("COMO SE HIZO: EL PLAN REAL DE HOY " +
-            "(ENTRADA, OBJETIVO Y STOP DE LA TARJETA) SE " +
-            "TRASLADO EN PROPORCION A CADA SESION " +
-            "ANTERIOR A LA MISMA HORA Y SE RECORRIO VELA " +
-            "POR VELA; SI UNA VELA TOCA OBJETIVO Y STOP, " +
-            "CUENTA EL STOP PRIMERO PORQUE DENTRO DE LA " +
-            "VELA NO SE SABE EL ORDEN REAL. LA IA " +
-            "(LOCAL, ONLINE, NUBE O AUTOMATICO SEGUN LO " +
-            "ELEGIDO Y DISPONIBLE), LOS 31 ALGORITMOS DE " +
-            "MERCADO, LOS ALGORITMOS INTERNOS Y DE " +
-            "NOTICIAS HASTA 50, LOS INDICADORES VISIBLES " +
-            "CON SU VOTO INTERNO, EL APRENDIZAJE Y LAS " +
-            "NOTICIAS RELEVANTES SOLO EXPLICAN SI EL " +
-            "MERCADO ACOMPANA O CONTRADICE EL PLAN, SIN " +
-            "CONTAR DOS VECES LA MISMA EVIDENCIA Y SIN " +
-            "INVENTAR LA PROBABILIDAD. SIMULACION " +
-            "CONSTRUIDA CON VELAS RECIENTES, NUNCA UNA " +
-            "PREDICCION NI UNA CERTEZA DE COMPRA O VENTA.",
-            color = Suave43, fontSize = 12.sp,
-            textAlign = TextAlign.Start)
     } }
 }
 

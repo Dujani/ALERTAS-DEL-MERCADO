@@ -553,17 +553,23 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     nav.abrirActivo(defSenal) }
                 Spacer(Modifier.height(7.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    DatoSinContorno93("ENTRADA",
+                    DatoSinContorno93("ENTRAR",
                         formatoPrecio(senal.entrada,
                             MayusculasCore.decimales63(senal.entrada)),
                         Crema42, Modifier.weight(1f))
-                    DatoSinContorno93("OBJETIVO",
+                    DatoSinContorno93("COBRAR GANANCIA",
                         formatoPrecio(senal.objetivo,
-                            MayusculasCore.decimales63(senal.objetivo)),
+                            MayusculasCore.decimales63(senal.objetivo)) +
+                            " " + "%+.2f %%".format(
+                                (senal.objetivo - senal.entrada) /
+                                    senal.entrada * 100),
                         Verde43, Modifier.weight(1f))
-                    DatoSinContorno93("STOP",
+                    DatoSinContorno93("CORTAR PÉRDIDA",
                         formatoPrecio(senal.stopLoss,
-                            MayusculasCore.decimales63(senal.stopLoss)),
+                            MayusculasCore.decimales63(senal.stopLoss)) +
+                            " " + "%+.2f %%".format(
+                                (senal.stopLoss - senal.entrada) /
+                                    senal.entrada * 100),
                         Rojo43, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(7.dp))
@@ -572,12 +578,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 // la temporalidad elegida.
                 PanelMaquinaTiempo149(state, defSenal,
                     completo = false)
-                Spacer(Modifier.height(7.dp))
-                // Fase 152: plan de salida elegible y
-                // temporizador en la tarjeta de la senal,
-                // compacto aqui y completo en Senales.
-                PanelPlan152(state, defSenal,
-                    compacto = true)
+                // Fase 159: sin panel Plan de salida y
+                // temporizador separado en Inicio; eso
+                // vive dentro de ANACRONIA arriba.
                 Spacer(Modifier.height(7.dp))
                 Text("FUERZA " + senal.fuerzaEtiqueta + " · " +
                     senal.fuerza + " % · " +

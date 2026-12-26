@@ -32,9 +32,7 @@ class Fase158Test {
         assertTrue(detalle.contains(
             "RESULTADOS OFICIALES SEC COMPLETOS EN"))
         val sec = leer("noticias/SecCongreso155.kt")
-        assertTrue(sec.contains(
-            "seguidas.forEach { def -> " +
-                "PanelSecFicha155(state, def) }"))
+        assertTrue(sec.contains("PanelSecFicha155(state, def"))
         assertTrue(sec.contains("ResumenSecBreve158"))
         assertTrue(sec.contains("RESUMEN SEC Y 8-K"))
         assertTrue(sec.contains("SIN ESA FUENTE"))

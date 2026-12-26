@@ -153,7 +153,7 @@ class Fase149Test {
             (1..12).flatMap { sesion(it, "objetivo") },
             "1H", "1H", ms(20, 10)))
         assertTrue(MaquinaTiempo149.ultimoTexto149("ZZZ149")
-            .contains("PRÓXIMAMENTE"))
+            .contains("FALTA TRAER HISTÓRICO"))
     }
 
     @Test fun veredictoVolado149() {

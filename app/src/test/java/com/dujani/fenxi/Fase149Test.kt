@@ -153,7 +153,7 @@ class Fase149Test {
             (1..12).flatMap { sesion(it, "objetivo") },
             "1H", "1H", ms(20, 10)))
         assertTrue(MaquinaTiempo149.ultimoTexto149("ZZZ149")
-            .contains("PRÓXIMAMENTE"))
+            .contains("FALTA TRAER HISTÓRICO"))
     }
 
     @Test fun veredictoVolado149() {
@@ -217,7 +217,7 @@ class Fase149Test {
         assertTrue(leer("ajustes/AcercaDe.kt")
             .contains("copyright 2026 Jake Schincariol"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 167"))
-        assertTrue(gradle.contains("1.7.0-fase166"))
+        assertTrue(gradle.contains("versionCode = 168"))
+        assertTrue(gradle.contains("1.7.1-fase167"))
     }
 }

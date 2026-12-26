@@ -1737,7 +1737,7 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     val resumen = resumenFlujo117(movimientos)
     Cuerpo43 {
         Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("MOVIMIENTOS GRANDES · PÚBLICO SIN CLAVE")
+            Etiqueta43("MOVIMIENTOS GRANDES VERIFICADOS · UMBRAL DEL MERCADO · PÚBLICO SIN CLAVE")
             Grafico43(state.quotes["btc"]?.serie ?: emptyList(), color = Cobre41, def = def43(state, "btc"), precioActual = state.quotes["btc"]?.precio, estado = state)
             Text(when {
                 cargando -> "CARGANDO MOVIMIENTOS GRANDES REALES DE BLOCKCHAIN.COM, BLOCKSTREAM Y DEMÁS FUENTES PÚBLICAS SIN CLAVE…"
@@ -1782,10 +1782,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Text("UN MOVIMIENTO GRANDE NO DICE POR SÍ SOLO SI ES COMPRA, VENTA O TRASPASO INTERNO. ENTRADAS Y SALIDAS SON COMPRAS Y VENTAS GRANDES PÚBLICAS Y FLUJO HACIA O DESDE EXCHANGE SOLO CUANDO LA DIRECCIÓN CONSTA CON FUENTE; LO DEMÁS SE DECLARA DESTINO NO IDENTIFICADO. EL ETIQUETADO COMPLETO DE BALLENAS Y EXCHANGES QUEDA PRÓXIMAMENTE SOLO DONDE FALTA TU CLAVE API.",
                 color = Crema42, fontSize = 14.sp)
         } }
-        // Fase 155: el mismo rastreador del Congreso
-        // en Ballenas, con aviso una vez por informe
-        // nuevo que toca un activo seguido.
-        PanelCongreso155(state)
+        // Fase 167: Congreso NVDA de 1,001 a 15,000
+        // dólares es información de Noticias por
+        // impacto, no ballena: fuera de Ballenas.
+        // Ballenas solo movimientos grandes verificados
+        // con monto, origen, destino, hora, fuente y
+        // umbral del mercado declarado arriba; Congreso
+        // solo excepcional si supera ese umbral, sin
+        // repetirlo aquí.
         Boton43("CONECTAR PROVEEDOR") { nav.ir("014") }
             Submenu46("013", nav)
     }

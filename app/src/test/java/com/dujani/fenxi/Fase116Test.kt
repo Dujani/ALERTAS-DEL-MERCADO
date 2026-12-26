@@ -136,7 +136,7 @@ class Fase116Test {
 
     @Test fun version116() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 167"))
-        assertTrue(gradle.contains("1.7.0-fase166"))
+        assertTrue(gradle.contains("versionCode = 168"))
+        assertTrue(gradle.contains("1.7.1-fase167"))
     }
 }

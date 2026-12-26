@@ -20,7 +20,7 @@ class Fase158Test {
         assertTrue(alg.contains("ResumenSecBreve158"))
         assertTrue(alg.contains("EvidenciaVisual158"))
         // Detalle tecnico solo al tocar.
-        assertTrue(alg.contains("if (detalle) Text("))
+        assertTrue(alg.contains("if (detalle) {"))
         assertTrue(alg.contains("PRESIÓN COMPRADORA"))
     }
 
@@ -40,7 +40,7 @@ class Fase158Test {
 
     @Test fun version158() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("1.7.0-fase166"))
-        assertTrue(gradle.contains("versionCode = 167"))
+        assertTrue(gradle.contains("1.7.1-fase167"))
+        assertTrue(gradle.contains("versionCode = 168"))
     }
 }

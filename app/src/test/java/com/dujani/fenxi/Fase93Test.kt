@@ -36,9 +36,9 @@ class Fase93Test {
         fun leer(r: String) = File(raiz, r).readText()
         val principales = leer(
             "src/main/java/com/dujani/fenxi/pantallas/PantallasPrincipales.kt")
-        assertTrue(principales.contains("DatoSinContorno93(\"ENTRADA\""))
-        assertTrue(principales.contains("DatoSinContorno93(\"OBJETIVO\""))
-        assertTrue(principales.contains("DatoSinContorno93(\"STOP\""))
+        assertTrue(principales.contains("DatoSinContorno93(\"ENTRAR\""))
+        assertTrue(principales.contains("DatoSinContorno93(\"COBRAR GANANCIA\""))
+        assertTrue(principales.contains("DatoSinContorno93(\"CORTAR PÉRDIDA\""))
         assertTrue(principales.contains("\"FILTRO\""))
         assertTrue(principales.contains("verFiltro93"))
         assertTrue(principales.contains("tamanoSp = 12"))

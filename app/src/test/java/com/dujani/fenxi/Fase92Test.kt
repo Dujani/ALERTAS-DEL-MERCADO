@@ -23,9 +23,9 @@ class Fase92Test {
 
     @Test fun noticiasOrdenadasPorImpactoSobre10() {
         val fuerte = expediente("a",
-            "Zcash ZEC se dispara tras adopcion", 3, 1000)
+            "Zcash ZEC se dispara tras adopcion", 3, System.currentTimeMillis())
         val debil = expediente("b",
-            "Nota local sin mercado claro", 1, 2000)
+            "Nota local sin mercado claro", 1, System.currentTimeMillis())
         val orden = NoticiasImpacto92.ordenadas(
             listOf(debil, fuerte))
         assertEquals("a", orden.first().id)

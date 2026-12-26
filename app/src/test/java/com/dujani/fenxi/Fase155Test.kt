@@ -327,13 +327,13 @@ class Fase155Test {
             "com/dujani/fenxi/pantallas/" +
                 "PantallasPrincipales.kt")
         assertTrue(principales
-            .contains("PanelSecNoticias155(state)"))
+            .contains("PanelSecNoticias155(state,"))
         // Fase 158: SEC completo fuera de Detalle,
         // solo en Noticias.
         assertFalse(principales
             .contains("PanelSecFicha155(state, def)"))
         assertTrue(principales
-            .contains("PanelCongreso155(state)"))
+            .contains("PanelCongreso155(state,"))
         val sec = leer("com/dujani/fenxi/noticias/" +
             "SecCongreso155.kt")
         assertTrue(sec.contains("PRÓXIMAMENTE"))

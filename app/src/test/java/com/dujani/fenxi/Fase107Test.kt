@@ -15,7 +15,7 @@ class Fase107Test {
         val panel = File(raiz, "src/main/java/com/dujani/" +
             "fenxi/ajustes/Carinosa104.kt").readText()
         listOf("INVÍTAME", "UNA CARIÑOSA", "icono_zorro85",
-            "MONTO RÁPIDO", "MONTO LIBRE", "CONVERSIÓN",
+            "MONTO SUGERIDO", "MONTO LIBRE", "CONVERSIÓN",
             "ESCANEA PARA DONAR CON", "QR generado automáticamente",
             "Pago seguro vía PayPal",
             "El QR se genera automáticamente").forEach {

@@ -9,7 +9,7 @@ import com.dujani.fenxi.noticias.limpiarActivo156
 import com.dujani.fenxi.noticias.parseFilasPtr155
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 

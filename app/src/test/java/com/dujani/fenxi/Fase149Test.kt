@@ -146,7 +146,7 @@ class Fase149Test {
             planAlcista, pocas, "15M", "15M", ms(20, 10)))
         assertTrue(MaquinaTiempo149.motivoSinDato149(
             planAlcista, pocas, ms(20, 10))
-            .contains("PRÓXIMAMENTE"))
+            .contains("FALTA TRAER HISTÓRICO"))
         assertNull(MaquinaTiempo149.calcular149("BTC",
             MaquinaTiempo149.Plan149(true, 101.0, 100.0,
                 99.0, 100.0),

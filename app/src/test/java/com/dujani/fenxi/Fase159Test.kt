@@ -16,7 +16,7 @@ class Fase159Test {
         assertTrue(mt.contains("ANÁLISIS: GANADORA"))
         assertTrue(mt.contains("OPERACIÓN RECOMENDADA:"))
         assertTrue(mt.contains("CERRAR OPERACIÓN:"))
-        assertTrue(mt.contains("ENTRAR SE CONFIRMA"))
+        assertTrue(mt.contains("CONFIRMACIÓN DE ENTRADA"))
         assertFalse(mt.contains("MÁQUINA DEL TIEMPO\""))
         val pp = File("src/main/java/com/dujani/fenxi/" +
             "pantallas/PantallasPrincipales.kt").readText()

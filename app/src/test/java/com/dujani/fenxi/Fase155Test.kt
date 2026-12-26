@@ -328,7 +328,9 @@ class Fase155Test {
                 "PantallasPrincipales.kt")
         assertTrue(principales
             .contains("PanelSecNoticias155(state)"))
-        assertTrue(principales
+        // Fase 158: SEC completo fuera de Detalle,
+        // solo en Noticias.
+        assertFalse(principales
             .contains("PanelSecFicha155(state, def)"))
         assertTrue(principales
             .contains("PanelCongreso155(state)"))

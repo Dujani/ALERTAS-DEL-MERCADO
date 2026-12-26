@@ -909,6 +909,11 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 "%.1f %%".format(abs(falta159)),
             color = Crema42, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
+        if (planGuardado152 != null) Text(
+            PlanSalida152.difiereDeSenal152(
+                planGuardado152, senal),
+            color = Ambar41, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
         if (detalle159) {
             Text("DE LAS ACTIVADAS: COBRÓ GANANCIA " +
                 r.tocaronObjetivo + " · CORTÓ PÉRDIDA " +

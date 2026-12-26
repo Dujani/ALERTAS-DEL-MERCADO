@@ -73,7 +73,7 @@ class Fase128Test {
             "src/main/java/com/dujani/fenxi/analisis/" +
                 "Algoritmos31.kt")
         assertTrue(panel.contains("Complemento128.calcular"))
-        assertTrue(panel.contains("COMPLEMENTO CONJUNTO"))
+        assertTrue(panel.contains("CONSENSO FINAL ÚNICO"))
         assertTrue(panel.contains("Indicadores121.voto"))
         val miedo = leer(
             "src/main/java/com/dujani/fenxi/pantallas/" +

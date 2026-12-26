@@ -147,7 +147,7 @@ class Fase151Test {
         assertTrue(grafico.contains("segundaLinea151"))
         val ia = File("src/main/java/com/dujani/fenxi/" +
             "analisis/Algoritmos31.kt").readText()
-        assertTrue(ia.contains("EVIDENCIA FONDOS/ETF"))
+        assertTrue(ia.contains("EvidenciaVisual158"))
         val fuentes = File("src/main/java/com/dujani/" +
             "fenxi/graficas/FuentesExternas148.kt")
             .readText()

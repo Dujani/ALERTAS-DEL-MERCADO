@@ -160,6 +160,23 @@ fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? 
             pagina
         ) else null
     val activos = o.optJSONArray("assets")
+    if (activos != null && activos.length() > 0 &&
+        o.optString("apk").isBlank()) {
+        // Assets declarados pero ninguno oficial valido:
+        // se rechaza, no se construye URL inventada.
+        var alguno = false
+        for (i in 0 until activos.length()) {
+            val a = activos.optJSONObject(i) ?: continue
+            if (repo(a.optString("name"),
+                    a.optString("url").ifBlank {
+                        a.optString("browser_download_url") },
+                    a.optLong("size", 0L),
+                    a.optString("sha256").ifBlank {
+                        a.optString("digest") }) != null)
+                alguno = true
+        }
+        if (!alguno) return null
+    }
     if (activos != null) for (i in 0 until activos.length()) {
         val a = activos.optJSONObject(i) ?: continue
         repo(a.optString("name"), a.optString("url").ifBlank { a.optString("browser_download_url") },

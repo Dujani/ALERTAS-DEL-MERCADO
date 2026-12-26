@@ -1646,7 +1646,6 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
 /** Panel de resultados XBRL completo en Noticias
  *  (fase 158; antes en la ficha del activo).
  *  Fase 156: cada trimestre como tarjeta clasificada. */
- *  Fase 156: cada trimestre como tarjeta clasificada. */
 @Composable
 fun PanelSecFicha155(state: UiState, def: AssetDef) {
     val ctx = LocalContext.current

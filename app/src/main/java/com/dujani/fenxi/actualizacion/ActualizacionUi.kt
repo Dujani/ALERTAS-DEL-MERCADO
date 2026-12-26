@@ -134,6 +134,27 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
         alcance.launch {
             val (version, _) = versionInstalada51(ctx)
             val r = withContext(Dispatchers.IO) { consultarActualizacion(version) }
+            // Fase 161: diagnostico guardado de la
+            // ultima revision (hora, instalada, encontrada
+            // y motivo) para saber por que no detecta.
+            runCatching {
+                ctx.getSharedPreferences(
+                    "actualizacion161", Context.MODE_PRIVATE)
+                    .edit()
+                    .putLong("ultimaRevision",
+                        System.currentTimeMillis())
+                    .putString("instalada", version)
+                    .putString("resultado", when (r) {
+                        is ResultadoActualizacion.Nueva ->
+                            "NUEVA " + r.release.etiqueta
+                        is ResultadoActualizacion.AlDia ->
+                            "AL DIA " +
+                                (r.etiquetaUltima ?: "")
+                        is ResultadoActualizacion.SinRelease ->
+                            "SIN RELEASE: " + r.motivo
+                        is ResultadoActualizacion.Error ->
+                            "ERROR: " + r.motivo })
+                    .apply() }
             if (r is ResultadoActualizacion.Nueva) {
                 val esOtra = release?.etiqueta != r.release.etiqueta
                 release = r.release
@@ -171,7 +192,7 @@ fun AvisoActualizacion(seccion: String, irActualizacion: () -> Unit = {}) {
     // en la siguiente vuelta si la consulta falla.
     LaunchedEffect(enPrimerPlano) {
         while (enPrimerPlano) {
-            delay(3 * 60_000L)
+            delay(60_000L)
             if (enPrimerPlano) consultar(forzar = true)
         }
     }

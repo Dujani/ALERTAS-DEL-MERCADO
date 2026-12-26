@@ -165,10 +165,32 @@ fun parsearUpdateJson(json: String, entrada: EntradaAtom? = null): ReleaseRepo? 
         repo(a.optString("name"), a.optString("url").ifBlank { a.optString("browser_download_url") },
             a.optLong("size", 0L), a.optString("sha256").ifBlank { a.optString("digest") })?.let { return it }
     }
+    // Fase 161 causa medida: el update.json corto de
+    // las releases recientes trae {"version",
+    // "versionCode","apk":"FENXI-vX-Alfa.apk","tamano",
+    // "sha256"} sin apk_url; el parser anterior lo
+    // rechazaba y v1.6.0/v1.6.1 publicadas no se
+    // detectaban. Ahora el nombre en "apk" construye
+    // la URL oficial de descarga de esa etiqueta y
+    // "tamano" es el tamano real.
+    val nombreCorto = o.optString("apk_name")
+        .ifBlank { o.optString("apk") }
+        .ifBlank { "FENXI.apk" }
+    val urlCorta = o.optString("apk_url")
+        .ifBlank { o.optString("url") }
+        .ifBlank {
+            if (nombreCorto.endsWith(".apk", true))
+                "https://github.com/Dujani/FENXI/" +
+                    "releases/download/" +
+                    (if (etiqueta.endsWith("-alfa"))
+                        etiqueta else etiqueta + "-alfa") +
+                    "/" + nombreCorto
+            else "" }
     return repo(
-        o.optString("apk_name").ifBlank { "FENXI.apk" },
-        o.optString("apk_url").ifBlank { o.optString("url") },
-        o.optLong("apk_size", o.optLong("size", 0L)),
+        nombreCorto,
+        urlCorta,
+        o.optLong("apk_size",
+            o.optLong("size", o.optLong("tamano", 0L))),
         o.optString("sha256").ifBlank { o.optString("digest") }
     )
 }

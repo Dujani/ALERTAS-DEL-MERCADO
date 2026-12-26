@@ -217,7 +217,7 @@ class Fase149Test {
         assertTrue(leer("ajustes/AcercaDe.kt")
             .contains("copyright 2026 Jake Schincariol"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 171"))
-        assertTrue(gradle.contains("1.7.4-fase170"))
+        assertTrue(gradle.contains("versionCode = 172"))
+        assertTrue(gradle.contains("1.7.5-fase171"))
     }
 }

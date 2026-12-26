@@ -61,7 +61,7 @@ class Fase138Test {
         assertFalse(primitivas.contains(
             "INDICADORES, ALGORITMOS Y NOTICIAS CON"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 171"))
-        assertTrue(gradle.contains("1.7.4-fase170"))
+        assertTrue(gradle.contains("versionCode = 172"))
+        assertTrue(gradle.contains("1.7.5-fase171"))
     }
 }

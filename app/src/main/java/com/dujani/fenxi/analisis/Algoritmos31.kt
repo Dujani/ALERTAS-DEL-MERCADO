@@ -1184,12 +1184,26 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
         // 68 (50 + 18 extras; VWAP/Ichimoku/Bollinger de
         // la grafica y miedo/codicia son el mismo dato
         // que sus algoritmos y no se cuentan aparte).
-        Placa43(Modifier.fillMaxWidth()) { Column(
+        var desglose171Global by remember(def.id) {
+            mutableStateOf(false) }
+        Placa43(Modifier.fillMaxWidth(),
+            alTocar = { desglose171Global =
+                !desglose171Global }) { Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Fase 171: consenso final único de los 68
+            // dentro de algoritmos unificados como
+            // primera familia arriba, tendencia y precio
+            // después; tap abre y cierra el desglose y
+            // el párrafo consenso conjunto queda oculto
+            // hasta desplegar.
+            val desglose171 = desglose171Global
             Etiqueta43("CONSENSO FINAL ÚNICO · " +
                 Familias157.catalogo().size +
-                " ALGORITMOS ÚNICOS AUDITADOS", Ambar41, 13)
-            Text(Complemento128.resumen(complemento128),
+                " ALGORITMOS · TOCA PARA " +
+                if (desglose171) "CERRAR" else "ABRIR",
+                Ambar41, 13)
+            if (desglose171) Text(
+                Complemento128.resumen(complemento128),
                 color = when {
                     complemento128.consenso == null -> Rojo43
                     complemento128.consenso >= 18 -> Verde43
@@ -1215,6 +1229,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         fontWeight = FontWeight.ExtraBold)
                 }
             }
+            if (desglose171) {
             renglon("PROBABILIDAD FINAL",
                 ap.probabilidadFinal?.let {
                     "%.0f %% SUBIDA · %.0f %% BAJADA"
@@ -1261,6 +1276,7 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
                         .joinToString(" · ").uppercase(),
                     color = Rojo43, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold)
+            }
         } }
         PanelFamilias157(Familias157.votar(
             resultados = resultados,

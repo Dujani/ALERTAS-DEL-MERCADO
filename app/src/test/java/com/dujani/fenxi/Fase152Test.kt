@@ -392,7 +392,8 @@ class Fase152Test {
         val base = "app/src/main/java/com/dujani/fenxi/"
         val pantallas = leer(base +
             "pantallas/PantallasPrincipales.kt")
-        assertTrue(pantallas.contains("PanelPlan152"))
+        // Fase 159: plan de salida fuera de Inicio, dentro de ANACRONIA.
+        assertTrue(pantallas.contains("ANACRONIA") || pantallas.contains("PanelMaquinaTiempo149"))
         assertTrue(pantallas.contains(
             "PanelPlanesAlertas152"))
         val segundo = leer(base +

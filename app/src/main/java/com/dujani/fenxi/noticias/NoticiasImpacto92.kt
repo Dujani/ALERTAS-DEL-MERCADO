@@ -555,6 +555,41 @@ fun TarjetaNoticiaImpacto92(e: Expediente, state: UiState,
                 Rojo43, Modifier.weight(1f))
         }
         Spacer(Modifier.height(5.dp))
+        // Fase 160: Abrir titular con nombre de quien
+        // lo publico en todas; Abrir documento oficial
+        // a la izquierda solo si hay fuente primaria
+        // oficial con enlace real, titular a la derecha;
+        // sin documento, solo titular en medio. Sin
+        // inventar documento ni titular.
+        val ctx160 = androidx.compose.ui.platform
+            .LocalContext.current
+        val oficial160 = e.items.firstOrNull {
+            it.primaria && it.enlace.isNotBlank() }
+        val titular160 = e.items.firstOrNull {
+            it.enlace.isNotBlank() && it !== oficial160 }
+            ?: e.items.firstOrNull {
+                it.enlace.isNotBlank() }
+        if (oficial160 != null && titular160 != null &&
+            oficial160.enlace != titular160.enlace) {
+            Row(horizontalArrangement =
+                Arrangement.spacedBy(7.dp)) {
+                Chip43("ABRIR DOCUMENTO OFICIAL",
+                    modifier = Modifier.weight(1f)) {
+                    abrirEnlace155(ctx160,
+                        oficial160.enlace) }
+                Chip43("ABRIR TITULAR " +
+                    titular160.fuente.uppercase(),
+                    modifier = Modifier.weight(1f)) {
+                    abrirEnlace155(ctx160,
+                        titular160.enlace) }
+            }
+        } else if (titular160 != null) {
+            Chip43("ABRIR TITULAR " +
+                titular160.fuente.uppercase(),
+                modifier = Modifier.fillMaxWidth()) {
+                abrirEnlace155(ctx160, titular160.enlace) }
+        }
+        Spacer(Modifier.height(5.dp))
         // Abajo: activo y hora; derecha verificacion.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).clip(CircleShape)

@@ -1390,11 +1390,9 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
         } }
         Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
-        // Fase 155: 8-K oficiales SEC por empresa
-        // seguida y rastreador del Congreso en
-        // Noticias, complementados con IA y algoritmos.
-        PanelSecNoticias155(state)
-        PanelCongreso155(state)
+        // Fase 160: Congreso y EDGAR no fijados arriba
+        // como bloque permanente; van mezclados despues
+        // de las noticias ordenadas por impacto.
         val principal56 = lista.firstOrNull()
         principal56?.let { p56 -> Placa43(Modifier.fillMaxWidth()) { Column {
             Row { Icon(Icons.Filled.Psychology, null, tint = Ambar41)
@@ -1448,17 +1446,32 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
             // Fase 92: primera noticia destacada por impacto,
             // mas grande, mismo diseno de la imagen.
             TarjetaNoticiaImpacto92(principal, state,
-                destacada = true) { nav.verExpediente(principal.id) }
+                destacada = true) {
+                val def160 = NoticiasUniversalesCore
+                    .afectados(principal).firstOrNull()?.def
+                if (def160 != null) nav.abrirActivo(def160)
+                else nav.verExpediente(principal.id) }
         }
         val (noticiasParte, masNoticias) = listaPorPartes92(
             lista.drop(1), "noticias|" + (filtro ?: "todo"), 12)
         noticiasParte.forEach { e ->
             key(e.id) {
                 TarjetaNoticiaImpacto92(e, state,
-                    destacada = false) { nav.verExpediente(e.id) } }
+                    destacada = false) {
+                    val def160 = NoticiasUniversalesCore
+                        .afectados(e).firstOrNull()?.def
+                    if (def160 != null)
+                        nav.abrirActivo(def160)
+                    else nav.verExpediente(e.id) } }
         }
         if (noticiasParte.size < lista.drop(1).size)
             Boton43("VER MÁS NOTICIAS POR IMPACTO") { masNoticias() }
+        // Fase 160: tarjetas oficiales Congreso/EDGAR
+        // mezcladas con las demas noticias por impacto,
+        // no bloque fijo arriba; tap en su tarjeta
+        // tambien abre la ficha del activo.
+        PanelSecNoticias155(state) { nav.abrirActivo(it) }
+        PanelCongreso155(state) { nav.abrirActivo(it) }
             Submenu46("010", nav)
     }
 }

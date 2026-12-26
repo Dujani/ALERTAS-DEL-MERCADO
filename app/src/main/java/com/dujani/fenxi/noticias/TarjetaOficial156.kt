@@ -57,6 +57,7 @@ fun TarjetaOficial156(
     color: Color,
     detalle: @Composable ColumnScope.() -> Unit,
     consenso: (@Composable () -> Unit)? = null,
+    abrirFicha: ((AssetDef) -> Unit)? = null,
     botones: @Composable () -> Unit = {}
 ) {
     val quote = def?.let { state.quotes[it.id] }
@@ -64,7 +65,9 @@ fun TarjetaOficial156(
         null, quote?.variacion24h)
     var abierto by remember(encabezado + titular) {
         mutableStateOf(false) }
-    Placa43(Modifier.fillMaxWidth(), acento = color) {
+    Placa43(Modifier.fillMaxWidth(), acento = color,
+        alTocar = if (def != null && abrirFicha != null)
+            ({ abrirFicha(def) }) else null) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).clip(CircleShape)
@@ -188,19 +191,10 @@ fun TarjetaOficial156(
             }
             Spacer(Modifier.height(5.dp))
             detalle()
-            if (consenso != null) {
-                Spacer(Modifier.height(5.dp))
-                Chip43(if (abierto)
-                    "OCULTAR CONSENSO IA Y ALGORITMOS"
-                    else "VER CONSENSO IA Y ALGORITMOS",
-                    elegido = abierto,
-                    modifier = Modifier.fillMaxWidth()) {
-                    abierto = !abierto }
-                if (abierto) {
-                    Spacer(Modifier.height(5.dp))
-                    consenso()
-                }
-            }
+            // Fase 160: boton Ver consenso oculto en
+            // todas las tarjetas de Noticias; el consenso
+            // sigue por dentro en el apartado de
+            // algoritmos, sin boton repetido.
             Spacer(Modifier.height(5.dp))
             botones()
             Spacer(Modifier.height(5.dp))

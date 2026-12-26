@@ -1366,7 +1366,7 @@ private fun Texto155(texto: String,
     Text(texto, color = color, fontSize = 12.sp)
 }
 
-private fun abrirEnlace155(ctx: Context, url: String) {
+fun abrirEnlace155(ctx: Context, url: String) {
     runCatching {
         ctx.startActivity(Intent(Intent.ACTION_VIEW,
             Uri.parse(url))) }
@@ -1385,7 +1385,8 @@ private const val HONESTO_EDGAR155 =
 /** Panel SEC 8-K en Noticias. Fase 156: cada 8-K como
  *  tarjeta clasificada igual a las demas noticias. */
 @Composable
-fun PanelSecNoticias155(state: UiState) {
+fun PanelSecNoticias155(state: UiState,
+    abrirFicha: ((AssetDef) -> Unit)? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1410,7 +1411,7 @@ fun PanelSecNoticias155(state: UiState) {
             when {
                 r == null -> "CARGANDO"
                 r.sinIdentificacion -> "PRÓXIMAMENTE"
-                r.filings.isNotEmpty() -> "OPERATIVO"
+                r.filings.isNotEmpty() -> ""
                 else -> "SIN DATO" },
             when {
                 r == null -> Ambar41
@@ -1485,6 +1486,7 @@ fun PanelSecNoticias155(state: UiState) {
         val titular = r.titulares[filing.ticker]
         TarjetaOficial156(
             state = state, def = def,
+            abrirFicha = abrirFicha,
             simbolo = filing.ticker,
             encabezado = filing.ticker + " · 8-K · " +
                 filing.fecha +
@@ -1578,7 +1580,8 @@ fun PanelSecNoticias155(state: UiState) {
     // comunicado oficial. Fuera de Detalle de Activo
     // para no repetirlo; vota una sola vez en la
     // familia noticias/oficiales sin repetir consenso.
-    seguidas.forEach { def -> PanelSecFicha155(state, def) }
+    seguidas.forEach { def ->
+        PanelSecFicha155(state, def, abrirFicha) }
     }
 }
 
@@ -1648,7 +1651,8 @@ fun ResumenSecBreve158(state: UiState, def: AssetDef) {
  *  Fase 156: cada trimestre como tarjeta clasificada. */
  *  Fase 156: cada trimestre como tarjeta clasificada. */
 @Composable
-fun PanelSecFicha155(state: UiState, def: AssetDef) {
+fun PanelSecFicha155(state: UiState, def: AssetDef,
+    abrirFicha: ((AssetDef) -> Unit)? = null) {
     val ctx = LocalContext.current
     var resultado by remember(def.id) {
         mutableStateOf<ResultadoFichaSec155?>(null) }
@@ -1671,7 +1675,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
                 r.sinIdentificacion -> "PRÓXIMAMENTE"
                 r.noReporta -> "SIN ESA FUENTE"
                 r.resumen?.filas?.isNotEmpty() == true ->
-                    "OPERATIVO"
+                    ""
                 else -> "SIN DATO" },
             when {
                 r == null -> Ambar41
@@ -1734,6 +1738,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
             ?: "SIN DATO"
         TarjetaOficial156(
             state = state, def = def,
+            abrirFicha = abrirFicha,
             simbolo = def.simbolo,
             encabezado = def.simbolo + " · XBRL · " +
                 fila.fin,
@@ -1817,7 +1822,8 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
  *  operacion como tarjeta clasificada igual a las
  *  demas noticias, sin pared repetida. */
 @Composable
-fun PanelCongreso155(state: UiState) {
+fun PanelCongreso155(state: UiState,
+    abrirFicha: ((AssetDef) -> Unit)? = null) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1839,7 +1845,7 @@ fun PanelCongreso155(state: UiState) {
         Titulo155("RASTREADOR DEL CONGRESO · HOUSE CLERK",
             when {
                 r == null -> "CARGANDO"
-                r.filas.isNotEmpty() -> "OPERATIVO"
+                r.filas.isNotEmpty() -> ""
                 else -> "SIN DATO" },
             when {
                 r == null -> Ambar41
@@ -1880,6 +1886,7 @@ fun PanelCongreso155(state: UiState) {
         val seguido = def != null
         TarjetaOficial156(
             state = state, def = def,
+            abrirFicha = abrirFicha,
             simbolo = fila.ticker.ifBlank { "SIN TICKER" },
             encabezado = fila.ticker.ifBlank {
                 "SIN TICKER" } + " · CONGRESO · " +

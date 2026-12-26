@@ -11,8 +11,8 @@ class Fase103Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 160"))
-        assertTrue(gradle.contains("1.6.3-fase159"))
+        assertTrue(gradle.contains("versionCode = 161"))
+        assertTrue(gradle.contains("1.6.4-fase160"))
         val principales = leer("src/main/java/com/dujani/" +
             "fenxi/pantallas/PantallasPrincipales.kt")
         // Panel completo dentro de Alertas (P006).

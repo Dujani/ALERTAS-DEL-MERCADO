@@ -23,7 +23,7 @@ class Fase101Test {
             if (it.exists()) it.readText()
             else File("../app/build.gradle.kts").readText() }
         assertTrue(gradle.contains("1.6.2-fase158"))
-        assertTrue(gradle.contains("versionCode = 157"))
+        assertTrue(gradle.contains("versionCode = 159"))
     }
 
     @Test fun alertas101CatalogoYRojoHonesto() {

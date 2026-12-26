@@ -50,7 +50,7 @@ class Fase145Test {
         assertFalse(ui.contains("\"CADA HORA\""))
         assertFalse(ui.contains("hora120"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 157"))
+        assertTrue(gradle.contains("versionCode = 159"))
         assertTrue(gradle.contains("1.6.2-fase158"))
     }
 }

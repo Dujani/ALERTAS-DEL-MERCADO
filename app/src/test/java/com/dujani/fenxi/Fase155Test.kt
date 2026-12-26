@@ -343,7 +343,7 @@ class Fase155Test {
         val gradle = listOf(File("app/build.gradle.kts"),
             File("build.gradle.kts"))
             .first { it.exists() }.readText()
-        assertTrue(gradle.contains("versionCode = 168"))
-        assertTrue(gradle.contains("1.7.1-fase167"))
+        assertTrue(gradle.contains("versionCode = 169"))
+        assertTrue(gradle.contains("1.7.2-fase168"))
     }
 }

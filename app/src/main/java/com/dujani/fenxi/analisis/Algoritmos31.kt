@@ -1365,7 +1365,9 @@ fun EvidenciaVisual158(def: AssetDef) {
     Placa43(Modifier.fillMaxWidth(),
         alTocar = { detalle = !detalle }) { Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Etiqueta43("EVIDENCIA FONDOS/ETF Y DERIVADOS")
+        // Fase 168: sin título amarillo Evidencia
+        // Fondos/ETF ni texto rojo PRÓXIMAMENTE fuera;
+        // esa información va en el detalle al tocar.
         val informe = FuentesExternas148.ultimoInforme151
             ?.takeIf { it.simbolo == def.simbolo
                 .uppercase().substringBefore("/")
@@ -1422,11 +1424,10 @@ fun EvidenciaVisual158(def: AssetDef) {
             // roja de letras ETF; motivo breve y el
             // detalle Farside/SoSoValue/pago solo al
             // tocar, sin tapar ANACRONÍA.
-            if (informe.fondosProximamente != null) Text(
-                "FONDOS/ETF · PRÓXIMAMENTE · SIN FUENTE " +
-                "GRATUITA COMPLETA · TOCA PARA EL DETALLE",
-                color = Rojo43, fontSize = 11.sp,
-                fontWeight = FontWeight.Bold)
+            if (informe.fondosProximamente != null &&
+                !detalle) Text(
+                "TOCA PARA EL DETALLE DE FONDOS/ETF",
+                color = Suave43, fontSize = 11.sp)
             if (detalle) {
                 informe.fondosProximamente?.let {
                     Text("FONDOS/ETF: " + it.uppercase(),

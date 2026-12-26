@@ -23,6 +23,7 @@ import com.dujani.fenxi.senales.*
 import com.dujani.fenxi.servidor.*
 import com.dujani.fenxi.trading.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -830,11 +831,16 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             else -> "POR CADA CONTRATO" }
         val ganancia = abs(plan.objetivo - plan.entrada)
         val perdida = abs(plan.entrada - plan.stop)
+        // Fase 168: ANACRONÍA en medio, arriesgas,
+        // historial, análisis, operación y cerrar sin
+        // contornos ni botones, solo texto; tocar el
+        // renglón sigue abriendo el detalle.
         @Composable fun fila159(nombre: String,
                                valor: String, color: Color) {
-            Placa43(Modifier.fillMaxWidth(),
-                alTocar = { detalle159 = !detalle159 }) {
-                Row(verticalAlignment =
+            Row(Modifier.fillMaxWidth()
+                .clickable { detalle159 = !detalle159 }
+                .padding(vertical = 3.dp),
+                verticalAlignment =
                     Alignment.CenterVertically) {
                     Text(nombre, color = Crema42,
                         fontSize = 13.sp,
@@ -843,7 +849,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     Text(valor, color = color,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold)
-                } }
+                }
         }
         fila159("ARRIESGAS: GANAS",
             formatoPrecio(ganancia,
@@ -913,8 +919,8 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
             else "CONFIRMACIÓN DE ENTRADA: FALTA " +
                 (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
                 "%.1f %%".format(abs(falta159)) +
-                (if (plan.alcista) " PARA COMPRAR" else
-                    " PARA VENDER") +
+                (if (plan.alcista) " PARA COMPRAR/LARGO ALCISTA" else
+                    " PARA VENDER/CORTO BAJISTA") +
                 " · VELA COMPLETA EN " +
                 formatoPrecio(plan.entrada,
                     MayusculasCore.decimales63(plan.entrada)),

@@ -712,9 +712,17 @@ fun parseFilasPtr155(lineas: List<String>,
                 // pega al activo.
                 if ((limpio.contains("(") ||
                     limpio.contains("[")) &&
-                    fechasSig.isEmpty() &&
-                    !limpio.contains("$")) {
-                    activo = (activo + " " + limpio)
+                    fechasSig.isEmpty()) {
+                    // El resto del rango de ESTA fila
+                    // ("Stock (MSFT) [ST] $100,000") no
+                    // entra al activo; solo su nombre,
+                    // ticker y tipo.
+                    val sinImporte = limpio
+                        .replace(Regex(
+                            "\\$[\\d,]+"), " ")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                    activo = (activo + " " + sinImporte)
                         .replace(Regex("\\s+"), " ").trim()
                 }
             }

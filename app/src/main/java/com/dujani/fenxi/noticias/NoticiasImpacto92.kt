@@ -124,7 +124,7 @@ object NoticiasImpacto92 {
             e.ultimaPublicacionEn + "|" + e.estado + "|" +
             (variacionConfirmacion?.let {
                 kotlin.math.round(it * 10) } ?: "sin") + "|" +
-            (System.currentTimeMillis() / 3_600_000L)
+            (System.currentTimeMillis() / 15_000L)
         cacheImpacto116[clave]?.let { return it }
         val resultado = impacto10SinCache116(
             e, variacionConfirmacion)
@@ -244,43 +244,27 @@ object NoticiasImpacto92 {
     fun ordenadas(lista: List<Expediente>,
                   variaciones: Map<String, Double> =
                       emptyMap()): List<Expediente> {
-        // Fase 100 tiempo real: confirmadas con correlacion
-        // primero, escalonadas de mayor a menor impacto;
-        // no confirmadas sin correlacion debajo, sin
-        // revolverlas con las confirmadas. Al llegar una
-        // noticia nueva la clave de la pantalla cambia y
-        // se reordena al momento.
-        // Fase 116: grupo e impacto se calculan una sola
-        // vez por expediente antes de ordenar; antes se
-        // recalculaban en cada comparacion del orden,
-        // gastando memoria y tiempo con muchas noticias.
-        data class Clave(val grupo: Int, val impacto: Double)
-        fun clave(e: Expediente): Clave {
+        // Fase 162: orden estricto por impacto vivo con
+        // decimales, una sola lista mezclada bajando
+        // 9.0, 7.1, 7.0, 6.9... sin grupos fijados de
+        // confirmadas, guardadas, relevantes ni bloque
+        // SEC/Congreso rompiendo el orden (antes el
+        // grupo mandaba y salian 6.5/6.8 antes que
+        // 7.0/9.0). El impacto se recalcula cada 15
+        // segundos con precio/volumen ya descargados,
+        // fuentes que confirman y antiguedad: si una
+        // 9.0 ya paso baja sola a su nuevo lugar sin
+        // borrarse, y una nueva mayor sube. A igual
+        // impacto, mas reciente primero.
+        return lista.map { e ->
             val principal = NoticiasUniversalesCore
                 .afectados(e).firstOrNull()
             val variacion = principal?.def?.id
                 ?.let { variaciones[it] }
-            val impacto = impacto10(e, variacion)
-            val grupo = when {
-                e.estado == EstadoVerificacion.DESMENTIDA -> 3
-                // Confirmada con correlacion suma extra, no
-                // es requisito: no verificada de impacto alto
-                // sube junto a las confirmadas, marcada
-                // NO VERIFICADA en su tarjeta.
-                (e.estado == EstadoVerificacion.CONFIRMADA &&
-                    variacion != null) || impacto >= 6.0 -> 0
-                e.estado == EstadoVerificacion.CONFIRMADA ||
-                    e.estado == EstadoVerificacion.PARCIAL -> 1
-                else -> 2
-            }
-            return Clave(grupo, impacto +
-                if (e.estado ==
-                    EstadoVerificacion.CONFIRMADA) 0.5 else 0.0)
-        }
-        return lista.map { it to clave(it) }
-            .sortedWith(compareBy<Pair<Expediente, Clave>> {
-                it.second.grupo }
-                .thenByDescending { it.second.impacto }
+            e to impacto10(e, variacion)
+        }.sortedWith(
+            compareByDescending<Pair<Expediente, Double>> {
+                it.second }
                 .thenByDescending {
                     it.first.ultimaPublicacionEn })
             .map { it.first }

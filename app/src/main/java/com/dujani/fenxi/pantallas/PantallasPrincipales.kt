@@ -1314,7 +1314,14 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
     // Fase 92: Noticias ordenadas por impacto, calculado en
     // segundo plano con cache; solo recalcula con noticia
     // nueva o al cambiar el filtro de mercado.
-    val claveNoticias92 = "noticias|" + (filtro ?: "todo") + "|" +
+    // Fase 162: impacto vivo cada 15 s con datos ya
+    // descargados; noticias nuevas cada 60 s por la
+    // clave de expedientes; el orden aplicado se
+    // congela mientras lee y se reordena al abrir,
+    // refrescar o llegar noticia nueva, sin saltos.
+    val claveNoticias92 = "noticias162|" +
+        (filtro ?: "todo") + "|" +
+        (System.currentTimeMillis() / 15_000L) + "|" +
         state.expedientes.size + "|" +
         state.expedientes.joinToString(",") { it.id }
             .hashCode() + "|" +
@@ -1382,14 +1389,10 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                     }
                 }
         }
-        // Fase 67: sentimiento de mercado y ACTIVAR ALERTAS DE
-        // NOTICIAS debajo de los botones de mercados.
-        // Fase 78: Sentimiento y Activar alertas encima de Analisis IA.
-        Placa43(Modifier.fillMaxWidth()) { Column {
-            Etiqueta43("SENTIMIENTO DEL MERCADO")
-            Medidor43(puntuacion43(state), "puntuación global calculada", alto = 140)
-        } }
-        Boton43("ACTIVAR ALERTAS DE NOTICIAS") { nav.ir("006") }
+        // Fase 162: fuera medidor SENTIMIENTO DEL
+        // MERCADO y boton ACTIVAR ALERTAS DE NOTICIAS
+        // de Noticias; miedo/codicia y alertas siguen
+        // donde ya viven, sin quitar funciones.
         // Fase 160: Congreso y EDGAR no fijados arriba
         // como bloque permanente; van mezclados despues
         // de las noticias ordenadas por impacto.

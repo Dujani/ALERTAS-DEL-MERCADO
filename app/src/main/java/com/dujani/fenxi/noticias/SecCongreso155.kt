@@ -1363,7 +1363,12 @@ private fun Titulo155(texto: String, estado: String,
 private fun Texto155(texto: String,
         color: androidx.compose.ui.graphics.Color =
             Crema42) {
-    Text(texto, color = color, fontSize = 12.sp)
+    // Fase 170: texto horizontal a ancho completo con
+    // salto normal, sin letras verticales ni cortadas
+    // en SEC EDGAR, 8-K, XBRL y Rastreador.
+    Text(texto, color = color, fontSize = 12.sp,
+        modifier = Modifier.fillMaxWidth(),
+        softWrap = true)
 }
 
 fun abrirEnlace155(ctx: Context, url: String) {

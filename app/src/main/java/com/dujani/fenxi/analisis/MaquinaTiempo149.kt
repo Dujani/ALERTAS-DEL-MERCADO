@@ -509,11 +509,16 @@ object MaquinaTiempo149 {
                 " VELAS); NO SE INVENTAN PORCENTAJES"
         else -> {
             val (restos, _) = restosReales149(velas, ahoraMs)
-            "PRÓXIMAMENTE · SOLO " + restos.size +
-                " SESIONES O VENTANAS REALES DISPONIBLES Y " +
-                "HACEN FALTA " + MINIMO_SESIONES149 +
-                " PARA PORCENTAJES HONESTOS; NO SE " +
-                "INVENTAN PORCENTAJES"
+            // Fase 164: con velas suficientes no es un
+            // PRÓXIMAMENTE genérico: se declara el dato
+            // exacto que falta traer, histórico de
+            // sesiones anteriores a la misma hora.
+            "FALTA TRAER HISTÓRICO: " + restos.size +
+                " DE " + MINIMO_SESIONES149 +
+                " SESIONES O VENTANAS REALES A LA MISMA " +
+                "HORA CON " + velas.size + " VELAS " +
+                "CARGADAS; AL TRAERLO SE CALCULA CON LA " +
+                "MUESTRA DECLARADA, SIN INVENTAR"
         }
     }
 

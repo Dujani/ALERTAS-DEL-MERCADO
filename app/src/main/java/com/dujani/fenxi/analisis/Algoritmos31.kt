@@ -1418,14 +1418,21 @@ fun EvidenciaVisual158(def: AssetDef) {
                     informe.consultadoEn) / 1000) +
                 " S · TOCA PARA EL DETALLE TÉCNICO COMPLETO",
                 color = Suave43, fontSize = 11.sp)
-            informe.fondosProximamente?.let {
-                Text("FONDOS/ETF PRÓXIMAMENTE EN ROJO: " +
-                    it.uppercase(), color = Rojo43,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold) }
-            if (detalle) Text(
-                informe.textoCompleto151().uppercase(),
-                color = Suave43, fontSize = 11.sp)
+            // Fase 164: tarjeta visual corta, sin pared
+            // roja de letras ETF; motivo breve y el
+            // detalle Farside/SoSoValue/pago solo al
+            // tocar, sin tapar ANACRONÍA.
+            if (informe.fondosProximamente != null) Text(
+                "FONDOS/ETF · PRÓXIMAMENTE · SIN FUENTE " +
+                "GRATUITA COMPLETA · TOCA PARA EL DETALLE",
+                color = Rojo43, fontSize = 11.sp,
+                fontWeight = FontWeight.Bold)
+            if (detalle) {
+                informe.fondosProximamente?.let {
+                    Text("FONDOS/ETF: " + it.uppercase(),
+                        color = Rojo43, fontSize = 11.sp) }
+                Text(informe.textoCompleto151().uppercase(),
+                    color = Suave43, fontSize = 11.sp) }
         }
     } }
 }

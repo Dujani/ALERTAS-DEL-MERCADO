@@ -40,8 +40,8 @@ class Fase95Test {
         if (!File(raiz, "src/main").exists()) raiz = File(raiz, "app")
         fun leer(r: String) = File(raiz, r).readText()
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 164"))
-        assertTrue(gradle.contains("1.6.7-fase163"))
+        assertTrue(gradle.contains("versionCode = 165"))
+        assertTrue(gradle.contains("1.6.8-fase164"))
         val principales = leer(
             "src/main/java/com/dujani/fenxi/pantallas/" +
                 "PantallasPrincipales.kt")

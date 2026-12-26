@@ -21,7 +21,7 @@ class Fase144Test {
         assertFalse(bloque.contains("c.valor.toInt().toString()"))
         assertFalse(bloque.contains("c.detalle"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 157"))
+        assertTrue(gradle.contains("versionCode = 158"))
         assertTrue(gradle.contains("1.6.1-fase157"))
     }
 }

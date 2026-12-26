@@ -412,7 +412,7 @@ class Fase152Test {
         assertTrue(ticket.contains(
             "PLAN DE SALIDA ELEGIBLE GUARDADO"))
         val gradle = leer("app/build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 157"))
+        assertTrue(gradle.contains("versionCode = 158"))
         assertTrue(gradle.contains("1.6.1-fase157"))
         assertTrue(nvda.categoria ==
             Categoria.ACCIONES)

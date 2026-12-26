@@ -873,10 +873,16 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
                 ?: "SIN DATO", Modifier.weight(1f))
         }
         PanelIndicadores56(state, def, serie)
-        // Fase 155: resultados oficiales SEC XBRL en
-        // la ficha del activo (o sin esa fuente
-        // declarado si no reporta a la SEC).
-        PanelSecFicha155(state, def)
+        // Fase 158: el apartado Resultados oficiales
+        // SEC XBRL completo se quito de Detalle de
+        // Activo porque ya esta en Noticias como
+        // tarjeta clasificada completa; aqui solo el
+        // aviso corto, sin panel, boton ni consenso
+        // repetido. El resumen breve SEC/8-K va dentro
+        // de Analisis IA en palabras.
+        Text("RESULTADOS OFICIALES SEC COMPLETOS EN " +
+            "NOTICIAS · RESUMEN BREVE EN ANÁLISIS IA",
+            color = Suave43, fontSize = 11.sp)
         Boton43("CREAR ALERTA DE PRECIO") { nav.crearAlerta(def) }
     } }
 }

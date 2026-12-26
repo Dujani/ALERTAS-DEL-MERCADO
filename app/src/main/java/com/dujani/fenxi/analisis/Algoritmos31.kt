@@ -9,6 +9,8 @@ import com.dujani.fenxi.graficas.Indicadores121
 import com.dujani.fenxi.graficas.Vela
 import com.dujani.fenxi.graficas.VelaOHLCV
 import com.dujani.fenxi.noticias.NoticiasImpacto92
+import com.dujani.fenxi.noticias.ResumenSecBreve158
+import com.dujani.fenxi.ia.senalIA39
 import com.dujani.fenxi.ia.ema
 import com.dujani.fenxi.ia.macd
 import com.dujani.fenxi.ia.rsi
@@ -1279,26 +1281,90 @@ fun PanelAlgoritmos31(state: UiState, def: AssetDef,
 }
 
 /**
- * Fase 95: los 10 apartados unificados en TODOS los
- * apartados llamados Analisis IA, mismo diseno industrial
- * e informacion completa del activo visto; ninguno queda
- * solo con la frase corta. Sin activo identificado se
- * declara PRÓXIMAMENTE en rojo con motivo, sin inventar.
+ * Fase 158: Analisis IA solo explicacion en palabras
+ * (sesgo, fuerza, invalidacion, resumen de noticia,
+ * resumen breve SEC/8-K y consenso en texto claro);
+ * las barras unificadas de familias van fuera, en
+ * apartado industrial separado con titulo propio,
+ * tarjeta de consenso y nueve barras de familia con
+ * detalle desplegable, no dentro del contorno de IA
+ * ni amontonadas. La evidencia Fondos/ETF y
+ * Derivados es tarjeta visual con barra de presion
+ * y detalle tecnico solo al tocar, sin pared de
+ * texto y sin quitar informacion. El consenso se
+ * repite una sola vez por pantalla.
  */
 @Composable
 fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
     if (def == null) {
         Text("PRÓXIMAMENTE · SIN ACTIVO IDENTIFICADO PARA " +
-            "CALCULAR LOS 10 APARTADOS CON DATOS REALES",
+            "EL ANÁLISIS IA CON DATOS REALES",
             color = Rojo43, fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold)
         return
     }
-    PanelAlgoritmos31(state, def, cierres43(state, def.id),
-        completo95 = false)
-    // Fase 151: evidencia completa FONDOS/ETF y DERIVADOS
-    // tambien en Analisis IA, la misma de la grafica.
-    Placa43(Modifier.fillMaxWidth()) { Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val senal = senalIA39(def, state.quotes[def.id])
+        Text(if (senal == null)
+                "SESGO: SIN COTIZACIÓN REAL DE " +
+                    def.simbolo + " TODAVÍA, NO SE INVENTA " +
+                    "ANÁLISIS. FUERZA E INVALIDACIÓN SIN " +
+                    "DATO HASTA QUE LA FUENTE RESPONDA."
+            else "SESGO " +
+                (if (senal.alcista) "ALCISTA" else "BAJISTA") +
+                " CON CONFIANZA " + senal.confianza +
+                " % · FUERZA " +
+                (when { senal.confianza >= 70 -> "ALTA"
+                        senal.confianza >= 45 -> "MEDIA"
+                        else -> "BAJA" }) +
+                " · INVALIDACIÓN SI EL PRECIO CRUZA EL " +
+                "STOP " + "%.4f".format(senal.stopLoss) +
+                " · ENTRADA " + "%.4f".format(senal.entrada) +
+                " · OBJETIVO " +
+                "%.4f".format(senal.objetivo) +
+                ". HIPÓTESIS CON DATOS REALES, NO " +
+                "RECOMENDACIÓN DE COMPRA NI VENTA.",
+            color = Crema42, fontSize = 12.sp)
+        val noticia = state.expedientes.firstOrNull { e ->
+            def.id in e.activos ||
+                e.titulo.contains(def.simbolo, true) ||
+                e.titulo.contains(def.nombre, true) }
+        Text(if (noticia == null)
+                "RESUMEN NOTICIA DEL ACTIVO: SIN NOTICIA " +
+                    "REAL DE " + def.simbolo +
+                    " TODAVÍA, NO SE INVENTA"
+            else "RESUMEN NOTICIA DEL ACTIVO: " +
+                noticia.titulo.uppercase() + " · TONO " +
+                noticia.tono.uppercase() + " · " +
+                noticia.estado.etiqueta.uppercase(),
+            color = Crema42, fontSize = 12.sp,
+            fontWeight = FontWeight.Bold)
+        ResumenSecBreve158(state, def)
+        EvidenciaVisual158(def)
+    }
+    // Barras fuera de Analisis IA: apartado separado.
+    Spacer(Modifier.height(8.dp))
+    Placa43(Modifier.fillMaxWidth()) { Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Etiqueta43("CONSENSO Y ALGORITMOS UNIFICADOS · " +
+            "FUERA DE ANÁLISIS IA", Ambar41, 13)
+        PanelAlgoritmos31(state, def,
+            cierres43(state, def.id), completo95 = false)
+    } }
+}
+
+/** Fase 158: evidencia Fondos/ETF y Derivados como
+ *  tarjeta visual industrial: icono, titulo, estado,
+ *  barra de presion compradora/vendedora probable,
+ *  fuente con valor real en renglones claros, hora de
+ *  consulta y antiguedad; detalle tecnico completo
+ *  solo al tocar, sin quitar informacion. */
+@Composable
+fun EvidenciaVisual158(def: AssetDef) {
+    var detalle by remember(def.id) { mutableStateOf(false) }
+    Placa43(Modifier.fillMaxWidth(),
+        alTocar = { detalle = !detalle }) { Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Etiqueta43("EVIDENCIA FONDOS/ETF Y DERIVADOS")
         val informe = FuentesExternas148.ultimoInforme151
             ?.takeIf { it.simbolo == def.simbolo
@@ -1312,13 +1378,54 @@ fun AnalisisIa10_95(state: UiState, def: AssetDef?) {
             color = Rojo43, fontSize = 11.sp,
             fontWeight = FontWeight.Bold)
         else {
-            Text(informe.textoCompleto151().uppercase(),
-                color = Crema42, fontSize = 11.sp)
+            val presion = informe.puntuacionDerivados
+            Text("ESTADO: " + when {
+                    presion == null -> "SIN DATO DE DERIVADOS"
+                    kotlin.math.abs(presion) < 1.0 ->
+                        "RESPONDIÓ NEUTRO, SIN SUPERAR UMBRAL"
+                    presion > 0 -> "PRESIÓN COMPRADORA PROBABLE"
+                    else -> "PRESIÓN VENDEDORA PROBABLE" } +
+                " · " + informe.peticiones +
+                " PETICIONES EN PARALELO · " +
+                informe.msTotal + " MS TOTAL",
+                color = Crema42, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold)
+            BarraUnificada101(
+                (((presion ?: 0.0).coerceIn(-3.0, 3.0) + 3) / 6)
+                    .toFloat(),
+                presion?.let { it >= 0 })
+            informe.evidencias.forEach { ev ->
+                Row(verticalAlignment =
+                    Alignment.CenterVertically) {
+                    Text(ev.fuente.uppercase() + " · " +
+                        ev.resultado.etiqueta,
+                        color = Crema42, fontSize = 12.sp,
+                        modifier = Modifier.weight(1f))
+                    Text(ev.valor.ifBlank { "SIN VALOR" },
+                        color = if (ev.valor.isBlank())
+                            Rojo43 else Verde43,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
+                }
+            }
+            Text("CONSULTADO " +
+                java.text.SimpleDateFormat("dd/MM HH:mm:ss",
+                    java.util.Locale("es", "MX"))
+                    .format(java.util.Date(
+                        informe.consultadoEn)) +
+                " · ANTIGÜEDAD " +
+                ((System.currentTimeMillis() -
+                    informe.consultadoEn) / 1000) +
+                " S · TOCA PARA EL DETALLE TÉCNICO COMPLETO",
+                color = Suave43, fontSize = 11.sp)
             informe.fondosProximamente?.let {
                 Text("FONDOS/ETF PRÓXIMAMENTE EN ROJO: " +
                     it.uppercase(), color = Rojo43,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold) }
+            if (detalle) Text(
+                informe.textoCompleto151().uppercase(),
+                color = Suave43, fontSize = 11.sp)
         }
     } }
 }

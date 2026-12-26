@@ -1571,10 +1571,81 @@ fun PanelSecNoticias155(state: UiState) {
                 }
             })
     }
+    // Fase 158: resultados oficiales SEC XBRL
+    // completos solo en Noticias, una tarjeta
+    // clasificada por trimestre de cada empresa
+    // seguida, con ultimos doce meses y boton al
+    // comunicado oficial. Fuera de Detalle de Activo
+    // para no repetirlo; vota una sola vez en la
+    // familia noticias/oficiales sin repetir consenso.
+    seguidas.forEach { def -> PanelSecFicha155(state, def) }
     }
 }
 
-/** Panel de resultados XBRL en la ficha del activo.
+/** Fase 158: resumen breve de lo mas importante de la
+ *  SEC y del 8-K dentro de Analisis IA, solo texto:
+ *  empresa y ticker, ultimo trimestre ingresos,
+ *  margen y beneficio por accion contra el ano
+ *  anterior y reaccion medida, con aviso a la tarjeta
+ *  completa en Noticias. Sin repetir el panel XBRL
+ *  completo ni el consenso; sin inventar si no
+ *  reporta a la SEC. */
+@Composable
+fun ResumenSecBreve158(state: UiState, def: AssetDef) {
+    val ctx = LocalContext.current
+    var resultado by remember(def.id) {
+        mutableStateOf<ResultadoFichaSec155?>(null) }
+    LaunchedEffect(def.id) {
+        resultado = withContext(Dispatchers.IO) {
+            runCatching { cargarFichaSec155(ctx, def) }
+                .getOrNull() } }
+    val r = resultado
+    Etiqueta43("RESUMEN SEC Y 8-K · LO MÁS IMPORTANTE",
+        Ambar41, 12)
+    when {
+        r == null -> Texto155("CONSULTANDO LA SEC DE " +
+            def.simbolo + "…", Ambar41)
+        r.sinIdentificacion -> Texto155(
+            "PRÓXIMAMENTE · SIN IDENTIFICACION DEDICADA " +
+                "DE CONTACTO PARA LA SEC EN ESTA COPIA; " +
+                "NO SE FINGEN DOCUMENTOS NI CIFRAS.",
+            Rojo43)
+        r.noReporta -> Texto155(def.simbolo + " (" +
+            def.nombre + "): SIN ESA FUENTE, NO REPORTA " +
+            "A LA SEC EN EL REGISTRO OFICIAL; NO SE " +
+            "INVENTA RESUMEN SEC NI 8-K.", Ambar41)
+        r.error != null -> Texto155(r.error, Rojo43)
+        else -> {
+            val fila = r.resumen?.filas?.firstOrNull()
+            Texto155((r.empresa ?: def.nombre) + " · " +
+                def.simbolo + " · ULTIMO TRIMESTRE " +
+                (fila?.fin ?: "SIN DATO") + ": INGRESOS " +
+                (fila?.ingresos?.let {
+                    formatoUsdGrande(it) } ?: "SIN DATO") +
+                " (" + (fila?.ingresosYoY?.let {
+                    String.format(Locale.US, "%+.1f %% " +
+                        "CONTRA EL ANO ANTERIOR", it) }
+                    ?: "SIN COMPARACION") + ") · MARGEN " +
+                "NETO " + (fila?.margenNeto?.let {
+                    String.format(Locale.US, "%.1f %%", it) }
+                    ?: "SIN DATO") + " · BENEFICIO POR " +
+                "ACCION " + (fila?.eps?.let {
+                    String.format(Locale.US, "%.2f", it) }
+                    ?: "SIN DATO") + " (" +
+                (fila?.epsYoY?.let {
+                    String.format(Locale.US, "%+.1f %%", it) }
+                    ?: "SIN COMPARACION") + "). " +
+                reaccionTexto155(state, def) +
+                " EL 8-K Y LOS TRIMESTRES COMPLETOS " +
+                "ESTAN EN NOTICIAS COMO TARJETA " +
+                "CLASIFICADA OFICIAL.", Crema42)
+        }
+    }
+}
+
+/** Panel de resultados XBRL completo en Noticias
+ *  (fase 158; antes en la ficha del activo).
+ *  Fase 156: cada trimestre como tarjeta clasificada. */
  *  Fase 156: cada trimestre como tarjeta clasificada. */
 @Composable
 fun PanelSecFicha155(state: UiState, def: AssetDef) {

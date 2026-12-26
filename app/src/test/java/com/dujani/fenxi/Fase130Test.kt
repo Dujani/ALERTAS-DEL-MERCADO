@@ -72,7 +72,7 @@ class Fase130Test {
         assertTrue(grafico.contains("botones130"))
         assertTrue(grafico.contains("6_000L"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 156"))
-        assertTrue(gradle.contains("1.5.9-fase155"))
+        assertTrue(gradle.contains("versionCode = 157"))
+        assertTrue(gradle.contains("1.6.0-fase156"))
     }
 }

@@ -668,9 +668,16 @@ fun parseFilasPtr155(lineas: List<String>,
             val sig = lineas[j]
             val fechasSig = fechaRegex.findAll(sig)
                 .map { it.value }.toList()
+            // Fase 156: la fila siguiente tambien corta
+            // la continuacion si es parcial (S (partial))
+            // o trae dos fechas: antes no cortaba y su
+            // activo, fechas e importe se pegaban a la
+            // fila anterior (capturas de Dujani).
             val tipoSig = Regex(
-                "\\|\\s*(P|S|E)\\s*\\|").containsMatchIn(sig)
-            if (fechasSig.size >= 2 && tipoSig) break
+                "\\|\\s*(P|S|E)(\\s*\\(partial\\))?" +
+                    "\\s*\\|").containsMatchIn(sig)
+            if (fechasSig.size >= 2 &&
+                (tipoSig || sig.contains("|"))) break
             if (sig.startsWith("D:") ||
                 sig.contains("options", true) ||
                 sig.contains("Strike", true)) {
@@ -699,8 +706,14 @@ fun parseFilasPtr155(lineas: List<String>,
                     restoRango != null) {
                     rango = rango + " " + restoRango
                 }
-                if (limpio.contains("(") ||
-                    limpio.contains("[")) {
+                // Fase 156: solo baja el ticker/tipo de
+                // ESTA fila; una linea con fechas o con
+                // importe es de otra operacion y no se
+                // pega al activo.
+                if ((limpio.contains("(") ||
+                    limpio.contains("[")) &&
+                    fechasSig.isEmpty() &&
+                    !limpio.contains("$")) {
                     activo = (activo + " " + limpio)
                         .replace(Regex("\\s+"), " ").trim()
                 }
@@ -724,7 +737,7 @@ fun parseFilasPtr155(lineas: List<String>,
             quien = informe.nombre,
             titular = titular.ifBlank { "SIN TITULAR " +
                 "DECLARADO (EL PROPIO MIEMBRO)" },
-            activo = activo.ifBlank { "SIN DATO" },
+            activo = limpiarActivo156(activo),
             ticker = ticker, tipoActivo = tipoActivo,
             compraVenta = compraVenta,
             opciones = opciones, strike = strike,
@@ -1361,7 +1374,8 @@ private const val HONESTO_EDGAR155 =
     "SEC RESPETADOS: MUCHO MENOS DE 10 PETICIONES " +
     "POR SEGUNDO, CON CACHE Y SIN ABUSO."
 
-/** Panel SEC 8-K en Noticias. */
+/** Panel SEC 8-K en Noticias. Fase 156: cada 8-K como
+ *  tarjeta clasificada igual a las demas noticias. */
 @Composable
 fun PanelSecNoticias155(state: UiState) {
     val ctx = LocalContext.current
@@ -1381,6 +1395,7 @@ fun PanelSecNoticias155(state: UiState) {
                                 "sin respuesta")), false) } }
     }
     val r = resultado
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("SEC EDGAR · FORMULARIOS 8-K",
@@ -1432,7 +1447,6 @@ fun PanelSecNoticias155(state: UiState) {
                 "CONSTA EN EL REGISTRO OFICIAL DE " +
                 "EMPRESAS QUE REPORTAN A LA SEC; NO SE " +
                 "INVENTAN CIFRAS NI DOCUMENTOS.", Ambar41) }
-        // MOVING aunque no haya titular ni 8-K.
         seguidas.forEach { def ->
             val q = state.quotes[def.id]
             val cierreAnterior = q?.let {
@@ -1448,28 +1462,38 @@ fun PanelSecNoticias155(state: UiState) {
                     "ANTERIOR, MOVIMIENTO FUERTE MARCADO " +
                     "AUNQUE NO HAYA TITULAR.", Ambar41)
         }
-        r?.filings?.forEach { filing ->
-            val def = seguidas.firstOrNull {
-                it.simbolo == filing.ticker }
-            Column(verticalArrangement =
-                Arrangement.spacedBy(3.dp)) {
-                Row(verticalAlignment =
-                    Alignment.CenterVertically) {
-                    Text(filing.ticker + " · 8-K · " +
-                        filing.fecha,
-                        color = Crema42, fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.weight(1f))
-                    Text("IMPORTANCIA " +
-                        filing.importancia + "/10" +
-                        if (filing.nuevo) " · NUEVO"
-                        else "",
-                        color = if (filing.importancia >= 8)
-                            Rojo43 else Ambar41,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                }
-                Texto155(filing.empresa, Suave43)
+        if (r != null && !r.sinIdentificacion &&
+            r.filings.isEmpty() && r.errores.isEmpty() &&
+            seguidas.isNotEmpty()) Texto155(
+            "SIN 8-K RECIENTES DE LAS EMPRESAS " +
+                "SEGUIDAS EN EL REGISTRO OFICIAL; NO SE " +
+                "INVENTA NINGUN AVISO.", Ambar41)
+    } }
+    // Fase 156: una tarjeta clasificada por 8-K, mismo
+    // formato que peso mexicano, China e impacto alto.
+    r?.filings?.forEach { filing ->
+        val def = seguidas.firstOrNull {
+            it.simbolo == filing.ticker }
+        val titular = r.titulares[filing.ticker]
+        TarjetaOficial156(
+            state = state, def = def,
+            simbolo = filing.ticker,
+            encabezado = filing.ticker + " · 8-K · " +
+                filing.fecha +
+                if (filing.nuevo) " · NUEVO" else "",
+            titular = filing.empresa + " declara " +
+                filing.items.joinToString("; ") {
+                    SecCongreso155.apartado155(it).nombre }
+                    .ifBlank { "hecho importante 8-K" },
+            impacto = filing.importancia.toDouble(),
+            publico = "SEC EDGAR",
+            declara = filing.empresa,
+            tono = "OFICIAL",
+            fuentes = "1 FUENTE(S) · PRIMARIA OFICIAL",
+            verificada = "VERIFICADA",
+            color = if (filing.importancia >= 8) Rojo43
+                else Ambar41,
+            detalle = {
                 if (filing.items.isEmpty()) Texto155(
                     "APARTADO SIN CODIGO DECLARADO EN EL " +
                         "REGISTRO; SE LEE EN EL DOCUMENTO " +
@@ -1483,24 +1507,19 @@ fun PanelSecNoticias155(state: UiState) {
                         apartado.importancia + "/10. " +
                         apartado.explicacion)
                 }
-                val titular = r.titulares[filing.ticker]
-                if (titular != null) {
-                    Texto155("TITULAR YAHOO (" +
-                        filing.ticker + " EXACTO, FUENTE " +
-                        "DECLARADA YAHOO FINANCE): " +
-                        titular.titulo)
-                    if (titular.enlace.isNotBlank())
-                        Chip43("ABRIR TITULAR YAHOO") {
-                            abrirEnlace155(ctx,
-                                titular.enlace) }
-                } else Texto155("SIN TITULAR YAHOO " +
-                    "PARA " + filing.ticker +
-                    " EN ESTA CONSULTA; EL MOVIMIENTO " +
-                    "FUERTE SE MARCA IGUAL SI LO HAY.",
-                    Ambar41)
-                if (def != null) {
-                    Texto155(reaccionTexto155(state, def),
-                        Suave43)
+                if (titular != null) Texto155(
+                    "TITULAR YAHOO (" + filing.ticker +
+                        " EXACTO, FUENTE DECLARADA YAHOO " +
+                        "FINANCE): " + titular.titulo)
+                else Texto155("SIN TITULAR YAHOO PARA " +
+                    filing.ticker + " EN ESTA CONSULTA; " +
+                    "EL MOVIMIENTO FUERTE SE MARCA IGUAL " +
+                    "SI LO HAY.", Ambar41)
+                if (def != null) Texto155(
+                    reaccionTexto155(state, def), Suave43)
+            },
+            consenso = if (def == null) null else {
+                {
                     val complemento =
                         complemento155(state, def)
                     val senal = senalIA39(def,
@@ -1528,20 +1547,27 @@ fun PanelSecNoticias155(state: UiState) {
                         "MEDIDA, NO CAUSALIDAD DEMOSTRADA.",
                         Suave43)
                 }
-                Chip43("ABRIR DOCUMENTO OFICIAL SEC") {
-                    abrirEnlace155(ctx, filing.enlace) }
-            }
-        }
-        if (r != null && !r.sinIdentificacion &&
-            r.filings.isEmpty() && r.errores.isEmpty() &&
-            seguidas.isNotEmpty()) Texto155(
-            "SIN 8-K RECIENTES DE LAS EMPRESAS " +
-                "SEGUIDAS EN EL REGISTRO OFICIAL; NO SE " +
-                "INVENTA NINGUN AVISO.", Ambar41)
-    } }
+            },
+            botones = {
+                Row(horizontalArrangement =
+                    Arrangement.spacedBy(7.dp)) {
+                    Chip43("ABRIR DOCUMENTO OFICIAL SEC",
+                        modifier = Modifier.weight(1f)) {
+                        abrirEnlace155(ctx, filing.enlace) }
+                    if (titular != null &&
+                        titular.enlace.isNotBlank())
+                        Chip43("ABRIR TITULAR YAHOO",
+                            modifier = Modifier.weight(1f)) {
+                            abrirEnlace155(ctx,
+                                titular.enlace) }
+                }
+            })
+    }
+    }
 }
 
-/** Panel de resultados XBRL en la ficha del activo. */
+/** Panel de resultados XBRL en la ficha del activo.
+ *  Fase 156: cada trimestre como tarjeta clasificada. */
 @Composable
 fun PanelSecFicha155(state: UiState, def: AssetDef) {
     val ctx = LocalContext.current
@@ -1557,6 +1583,7 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
                         false) } }
     }
     val r = resultado
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RESULTADOS OFICIALES SEC · XBRL",
@@ -1607,71 +1634,60 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
                     " · CIK " + (r.cik ?: "SIN DATO") +
                     " · FUENTE SEC EDGAR XBRL OFICIAL",
                     Suave43)
-                val resumen = r.resumen
-                if (resumen == null ||
-                    resumen.filas.isEmpty()) Texto155(
+                if (r.resumen == null ||
+                    r.resumen.filas.isEmpty()) Texto155(
                     "SIN TRIMESTRES XBRL LEGIBLES DE " +
                         def.simbolo + " EN ESTA " +
                         "CONSULTA; NO SE INVENTAN " +
                         "CIFRAS.", Ambar41)
-                resumen?.filas?.forEach { fila ->
-                    fun dinero(v: Double?): String =
-                        v?.let { formatoUsdGrande(it) }
-                            ?: "SIN DATO"
-                    fun pct(v: Double?): String = v?.let {
-                        String.format(Locale.US,
-                            "%.1f %%", it) } ?: "SIN DATO"
-                    fun variacion(v: Double?): String =
-                        v?.let { String.format(Locale.US,
-                            "%+.1f %%", it) } ?: "SIN DATO"
-                    Column(verticalArrangement =
-                        Arrangement.spacedBy(2.dp)) {
-                        Text("TRIMESTRE HASTA " + fila.fin +
-                            " · " + fila.periodoFiscal,
-                            color = Crema42,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Texto155("INGRESOS " +
-                            dinero(fila.ingresos) +
-                            " · CONTRA EL MISMO TRIMESTRE " +
-                            "DEL ANO ANTERIOR " +
-                            variacion(fila.ingresosYoY))
-                        Texto155("MARGEN BRUTO " +
-                            pct(fila.margenBruto) +
-                            " · OPERATIVO " +
-                            pct(fila.margenOperativo) +
-                            " · NETO " + pct(fila.margenNeto))
-                        Texto155("BENEFICIO POR ACCION " +
-                            (fila.eps?.let {
-                                String.format(Locale.US,
-                                    "%.2f", it) }
-                                ?: "SIN DATO") +
-                            " · CONTRA EL MISMO TRIMESTRE " +
-                            "DEL ANO ANTERIOR " +
-                            variacion(fila.epsYoY))
-                    }
-                }
-                if (resumen != null) Texto155(
-                    "ULTIMOS DOCE MESES (SUMA DE LOS " +
-                        "CUATRO ULTIMOS TRIMESTRES " +
-                        "REALES): INGRESOS " +
-                        (resumen.ingresosLtm?.let {
-                            formatoUsdGrande(it) }
-                            ?: "SIN DATO") +
-                        " · BENEFICIO NETO " +
-                        (resumen.netoLtm?.let {
-                            formatoUsdGrande(it) }
-                            ?: "SIN DATO") +
-                        " · BENEFICIO POR ACCION " +
-                        (resumen.epsLtm?.let {
-                            String.format(Locale.US,
-                                "%.2f", it) }
-                            ?: "SIN DATO") + ".")
-                resumen?.enlaceComunicado?.let { enlace ->
-                    Chip43("ABRIR COMUNICADO OFICIAL SEC") {
-                        abrirEnlace155(ctx, enlace) } }
+            }
+        }
+    } }
+    val resumen = r?.resumen
+    resumen?.filas?.forEach { fila ->
+        fun dinero(v: Double?): String =
+            v?.let { formatoUsdGrande(it) } ?: "SIN DATO"
+        fun pct(v: Double?): String = v?.let {
+            String.format(Locale.US, "%.1f %%", it) }
+            ?: "SIN DATO"
+        fun variacion(v: Double?): String = v?.let {
+            String.format(Locale.US, "%+.1f %%", it) }
+            ?: "SIN DATO"
+        TarjetaOficial156(
+            state = state, def = def,
+            simbolo = def.simbolo,
+            encabezado = def.simbolo + " · XBRL · " +
+                fila.fin,
+            titular = (r.empresa ?: def.nombre) +
+                " resultados trimestre hasta " + fila.fin +
+                " " + fila.periodoFiscal,
+            impacto = 9.0,
+            publico = "SEC EDGAR",
+            declara = r.empresa ?: def.nombre,
+            tono = "OFICIAL",
+            fuentes = "1 FUENTE(S) · PRIMARIA OFICIAL",
+            verificada = "VERIFICADA",
+            color = Ambar41,
+            detalle = {
+                Texto155("INGRESOS " + dinero(fila.ingresos) +
+                    " · CONTRA EL MISMO TRIMESTRE DEL " +
+                    "ANO ANTERIOR " +
+                    variacion(fila.ingresosYoY))
+                Texto155("MARGEN BRUTO " +
+                    pct(fila.margenBruto) +
+                    " · OPERATIVO " +
+                    pct(fila.margenOperativo) +
+                    " · NETO " + pct(fila.margenNeto))
+                Texto155("BENEFICIO POR ACCION " +
+                    (fila.eps?.let {
+                        String.format(Locale.US, "%.2f", it) }
+                        ?: "SIN DATO") +
+                    " · CONTRA EL MISMO TRIMESTRE DEL " +
+                    "ANO ANTERIOR " + variacion(fila.epsYoY))
                 Texto155(reaccionTexto155(state, def),
                     Suave43)
+            },
+            consenso = {
                 val complemento = complemento155(state, def)
                 val senal = senalIA39(def,
                     state.quotes[def.id])
@@ -1690,12 +1706,37 @@ fun PanelSecFicha155(state: UiState, def: AssetDef) {
                     "A TRIMESTRE CONTRA EL ANO ANTERIOR; " +
                     "LA REACCION ES MEDIDA, NO " +
                     "CAUSALIDAD DEMOSTRADA.", Suave43)
-            }
-        }
-    } }
+            },
+            botones = {
+                resumen.enlaceComunicado?.let { enlace ->
+                    Chip43("ABRIR COMUNICADO OFICIAL SEC",
+                        modifier = Modifier.fillMaxWidth()) {
+                        abrirEnlace155(ctx, enlace) } }
+            })
+    }
+    if (resumen != null && resumen.filas.isNotEmpty())
+        Placa43(Modifier.fillMaxWidth()) { Column(
+            verticalArrangement =
+                Arrangement.spacedBy(6.dp)) {
+            Texto155("ULTIMOS DOCE MESES (SUMA DE LOS " +
+                "CUATRO ULTIMOS TRIMESTRES REALES): " +
+                "INGRESOS " +
+                (resumen.ingresosLtm?.let {
+                    formatoUsdGrande(it) } ?: "SIN DATO") +
+                " · BENEFICIO NETO " +
+                (resumen.netoLtm?.let {
+                    formatoUsdGrande(it) } ?: "SIN DATO") +
+                " · BENEFICIO POR ACCION " +
+                (resumen.epsLtm?.let {
+                    String.format(Locale.US, "%.2f", it) }
+                    ?: "SIN DATO") + ".")
+        } }
+    }
 }
 
-/** Panel del rastreador del Congreso. */
+/** Panel del rastreador del Congreso. Fase 156: cada
+ *  operacion como tarjeta clasificada igual a las
+ *  demas noticias, sin pared repetida. */
 @Composable
 fun PanelCongreso155(state: UiState) {
     val ctx = LocalContext.current
@@ -1713,6 +1754,7 @@ fun PanelCongreso155(state: UiState) {
                                 "sin respuesta")), 0, 0) } }
     }
     val r = resultado
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
     Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RASTREADOR DEL CONGRESO · HOUSE CLERK",
@@ -1746,28 +1788,46 @@ fun PanelCongreso155(state: UiState) {
                 " INFORME(S) NUEVO(S) QUE TOCAN ACTIVOS " +
                 "SEGUIDOS, UNA SOLA VEZ CADA UNO.",
             Verde43)
-        r?.filas?.forEach { fila ->
-            val def = seguidas.firstOrNull {
-                it.simbolo == fila.ticker }
-            Column(verticalArrangement =
-                Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment =
-                    Alignment.CenterVertically) {
-                    Text(fila.quien + " · " +
-                        fila.compraVenta + " " +
-                        fila.ticker.ifBlank { "SIN TICKER" },
-                        color = Crema42, fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.weight(1f))
-                    Text(if (def != null) "SEGUIDO"
-                        else "CONTEXTO",
-                        color = if (def != null) Verde43
-                            else Suave43,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                }
+        if (r != null && r.filas.isEmpty() &&
+            r.errores.isEmpty()) Texto155(
+            "SIN FILAS PTR LEGIBLES EN LOS INFORMES " +
+                "RECIENTES (" + r.informesLeidos +
+                " LEIDOS); NO SE INVENTAN OPERACIONES.",
+            Ambar41)
+    } }
+    r?.filas?.forEach { fila ->
+        val def = seguidas.firstOrNull {
+            it.simbolo == fila.ticker }
+        val seguido = def != null
+        TarjetaOficial156(
+            state = state, def = def,
+            simbolo = fila.ticker.ifBlank { "SIN TICKER" },
+            encabezado = fila.ticker.ifBlank {
+                "SIN TICKER" } + " · CONGRESO · " +
+                fila.fechaPresentacion +
+                if (seguido) " · SEGUIDO" else " · CONTEXTO",
+            titular = fila.quien + " · " +
+                fila.compraVenta + " " +
+                fila.ticker.ifBlank { "sin ticker" } +
+                " " + fila.rangoImporte,
+            impacto = impactoCongreso156(fila, seguido,
+                def?.let {
+                    state.quotes[it.id]?.variacion24h }),
+            publico = "HOUSE CLERK",
+            declara = fila.quien,
+            tono = if (fila.compraVenta
+                    .startsWith("COMPRA")) "POSITIVO"
+                else if (fila.compraVenta
+                    .startsWith("VENTA")) "NEGATIVO"
+                else "NEUTRO",
+            fuentes = "1 FUENTE(S) · PRIMARIA OFICIAL",
+            verificada = "VERIFICADA",
+            color = if (seguido) Verde43 else Ambar41,
+            detalle = {
                 Texto155("ACTIVO: " + fila.activo +
-                    if (fila.tipoActivo.isNotBlank())
+                    if (fila.tipoActivo.isNotBlank() &&
+                        !fila.activo.contains(
+                            "[" + fila.tipoActivo + "]"))
                         " [" + fila.tipoActivo + "]"
                     else "")
                 Texto155("TITULAR: " + fila.titular +
@@ -1795,9 +1855,11 @@ fun PanelCongreso155(state: UiState) {
                     "INSTANTE) · INFORME " + fila.docId +
                     " PRESENTADO " +
                     fila.fechaPresentacion, Suave43)
-                if (def != null) {
-                    Texto155(reaccionTexto155(state, def),
-                        Suave43)
+                if (def != null) Texto155(
+                    reaccionTexto155(state, def), Suave43)
+            },
+            consenso = if (def == null) null else {
+                {
                     val complemento =
                         complemento155(state, def)
                     Texto155("IA Y ALGORITMOS DE " +
@@ -1812,15 +1874,12 @@ fun PanelCongreso155(state: UiState) {
                         "INFORMACION PRIVILEGIADA.",
                         Suave43)
                 }
-                Chip43("ABRIR INFORME OFICIAL HOUSE CLERK") {
+            },
+            botones = {
+                Chip43("ABRIR INFORME OFICIAL HOUSE CLERK",
+                    modifier = Modifier.fillMaxWidth()) {
                     abrirEnlace155(ctx, fila.enlacePdf) }
-            }
-        }
-        if (r != null && r.filas.isEmpty() &&
-            r.errores.isEmpty()) Texto155(
-            "SIN FILAS PTR LEGIBLES EN LOS INFORMES " +
-                "RECIENTES (" + r.informesLeidos +
-                " LEIDOS); NO SE INVENTAN OPERACIONES.",
-            Ambar41)
-    } }
+            })
+    }
+    }
 }

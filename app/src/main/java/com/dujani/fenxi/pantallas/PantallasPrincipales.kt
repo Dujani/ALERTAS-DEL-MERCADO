@@ -1473,8 +1473,8 @@ fun DatoSinContorno93(etiqueta: String, valor: String,
         // mezcladas con las demas noticias por impacto,
         // no bloque fijo arriba; tap en su tarjeta
         // tambien abre la ficha del activo.
-        PanelSecNoticias155(state) { nav.abrirActivo(it) }
-        PanelCongreso155(state) { nav.abrirActivo(it) }
+        PanelSecNoticias155(state, { nav.abrirActivo(it) }, mezclado166 = true)
+        PanelCongreso155(state, { nav.abrirActivo(it) }, mezclado166 = true)
             Submenu46("010", nav)
     }
 }

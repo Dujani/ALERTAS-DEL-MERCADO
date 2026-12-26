@@ -190,7 +190,12 @@ object NoticiasImpacto92 {
             edadMs in 0..(2 * 3_600_000L) -> 8
             edadMs in 0..(6 * 3_600_000L) -> 5
             edadMs in 0..(24 * 3_600_000L) -> 2
-            else -> 0
+            // Fase 166: trimestres y noticias viejas
+            // bajan por antigüedad, impacto histórico
+            // no manda arriba: 9.0 viejo cae abajo.
+            edadMs in 0..(72 * 3_600_000L) -> -12
+            edadMs in 0..(30L * 24 * 3_600_000L) -> -25
+            else -> -40
         }
         // Precio como confirmacion: solo suma (hasta +10),
         // nunca resta ni es requisito para priorizar.

@@ -116,7 +116,7 @@ class Fase136Test {
         assertTrue(primitivas.contains("AprendizajeAvanzado91"))
         assertTrue(primitivas.contains("Complemento128"))
         val gradle = leer("build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 166"))
-        assertTrue(gradle.contains("1.6.9-fase165"))
+        assertTrue(gradle.contains("versionCode = 167"))
+        assertTrue(gradle.contains("1.7.0-fase166"))
     }
 }

@@ -1386,7 +1386,8 @@ private const val HONESTO_EDGAR155 =
  *  tarjeta clasificada igual a las demas noticias. */
 @Composable
 fun PanelSecNoticias155(state: UiState,
-    abrirFicha: ((AssetDef) -> Unit)? = null) {
+    abrirFicha: ((AssetDef) -> Unit)? = null,
+    mezclado166: Boolean = false) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1405,7 +1406,9 @@ fun PanelSecNoticias155(state: UiState,
     }
     val r = resultado
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    // Fase 166: en Noticias sin bloque SEC, tarjetas
+    // mezcladas por impacto, sin título ni explicación.
+    if (!mezclado166) Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("SEC EDGAR · FORMULARIOS 8-K",
             when {
@@ -1822,7 +1825,8 @@ fun PanelSecFicha155(state: UiState, def: AssetDef,
  *  demas noticias, sin pared repetida. */
 @Composable
 fun PanelCongreso155(state: UiState,
-    abrirFicha: ((AssetDef) -> Unit)? = null) {
+    abrirFicha: ((AssetDef) -> Unit)? = null,
+    mezclado166: Boolean = false) {
     val ctx = LocalContext.current
     val seguidas = empresasSeguidas155(state)
     var resultado by remember(
@@ -1839,7 +1843,9 @@ fun PanelCongreso155(state: UiState,
     }
     val r = resultado
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    // Fase 166: en Noticias sin bloque Rastreador del
+    // Congreso, operaciones mezcladas por impacto.
+    if (!mezclado166) Placa43(Modifier.fillMaxWidth()) { Column(
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Titulo155("RASTREADOR DEL CONGRESO · HOUSE CLERK",
             when {

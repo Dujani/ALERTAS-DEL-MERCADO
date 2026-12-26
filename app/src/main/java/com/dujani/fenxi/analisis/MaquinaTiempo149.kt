@@ -792,7 +792,10 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
     // repitiendo precios y sin apartado como sales.
     var detalle159 by remember(def.id, temporalidad) {
         mutableStateOf(false) }
-    Placa43(Modifier.fillMaxWidth()) { Column(
+    // Fase 165: sin contorno exterior ANACRONÍA, título
+    // y botones directos; altura de botones adaptada a
+    // la letra y fuente sin placas grandes ni cortada.
+    Column(Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("ANACRONÍA", color = Ambar41,
@@ -820,6 +823,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 color = Suave43, fontSize = 12.sp)
             return@Column
         }
+        // (cierre columna fase 165 al final)
         val unidad = when (def.categoria.name) {
             "ACCIONES" -> "POR CADA ACCIÓN"
             "CRIPTOMONEDAS" -> "POR CADA MONEDA"
@@ -906,14 +910,32 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                     formatoPrecio(ultimaVela159.cierre,
                         MayusculasCore.decimales63(
                             ultimaVela159.cierre))
-            else "ENTRAR SE CONFIRMA CUANDO LA VELA " +
-                "CIERRE COMPLETA " +
-                (if (plan.alcista) "ENCIMA" else "DEBAJO") +
-                " · FALTA " +
+            else "CONFIRMACIÓN DE ENTRADA: FALTA " +
                 (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
-                "%.1f %%".format(abs(falta159)),
+                "%.1f %%".format(abs(falta159)) +
+                (if (plan.alcista) " PARA COMPRAR" else
+                    " PARA VENDER") +
+                " · VELA COMPLETA EN " +
+                formatoPrecio(plan.entrada,
+                    MayusculasCore.decimales63(plan.entrada)),
             color = Crema42, fontSize = 12.sp,
             fontWeight = FontWeight.Bold)
+        // Fase 165: botón igual que arriesgas: NO ENTRAR
+        // amarillo sin confirmar; COMPRAR solo verde
+        // alcista confirmado; VENDER solo rojo bajista
+        // confirmado, con vela real completa.
+        fila159(when {
+                !confirmado159 -> "NO ENTRAR"
+                plan.alcista -> "COMPRAR"
+                else -> "VENDER" },
+            if (confirmado159) "VELA CONFIRMÓ"
+            else "FALTA " +
+                (if (falta159 >= 0) "SUBIR " else "BAJAR ") +
+                "%.1f %%".format(abs(falta159)),
+            when {
+                !confirmado159 -> Ambar41
+                plan.alcista -> Verde43
+                else -> Rojo43 })
         if (planGuardado152 != null) Text(
             PlanSalida152.difiereDeSenal152(
                 planGuardado152, senal),
@@ -973,7 +995,7 @@ fun PanelMaquinaTiempo149(state: UiState, def: AssetDef,
                 "CERRAR EL DETALLE.",
                 color = Suave43, fontSize = 12.sp)
         }
-    } }
+    }
 }
 
 

@@ -2,6 +2,7 @@
 package com.dujani.fenxi.noticias
 
 import com.dujani.fenxi.*
+import com.dujani.fenxi.ajustes.*
 import com.dujani.fenxi.alertas.*
 import com.dujani.fenxi.analisis.*
 import com.dujani.fenxi.ballenas.*
@@ -14,7 +15,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -696,10 +696,10 @@ fun parseFilasPtr155(lineas: List<String>,
                 val restoRango = Regex(
                     "\\$[\\d,]+").find(limpio)?.value
                 if (rango.endsWith("-") &&
-                    restoRango != null &&
-                    !limpio.contains("(")) {
+                    restoRango != null) {
                     rango = rango + " " + restoRango
-                } else if (limpio.contains("(") ||
+                }
+                if (limpio.contains("(") ||
                     limpio.contains("[")) {
                     activo = (activo + " " + limpio)
                         .replace(Regex("\\s+"), " ").trim()
